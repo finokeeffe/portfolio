@@ -1,16 +1,93 @@
-import React from "react";
+import React, { useState, useRef } from "react";
 import "./style.css";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
 import { dataportfolio, meta } from "../../content_option";
+import { SoundLab } from "../../components/soundlab";
+
+const CATEGORIES = [
+  { id: "all", label: "All Work" },
+  { id: "games", label: "Game Projects" },
+  { id: "sound", label: "Sound & Hardware" },
+  { id: "3d", label: "3D & Blender" },
+];
+
+function matchesCategory(item, filterId) {
+  if (filterId === "all") return true;
+  const cat = (item.category || "").toLowerCase();
+  if (filterId === "games") return cat.includes("game") && !cat.includes("hardware");
+  if (filterId === "sound") return cat.includes("sound") || cat.includes("synthesis");
+  if (filterId === "3d") return cat.includes("3d");
+  return true;
+}
+
+function TiltCard({ children }) {
+  const cardRef = useRef(null);
+  const [tiltStyle, setTiltStyle] = useState({});
+
+  const handleMouseMove = (e) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const rotateX = ((y - centerY) / centerY) * -4.5;
+    const rotateY = ((x - centerX) / centerX) * 4.5;
+
+    setTiltStyle({
+      transform: `perspective(950px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`,
+      "--spot-x": `${x}px`,
+      "--spot-y": `${y}px`,
+      "--spot-opacity": 1,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setTiltStyle({
+      transform: "perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0px)",
+      "--spot-opacity": 0,
+    });
+  };
+
+  return (
+    <article
+      ref={cardRef}
+      className="showcase_card w-100 d-flex flex-column"
+      style={tiltStyle}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      <div className="card_spotlight" />
+      {children}
+    </article>
+  );
+}
 
 export const Portfolio = () => {
+  const [activeFilter, setActiveFilter] = useState("all");
+  const soundLabRef = useRef(null);
+
+  const filteredItems = dataportfolio.filter((item) =>
+    matchesCategory(item, activeFilter)
+  );
+
+  const handleAuditionSound = (presetId) => {
+    soundLabRef.current?.auditionPreset(presetId);
+    const labEl = document.getElementById("sound-lab");
+    if (labEl) {
+      labEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
   return (
     <HelmetProvider>
       <Container className="About-header">
         <Helmet>
           <meta charSet="utf-8" />
-          <title> Creative Lab & Portfolio | {meta.title} </title>
+          <title> Creative Lab &amp; Portfolio | {meta.title} </title>
           <meta name="description" content={meta.description} />
         </Helmet>
         <Row className="mb-4 mt-3 pt-md-3">
@@ -26,10 +103,39 @@ export const Portfolio = () => {
           </Col>
         </Row>
 
+        {/* Interactive Web Audio Synth & Pedalboard Signal Chain Lab */}
+        <SoundLab ref={soundLabRef} />
+
+        {/* Dynamic React Filter Bar */}
+        <div className="portfolio_filters d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div className="d-flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => {
+              const count = dataportfolio.filter((item) =>
+                matchesCategory(item, cat.id)
+              ).length;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`filter_pill ${
+                    activeFilter === cat.id ? "active" : ""
+                  }`}
+                  onClick={() => setActiveFilter(cat.id)}
+                >
+                  {cat.label} <span className="filter_count">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+          <span className="tilt_hint d-none d-md-inline">
+            ✦ Hover cards for 3D perspective &amp; spotlight
+          </span>
+        </div>
+
         <Row className="g-4 mb-5">
-          {dataportfolio.map((item, i) => (
-            <Col lg="6" key={i} className="d-flex">
-              <article className="showcase_card w-100 d-flex flex-column">
+          {filteredItems.map((item) => (
+            <Col lg="6" key={item.title} className="d-flex">
+              <TiltCard>
                 <div className="showcase_media">
                   {item.img ? (
                     <img src={item.img} alt={item.title} className="showcase_img" />
@@ -58,18 +164,29 @@ export const Portfolio = () => {
                 </div>
 
                 <div className="showcase_body d-flex flex-column flex-grow-1">
-                  <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div className="d-flex justify-content-between align-items-start gap-2 mb-2 flex-wrap">
                     <h3 className="showcase_title mb-0">{item.title}</h3>
-                    {item.link && (
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="showcase_repo_btn"
-                      >
-                        GitHub ↗
-                      </a>
-                    )}
+                    <div className="d-flex align-items-center gap-2">
+                      {item.soundPresetId && (
+                        <button
+                          type="button"
+                          className="showcase_sound_btn"
+                          onClick={() => handleAuditionSound(item.soundPresetId)}
+                        >
+                          🔊 Play {item.soundFile}
+                        </button>
+                      )}
+                      {item.link && (
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="showcase_repo_btn"
+                        >
+                          GitHub ↗
+                        </a>
+                      )}
+                    </div>
                   </div>
                   <p className="showcase_desc flex-grow-1">{item.description}</p>
 
@@ -83,7 +200,7 @@ export const Portfolio = () => {
                     </div>
                   )}
                 </div>
-              </article>
+              </TiltCard>
             </Col>
           ))}
         </Row>

@@ -112,6 +112,8 @@ const dataportfolio = [
         img: null,
         placeholderType: "astral",
         codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
+        soundPresetId: "astral",
+        soundFile: "Sapce Ship.wav",
         link: "https://github.com/finokeeffe?tab=repositories",
         description:
             "An atmospheric sci-fi game project exploring cosmic phenomena, spatial mechanics, and deep-space tension—an ideal canvas for pairing 3D environment design with otherworldly granular synth textures and ambient swells.",
@@ -129,6 +131,8 @@ const dataportfolio = [
         img: null,
         placeholderType: "dunes",
         codeLabel: "PROJECT // 02 — WORLD & TRAVERSAL",
+        soundPresetId: "dunes",
+        soundFile: "JV1080 Marrie Anne Wox D Minor.wav",
         link: "https://github.com/finokeeffe?tab=repositories",
         description:
             "An expansive desert-themed game project focused on environmental storytelling, terrain scale, and traversal mechanics—blending warm, windswept visual mood with organic tape-echo guitar motifs and evolving soundscapes.",
@@ -146,6 +150,8 @@ const dataportfolio = [
         img: null,
         placeholderType: "arcade",
         codeLabel: "PROJECT // 03 — ARCADE SYSTEMS",
+        soundPresetId: "arcade",
+        soundFile: "Droid.wav",
         link: "https://github.com/finokeeffe?tab=repositories",
         description:
             "A fast-paced arcade experience that translates real-world environmental and climate challenges into immediate, replayable gameplay loops, reactive feedback systems, and punchy arcade sound design.",

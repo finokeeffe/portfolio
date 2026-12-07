@@ -5,16 +5,69 @@
 }
 
 .showcase_card {
+    position: relative;
     background: color-mix(in srgb, var(--bg-color) 92%, var(--text-color) 8%);
     border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent);
-    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
     overflow: hidden;
+    will-change: transform;
 }
 
 .showcase_card:hover {
-    transform: translateY(-4px);
     border-color: color-mix(in srgb, var(--text-color) 55%, transparent);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
+}
+
+.card_spotlight {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+        420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(92, 204, 201, 0.14),
+        transparent 70%
+    );
+}
+
+.portfolio_filters {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+}
+
+.filter_pill {
+    background: transparent;
+    color: var(--text-color);
+    border: 1px solid color-mix(in srgb, var(--text-color) 28%, transparent);
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter_pill:hover {
+    border-color: var(--text-color);
+}
+
+.filter_pill.active {
+    background: var(--text-color);
+    color: var(--bg-color);
+    border-color: var(--text-color);
+}
+
+.filter_count {
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+
+.tilt_hint {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
 }
 
 .showcase_media {
@@ -151,6 +204,24 @@
 .showcase_title {
     font-size: 1.35rem;
     font-family: "Marcellus", serif;
+}
+
+.showcase_sound_btn {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 5px 10px;
+    border: 1px solid #5cccc9;
+    background: rgba(92, 204, 201, 0.12);
+    color: #5cccc9;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.showcase_sound_btn:hover {
+    background: #5cccc9;
+    color: #000;
 }
 
 .showcase_repo_btn {
