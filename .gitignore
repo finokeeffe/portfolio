@@ -26,3 +26,5 @@ pnpm-debug.log*
 pnpm-error.log*
 lerna-debug.log*
 *.log
+.vercel
+.env*

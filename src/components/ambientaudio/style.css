@@ -1,0 +1,52 @@
+.ambient_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Raleway", sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 12px;
+    opacity: 0.78;
+    transition: opacity 0.25s ease;
+}
+
+.ambient_toggle:hover {
+    opacity: 1;
+}
+
+.ambient_bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+}
+
+.ambient_bars .bar {
+    width: 2px;
+    height: 4px;
+    background: var(--text-color-2);
+    transition: height 0.2s ease;
+}
+
+.ambient_toggle.is_playing .bar.b1 {
+    animation: eqBar 0.9s ease-in-out infinite alternate;
+}
+
+.ambient_toggle.is_playing .bar.b2 {
+    animation: eqBar 0.65s ease-in-out 0.2s infinite alternate;
+}
+
+.ambient_toggle.is_playing .bar.b3 {
+    animation: eqBar 0.8s ease-in-out 0.4s infinite alternate;
+}
+
+@keyframes eqBar {
+    0% {
+        height: 3px;
+    }
+    100% {
+        height: 12px;
+    }
+}

@@ -21,51 +21,6 @@ function matchesCategory(item, filterId) {
   return true;
 }
 
-function TiltCard({ children }) {
-  const cardRef = useRef(null);
-  const [tiltStyle, setTiltStyle] = useState({});
-
-  const handleMouseMove = (e) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    const rotateX = ((y - centerY) / centerY) * -4.5;
-    const rotateY = ((x - centerX) / centerX) * 4.5;
-
-    setTiltStyle({
-      transform: `perspective(950px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`,
-      "--spot-x": `${x}px`,
-      "--spot-y": `${y}px`,
-      "--spot-opacity": 1,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTiltStyle({
-      transform: "perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0px)",
-      "--spot-opacity": 0,
-    });
-  };
-
-  return (
-    <article
-      ref={cardRef}
-      className="showcase_card w-100 d-flex flex-column"
-      style={tiltStyle}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      <div className="card_spotlight" />
-      {children}
-    </article>
-  );
-}
-
 export const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const soundLabRef = useRef(null);
@@ -127,15 +82,12 @@ export const Portfolio = () => {
               );
             })}
           </div>
-          <span className="tilt_hint d-none d-md-inline">
-            ✦ Hover cards for 3D perspective &amp; spotlight
-          </span>
         </div>
 
         <Row className="g-4 mb-5">
           {filteredItems.map((item) => (
             <Col lg="6" key={item.title} className="d-flex">
-              <TiltCard>
+              <article className="showcase_card w-100 d-flex flex-column">
                 <div className="showcase_media">
                   {item.img ? (
                     <img src={item.img} alt={item.title} className="showcase_img" />
@@ -166,15 +118,25 @@ export const Portfolio = () => {
                 <div className="showcase_body d-flex flex-column flex-grow-1">
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-2 flex-wrap">
                     <h3 className="showcase_title mb-0">{item.title}</h3>
-                    <div className="d-flex align-items-center gap-2">
+                    <div className="d-flex align-items-center flex-wrap gap-2">
                       {item.soundPresetId && (
                         <button
                           type="button"
                           className="showcase_sound_btn"
                           onClick={() => handleAuditionSound(item.soundPresetId)}
                         >
-                          🔊 Play {item.soundFile}
+                          Play Audio
                         </button>
+                      )}
+                      {item.docLink && (
+                        <a
+                          href={item.docLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="showcase_repo_btn"
+                        >
+                          {item.docLabel || "Technical Guide ↗"}
+                        </a>
                       )}
                       {item.link && (
                         <a
@@ -200,7 +162,7 @@ export const Portfolio = () => {
                     </div>
                   )}
                 </div>
-              </TiltCard>
+              </article>
             </Col>
           ))}
         </Row>

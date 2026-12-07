@@ -6,51 +6,56 @@
 
 .showcase_card {
     position: relative;
-    background: color-mix(in srgb, var(--bg-color) 92%, var(--text-color) 8%);
-    border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent);
-    transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    background: color-mix(in srgb, var(--bg-color) 94%, var(--text-color) 6%);
+    border: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+    transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     overflow: hidden;
-    will-change: transform;
+}
+
+.showcase_card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--text-color);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 4;
 }
 
 .showcase_card:hover {
-    border-color: color-mix(in srgb, var(--text-color) 55%, transparent);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
+    border-color: color-mix(in srgb, var(--text-color) 42%, transparent);
+    background: color-mix(in srgb, var(--bg-color) 90%, var(--text-color) 10%);
 }
 
-.card_spotlight {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    opacity: var(--spot-opacity, 0);
-    transition: opacity 0.3s ease;
-    background: radial-gradient(
-        420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgba(92, 204, 201, 0.14),
-        transparent 70%
-    );
+.showcase_card:hover::before {
+    transform: scaleX(1);
 }
 
 .portfolio_filters {
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
 }
 
 .filter_pill {
     background: transparent;
     color: var(--text-color);
-    border: 1px solid color-mix(in srgb, var(--text-color) 28%, transparent);
-    padding: 6px 14px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent);
+    padding: 6px 16px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
 }
 
 .filter_pill:hover {
-    border-color: var(--text-color);
+    border-color: color-mix(in srgb, var(--text-color) 65%, transparent);
 }
 
 .filter_pill.active {
@@ -60,13 +65,7 @@
 }
 
 .filter_count {
-    font-size: 0.72rem;
-    opacity: 0.75;
-}
-
-.tilt_hint {
-    font-size: 0.74rem;
-    letter-spacing: 0.06em;
+    font-size: 0.7rem;
     opacity: 0.65;
 }
 
@@ -75,8 +74,8 @@
     width: 100%;
     height: 300px;
     overflow: hidden;
-    background: #111;
-    border-bottom: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent);
+    background: #0d0d0d;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
 }
 
 .showcase_img {
@@ -84,11 +83,11 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: transform 0.5s ease;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
 }
 
 .showcase_card:hover .showcase_img {
-    transform: scale(1.04);
+    transform: scale(1.02);
 }
 
 .showcase_placeholder {
@@ -104,63 +103,68 @@
 }
 
 .placeholder_astral {
-    background: radial-gradient(circle at 25% 25%, #2e1f47 0%, #101426 60%, #090a10 100%);
+    background: radial-gradient(circle at 25% 25%, #1f1b2e 0%, #0e1018 65%, #08090c 100%);
 }
 
 .placeholder_dunes {
-    background: radial-gradient(circle at 75% 25%, #4a321f 0%, #241911 60%, #0f0c09 100%);
+    background: radial-gradient(circle at 75% 25%, #2c2119 0%, #15110e 65%, #090807 100%);
 }
 
 .placeholder_arcade {
-    background: radial-gradient(circle at 50% 25%, #163e38 0%, #0f2128 60%, #090e12 100%);
+    background: radial-gradient(circle at 50% 25%, #162624 0%, #0d1517 65%, #080b0c 100%);
 }
 
 .placeholder_blender {
-    background: radial-gradient(circle at 30% 30%, #2b3a4a 0%, #12161f 70%);
+    background: radial-gradient(circle at 30% 30%, #1e242b 0%, #0e1115 70%);
 }
 
 .wireframe_grid {
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-    background-size: 28px 28px;
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
     pointer-events: none;
 }
 
 .placeholder_inner {
     position: relative;
     z-index: 1;
-    border: 1px dashed rgba(255, 255, 255, 0.28);
-    padding: 1.35rem 1.75rem;
-    background: rgba(0, 0, 0, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 1.4rem 1.8rem;
+    background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(4px);
     max-width: 420px;
+    transition: border-color 0.35s ease;
+}
+
+.showcase_card:hover .placeholder_inner {
+    border-color: rgba(255, 255, 255, 0.34);
 }
 
 .placeholder_code {
     display: block;
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.65);
-    margin-bottom: 0.35rem;
+    color: rgba(255, 255, 255, 0.58);
+    margin-bottom: 0.4rem;
 }
 
 .placeholder_icon {
     display: block;
     font-family: "Marcellus", serif;
-    font-size: 1.3rem;
-    letter-spacing: 0.06em;
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
     color: #fff;
     margin-bottom: 0.45rem;
 }
 
 .placeholder_sub {
     margin: 0;
-    font-size: 0.82rem;
-    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.65);
 }
 
 .showcase_badges {
@@ -178,90 +182,77 @@
 
 .badge_category,
 .badge_status {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 5px 10px;
-    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    font-weight: 500;
     backdrop-filter: blur(6px);
 }
 
 .badge_category {
     background: rgba(0, 0, 0, 0.78);
     color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .badge_status {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.9);
     color: #000;
 }
 
 .showcase_body {
-    padding: 1.6rem;
+    padding: 1.65rem;
 }
 
 .showcase_title {
-    font-size: 1.35rem;
+    font-size: 1.32rem;
     font-family: "Marcellus", serif;
 }
 
-.showcase_sound_btn {
-    flex-shrink: 0;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 5px 10px;
-    border: 1px solid #5cccc9;
-    background: rgba(92, 204, 201, 0.12);
-    color: #5cccc9;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.showcase_sound_btn:hover {
-    background: #5cccc9;
-    color: #000;
-}
-
+.showcase_sound_btn,
 .showcase_repo_btn {
     flex-shrink: 0;
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: 0.7rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 5px 11px;
-    border: 1px solid var(--text-color);
+    letter-spacing: 0.1em;
+    padding: 5px 12px;
+    border: 1px solid color-mix(in srgb, var(--text-color) 32%, transparent);
+    background: transparent;
     color: var(--text-color);
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
+.showcase_sound_btn:hover,
 .showcase_repo_btn:hover {
     background: var(--text-color);
     color: var(--bg-color);
+    border-color: var(--text-color);
 }
 
 .showcase_desc {
-    font-size: 0.96rem;
-    line-height: 1.68;
-    opacity: 0.9;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    opacity: 0.86;
     margin-bottom: 0;
-    margin-top: 0.5rem;
+    margin-top: 0.55rem;
 }
 
 .showcase_tags {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding-top: 0.75rem;
-    border-top: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+    padding-top: 0.85rem;
+    border-top: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
 }
 
 .showcase_tag {
-    font-size: 0.76rem;
-    padding: 4px 10px;
-    border: 1px solid color-mix(in srgb, var(--text-color) 28%, transparent);
-    opacity: 0.85;
-    letter-spacing: 0.03em;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border: 1px solid color-mix(in srgb, var(--text-color) 20%, transparent);
+    opacity: 0.8;
+    letter-spacing: 0.04em;
 }

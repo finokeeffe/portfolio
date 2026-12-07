@@ -5,18 +5,18 @@ const logotext = "FIN";
 const meta = {
     title: "Fin O'Keeffe",
     description:
-        "Fin O'Keeffe — Game Design student, 3D Technical Artist (Blender), Guitarist, and Sound Designer.",
+        "Fin O'Keeffe — Game Developer (C++, C#, Unreal Engine, Unity), 3D Artist (Blender), Guitarist, and Sound Designer.",
 };
 
 const introdata = {
     title: "I’m Fin O'Keeffe",
     animated: {
-        first: "Game Design & 3D Worlds",
-        second: "Sound Design & Hardware Synthesis",
-        third: "Guitarist & Signal Crafter",
+        first: "Unreal Engine, Unity & Blender",
+        second: "C++ & C# Game Development",
+        third: "Sound Design & Guitar Signal Craft",
     },
     description:
-        "Combining technical game development and 3D environment art in Blender with tactile sound design, hardware synthesis, and expressive guitar performance. Creator of game projects including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade.",
+        "Game development student working with C++, C#, Unreal Engine, Unity, and Blender—combining technical gameplay programming and 3D world-building with tactile sound design, hardware synthesis, and expressive guitar performance. Creator of Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade.",
     your_img_url: "https://images.unsplash.com/photo-1514790193030-c89d266d5a9d",
     highlights: [
         {
@@ -35,19 +35,19 @@ const introdata = {
 };
 
 const dataabout = {
-    title: "Where Game Design Meets Sound Design",
+    title: "Where Game Engineering Meets Sound Design",
     aboutme:
-        "I’m a game design student and musician exploring the intersection of visual world-building and interactive audio. Halfway through my course, I’ve developed games including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade while building out 3D pipelines in Blender. As a dedicated guitarist, I’ve also engineered my own parallel-routed pedalboard and use hardware synthesizers like the Sonicware Liven Evoke to craft atmospheric textures, organic soundscapes, and original musical themes for games.",
+        "I’m a game development student and musician exploring the intersection of gameplay engineering, 3D world-building, and interactive audio. Halfway through my course, I build games and systems using C++, C#, Unreal Engine, and Unity, alongside 3D modeling and asset creation in Blender—developing projects including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade. As a dedicated guitarist, I’ve also engineered my own parallel-routed pedalboard and use hardware synthesizers like the Sonicware Liven Evoke to craft atmospheric textures, organic soundscapes, and original musical themes for games.",
 };
 
 const worktimeline = [
     {
         jobtitle: "Astral Anomalies • Beyond The Dunes • Climate Impact Arcade",
-        where: "Game Development Projects (GitHub)",
+        where: "Unreal Engine & Unity Projects (C++ / C#)",
         date: "Coursework",
     },
     {
-        jobtitle: "Game Design & 3D Technical Art (Blender)",
+        jobtitle: "Game Programming (C++ / C#) & 3D Art (Blender)",
         where: "Course Studies (Midpoint — In Progress)",
         date: "Present",
     },
@@ -69,28 +69,28 @@ const skills = [
         value: 92,
     },
     {
-        name: "Sound Design & Hardware Synthesis (Liven Evoke / Granular FX)",
-        value: 85,
-    },
-    {
-        name: "Audio Signal Routing & Custom Pedalboard Engineering",
+        name: "Sound Design, Hardware Synthesis & Signal Routing",
         value: 88,
     },
     {
-        name: "Game Design & Gameplay Prototyping",
-        value: 82,
+        name: "Unreal Engine & Unity Game Development",
+        value: 84,
+    },
+    {
+        name: "C++ & C# Gameplay Programming",
+        value: 80,
     },
     {
         name: "Blender 3D Modeling, Lighting & Scene Assembly",
-        value: 75,
+        value: 78,
     },
 ];
 
 const services = [
     {
-        title: "Game Design & Interactive Worlds",
+        title: "Game Development (Unreal Engine, Unity, C++ & C#)",
         description:
-            "Designing gameplay systems, level flow, and distinct atmospheres across projects like Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade—supported by 3D asset and environment creation in Blender.",
+            "Building gameplay mechanics, interactive systems, and level flow in Unreal Engine and Unity using C++ and C# across projects like Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade—paired with 3D asset creation in Blender.",
     },
     {
         title: "Game Audio & Atmospheric Sound Design",
@@ -114,14 +114,17 @@ const dataportfolio = [
         codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
         soundPresetId: "astral",
         soundFile: "Sapce Ship.wav",
-        link: "https://github.com/finokeeffe?tab=repositories",
+        docLink:
+            "https://github.com/finokeeffe/AstralAnomalies/blob/main/docs/Technical%20Guide%20to%20AstralAnomalies%20code.md",
+        docLabel: "Technical Guide ↗",
+        link: "https://github.com/finokeeffe",
         description:
-            "An atmospheric sci-fi game project exploring cosmic phenomena, spatial mechanics, and deep-space tension—an ideal canvas for pairing 3D environment design with otherworldly granular synth textures and ambient swells.",
+            "An atmospheric sci-fi game project exploring cosmic phenomena, spatial mechanics, and deep-space tension—backed by a comprehensive technical architecture guide and pairing 3D environment design with otherworldly synth textures.",
         tags: [
-            "Game Design",
-            "Sci-Fi Atmosphere",
+            "Unreal Engine / Unity",
+            "C++ / C#",
             "Blender 3D Assets",
-            "Space Audio",
+            "Sci-Fi Atmosphere",
         ],
     },
     {
@@ -133,13 +136,13 @@ const dataportfolio = [
         codeLabel: "PROJECT // 02 — WORLD & TRAVERSAL",
         soundPresetId: "dunes",
         soundFile: "JV1080 Marrie Anne Wox D Minor.wav",
-        link: "https://github.com/finokeeffe?tab=repositories",
+        link: "https://github.com/finokeeffe",
         description:
             "An expansive desert-themed game project focused on environmental storytelling, terrain scale, and traversal mechanics—blending warm, windswept visual mood with organic tape-echo guitar motifs and evolving soundscapes.",
         tags: [
+            "Unreal Engine / Unity",
+            "C++ / C#",
             "Environment Design",
-            "World-Building",
-            "Gameplay Mechanics",
             "Atmospheric Score",
         ],
     },
@@ -152,14 +155,14 @@ const dataportfolio = [
         codeLabel: "PROJECT // 03 — ARCADE SYSTEMS",
         soundPresetId: "arcade",
         soundFile: "Droid.wav",
-        link: "https://github.com/finokeeffe?tab=repositories",
+        link: "https://github.com/finokeeffe",
         description:
             "A fast-paced arcade experience that translates real-world environmental and climate challenges into immediate, replayable gameplay loops, reactive feedback systems, and punchy arcade sound design.",
         tags: [
+            "C++ / C#",
+            "Unity / Unreal Engine",
             "Arcade Mechanics",
-            "Systems Design",
-            "Interactive Feedback",
-            "Game Programming",
+            "Interactive Audio",
         ],
     },
     {
