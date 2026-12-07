@@ -413,8 +413,10 @@ export const SoundLab = ({ ref }) => {
       }
 
       c.beginPath();
-      c.lineWidth = 2.2;
-      c.strokeStyle = isPlaying ? "#5cccc9" : "rgba(255, 255, 255, 0.25)";
+      c.lineWidth = 1.6;
+      c.strokeStyle = isPlaying
+        ? "rgba(255, 255, 255, 0.9)"
+        : "rgba(255, 255, 255, 0.22)";
 
       if (isPlaying && analyserRef.current) {
         const bufferLength = analyserRef.current.frequencyBinCount;
@@ -493,7 +495,7 @@ export const SoundLab = ({ ref }) => {
             onClick={handleToggleLoop}
             title="Toggle between looping with delay trails or single one-shot playback"
           >
-            {loopEnabled ? "🔁 Loop: ON" : "1× One-Shot"}
+            {loopEnabled ? "Loop: On" : "One-Shot"}
           </button>
           <button
             type="button"
@@ -503,10 +505,10 @@ export const SoundLab = ({ ref }) => {
             }
           >
             {isLoading
-              ? "Loading WAV..."
+              ? "Loading..."
               : isPlaying
-              ? "■ Stop Sample"
-              : `▶ Play ${activePreset.fileName}`}
+              ? "Stop Audio"
+              : `Audition — ${activePreset.fileName}`}
           </button>
         </div>
       </div>
@@ -525,7 +527,7 @@ export const SoundLab = ({ ref }) => {
                 onClick={() => handlePresetSelect(preset)}
               >
                 <span className="preset_game_tag">{preset.gameTitle}</span>
-                <span className="preset_name">🔊 {preset.fileName}</span>
+                <span className="preset_name">{preset.fileName}</span>
                 <span className="preset_sub">{preset.subtitle}</span>
               </button>
             ))}
