@@ -1,157 +1,226 @@
-const logotext = "JOHN";
+import pedalboardImg from "./assets/images/pedalboard.jpg";
+import livenEvokeImg from "./assets/images/liven-evoke.jpg";
+
+const logotext = "FIN";
 const meta = {
-    title: "John Doe",
-    description: "I’m John Doe data scientist _ Full stack devloper,currently working in Berlin",
+    title: "Fin O'Keeffe",
+    description:
+        "Fin O'Keeffe — Game Design student, 3D Technical Artist (Blender), Guitarist, and Sound Designer.",
 };
 
 const introdata = {
-    title: "I’m John Doe",
+    title: "I’m Fin O'Keeffe",
     animated: {
-        first: "I love coding",
-        second: "I code cool websites",
-        third: "I develop mobile apps",
+        first: "Game Design & 3D Worlds",
+        second: "Sound Design & Hardware Synthesis",
+        third: "Guitarist & Signal Crafter",
     },
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed at nisl euismod urna bibendum",
+    description:
+        "Combining technical game development and 3D environment art in Blender with tactile sound design, hardware synthesis, and expressive guitar performance. Creator of game projects including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade.",
     your_img_url: "https://images.unsplash.com/photo-1514790193030-c89d266d5a9d",
+    highlights: [
+        {
+            title: "Custom Guitar Pedalboard",
+            subtitle: "Parallel Routing & Ambient FX",
+            img: pedalboardImg,
+            detail: "Self-built signal chain with Strymon El Capistan, Empress Reverb, Walrus Ambient & 4-channel parallel mixer.",
+        },
+        {
+            title: "Sonicware Liven Evoke",
+            subtitle: "Acoustronic & Granular Synth",
+            img: livenEvokeImg,
+            detail: "Hardware synthesis and real-time grain FX used to craft atmospheric game soundscapes and textures.",
+        },
+    ],
 };
 
 const dataabout = {
-    title: "abit about my self",
-    aboutme: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent quis dolor id ligula semper elementum feugiat pretium nulla. Nunc non commodo dolor. Nunc mollis dignissim facilisis. Morbi ut magna ultricies.",
+    title: "Where Game Design Meets Sound Design",
+    aboutme:
+        "I’m a game design student and musician exploring the intersection of visual world-building and interactive audio. Halfway through my course, I’ve developed games including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade while building out 3D pipelines in Blender. As a dedicated guitarist, I’ve also engineered my own parallel-routed pedalboard and use hardware synthesizers like the Sonicware Liven Evoke to craft atmospheric textures, organic soundscapes, and original musical themes for games.",
 };
-const worktimeline = [{
-        jobtitle: "Designer of week",
-        where: "YAdfi",
-        date: "2020",
+
+const worktimeline = [
+    {
+        jobtitle: "Astral Anomalies • Beyond The Dunes • Climate Impact Arcade",
+        where: "Game Development Projects (GitHub)",
+        date: "Coursework",
     },
     {
-        jobtitle: "Designer of week",
-        where: "Jamalya",
-        date: "2019",
+        jobtitle: "Game Design & 3D Technical Art (Blender)",
+        where: "Course Studies (Midpoint — In Progress)",
+        date: "Present",
     },
     {
-        jobtitle: "Designer of week",
-        where: "ALquds",
-        date: "2019",
+        jobtitle: "Ambient & Granular Hardware Sound Design",
+        where: "Sonicware Liven Evoke Lab",
+        date: "Ongoing",
+    },
+    {
+        jobtitle: "Custom Parallel Guitar Rig & Signal Engineering",
+        where: "Self-Built Pedalboard & Tone Lab",
+        date: "Ongoing",
     },
 ];
 
-const skills = [{
-        name: "Python",
-        value: 90,
+const skills = [
+    {
+        name: "Guitar Performance & Musical Composition",
+        value: 92,
     },
     {
-        name: "Djano",
+        name: "Sound Design & Hardware Synthesis (Liven Evoke / Granular FX)",
         value: 85,
     },
     {
-        name: "Javascript",
-        value: 80,
+        name: "Audio Signal Routing & Custom Pedalboard Engineering",
+        value: 88,
     },
     {
-        name: "React",
-        value: 60,
+        name: "Game Design & Gameplay Prototyping",
+        value: 82,
     },
     {
-        name: "Jquery",
-        value: 85,
+        name: "Blender 3D Modeling, Lighting & Scene Assembly",
+        value: 75,
     },
 ];
 
-const services = [{
-        title: "UI & UX Design",
-        description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed at nisl euismod urna bibendum sollicitudin.",
+const services = [
+    {
+        title: "Game Design & Interactive Worlds",
+        description:
+            "Designing gameplay systems, level flow, and distinct atmospheres across projects like Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade—supported by 3D asset and environment creation in Blender.",
     },
     {
-        title: "Mobile Apps",
-        description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed at nisl euismod urna bibendum sollicitudin.",
+        title: "Game Audio & Atmospheric Sound Design",
+        description:
+            "Designing immersive ambient beds, evolving textures, and reactive soundscapes for interactive environments using hardware synthesis (Sonicware Liven Evoke Acoustronic Flux Oscillator & Grain FX) and multi-stage reverb/tape delay processing.",
     },
     {
-        title: "Wordpress Design",
-        description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed at nisl euismod urna bibendum sollicitudin.",
+        title: "Guitar Performance & Custom Signal Chains",
+        description:
+            "Crafting expressive musical motifs and organic sonic layers through a self-built pedalboard featuring parallel line mixing, dTape echo modulation, and multi-algorithm ambient reverbs.",
     },
 ];
 
-const dataportfolio = [{
-        img: "https://picsum.photos/400/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
+const dataportfolio = [
+    {
+        title: "Astral Anomalies",
+        category: "Game Project",
+        status: "GitHub Repository",
+        img: null,
+        placeholderType: "astral",
+        codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
+        link: "https://github.com/finokeeffe?tab=repositories",
+        description:
+            "An atmospheric sci-fi game project exploring cosmic phenomena, spatial mechanics, and deep-space tension—an ideal canvas for pairing 3D environment design with otherworldly granular synth textures and ambient swells.",
+        tags: [
+            "Game Design",
+            "Sci-Fi Atmosphere",
+            "Blender 3D Assets",
+            "Space Audio",
+        ],
     },
     {
-        img: "https://picsum.photos/400/800/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
+        title: "Beyond The Dunes",
+        category: "Game Project",
+        status: "GitHub Repository",
+        img: null,
+        placeholderType: "dunes",
+        codeLabel: "PROJECT // 02 — WORLD & TRAVERSAL",
+        link: "https://github.com/finokeeffe?tab=repositories",
+        description:
+            "An expansive desert-themed game project focused on environmental storytelling, terrain scale, and traversal mechanics—blending warm, windswept visual mood with organic tape-echo guitar motifs and evolving soundscapes.",
+        tags: [
+            "Environment Design",
+            "World-Building",
+            "Gameplay Mechanics",
+            "Atmospheric Score",
+        ],
     },
     {
-        img: "https://picsum.photos/400/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
+        title: "Climate Impact Arcade",
+        category: "Game Project",
+        status: "GitHub Repository",
+        img: null,
+        placeholderType: "arcade",
+        codeLabel: "PROJECT // 03 — ARCADE SYSTEMS",
+        link: "https://github.com/finokeeffe?tab=repositories",
+        description:
+            "A fast-paced arcade experience that translates real-world environmental and climate challenges into immediate, replayable gameplay loops, reactive feedback systems, and punchy arcade sound design.",
+        tags: [
+            "Arcade Mechanics",
+            "Systems Design",
+            "Interactive Feedback",
+            "Game Programming",
+        ],
     },
     {
-        img: "https://picsum.photos/400/600/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
+        title: "Custom-Built Ambient & Parallel Guitar Pedalboard",
+        category: "Sound Design & Signal Engineering",
+        status: "Hardware Build",
+        img: pedalboardImg,
+        description:
+            "Designed and wired from the ground up to bridge electric guitar performance with cinematic game sound design. Chains a Boss BD-2 Blues Driver and MXR 6-Band EQ into a Strymon El Capistan dTape Echo, Walrus Audio Fundamental Ambient, and Empress Reverb—routed with a Behringer MicroMIX MX400 4-channel parallel mixer and Lehle / Dunlop expression pedals.",
+        tags: [
+            "Strymon El Capistan",
+            "Empress Reverb",
+            "Walrus Ambient",
+            "Parallel Mixing",
+            "Custom Signal Chain",
+        ],
     },
     {
-        img: "https://picsum.photos/400/300/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
+        title: "Sonicware Liven Evoke — Acoustronic & Granular Soundscapes",
+        category: "Hardware Synthesis & Game Audio",
+        status: "Audio Lab",
+        img: livenEvokeImg,
+        description:
+            "Hands-on hardware synthesis geared toward game atmospheres and interactive scoring. Combines the Liven Evoke's Acoustronic Flux Oscillator with real-time Grain FX (size, timing, pitch, and filter modulation) and its 4-track sequencer to build organic pads and environmental audio cues.",
+        tags: [
+            "Liven Evoke",
+            "Acoustronic Flux Oscillator",
+            "Granular FX",
+            "4-Track Sequencer",
+            "Game Atmospheres",
+        ],
     },
     {
-        img: "https://picsum.photos/400/700/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
-    },
-
-    {
-        img: "https://picsum.photos/400/600/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
-    },
-    {
-        img: "https://picsum.photos/400/300/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
-    },
-    {
-        img: "https://picsum.photos/400/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
-    },
-    {
-        img: "https://picsum.photos/400/550/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
-    },
-    {
-        img: "https://picsum.photos/400/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
-    },
-    {
-        img: "https://picsum.photos/400/700/?grayscale",
-        description: "The wisdom of life consists in the elimination of non-essentials.",
-        link: "#",
+        title: "Blender 3D Modeling & Environment Pipeline",
+        category: "3D Technical Art",
+        status: "Coursework & Renders",
+        img: null,
+        placeholderType: "blender",
+        codeLabel: "3D PIPELINE // BLENDER VIEWPORT",
+        description:
+            "Ongoing 3D modeling, hard-surface prop creation, shading, and lighting studies supporting my game projects. Built to bring cohesive visual assets into playable game scenes.",
+        tags: [
+            "Blender 3D",
+            "3D Props & Environments",
+            "Shading & Lighting",
+            "Game Asset Pipeline",
+        ],
     },
 ];
 
 const contactConfig = {
-    YOUR_EMAIL: "name@domain.com",
-    YOUR_FONE: "(555)123-4567",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vehicula eu nunc et sollicitudin. Cras pulvinar, nisi at imperdiet pharetra. ",
-    // creat an emailjs.com account 
-    // check out this tutorial https://www.emailjs.com/docs/examples/reactjs/
+    YOUR_EMAIL: "fin@okeeffe.dev",
+    YOUR_FONE: "",
+    description:
+        "Interested in talking about game design, 3D modeling, sound design, or music collaboration? Feel free to get in touch.",
     YOUR_SERVICE_ID: "service_id",
     YOUR_TEMPLATE_ID: "template_id",
     YOUR_USER_ID: "user_id",
 };
 
 const socialprofils = {
-    github: "https://github.com",
+    github: "https://github.com/finokeeffe",
     facebook: "https://facebook.com",
     linkedin: "https://linkedin.com",
     twitter: "https://twitter.com",
 };
+
 export {
     meta,
     dataabout,
