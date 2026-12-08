@@ -128,6 +128,13 @@
     background: radial-gradient(circle at 30% 30%, #1e242b 0%, #0e1115 70%);
 }
 
+.placeholder_fluxosc {
+    background:
+        radial-gradient(circle at 20% 25%, rgba(0, 255, 163, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(255, 42, 133, 0.16) 0%, transparent 45%),
+        linear-gradient(180deg, #12161b 0%, #090b0e 100%);
+}
+
 .wireframe_grid {
     position: absolute;
     inset: 0;

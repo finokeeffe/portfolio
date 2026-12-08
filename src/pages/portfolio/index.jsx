@@ -4,6 +4,7 @@ import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { dataportfolio, meta } from "../../content_option";
+import { FluxOscEmblem } from "../../components/soundlab";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -95,12 +96,18 @@ export const Portfolio = () => {
                     >
                       <div className="wireframe_grid"></div>
                       <div className="placeholder_inner">
+                        {item.placeholderType === "fluxosc" && (
+                          <div className="d-flex justify-content-center mb-2">
+                            <FluxOscEmblem size={52} />
+                          </div>
+                        )}
                         <span className="placeholder_code">
                           {item.codeLabel || "GAME & 3D LAB"}
                         </span>
                         <span className="placeholder_icon">{item.title}</span>
                         <p className="placeholder_sub">
-                          Gameplay &amp; Blender viewport screenshots coming soon
+                          {item.placeholderSub ||
+                            "Gameplay & Blender viewport screenshots coming soon"}
                         </p>
                       </div>
                     </div>
@@ -125,10 +132,10 @@ export const Portfolio = () => {
                       )}
                       {item.soundPresetId && (
                         <Link
-                          to={`/sound-lab?preset=${item.soundPresetId}`}
+                          to={`/sound-lab/flux-osc?preset=${item.soundPresetId}`}
                           className="showcase_sound_btn"
                         >
-                          Sound Lab ↗
+                          FLUX-OSC FO-1 ↗
                         </Link>
                       )}
                       {item.docLink && (

@@ -2,7 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { Home } from "../pages/home";
 import { Portfolio } from "../pages/portfolio";
-import { SoundLabPage } from "../pages/soundlab";
+import {
+  SoundLabPage,
+  FluxOscPage,
+  SignalFlowPage,
+  SoundToolkitPage,
+} from "../pages/soundlab";
 import { ThingsPage } from "../pages/things";
 import { ContactUs } from "../pages/contact";
 import { About } from "../pages/about";
@@ -19,6 +24,10 @@ function RouteView({ pathname }) {
       <Route path="/design-lab" element={<ThingsPage />} />
       <Route path="/things" element={<ThingsPage />} />
       <Route path="/sound-lab" element={<SoundLabPage />} />
+      <Route path="/sound-lab/flux-osc" element={<FluxOscPage />} />
+      <Route path="/sound-lab/signal-flow" element={<SignalFlowPage />} />
+      <Route path="/sound-lab/pedalboard" element={<SignalFlowPage />} />
+      <Route path="/sound-lab/toolkit" element={<SoundToolkitPage />} />
       <Route path="/contact" element={<ContactUs />} />
       <Route path="*" element={<Home />} />
     </Routes>

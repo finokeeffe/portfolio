@@ -785,9 +785,6 @@ export const SoundLab = ({ ref, initialPresetId }) => {
   const [noiseLevel, setNoiseLevel] = useState(0.0);
   const [noiseType, setNoiseType] = useState("pink");
   const [flutterDepth, setFlutterDepth] = useState(0.25);
-  const [activePedal, setActivePedal] = useState(SIGNAL_NODES.elcap);
-  const [activePathFilter, setActivePathFilter] = useState("all");
-  const [showChain, setShowChain] = useState(true);
   const [customPreset, setCustomPreset] = useState(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -1804,322 +1801,317 @@ export const SoundLab = ({ ref, initialPresetId }) => {
           </div>
         </div>
       </div>
+    </>
+  );
+};
 
-      {/* Collapsible Drawer 01: Interactive 3-Stage Hybrid Signal Schematic */}
-      <div className="soundlab_drawer mb-3">
-        <div className="d-flex justify-content-between align-items-center gap-3">
-          <div className="hover_preview_anchor">
-            <span className="chain_eyebrow">
-              01 // HYBRID GUITAR, SYNTH &amp; TUBE AMP FX LOOP ARCHITECTURE
-            </span>
-            <h3 className="soundlab_title mb-0 d-inline-flex align-items-center gap-2 title_with_hover_card">
-              <span>Custom Pedalboard Signal Flow</span>
-              <span className="hover_photo_pill">📷 Hover for Photo</span>
-            </h3>
+export const PedalboardSignalFlow = () => {
+  const [activePedal, setActivePedal] = useState(SIGNAL_NODES.elcap);
+  const [activePathFilter, setActivePathFilter] = useState("all");
 
-            {/* Floating Hover Photo Popup for Custom Pedalboard */}
-            <div className="hover_photo_popover popover_pedalboard">
-              <img
-                src={pedalboardImg}
-                alt="Custom Guitar & Synth Pedalboard"
-                className="hover_popover_img"
-              />
-              <div className="hover_popover_body">
-                <span className="hover_popover_tag">
-                  DUAL-INPUT MIXER &amp; TUBE AMP FX LOOP RIG
-                </span>
-                <strong className="hover_popover_title">
-                  Custom Guitar &amp; Synth Pedalboard
-                </strong>
-                <p className="hover_popover_desc mb-0">
-                  Sums Guitar (Lehle Volume → Boss BD-2) and the Liven Evoke synth via
-                  a Behringer MX400 mixer into an MXR 6-Band EQ, Walrus Ambient, and
-                  Ditto Looper at the front of the tube amp—with Strymon El Capistan
-                  (Dunlop Exp repeats) and Empress Reverb in the amp&apos;s FX loop.
-                </p>
-              </div>
+  return (
+    <div className="soundlab_panel mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="hover_preview_anchor">
+          <span className="chain_eyebrow">
+            HYBRID GUITAR, SYNTH &amp; TUBE AMP FX LOOP ARCHITECTURE
+          </span>
+          <h3 className="soundlab_title mb-0 d-inline-flex align-items-center gap-2 title_with_hover_card">
+            <span>Custom Pedalboard Signal Flow</span>
+            <span className="hover_photo_pill">📷 Hover for Photo</span>
+          </h3>
+
+          {/* Floating Hover Photo Popup for Custom Pedalboard */}
+          <div className="hover_photo_popover popover_pedalboard">
+            <img
+              src={pedalboardImg}
+              alt="Custom Guitar & Synth Pedalboard"
+              className="hover_popover_img"
+            />
+            <div className="hover_popover_body">
+              <span className="hover_popover_tag">
+                DUAL-INPUT MIXER &amp; TUBE AMP FX LOOP RIG
+              </span>
+              <strong className="hover_popover_title">
+                Custom Guitar &amp; Synth Pedalboard
+              </strong>
+              <p className="hover_popover_desc mb-0">
+                Sums Guitar (Lehle Volume → Boss BD-2) and the Liven Evoke synth via
+                a Behringer MX400 mixer into an MXR 6-Band EQ, Walrus Ambient, and
+                Ditto Looper at the front of the tube amp—with Strymon El Capistan
+                (Dunlop Exp repeats) and Empress Reverb in the amp&apos;s FX loop.
+              </p>
             </div>
           </div>
+        </div>
+      </div>
 
-          <button
-            type="button"
-            className="rack_toggle_indicator bg-transparent"
-            onClick={() => setShowChain((prev) => !prev)}
-            aria-expanded={showChain}
-          >
-            {showChain ? "Collapse −" : "Expand Signal Flow +"}
-          </button>
+      <div className="mt-3">
+        {/* Path Filter Pills */}
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 schematic_toolbar">
+          <span className="knob_bank_hint">
+            Click any pedal, synth, or amp stage below to inspect its routing
+          </span>
+          <div className="d-flex flex-wrap gap-2">
+            {[
+              { id: "all", label: "Full Rig" },
+              { id: "guitar", label: "Guitar Path" },
+              { id: "synth", label: "Liven Evoke Path" },
+              { id: "fxloop", label: "Amp FX Loop & Exp" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`schematic_filter_btn ${
+                  activePathFilter === tab.id ? "active" : ""
+                }`}
+                onClick={() => setActivePathFilter(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {showChain && (
-          <div className="mt-3">
-            {/* Path Filter Pills */}
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 schematic_toolbar">
-              <span className="knob_bank_hint">
-                Click any pedal, synth, or amp stage below to inspect its routing
-              </span>
-              <div className="d-flex flex-wrap gap-2">
-                {[
-                  { id: "all", label: "Full Rig" },
-                  { id: "guitar", label: "Guitar Path" },
-                  { id: "synth", label: "Liven Evoke Path" },
-                  { id: "fxloop", label: "Amp FX Loop & Exp" },
-                ].map((tab) => (
+        <div className={`schematic_board blueprint_canvas filter_${activePathFilter}`}>
+          <div className="blueprint_meta_bar d-flex justify-content-between align-items-center mb-3">
+            <span>CAD SCHEMATIC // FO-RIG-REV.5 — SINGLE-VIEW SIGNAL FLOW</span>
+            <span>GREEN: AUDIO PATH • PINK: SYNTH &amp; FX LOOP</span>
+          </div>
+
+          {/* ROW 1: Dual Inputs -> Mixer -> Front-of-Amp Chain -> Tube Amp */}
+          <div className="bp_flow_main">
+            {/* Dual Input Fork (Guitar Chain + Synth) */}
+            <div className="bp_input_fork">
+              <div className="bp_fork_row">
+                {["guitar", "lehle", "bd2"].map((id, i, arr) => {
+                  const node = SIGNAL_NODES[id];
+                  return (
+                    <React.Fragment key={id}>
+                      <button
+                        type="button"
+                        className={`bp_node node_zone_${node.zone} ${
+                          activePedal.id === id ? "active" : ""
+                        }`}
+                        onClick={() => setActivePedal(node)}
+                      >
+                        <HardwareGlyph id={id} />
+                        <span className="bp_node_title">{node.name}</span>
+                        <span className="bp_node_sub">{node.type}</span>
+                      </button>
+                      {i < arr.length - 1 && (
+                        <span className="bp_wire" aria-hidden="true" />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              <div className="bp_fork_row bp_fork_synth">
+                <span className="bp_synth_tag">CH 2 SYNTH IN</span>
+                <div className="hover_preview_anchor">
                   <button
-                    key={tab.id}
                     type="button"
-                    className={`schematic_filter_btn ${
-                      activePathFilter === tab.id ? "active" : ""
+                    className={`bp_node node_synth node_zone_input-synth ${
+                      activePedal.id === "evoke" ? "active" : ""
                     }`}
-                    onClick={() => setActivePathFilter(tab.id)}
+                    onClick={() => setActivePedal(SIGNAL_NODES.evoke)}
                   >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={`schematic_board blueprint_canvas filter_${activePathFilter}`}>
-              <div className="blueprint_meta_bar d-flex justify-content-between align-items-center mb-3">
-                <span>CAD SCHEMATIC // FO-RIG-REV.5 — SINGLE-VIEW SIGNAL FLOW</span>
-                <span>GREEN: AUDIO PATH • PINK: SYNTH &amp; FX LOOP</span>
-              </div>
-
-              {/* ROW 1: Dual Inputs -> Mixer -> Front-of-Amp Chain -> Tube Amp */}
-              <div className="bp_flow_main">
-                {/* Dual Input Fork (Guitar Chain + Synth) */}
-                <div className="bp_input_fork">
-                  <div className="bp_fork_row">
-                    {["guitar", "lehle", "bd2"].map((id, i, arr) => {
-                      const node = SIGNAL_NODES[id];
-                      return (
-                        <React.Fragment key={id}>
-                          <button
-                            type="button"
-                            className={`bp_node node_zone_${node.zone} ${
-                              activePedal.id === id ? "active" : ""
-                            }`}
-                            onClick={() => setActivePedal(node)}
-                          >
-                            <HardwareGlyph id={id} />
-                            <span className="bp_node_title">{node.name}</span>
-                            <span className="bp_node_sub">{node.type}</span>
-                          </button>
-                          {i < arr.length - 1 && (
-                            <span className="bp_wire" aria-hidden="true" />
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
-                  </div>
-
-                  <div className="bp_fork_row bp_fork_synth">
-                    <span className="bp_synth_tag">CH 2 SYNTH IN</span>
-                    <div className="hover_preview_anchor">
-                      <button
-                        type="button"
-                        className={`bp_node node_synth node_zone_input-synth ${
-                          activePedal.id === "evoke" ? "active" : ""
-                        }`}
-                        onClick={() => setActivePedal(SIGNAL_NODES.evoke)}
-                      >
-                        <HardwareGlyph id="evoke" />
-                        <span className="bp_node_title">
-                          {SIGNAL_NODES.evoke.name}
-                        </span>
-                        <span className="bp_node_sub">
-                          {SIGNAL_NODES.evoke.type} • 📷
-                        </span>
-                      </button>
-
-                      {/* Floating Hover Photo Popup for Sonicware Liven Evoke */}
-                      <div className="hover_photo_popover popover_evoke">
-                        <img
-                          src={livenEvokeImg}
-                          alt="Sonicware Liven Evoke Synthesizer"
-                          className="hover_popover_img"
-                        />
-                        <div className="hover_popover_body">
-                          <span className="hover_popover_tag tag_pink">
-                            CH 2 // ACOUSTRONIC &amp; GRANULAR SYNTH
-                          </span>
-                          <strong className="hover_popover_title">
-                            Sonicware Liven Evoke
-                          </strong>
-                          <p className="hover_popover_desc mb-0">
-                            Hardware Acoustronic Flux Oscillator &amp; real-time Grain FX
-                            routed into Channel 2 of the MX400 mixer so synth pads share
-                            the pedalboard and tube amp FX loop.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <span className="bp_wire bp_wire_pink bp_wire_stretch" aria-hidden="true" />
-                  </div>
-                </div>
-
-                {/* Y-Merge Bracket into Mixer */}
-                <div className="bp_y_merge" aria-hidden="true">
-                  <span className="y_top" />
-                  <span className="y_bot" />
-                  <span className="y_out" />
-                </div>
-
-                {/* Main Spine: MX400 -> MXR EQ -> Walrus Ambient -> Ditto Looper -> Tube Amp */}
-                <div className="bp_spine_row">
-                  {["mx400", "mxr", "walrus", "ditto", "amp"].map((id, i, arr) => {
-                    const node = SIGNAL_NODES[id];
-                    return (
-                      <React.Fragment key={id}>
-                        <button
-                          type="button"
-                          className={`bp_node ${
-                            id === "amp" ? "bp_node_amp" : ""
-                          } node_zone_${node.zone} ${
-                            activePedal.id === id ? "active" : ""
-                          }`}
-                          onClick={() => setActivePedal(node)}
-                        >
-                          <HardwareGlyph id={id} />
-                          <span className="bp_node_title">{node.name}</span>
-                          <span className="bp_node_sub">{node.type}</span>
-                        </button>
-                        {i < arr.length - 1 && (
-                          <span className="bp_wire" aria-hidden="true" />
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ROW 2: Tube Amp Effects Loop Branch Directly Connected to Harley Benton Amp */}
-              <div className="bp_fxloop_branch">
-                <div className="bp_amp_fx_assembly">
-                  {/* SVG Send & Return Arrows Directly Connecting the Harley Benton Amp Above to the FX Loop Below */}
-                  <svg
-                    className="bp_amp_loop_svg"
-                    viewBox="0 0 380 46"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <marker
-                        id="arrowSend"
-                        markerWidth="6"
-                        markerHeight="6"
-                        refX="5"
-                        refY="3"
-                        orient="auto"
-                      >
-                        <path d="M0,0 L6,3 L0,6 Z" fill="#00ffa3" />
-                      </marker>
-                      <marker
-                        id="arrowReturn"
-                        markerWidth="6"
-                        markerHeight="6"
-                        refX="5"
-                        refY="3"
-                        orient="auto"
-                      >
-                        <path d="M0,0 L6,3 L0,6 Z" fill="#ff2a85" />
-                      </marker>
-                    </defs>
-
-                    {/* FX SEND: Comes out of Harley Benton Amp (top right) -> routes down into El Capistan */}
-                    <path
-                      d="M 305 2 L 305 18 L 210 18 L 210 42"
-                      className="svg_loop_send_path"
-                      markerEnd="url(#arrowSend)"
-                    />
-                    <text x="216" y="14" className="svg_loop_label_send">
-                      AMP FX SEND ↴
-                    </text>
-
-                    {/* FX RETURN: Comes out of Empress Reverb (bottom right) -> routes straight up into Harley Benton Amp */}
-                    <path
-                      d="M 342 44 L 342 6"
-                      className="svg_loop_return_path"
-                      markerEnd="url(#arrowReturn)"
-                    />
-                    <text x="348" y="28" className="svg_loop_label_return">
-                      ↑ FX RETURN
-                    </text>
-                  </svg>
-
-                  <div className="bp_fxloop_box">
-                    <span className="fxloop_box_badge">
-                      HARLEY BENTON TUBE AMP — INTERNAL EFFECTS LOOP
+                    <HardwareGlyph id="evoke" />
+                    <span className="bp_node_title">
+                      {SIGNAL_NODES.evoke.name}
                     </span>
+                    <span className="bp_node_sub">
+                      {SIGNAL_NODES.evoke.type} • 📷
+                    </span>
+                  </button>
 
-                    <div className="bp_fxloop_nodes">
-                      {/* Dunlop Exp -> El Capistan */}
-                      <button
-                        type="button"
-                        className={`bp_node node_exp node_zone_fxloop ${
-                          activePedal.id === "dunlop" ? "active" : ""
-                        }`}
-                        onClick={() => setActivePedal(SIGNAL_NODES.dunlop)}
-                      >
-                        <HardwareGlyph id="dunlop" />
-                        <span className="bp_node_title">
-                          {SIGNAL_NODES.dunlop.name}
-                        </span>
-                        <span className="bp_node_sub">Repeats Exp</span>
-                      </button>
-
-                      <span
-                        className="bp_exp_wire"
-                        title="Controls El Capistan Repeats"
-                      >
-                        <span>EXP ▸</span>
+                  {/* Floating Hover Photo Popup for Sonicware Liven Evoke */}
+                  <div className="hover_photo_popover popover_evoke">
+                    <img
+                      src={livenEvokeImg}
+                      alt="Sonicware Liven Evoke Synthesizer"
+                      className="hover_popover_img"
+                    />
+                    <div className="hover_popover_body">
+                      <span className="hover_popover_tag tag_pink">
+                        CH 2 // ACOUSTRONIC &amp; GRANULAR SYNTH
                       </span>
-
-                      <button
-                        type="button"
-                        className={`bp_node node_zone_fxloop ${
-                          activePedal.id === "elcap" ? "active" : ""
-                        }`}
-                        onClick={() => setActivePedal(SIGNAL_NODES.elcap)}
-                      >
-                        <HardwareGlyph id="elcap" />
-                        <span className="bp_node_title">
-                          {SIGNAL_NODES.elcap.name}
-                        </span>
-                        <span className="bp_node_sub">dTape Echo</span>
-                      </button>
-
-                      <span className="bp_wire bp_wire_pink" aria-hidden="true" />
-
-                      <button
-                        type="button"
-                        className={`bp_node node_zone_fxloop ${
-                          activePedal.id === "empress" ? "active" : ""
-                        }`}
-                        onClick={() => setActivePedal(SIGNAL_NODES.empress)}
-                      >
-                        <HardwareGlyph id="empress" />
-                        <span className="bp_node_title">
-                          {SIGNAL_NODES.empress.name}
-                        </span>
-                        <span className="bp_node_sub">Studio Reverb</span>
-                      </button>
+                      <strong className="hover_popover_title">
+                        Sonicware Liven Evoke
+                      </strong>
+                      <p className="hover_popover_desc mb-0">
+                        Hardware Acoustronic Flux Oscillator &amp; real-time Grain FX
+                        routed into Channel 2 of the MX400 mixer so synth pads share
+                        the pedalboard and tube amp FX loop.
+                      </p>
                     </div>
                   </div>
                 </div>
+                <span className="bp_wire bp_wire_pink bp_wire_stretch" aria-hidden="true" />
               </div>
             </div>
 
-            <div className="chain_inspector mt-3">
-              <div className="d-flex justify-content-between align-items-center mb-1">
-                <strong className="inspector_title">{activePedal.name}</strong>
-                <span className="inspector_badge">{activePedal.type}</span>
-              </div>
-              <p className="inspector_desc mb-0">{activePedal.role}</p>
+            {/* Y-Merge Bracket into Mixer */}
+            <div className="bp_y_merge" aria-hidden="true">
+              <span className="y_top" />
+              <span className="y_bot" />
+              <span className="y_out" />
+            </div>
+
+            {/* Main Spine: MX400 -> MXR EQ -> Walrus Ambient -> Ditto Looper -> Tube Amp */}
+            <div className="bp_spine_row">
+              {["mx400", "mxr", "walrus", "ditto", "amp"].map((id, i, arr) => {
+                const node = SIGNAL_NODES[id];
+                return (
+                  <React.Fragment key={id}>
+                    <button
+                      type="button"
+                      className={`bp_node ${
+                        id === "amp" ? "bp_node_amp" : ""
+                      } node_zone_${node.zone} ${
+                        activePedal.id === id ? "active" : ""
+                      }`}
+                      onClick={() => setActivePedal(node)}
+                    >
+                      <HardwareGlyph id={id} />
+                      <span className="bp_node_title">{node.name}</span>
+                      <span className="bp_node_sub">{node.type}</span>
+                    </button>
+                    {i < arr.length - 1 && (
+                      <span className="bp_wire" aria-hidden="true" />
+                    )}
+                  </React.Fragment>
+                );
+              })}
             </div>
           </div>
-        )}
+
+          {/* ROW 2: Tube Amp Effects Loop Branch Directly Connected to Harley Benton Amp */}
+          <div className="bp_fxloop_branch">
+            <div className="bp_amp_fx_assembly">
+              {/* SVG Send & Return Arrows Directly Connecting the Harley Benton Amp Above to the FX Loop Below */}
+              <svg
+                className="bp_amp_loop_svg"
+                viewBox="0 0 380 46"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <marker
+                    id="arrowSend"
+                    markerWidth="6"
+                    markerHeight="6"
+                    refX="5"
+                    refY="3"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#00ffa3" />
+                  </marker>
+                  <marker
+                    id="arrowReturn"
+                    markerWidth="6"
+                    markerHeight="6"
+                    refX="5"
+                    refY="3"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#ff2a85" />
+                  </marker>
+                </defs>
+
+                {/* FX SEND: Comes out of Harley Benton Amp (top right) -> routes down into El Capistan */}
+                <path
+                  d="M 305 2 L 305 18 L 210 18 L 210 42"
+                  className="svg_loop_send_path"
+                  markerEnd="url(#arrowSend)"
+                />
+                <text x="216" y="14" className="svg_loop_label_send">
+                  AMP FX SEND ↴
+                </text>
+
+                {/* FX RETURN: Comes out of Empress Reverb (bottom right) -> routes straight up into Harley Benton Amp */}
+                <path
+                  d="M 342 44 L 342 6"
+                  className="svg_loop_return_path"
+                  markerEnd="url(#arrowReturn)"
+                />
+                <text x="348" y="28" className="svg_loop_label_return">
+                  ↑ FX RETURN
+                </text>
+              </svg>
+
+              <div className="bp_fxloop_box">
+                <span className="fxloop_box_badge">
+                  HARLEY BENTON TUBE AMP — INTERNAL EFFECTS LOOP
+                </span>
+
+                <div className="bp_fxloop_nodes">
+                  {/* Dunlop Exp -> El Capistan */}
+                  <button
+                    type="button"
+                    className={`bp_node node_exp node_zone_fxloop ${
+                      activePedal.id === "dunlop" ? "active" : ""
+                    }`}
+                    onClick={() => setActivePedal(SIGNAL_NODES.dunlop)}
+                  >
+                    <HardwareGlyph id="dunlop" />
+                    <span className="bp_node_title">
+                      {SIGNAL_NODES.dunlop.name}
+                    </span>
+                    <span className="bp_node_sub">Repeats Exp</span>
+                  </button>
+
+                  <span
+                    className="bp_exp_wire"
+                    title="Controls El Capistan Repeats"
+                  >
+                    <span>EXP ▸</span>
+                  </span>
+
+                  <button
+                    type="button"
+                    className={`bp_node node_zone_fxloop ${
+                      activePedal.id === "elcap" ? "active" : ""
+                    }`}
+                    onClick={() => setActivePedal(SIGNAL_NODES.elcap)}
+                  >
+                    <HardwareGlyph id="elcap" />
+                    <span className="bp_node_title">
+                      {SIGNAL_NODES.elcap.name}
+                    </span>
+                    <span className="bp_node_sub">dTape Echo</span>
+                  </button>
+
+                  <span className="bp_wire bp_wire_pink" aria-hidden="true" />
+
+                  <button
+                    type="button"
+                    className={`bp_node node_zone_fxloop ${
+                      activePedal.id === "empress" ? "active" : ""
+                    }`}
+                    onClick={() => setActivePedal(SIGNAL_NODES.empress)}
+                  >
+                    <HardwareGlyph id="empress" />
+                    <span className="bp_node_title">
+                      {SIGNAL_NODES.empress.name}
+                    </span>
+                    <span className="bp_node_sub">Studio Reverb</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="chain_inspector mt-3">
+          <div className="d-flex justify-content-between align-items-center mb-1">
+            <strong className="inspector_title">{activePedal.name}</strong>
+            <span className="inspector_badge">{activePedal.type}</span>
+          </div>
+          <p className="inspector_desc mb-0">{activePedal.role}</p>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
