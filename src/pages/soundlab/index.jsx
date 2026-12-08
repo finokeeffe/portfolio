@@ -3,7 +3,7 @@ import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
 import { useSearchParams, Link } from "react-router-dom";
 import { meta } from "../../content_option";
-import { SoundLab } from "../../components/soundlab";
+import { SoundLab, FluxOscEmblem } from "../../components/soundlab";
 import { ToolkitMatrix } from "../../components/toolkit";
 import "../home/style.css";
 
@@ -17,19 +17,28 @@ export const SoundLabPage = () => {
       <Container className="About-header">
         <Helmet>
           <meta charSet="utf-8" />
-          <title> Sound &amp; Pedalboard Lab | {meta.title} </title>
+          <title> FLUX-OSC FO-1 | {meta.title} </title>
           <meta name="description" content={meta.description} />
         </Helmet>
 
         <Row className="mb-4 mt-3 pt-md-3 align-items-end">
           <Col lg="8">
-            <h1 className="display-4 mb-3">Sound &amp; Pedalboard Lab</h1>
+            <div className="d-flex align-items-center gap-3 mb-3">
+              <FluxOscEmblem size={56} />
+              <div>
+                <h1 className="display-5 mb-0">FLUX-OSC FO-1</h1>
+                <span className="flux_page_sub">
+                  Sonic Sound Sculptor • Built by Fin O&apos;Keeffe
+                </span>
+              </div>
+            </div>
             <p className="portfolio_lead mb-0">
-              <strong>Drag and drop any sound file from your computer</strong> into
-              the synthesizer console below to sculpt it in real time using the
-              rotary filter, resonance, pitch, overdrive, tape delay, and ambient
-              wash pots—or test the rig with one of the included demo samples from my
-              game projects.
+              A browser-based sound design instrument I built using the{" "}
+              <strong>Web Audio API</strong>—inspired by the{" "}
+              <strong>Acoustronic Flux Oscillator</strong> on my Sonicware Liven
+              Evoke and my <strong>custom guitar pedalboard</strong>. Drop any audio
+              file from your computer into the unit below to sculpt it in real time
+              and export the processed result as a <strong>.WAV</strong> file.
             </p>
           </Col>
           <Col lg="4" className="text-lg-end mt-3 mt-lg-0">
