@@ -7,6 +7,9 @@
     --text-color-3: #009966;
     --accent-color: #009966;
     --overlay-color: rgb(12 12 12 / 63%);
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
 }
 
 [data-theme="light"] {
