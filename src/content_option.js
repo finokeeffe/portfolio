@@ -22,16 +22,16 @@ const introdata = {
     your_img_url: "https://images.unsplash.com/photo-1514790193030-c89d266d5a9d",
     highlights: [
         {
-            title: "Custom Guitar Pedalboard",
-            subtitle: "Parallel Routing & Ambient FX",
+            title: "Custom Guitar & Synth Pedalboard",
+            subtitle: "Dual-Input Mixer & Tube Amp FX Loop Rig",
             img: pedalboardImg,
-            detail: "Self-built signal chain with Strymon El Capistan, Empress Reverb, Walrus Ambient & 4-channel parallel mixer.",
+            detail: "Hybrid rig summing Guitar (Lehle Volume → Boss BD-2) and the Liven Evoke synth via a Behringer MX400 mixer into an MXR 6-Band EQ, Walrus Ambient, and Ditto Looper at the front of a Harley Benton tube amp—with a Strymon El Capistan (repeats controlled by a Dunlop Volume pedal) and Empress Reverb in the amp's FX loop.",
         },
         {
             title: "Sonicware Liven Evoke",
             subtitle: "Acoustronic & Granular Synth",
             img: livenEvokeImg,
-            detail: "Hardware synthesis and real-time grain FX used to craft atmospheric game soundscapes and textures.",
+            detail: "Hardware synthesis and real-time grain FX routed directly into the pedalboard mixer and tube amp FX loop to craft atmospheric game soundscapes.",
         },
     ],
 };
@@ -168,18 +168,21 @@ const dataportfolio = [
         ],
     },
     {
-        title: "Custom-Built Ambient & Parallel Guitar Pedalboard",
+        title: "Custom Hybrid Guitar, Synth & Tube Amp Pedalboard",
         category: "Sound Design & Signal Engineering",
         status: "Hardware Build",
         img: pedalboardImg,
+        internalLink: "/sound-lab",
+        internalLabel: "Inspect Signal Schematic →",
         description:
-            "Designed and wired from the ground up to bridge electric guitar performance with cinematic game sound design. Chains a Boss BD-2 Blues Driver and MXR 6-Band EQ into a Strymon El Capistan dTape Echo, Walrus Audio Fundamental Ambient, and Empress Reverb—routed with a Behringer MicroMIX MX400 4-channel parallel mixer and Lehle / Dunlop expression pedals.",
+            "Engineered to merge electric guitar and hardware synthesis into one cohesive ambient rig. Guitar runs through a Lehle Volume swell pedal and Boss BD-2 Blues Driver into a Behringer MX400 mixer alongside the Sonicware Liven Evoke synth. The summed signal feeds an MXR 6-Band EQ, Walrus Fundamental Ambient, and Ditto Looper into the front of a Harley Benton tube amp—while a Strymon El Capistan dTape Echo (with a Dunlop Volume pedal sweeping its tape repeats) and Empress Reverb sit inside the amp's FX loop.",
         tags: [
-            "Strymon El Capistan",
+            "Harley Benton Tube FX Loop",
+            "Strymon El Capistan + Dunlop Exp",
             "Empress Reverb",
-            "Walrus Ambient",
-            "Parallel Mixing",
-            "Custom Signal Chain",
+            "Lehle + Boss BD-2",
+            "MX400 Synth/Guitar Summing",
+            "Ditto Looper",
         ],
     },
     {
