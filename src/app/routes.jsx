@@ -16,8 +16,9 @@ function RouteView({ pathname }) {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/portfolio" element={<Portfolio />} />
-      <Route path="/sound-lab" element={<SoundLabPage />} />
+      <Route path="/design-lab" element={<ThingsPage />} />
       <Route path="/things" element={<ThingsPage />} />
+      <Route path="/sound-lab" element={<SoundLabPage />} />
       <Route path="/contact" element={<ContactUs />} />
       <Route path="*" element={<Home />} />
     </Routes>

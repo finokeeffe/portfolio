@@ -74,17 +74,17 @@ export const ThingsPage = () => {
       <Container className="About-header">
         <Helmet>
           <meta charSet="utf-8" />
-          <title> Things | {meta.title} </title>
+          <title> 3D &amp; Design Lab | {meta.title} </title>
           <meta name="description" content={meta.description} />
         </Helmet>
 
         <Row className="mb-4 mt-3 pt-md-3 align-items-end">
           <Col lg="8">
-            <h1 className="display-4 mb-3">Things</h1>
+            <h1 className="display-4 mb-3">3D &amp; Design Lab</h1>
             <p className="portfolio_lead mb-0">
-              Behind-the-scenes viewport captures, 3D modeling studies, character
-              retopology, and texture work across <strong>Blender</strong>,{" "}
-              <strong>Autodesk Maya</strong>, and{" "}
+              Behind-the-scenes viewport captures, 3D environment blockouts,
+              character retopology, and 4K PBR texture work across{" "}
+              <strong>Blender</strong>, <strong>Autodesk Maya</strong>, and{" "}
               <strong>Substance 3D Painter</strong>. Click any image to inspect full
               screen.
             </p>

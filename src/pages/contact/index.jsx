@@ -5,6 +5,7 @@ import { Helmet, HelmetProvider } from "react-helmet-async";
 import { meta } from "../../content_option";
 import { Container, Row, Col, Alert } from "react-bootstrap";
 import { contactConfig } from "../../content_option";
+import finImg from "../../assets/images/Fin.jpg";
 
 export const ContactUs = () => {
   const [formData, setFormdata] = useState({
@@ -93,9 +94,21 @@ export const ContactUs = () => {
             </Alert>
           </Col>
           <Col lg="5" className="mb-5">
-            <h3 className="color_sec py-4">Get in touch</h3>
+            <h3 className="color_sec py-3">Get in touch</h3>
             <p className="mb-4">{contactConfig.description}</p>
-            <address>
+            <div className="contact_portrait_card mb-4">
+              <div className="contact_portrait_wrap">
+                <img
+                  src={finImg}
+                  alt="Fin O'Keeffe playing guitar with custom pedalboard and Liven Evoke synth"
+                  className="contact_portrait_img"
+                />
+              </div>
+              <div className="contact_portrait_caption">
+                <span>Fin in the studio — Guitar, Custom Pedalboard &amp; Liven Evoke</span>
+              </div>
+            </div>
+            <address className="mb-0">
               <strong>GitHub:</strong>{" "}
               <a
                 href="https://github.com/finokeeffe"
