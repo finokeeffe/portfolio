@@ -148,6 +148,7 @@
 
 /* Roland Hardware Rotary Potentiometer Bank */
 .roland_knob_bank {
+    --knob-pink: #ff2a85;
     background: #0b0d10;
     border: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent);
     border-radius: var(--radius-md);
@@ -188,6 +189,11 @@
     background: rgba(255, 255, 255, 0.015);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: var(--radius-md);
+    transition: border-color 0.25s ease;
+}
+
+.roland_knob_unit:hover {
+    border-color: rgba(255, 42, 133, 0.35);
 }
 
 .roland_knob_dial_wrap {
@@ -203,7 +209,7 @@
 }
 
 .roland_knob_dial_wrap:focus-visible .roland_knob_cap {
-    box-shadow: 0 0 0 2px var(--accent-color), 0 6px 14px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 0 0 2px var(--knob-pink), 0 6px 14px rgba(0, 0, 0, 0.75);
 }
 
 .roland_knob_svg {
@@ -221,7 +227,7 @@
 }
 
 .knob_tick.lit {
-    stroke: var(--accent-color);
+    stroke: var(--knob-pink);
 }
 
 .knob_arc_bg {
@@ -233,9 +239,10 @@
 
 .knob_arc_active {
     fill: none;
-    stroke: var(--accent-color);
+    stroke: var(--knob-pink);
     stroke-width: 2.5;
     stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(255, 42, 133, 0.55));
 }
 
 /* Tactile ribbed Roland synthesizer cap */
@@ -275,14 +282,14 @@
     width: 2.5px;
     height: 13px;
     border-radius: 2px;
-    background: var(--accent-color);
-    box-shadow: 0 0 6px rgba(0, 153, 102, 0.8);
+    background: var(--knob-pink);
+    box-shadow: 0 0 8px rgba(255, 42, 133, 0.9);
 }
 
 .roland_knob_val {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.74rem;
-    color: var(--accent-color);
+    color: var(--knob-pink);
     font-weight: 600;
     margin-top: 4px;
 }

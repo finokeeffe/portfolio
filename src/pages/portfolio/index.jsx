@@ -112,6 +112,14 @@ export const Portfolio = () => {
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-2 flex-wrap">
                     <h3 className="showcase_title mb-0">{item.title}</h3>
                     <div className="d-flex align-items-center flex-wrap gap-2">
+                      {item.internalLink && (
+                        <Link
+                          to={item.internalLink}
+                          className="showcase_sound_btn"
+                        >
+                          {item.internalLabel || "Explore →"}
+                        </Link>
+                      )}
                       {item.soundPresetId && (
                         <Link
                           to={`/sound-lab?preset=${item.soundPresetId}`}
