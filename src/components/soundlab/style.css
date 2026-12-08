@@ -22,6 +22,67 @@
 .soundlab_title {
     font-family: "Marcellus", serif;
     font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+}
+
+.flux_sub_title,
+.flux_page_sub {
+    display: block;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.58);
+    margin-top: 3px;
+}
+
+/* Custom Wireframe Flux-Oscillator Emblem SVG (matches Signal Flow Blueprint Glyphs) */
+.flux_osc_emblem {
+    flex-shrink: 0;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+
+.flux_osc_emblem .emblem_frame {
+    fill: rgba(10, 12, 15, 0.9);
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 1.5;
+}
+
+.flux_osc_emblem .emblem_ring {
+    fill: rgba(0, 153, 102, 0.06);
+    stroke: rgba(0, 229, 255, 0.35);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 2;
+}
+
+.flux_osc_emblem .emblem_grid {
+    stroke: rgba(255, 255, 255, 0.12);
+    stroke-width: 1;
+}
+
+.flux_osc_emblem .emblem_wave_mint {
+    fill: none;
+    stroke: #00ffa3;
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(0, 255, 163, 0.55));
+}
+
+.flux_osc_emblem .emblem_wave_pink {
+    fill: none;
+    stroke: #ff2a85;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 4px rgba(255, 42, 133, 0.5));
+}
+
+.flux_osc_emblem .emblem_core {
+    fill: #00e5ff;
+    filter: drop-shadow(0 0 5px #00e5ff);
 }
 
 /* Teenage Engineering OP-1 Field / TP-7 Recessed Mechanical Transport Keys */
@@ -625,20 +686,101 @@
     opacity: 0.55;
 }
 
-.roland_knobs_grid {
+.chassis_signature_bar {
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    padding-top: 10px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* 4-Module Teenage Engineering Style Color-Coded Rotary Pot Matrix */
+.roland_modules_grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.85rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
 }
 
 @media (max-width: 767px) {
-    .roland_knobs_grid {
-        grid-template-columns: repeat(2, 1fr);
+    .roland_modules_grid {
+        grid-template-columns: 1fr;
     }
 }
 
-.noise_pot_wrapper {
+.pot_module {
+    --knob-pink: #00ffa3;
+    --knob-glow: rgba(0, 255, 163, 0.55);
+    --pot-tint: rgba(0, 255, 163, 0.05);
+    --pot-border: rgba(0, 255, 163, 0.24);
+    background: radial-gradient(
+        circle at 50% 0%,
+        var(--pot-tint) 0%,
+        rgba(255, 255, 255, 0.012) 80%
+    );
+    border: 1px solid var(--pot-border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.85rem;
+}
+
+.pot_module.module_cyan {
     --knob-pink: #00e5ff;
+    --knob-glow: rgba(0, 229, 255, 0.6);
+    --pot-tint: rgba(0, 229, 255, 0.06);
+    --pot-border: rgba(0, 229, 255, 0.25);
+}
+
+.pot_module.module_mint {
+    --knob-pink: #00ffa3;
+    --knob-glow: rgba(0, 255, 163, 0.6);
+    --pot-tint: rgba(0, 255, 163, 0.06);
+    --pot-border: rgba(0, 255, 163, 0.25);
+}
+
+.pot_module.module_amber {
+    --knob-pink: #ffb800;
+    --knob-glow: rgba(255, 184, 0, 0.6);
+    --pot-tint: rgba(255, 184, 0, 0.06);
+    --pot-border: rgba(255, 184, 0, 0.25);
+}
+
+.pot_module.module_pink {
+    --knob-pink: #ff2a85;
+    --knob-glow: rgba(255, 42, 133, 0.6);
+    --pot-tint: rgba(255, 42, 133, 0.06);
+    --pot-border: rgba(255, 42, 133, 0.28);
+}
+
+.pot_module_header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--knob-pink);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.module_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--knob-pink);
+    box-shadow: 0 0 6px var(--knob-pink);
+}
+
+.pot_module_pair {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+}
+
+.noise_pot_wrapper {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -647,44 +789,6 @@
 .noise_pot_wrapper .roland_knob_unit {
     flex-grow: 1;
     padding-bottom: 1.8rem;
-    border-color: rgba(0, 229, 255, 0.22);
-    background: radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 75%);
-}
-
-.noise_pot_wrapper .roland_knob_unit:hover {
-    border-color: rgba(0, 229, 255, 0.5);
-}
-
-.noise_pot_wrapper .roland_knob_cap {
-    background: repeating-conic-gradient(
-        from 0deg,
-        #2d3842 0deg 6deg,
-        #1c242b 6deg 12deg
-    );
-    border-color: rgba(0, 229, 255, 0.45);
-}
-
-.noise_pot_wrapper .roland_knob_inner_cap {
-    background: radial-gradient(circle at 35% 30%, #354450 0%, #182026 75%);
-    border-color: rgba(0, 229, 255, 0.25);
-}
-
-.noise_pot_wrapper .roland_knob_pointer {
-    background: #00e5ff;
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.9);
-}
-
-.noise_pot_wrapper .knob_arc_active {
-    stroke: #00e5ff;
-    filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.6));
-}
-
-.noise_pot_wrapper .knob_tick.lit {
-    stroke: #00e5ff;
-}
-
-.noise_pot_wrapper .roland_knob_val {
-    color: #00e5ff;
 }
 
 .noise_color_switch {
@@ -730,14 +834,14 @@
     text-align: center;
     user-select: none;
     padding: 0.5rem 0.25rem;
-    background: rgba(255, 255, 255, 0.015);
+    background: rgba(0, 0, 0, 0.28);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: var(--radius-md);
     transition: border-color 0.25s ease;
 }
 
 .roland_knob_unit:hover {
-    border-color: rgba(255, 42, 133, 0.35);
+    border-color: var(--knob-pink);
 }
 
 .roland_knob_dial_wrap {
@@ -786,7 +890,7 @@
     stroke: var(--knob-pink);
     stroke-width: 2.5;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 4px rgba(255, 42, 133, 0.55));
+    filter: drop-shadow(0 0 4px var(--knob-glow, rgba(255, 42, 133, 0.55)));
 }
 
 /* Tactile ribbed Roland synthesizer cap */
@@ -827,7 +931,7 @@
     height: 13px;
     border-radius: 2px;
     background: var(--knob-pink);
-    box-shadow: 0 0 8px rgba(255, 42, 133, 0.9);
+    box-shadow: 0 0 8px var(--knob-glow, rgba(255, 42, 133, 0.9));
 }
 
 .roland_knob_val {

@@ -14,21 +14,6 @@ import livenEvokeImg from "../../assets/images/liven-evoke.jpg";
 
 export const SOUND_PRESETS = [
   {
-    id: "astral",
-    gameTitle: "Astral Anomalies",
-    name: "Astral Anomalies — Space Ship",
-    fileName: "Space Ship.wav",
-    subtitle: "Sci-Fi FX • Short Impulse + Tape Echo Trails",
-    audioUrl: spaceShipWav,
-    defaultCutoff: 2400,
-    defaultResonance: 3.5,
-    defaultPitch: 1.0,
-    defaultDrive: 0.18,
-    defaultDelay: 0.68,
-    defaultSpace: 0.75,
-    loopGapSec: 1.4,
-  },
-  {
     id: "dunes",
     gameTitle: "Beyond The Dunes",
     name: "Beyond The Dunes — JV-1080 Vox",
@@ -42,6 +27,21 @@ export const SOUND_PRESETS = [
     defaultDelay: 0.45,
     defaultSpace: 0.65,
     loopGapSec: 0,
+  },
+  {
+    id: "astral",
+    gameTitle: "Astral Anomalies",
+    name: "Astral Anomalies — Space Ship",
+    fileName: "Space Ship.wav",
+    subtitle: "Sci-Fi FX • Short Impulse + Tape Echo Trails",
+    audioUrl: spaceShipWav,
+    defaultCutoff: 2400,
+    defaultResonance: 3.5,
+    defaultPitch: 1.0,
+    defaultDrive: 0.18,
+    defaultDelay: 0.68,
+    defaultSpace: 0.75,
+    loopGapSec: 1.4,
   },
   {
     id: "arcade",
@@ -159,6 +159,40 @@ const SIGNAL_NODES = {
     role: "Final stage in the tube amp's FX Loop before returning to the power amp—adding cinematic ambient swell, ghost, lo-fi, and sparkle spaces.",
   },
 };
+
+/**
+ * Custom Wireframe Flux-Oscillator Emblem SVG (matches Signal Flow Blueprint Glyphs)
+ */
+export function FluxOscEmblem({ size = 44 }) {
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      width={size}
+      height={size}
+      className="flux_osc_emblem"
+      aria-hidden="true"
+    >
+      {/* Outer precision chassis frame & corner ticks */}
+      <rect x="4" y="4" width="48" height="48" rx="8" className="emblem_frame" />
+      {/* Inner oscillator dial ring */}
+      <circle cx="28" cy="28" r="17" className="emblem_ring" />
+      <line x1="11" y1="28" x2="45" y2="28" className="emblem_grid" />
+      <line x1="28" y1="11" x2="28" y2="45" className="emblem_grid" />
+      {/* Primary Mint Sine / Flux Wave */}
+      <path
+        d="M 12 28 C 17 14, 23 14, 28 28 C 33 42, 39 42, 44 28"
+        className="emblem_wave_mint"
+      />
+      {/* Secondary Pink Harmonic Flux Wave */}
+      <path
+        d="M 12 28 C 16 37, 20 19, 28 28 C 36 37, 40 19, 44 28"
+        className="emblem_wave_pink"
+      />
+      {/* Center oscillator node */}
+      <circle cx="28" cy="28" r="2.6" className="emblem_core" />
+    </svg>
+  );
+}
 
 /**
  * Custom Precision CAD / Roland-Style Hardware Vector Glyphs for Each Rig Element
@@ -1395,13 +1429,12 @@ export const SoundLab = ({ ref, initialPresetId }) => {
 
         {/* Hardware Synth Faceplate Bar with Teenage Engineering Style Transport Keys */}
         <div className="soundlab_header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div>
-            <span className="soundlab_eyebrow">
-              TE-FO1 // FIELD AUDIO SCULPTOR &amp; DSP SYNTHESIZER
-            </span>
-            <h3 className="soundlab_title mb-0">
-              Drop-In Audio Sculptor &amp; Synth Console
-            </h3>
+          <div className="d-flex align-items-center gap-3">
+            <FluxOscEmblem size={46} />
+            <div>
+              <h3 className="soundlab_title mb-0">FLUX-OSC FO-1</h3>
+              <span className="flux_sub_title">Sonic Sound Sculptor</span>
+            </div>
           </div>
 
           {/* Teenage Engineering Style Recessed Mechanical Key Cluster */}
@@ -1605,118 +1638,169 @@ export const SoundLab = ({ ref, initialPresetId }) => {
               Double-click any knob to reset
             </span>
           </div>
-          <div className="roland_knobs_grid">
-            <RolandKnob
-              label="VCF Cutoff"
-              subLabel="Liven Filter"
-              value={cutoff}
-              min={200}
-              max={6000}
-              step={10}
-              defaultValue={activePreset.defaultCutoff}
-              displayValue={`${Math.round(cutoff)} Hz`}
-              onChange={setCutoff}
-            />
-            <RolandKnob
-              label="Resonance"
-              subLabel="Filter Peak Q"
-              value={resonance}
-              min={0.5}
-              max={14}
-              step={0.1}
-              defaultValue={activePreset.defaultResonance}
-              displayValue={`${resonance.toFixed(1)} Q`}
-              onChange={setResonance}
-            />
-            <RolandKnob
-              label="Pitch / Rate"
-              subLabel="Tape Speed"
-              value={pitch}
-              min={0.5}
-              max={1.5}
-              step={0.01}
-              defaultValue={activePreset.defaultPitch}
-              displayValue={`${Math.round(pitch * 100)}%`}
-              onChange={setPitch}
-            />
-            <RolandKnob
-              label="Overdrive"
-              subLabel="Boss BD-2 Gain"
-              value={drive}
-              min={0}
-              max={0.85}
-              step={0.01}
-              defaultValue={activePreset.defaultDrive}
-              displayValue={`${Math.round(drive * 100)}%`}
-              onChange={setDrive}
-            />
-            <RolandKnob
-              label="Tape Delay"
-              subLabel="El Capistan"
-              value={delayFeedback}
-              min={0}
-              max={0.88}
-              step={0.01}
-              defaultValue={activePreset.defaultDelay}
-              displayValue={`${Math.round(delayFeedback * 100)}%`}
-              onChange={setDelayFeedback}
-            />
-            <RolandKnob
-              label="Tape Flutter"
-              subLabel="Wow & Drift LFO"
-              value={flutterDepth}
-              min={0}
-              max={1}
-              step={0.01}
-              defaultValue={0.25}
-              displayValue={`${Math.round(flutterDepth * 100)}%`}
-              onChange={setFlutterDepth}
-            />
-            <RolandKnob
-              label="Ambient Mix"
-              subLabel="Empress / Walrus"
-              value={spaceMix}
-              min={0}
-              max={0.95}
-              step={0.01}
-              defaultValue={activePreset.defaultSpace}
-              displayValue={`${Math.round(spaceMix * 100)}%`}
-              onChange={setSpaceMix}
-            />
-
-            {/* Noise Generator Rotary Pot + 3-Way White/Pink/Brown Selector */}
-            <div className="noise_pot_wrapper">
-              <RolandKnob
-                label="Noise Gen"
-                subLabel=""
-                value={noiseLevel}
-                min={0}
-                max={1}
-                step={0.01}
-                defaultValue={0}
-                displayValue={`${Math.round(noiseLevel * 100)}% ${noiseType.toUpperCase()}`}
-                onChange={setNoiseLevel}
-              />
-              <div className="noise_color_switch" role="group" aria-label="Noise Color">
-                {[
-                  { id: "white", label: "WHT" },
-                  { id: "pink", label: "PNK" },
-                  { id: "brown", label: "BRN" },
-                ].map((n) => (
-                  <button
-                    key={n.id}
-                    type="button"
-                    className={`noise_mode_btn ${
-                      noiseType === n.id ? "active" : ""
-                    }`}
-                    onClick={() => setNoiseType(n.id)}
-                    title={`Select ${n.id} noise generator`}
+          <div className="roland_modules_grid">
+            {/* MODULE 1: SOURCE & NOISE GENERATOR (ELECTRIC CYAN #00e5ff) */}
+            <div className="pot_module module_cyan">
+              <div className="pot_module_header">
+                <span className="module_dot" />
+                <span>I // SOURCE &amp; NOISE GEN</span>
+              </div>
+              <div className="pot_module_pair">
+                <RolandKnob
+                  label="Pitch / Rate"
+                  subLabel="Tape Speed"
+                  value={pitch}
+                  min={0.5}
+                  max={1.5}
+                  step={0.01}
+                  defaultValue={activePreset.defaultPitch}
+                  displayValue={`${Math.round(pitch * 100)}%`}
+                  onChange={setPitch}
+                />
+                <div className="noise_pot_wrapper">
+                  <RolandKnob
+                    label="Noise Gen"
+                    subLabel=""
+                    value={noiseLevel}
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    defaultValue={0}
+                    displayValue={`${Math.round(noiseLevel * 100)}% ${noiseType.toUpperCase()}`}
+                    onChange={setNoiseLevel}
+                  />
+                  <div
+                    className="noise_color_switch"
+                    role="group"
+                    aria-label="Noise Color"
                   >
-                    {n.label}
-                  </button>
-                ))}
+                    {[
+                      { id: "white", label: "WHT" },
+                      { id: "pink", label: "PNK" },
+                      { id: "brown", label: "BRN" },
+                    ].map((n) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        className={`noise_mode_btn ${
+                          noiseType === n.id ? "active" : ""
+                        }`}
+                        onClick={() => setNoiseType(n.id)}
+                        title={`Select ${n.id} noise generator`}
+                      >
+                        {n.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
+
+            {/* MODULE 2: VCF FILTER (PHOSPHOR MINT GREEN #00ffa3) */}
+            <div className="pot_module module_mint">
+              <div className="pot_module_header">
+                <span className="module_dot" />
+                <span>II // RESONANT VCF FILTER</span>
+              </div>
+              <div className="pot_module_pair">
+                <RolandKnob
+                  label="VCF Cutoff"
+                  subLabel="Liven Filter"
+                  value={cutoff}
+                  min={200}
+                  max={6000}
+                  step={10}
+                  defaultValue={activePreset.defaultCutoff}
+                  displayValue={`${Math.round(cutoff)} Hz`}
+                  onChange={setCutoff}
+                />
+                <RolandKnob
+                  label="Resonance"
+                  subLabel="Filter Peak Q"
+                  value={resonance}
+                  min={0.5}
+                  max={14}
+                  step={0.1}
+                  defaultValue={activePreset.defaultResonance}
+                  displayValue={`${resonance.toFixed(1)} Q`}
+                  onChange={setResonance}
+                />
+              </div>
+            </div>
+
+            {/* MODULE 3: ANALOG DRIVE & TAPE MODULATION (WARM SYNTH AMBER #ffb800) */}
+            <div className="pot_module module_amber">
+              <div className="pot_module_header">
+                <span className="module_dot" />
+                <span>III // DRIVE &amp; TAPE MOD</span>
+              </div>
+              <div className="pot_module_pair">
+                <RolandKnob
+                  label="Overdrive"
+                  subLabel="Boss BD-2 Gain"
+                  value={drive}
+                  min={0}
+                  max={0.85}
+                  step={0.01}
+                  defaultValue={activePreset.defaultDrive}
+                  displayValue={`${Math.round(drive * 100)}%`}
+                  onChange={setDrive}
+                />
+                <RolandKnob
+                  label="Tape Flutter"
+                  subLabel="Wow & Drift LFO"
+                  value={flutterDepth}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.25}
+                  displayValue={`${Math.round(flutterDepth * 100)}%`}
+                  onChange={setFlutterDepth}
+                />
+              </div>
+            </div>
+
+            {/* MODULE 4: DELAY & REVERB SPACE FX (FLUORESCENT PINK #ff2a85) */}
+            <div className="pot_module module_pink">
+              <div className="pot_module_header">
+                <span className="module_dot" />
+                <span>IV // DELAY &amp; REVERB FX</span>
+              </div>
+              <div className="pot_module_pair">
+                <RolandKnob
+                  label="Tape Delay"
+                  subLabel="El Capistan"
+                  value={delayFeedback}
+                  min={0}
+                  max={0.88}
+                  step={0.01}
+                  defaultValue={activePreset.defaultDelay}
+                  displayValue={`${Math.round(delayFeedback * 100)}%`}
+                  onChange={setDelayFeedback}
+                />
+                <RolandKnob
+                  label="Ambient Mix"
+                  subLabel="Empress / Walrus"
+                  value={spaceMix}
+                  min={0}
+                  max={0.95}
+                  step={0.01}
+                  defaultValue={activePreset.defaultSpace}
+                  displayValue={`${Math.round(spaceMix * 100)}%`}
+                  onChange={setSpaceMix}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Discreet Hardware Chassis Silkscreen Signature */}
+          <div className="chassis_signature_bar mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+              FLUX-OSC FO-1 — SONIC SOUND SCULPTOR • DESIGNED &amp; BUILT BY FIN O&apos;KEEFFE
+            </span>
+            <span>
+              WEB AUDIO API • RESONANT VCF • BD-2 WAVESHAPER • dTAPE LFO • 16-BIT PCM WAV EXPORT
+            </span>
           </div>
         </div>
       </div>

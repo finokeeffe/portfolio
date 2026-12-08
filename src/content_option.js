@@ -54,8 +54,8 @@ const worktimeline = [
         date: "Present",
     },
     {
-        jobtitle: "Ambient & Granular Hardware Sound Design",
-        where: "Sonicware Liven Evoke Lab",
+        jobtitle: "FLUX-OSC FO-1 — Sonic Sound Sculptor",
+        where: "Custom Web Audio DSP Instrument & WAV Recorder",
         date: "Ongoing",
     },
     {
