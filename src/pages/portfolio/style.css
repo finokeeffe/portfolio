@@ -42,26 +42,28 @@
 }
 
 .filter_pill {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.02);
     color: var(--text-color);
-    border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent);
-    padding: 6px 16px;
-    font-size: 0.76rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    border: 1px solid color-mix(in srgb, var(--text-color) 20%, transparent);
+    border-radius: 2px;
+    padding: 7px 16px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
     transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
 }
 
 .filter_pill:hover {
-    border-color: color-mix(in srgb, var(--text-color) 65%, transparent);
+    border-color: var(--accent-color);
+    color: var(--text-color);
 }
 
 .filter_pill.active {
-    background: var(--text-color);
-    color: var(--bg-color);
-    border-color: var(--text-color);
+    background: var(--accent-color);
+    color: #ffffff;
+    border-color: var(--accent-color);
 }
 
 .filter_count {
@@ -213,24 +215,39 @@
 .showcase_sound_btn,
 .showcase_repo_btn {
     flex-shrink: 0;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 5px 12px;
-    border: 1px solid color-mix(in srgb, var(--text-color) 32%, transparent);
-    background: transparent;
-    color: var(--text-color);
+    letter-spacing: 0.12em;
+    padding: 6px 13px;
+    border-radius: 2px;
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-.showcase_sound_btn:hover,
+.showcase_sound_btn {
+    background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+    border: 1px solid var(--accent-color);
+    color: var(--text-color);
+}
+
+.showcase_sound_btn:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+}
+
+.showcase_repo_btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent);
+    color: var(--text-color);
+}
+
 .showcase_repo_btn:hover {
-    background: var(--text-color);
-    color: var(--bg-color);
-    border-color: var(--text-color);
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+    border-color: var(--accent-color);
+    color: var(--text-color);
 }
 
 .showcase_desc {

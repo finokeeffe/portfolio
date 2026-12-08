@@ -74,22 +74,13 @@ export const Home = () => {
                   </div>
                 )}
 
-                <div className="intro_btn-action pb-5">
-                  <Link to="/portfolio" className="text_2">
-                    <div id="button_p" className="ac_btn btn ">
-                      My Portfolio
-                      <div className="ring one"></div>
-                      <div className="ring two"></div>
-                      <div className="ring three"></div>
-                    </div>
+                <div className="intro_btn-action pb-5 d-flex flex-wrap gap-3">
+                  <Link to="/portfolio" className="home_btn home_btn_primary">
+                    <span>Explore Portfolio</span>
+                    <span className="btn_arrow" aria-hidden="true">→</span>
                   </Link>
-                  <Link to="/contact">
-                    <div id="button_h" className="ac_btn btn">
-                      Contact Me
-                      <div className="ring one"></div>
-                      <div className="ring two"></div>
-                      <div className="ring three"></div>
-                    </div>
+                  <Link to="/contact" className="home_btn home_btn_secondary">
+                    <span>Get in Touch</span>
                   </Link>
                 </div>
               </div>
