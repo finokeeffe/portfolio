@@ -433,6 +433,48 @@ function HardwareGlyph({ id }) {
       );
   }
 }
+// Generate 4-second looping White, Pink (Paul Kellet DSP filter), or Brown noise AudioBuffer
+function createNoiseBuffer(ctx, type = "pink") {
+  const bufferSize = ctx.sampleRate * 4;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const output = buffer.getChannelData(0);
+
+  if (type === "white") {
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * 0.45;
+    }
+  } else if (type === "pink") {
+    let b0 = 0,
+      b1 = 0,
+      b2 = 0,
+      b3 = 0,
+      b4 = 0,
+      b5 = 0,
+      b6 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
+      b6 = white * 0.115926;
+    }
+  } else {
+    // Brown noise (-6dB/oct leaky integrator)
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      output[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = output[i];
+      output[i] *= 1.8;
+    }
+  }
+  return buffer;
+}
+
 // Soft-clipping overdrive curve for Boss BD-2 simulation
 function makeDistortionCurve(amount = 0.2) {
   const k = amount * 80;
@@ -444,6 +486,44 @@ function makeDistortionCurve(amount = 0.2) {
     curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
   }
   return curve;
+}
+
+// Encode recorded Float32 PCM chunks into a standard 16-bit RIFF WAVE Blob
+function encodeFloat32ChunksToWavBlob(chunks, sampleRate = 44100) {
+  const totalSamples = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+  const buffer = new ArrayBuffer(44 + totalSamples * 2);
+  const view = new DataView(buffer);
+
+  const writeString = (offset, str) => {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  };
+
+  writeString(0, "RIFF");
+  view.setUint32(4, 36 + totalSamples * 2, true);
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
+  view.setUint32(16, 16, true); // PCM chunk size
+  view.setUint16(20, 1, true); // PCM format = 1
+  view.setUint16(22, 1, true); // Mono (1 channel)
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true); // Byte rate
+  view.setUint16(32, 2, true); // Block align
+  view.setUint16(34, 16, true); // 16-bit PCM
+  writeString(36, "data");
+  view.setUint32(40, totalSamples * 2, true);
+
+  let offset = 44;
+  for (const chunk of chunks) {
+    for (let i = 0; i < chunk.length; i++) {
+      const s = Math.max(-1, Math.min(1, chunk[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([buffer], { type: "audio/wav" });
 }
 
 // Fallback 24-bit PCM WAV decoder
@@ -668,12 +748,23 @@ export const SoundLab = ({ ref, initialPresetId }) => {
   const [drive, setDrive] = useState(initialPreset.defaultDrive);
   const [delayFeedback, setDelayFeedback] = useState(initialPreset.defaultDelay);
   const [spaceMix, setSpaceMix] = useState(initialPreset.defaultSpace);
+  const [noiseLevel, setNoiseLevel] = useState(0.0);
+  const [noiseType, setNoiseType] = useState("pink");
+  const [flutterDepth, setFlutterDepth] = useState(0.25);
   const [activePedal, setActivePedal] = useState(SIGNAL_NODES.elcap);
   const [activePathFilter, setActivePathFilter] = useState("all");
   const [showChain, setShowChain] = useState(true);
   const [customPreset, setCustomPreset] = useState(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [lastExportUrl, setLastExportUrl] = useState(null);
+  const [lastExportName, setLastExportName] = useState("");
   const fileInputRef = useRef(null);
+  const isRecordingRef = useRef(false);
+  const recordedChunksRef = useRef([]);
+  const recordTimerRef = useRef(null);
+  const recorderNodeRef = useRef(null);
 
   const audioCtxRef = useRef(null);
   const bufferCacheRef = useRef({});
@@ -683,6 +774,10 @@ export const SoundLab = ({ ref, initialPresetId }) => {
   const shaperNodeRef = useRef(null);
   const delayFeedbackNodeRef = useRef(null);
   const wetGainNodeRef = useRef(null);
+  const wowGainNodeRef = useRef(null);
+  const noiseGainNodeRef = useRef(null);
+  const noiseSourceRef = useRef(null);
+  const noiseBuffersRef = useRef({});
   const analyserRef = useRef(null);
   const animFrameRef = useRef(null);
   const canvasRef = useRef(null);
@@ -701,6 +796,13 @@ export const SoundLab = ({ ref, initialPresetId }) => {
         // ignore
       }
       sourceNodeRef.current = null;
+    }
+    if (noiseGainNodeRef.current && audioCtxRef.current) {
+      noiseGainNodeRef.current.gain.setTargetAtTime(
+        0,
+        audioCtxRef.current.currentTime,
+        0.02
+      );
     }
     setIsPlaying(false);
   }, []);
@@ -747,11 +849,30 @@ export const SoundLab = ({ ref, initialPresetId }) => {
 
     const wowLfo = ctx.createOscillator();
     const wowGain = ctx.createGain();
-    wowLfo.frequency.value = 1.4;
-    wowGain.gain.value = 0.002;
+    wowLfo.frequency.value = 1.6;
+    wowGain.gain.value = flutterDepth * 0.008;
+    wowGainNodeRef.current = wowGain;
     wowLfo.connect(wowGain);
     wowGain.connect(delay.delayTime);
     wowLfo.start();
+
+    // Analog Noise Generator (White / Pink / Brown) feeding into VCF Filter
+    noiseBuffersRef.current = {
+      white: createNoiseBuffer(ctx, "white"),
+      pink: createNoiseBuffer(ctx, "pink"),
+      brown: createNoiseBuffer(ctx, "brown"),
+    };
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.value = noiseLevel * 0.55;
+    noiseGainNodeRef.current = noiseGain;
+    noiseGain.connect(filter);
+
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = noiseBuffersRef.current[noiseType] || noiseBuffersRef.current.pink;
+    noiseSrc.loop = true;
+    noiseSrc.connect(noiseGain);
+    noiseSrc.start();
+    noiseSourceRef.current = noiseSrc;
 
     // Empress / Walrus multi-tap ambient wash
     const ambientDelay2 = ctx.createDelay(2.0);
@@ -780,8 +901,22 @@ export const SoundLab = ({ ref, initialPresetId }) => {
     masterGain.connect(analyser);
     analyser.connect(ctx.destination);
 
+    // Live PCM WAV Recorder tap off masterGain
+    const recorder = ctx.createScriptProcessor(4096, 1, 1);
+    recorder.onaudioprocess = (e) => {
+      if (!isRecordingRef.current) return;
+      const inputData = e.inputBuffer.getChannelData(0);
+      recordedChunksRef.current.push(new Float32Array(inputData));
+    };
+    const silentGain = ctx.createGain();
+    silentGain.gain.value = 0;
+    masterGain.connect(recorder);
+    recorder.connect(silentGain);
+    silentGain.connect(ctx.destination);
+    recorderNodeRef.current = recorder;
+
     return ctx;
-  }, [cutoff, delayFeedback, drive, resonance, spaceMix]);
+  }, [cutoff, delayFeedback, drive, flutterDepth, noiseLevel, noiseType, resonance, spaceMix]);
 
   const loadSampleBuffer = useCallback(async (ctx, preset) => {
     if (bufferCacheRef.current[preset.id]) {
@@ -823,6 +958,18 @@ export const SoundLab = ({ ref, initialPresetId }) => {
         if (wetGainNodeRef.current) {
           wetGainNodeRef.current.gain.setValueAtTime(spaceMix, ctx.currentTime);
         }
+        if (noiseGainNodeRef.current) {
+          noiseGainNodeRef.current.gain.setValueAtTime(
+            noiseLevel * 0.55,
+            ctx.currentTime
+          );
+        }
+        if (wowGainNodeRef.current) {
+          wowGainNodeRef.current.gain.setValueAtTime(
+            flutterDepth * 0.008,
+            ctx.currentTime
+          );
+        }
 
         const triggerOnce = () => {
           if (!audioCtxRef.current || audioCtxRef.current.state === "closed") return;
@@ -863,8 +1010,10 @@ export const SoundLab = ({ ref, initialPresetId }) => {
       delayFeedback,
       drive,
       ensureAudioGraph,
+      flutterDepth,
       loadSampleBuffer,
       loopEnabled,
+      noiseLevel,
       pitch,
       resonance,
       spaceMix,
@@ -929,6 +1078,49 @@ export const SoundLab = ({ ref, initialPresetId }) => {
     }
   }, [spaceMix]);
 
+  useEffect(() => {
+    if (noiseGainNodeRef.current && audioCtxRef.current && isPlaying) {
+      noiseGainNodeRef.current.gain.setTargetAtTime(
+        noiseLevel * 0.55,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [isPlaying, noiseLevel]);
+
+  useEffect(() => {
+    if (
+      noiseSourceRef.current &&
+      noiseGainNodeRef.current &&
+      noiseBuffersRef.current[noiseType] &&
+      audioCtxRef.current &&
+      audioCtxRef.current.state !== "closed"
+    ) {
+      try {
+        noiseSourceRef.current.stop();
+        noiseSourceRef.current.disconnect();
+      } catch {
+        // ignore
+      }
+      const nextNoise = audioCtxRef.current.createBufferSource();
+      nextNoise.buffer = noiseBuffersRef.current[noiseType];
+      nextNoise.loop = true;
+      nextNoise.connect(noiseGainNodeRef.current);
+      nextNoise.start();
+      noiseSourceRef.current = nextNoise;
+    }
+  }, [noiseType]);
+
+  useEffect(() => {
+    if (wowGainNodeRef.current && audioCtxRef.current) {
+      wowGainNodeRef.current.gain.setTargetAtTime(
+        flutterDepth * 0.008,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [flutterDepth]);
+
   const applyPresetDefaults = useCallback((preset) => {
     setActivePreset(preset);
     setCutoff(preset.defaultCutoff);
@@ -937,6 +1129,8 @@ export const SoundLab = ({ ref, initialPresetId }) => {
     setDrive(preset.defaultDrive);
     setDelayFeedback(preset.defaultDelay);
     setSpaceMix(preset.defaultSpace);
+    setNoiseLevel(0);
+    setFlutterDepth(0.25);
   }, []);
 
   useImperativeHandle(
@@ -1058,6 +1252,56 @@ export const SoundLab = ({ ref, initialPresetId }) => {
     }
   };
 
+  const startRecording = async () => {
+    if (!isPlaying) {
+      await playSample(activePreset, loopEnabled);
+    }
+    recordedChunksRef.current = [];
+    isRecordingRef.current = true;
+    setIsRecording(true);
+    setRecordSeconds(0);
+    if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+    recordTimerRef.current = setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+  };
+
+  const stopAndExportWav = useCallback(() => {
+    isRecordingRef.current = false;
+    setIsRecording(false);
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+
+    const chunks = recordedChunksRef.current;
+    if (!chunks || chunks.length === 0) return;
+
+    const sampleRate = audioCtxRef.current?.sampleRate || 44100;
+    const wavBlob = encodeFloat32ChunksToWavBlob(chunks, sampleRate);
+    const url = URL.createObjectURL(wavBlob);
+
+    const baseName = (activePreset.fileName || "sample")
+      .replace(/\.[^/.]+$/, "")
+      .replace(/\s+/g, "-")
+      .toLowerCase();
+    const exportFileName = `sculpted-${baseName}.wav`;
+
+    setLastExportUrl((prevUrl) => {
+      if (prevUrl) URL.revokeObjectURL(prevUrl);
+      return url;
+    });
+    setLastExportName(exportFileName);
+
+    // Trigger instant browser download
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = exportFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }, [activePreset.fileName]);
+
   const handleCustomAudioFile = useCallback(
     async (file) => {
       if (!file) return;
@@ -1149,94 +1393,191 @@ export const SoundLab = ({ ref, initialPresetId }) => {
           }}
         />
 
-        {/* Hardware Synth Faceplate Bar */}
+        {/* Hardware Synth Faceplate Bar with Teenage Engineering Style Transport Keys */}
         <div className="soundlab_header d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
             <span className="soundlab_eyebrow">
-              MODEL FO-106 // WEB AUDIO SYNTHESIZER &amp; DSP UNIT
+              TE-FO1 // FIELD AUDIO SCULPTOR &amp; DSP SYNTHESIZER
             </span>
             <h3 className="soundlab_title mb-0">
-              Interactive Game Audio &amp; Synth Console
+              Drop-In Audio Sculptor &amp; Synth Console
             </h3>
           </div>
-          <div className="d-flex flex-wrap align-items-center gap-2">
+
+          {/* Teenage Engineering Style Recessed Mechanical Key Cluster */}
+          <div className="te_transport_well" role="group" aria-label="Transport Controls">
             <button
               type="button"
-              className="soundlab_loop_btn"
+              className="te_key"
               onClick={() => applyPresetDefaults(activePreset)}
-              title="Reset all rotary knobs to preset defaults"
+              title="Reset all rotary pots to default"
             >
-              Reset Knobs
+              <span className="te_key_top">
+                <span className="te_symbol">↺</span>
+                <span className="te_led" />
+              </span>
+              <span className="te_label">RESET</span>
             </button>
+
             <button
               type="button"
-              className={`soundlab_loop_btn ${loopEnabled ? "active" : ""}`}
+              className={`te_key ${loopEnabled ? "is_active" : ""}`}
               onClick={handleToggleLoop}
-              title="Toggle between looping with delay trails or single one-shot playback"
+              title="Toggle Loop / One-Shot mode"
             >
-              {loopEnabled ? "Loop: On" : "One-Shot"}
+              <span className="te_key_top">
+                <span className="te_symbol">∞</span>
+                <span className="te_led led_mint" />
+              </span>
+              <span className="te_label">{loopEnabled ? "LOOP" : "1-SHOT"}</span>
             </button>
+
             <button
               type="button"
-              className={`soundlab_play_btn ${isPlaying ? "playing" : ""}`}
+              className={`te_key te_key_play ${isPlaying ? "is_active" : ""}`}
+              onClick={() => {
+                if (isPlaying) {
+                  if (isRecording) stopAndExportWav();
+                  stopAudio();
+                } else {
+                  playSample(activePreset, loopEnabled);
+                }
+              }}
+              title={isPlaying ? "Stop playback" : `Play ${activePreset.fileName}`}
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">{isPlaying ? "■" : "▶"}</span>
+                <span className="te_led led_mint" />
+              </span>
+              <span className="te_label">
+                {isLoading ? "LOAD" : isPlaying ? "STOP" : "PLAY"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`te_key te_key_rec ${isRecording ? "is_recording" : ""}`}
               onClick={() =>
-                isPlaying ? stopAudio() : playSample(activePreset, loopEnabled)
+                isRecording ? stopAndExportWav() : startRecording()
+              }
+              title={
+                isRecording
+                  ? "Stop recording and export .WAV file"
+                  : "Record live sculpted output and export as .WAV"
               }
             >
-              {isLoading
-                ? "Loading..."
-                : isPlaying
-                ? "Stop Audio"
-                : `Audition — ${activePreset.fileName}`}
+              <span className="te_key_top">
+                <span className="te_rec_circle" />
+                <span className="te_led led_pink" />
+              </span>
+              <span className="te_label">
+                {isRecording ? `00:${String(recordSeconds).padStart(2, "0")}` : "REC .WAV"}
+              </span>
             </button>
           </div>
         </div>
 
-        {/* Integrated Sample Bank, Custom Dropzone & Live Oscilloscope Display */}
-        <div className="soundlab_top_deck mt-4">
-          <div className="soundlab_presets presets_with_drop">
-            {SOUND_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={`soundlab_preset_btn ${
-                  activePreset.id === preset.id ? "active" : ""
-                }`}
-                onClick={() => handlePresetSelect(preset)}
-              >
-                <span className="preset_game_tag">{preset.gameTitle}</span>
-                <span className="preset_name">{preset.fileName}</span>
-                <span className="preset_sub">{preset.subtitle}</span>
-              </button>
-            ))}
-
-            {/* 4th Slot: Drag & Drop or Browse Custom Audio File */}
-            <button
-              type="button"
-              className={`soundlab_preset_btn soundlab_drop_slot ${
-                customPreset && activePreset.id === customPreset.id ? "active" : ""
-              } ${isDraggingFile ? "drag_over" : ""}`}
-              onClick={() => {
-                if (customPreset && activePreset.id !== customPreset.id) {
-                  handlePresetSelect(customPreset);
-                } else {
-                  fileInputRef.current?.click();
-                }
-              }}
-              title="Drag and drop any WAV/MP3/audio file here or click to browse your computer"
+        {lastExportUrl && !isRecording && (
+          <div className="soundlab_export_banner mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+              ✓ Exported sculpted audio: <strong>{lastExportName}</strong>
+            </span>
+            <a
+              href={lastExportUrl}
+              download={lastExportName}
+              className="export_dl_link"
             >
-              <span className="preset_game_tag tag_drop">
-                {customPreset ? "CUSTOM AUDIO LOADED (CLICK TO CHANGE)" : "DRAG & DROP AUDIO FILE"}
+              Download {lastExportName} Again ↓
+            </a>
+          </div>
+        )}
+
+        {/* PRIMARY FEATURE: Hero Drag & Drop Audio Sculptor Deck */}
+        <div className="soundlab_top_deck mt-4">
+          <div
+            className={`soundlab_primary_dropzone ${
+              customPreset && activePreset.id === customPreset.id
+                ? "has_custom_active"
+                : ""
+            } ${isDraggingFile ? "drag_over" : ""}`}
+            onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+          >
+            <div className="dropzone_icon_wrap" aria-hidden="true">
+              <svg viewBox="0 0 48 48" className="dropzone_svg">
+                <circle cx="24" cy="24" r="20" className="drop_ring" />
+                <path
+                  d="M24 31 V16 M24 16 L18 22 M24 16 L30 22"
+                  className="drop_arrow"
+                />
+                <path d="M15 34 H33" className="drop_base" />
+              </svg>
+            </div>
+
+            <div className="dropzone_copy flex-grow-1">
+              <span className="dropzone_badge">
+                PRIMARY INPUT // DRAG &amp; DROP YOUR OWN AUDIO TO SCULPT
               </span>
-              <span className="preset_name">
-                {customPreset ? customPreset.fileName : "⊕ Drop Sound File Here"}
-              </span>
-              <span className="preset_sub">
+              <h4 className="dropzone_headline mb-1">
                 {customPreset
-                  ? customPreset.subtitle
-                  : "Or click to load WAV / MP3 from your computer"}
+                  ? `Loaded Custom File: ${customPreset.fileName}`
+                  : "Drag & Drop Any Sound File Here from Your Computer"}
+              </h4>
+              <p className="dropzone_sub mb-0">
+                {customPreset
+                  ? `${customPreset.subtitle} — Drop another file or click to swap`
+                  : "Supports .WAV, .MP3, .OGG, .FLAC & .M4A — Run your own sounds through the 6 rotary pots, overdrive, tape delay & ambient wash"}
+              </p>
+            </div>
+
+            <div className="dropzone_actions d-flex align-items-center gap-2">
+              {customPreset && activePreset.id !== customPreset.id && (
+                <button
+                  type="button"
+                  className="soundlab_play_btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePresetSelect(customPreset);
+                  }}
+                >
+                  Activate {customPreset.fileName}
+                </button>
+              )}
+              <span className="dropzone_browse_btn">
+                {customPreset ? "Choose Another File…" : "Browse Files…"}
               </span>
-            </button>
+            </div>
+          </div>
+
+          {/* SECONDARY: Teenage Engineering Style Memory Preset Keys (M1 / M2 / M3) */}
+          <div className="demo_samples_strip mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span className="demo_strip_label">
+              M1–M3 // BUILT-IN GAME AUDIO PRESET BANKS:
+            </span>
+            <div className="demo_pills_wrap d-flex flex-wrap gap-2">
+              {SOUND_PRESETS.map((preset, idx) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`demo_sample_pill ${
+                    activePreset.id === preset.id ? "active" : ""
+                  }`}
+                  onClick={() => handlePresetSelect(preset)}
+                >
+                  <span className="te_mem_index">M{idx + 1}</span>
+                  <span className="pill_file">{preset.fileName}</span>
+                  <span className="pill_game">{preset.gameTitle}</span>
+                  <span className="te_pill_led" />
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="soundlab_scope_wrap mt-3">
@@ -1321,6 +1662,17 @@ export const SoundLab = ({ ref, initialPresetId }) => {
               onChange={setDelayFeedback}
             />
             <RolandKnob
+              label="Tape Flutter"
+              subLabel="Wow & Drift LFO"
+              value={flutterDepth}
+              min={0}
+              max={1}
+              step={0.01}
+              defaultValue={0.25}
+              displayValue={`${Math.round(flutterDepth * 100)}%`}
+              onChange={setFlutterDepth}
+            />
+            <RolandKnob
               label="Ambient Mix"
               subLabel="Empress / Walrus"
               value={spaceMix}
@@ -1331,6 +1683,40 @@ export const SoundLab = ({ ref, initialPresetId }) => {
               displayValue={`${Math.round(spaceMix * 100)}%`}
               onChange={setSpaceMix}
             />
+
+            {/* Noise Generator Rotary Pot + 3-Way White/Pink/Brown Selector */}
+            <div className="noise_pot_wrapper">
+              <RolandKnob
+                label="Noise Gen"
+                subLabel=""
+                value={noiseLevel}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0}
+                displayValue={`${Math.round(noiseLevel * 100)}% ${noiseType.toUpperCase()}`}
+                onChange={setNoiseLevel}
+              />
+              <div className="noise_color_switch" role="group" aria-label="Noise Color">
+                {[
+                  { id: "white", label: "WHT" },
+                  { id: "pink", label: "PNK" },
+                  { id: "brown", label: "BRN" },
+                ].map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    className={`noise_mode_btn ${
+                      noiseType === n.id ? "active" : ""
+                    }`}
+                    onClick={() => setNoiseType(n.id)}
+                    title={`Select ${n.id} noise generator`}
+                  >
+                    {n.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
