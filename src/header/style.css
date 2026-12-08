@@ -39,6 +39,96 @@
     color: var(--text-color-2);
 }
 
+.brand_home_link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    text-decoration: none;
+}
+
+.brand_roland_dial {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand_dial_svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.brand_dial_track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.18);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.brand_dial_arc {
+    fill: none;
+    stroke: var(--accent-color);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand_home_link:hover .brand_dial_arc {
+    stroke-dasharray: 68 92;
+}
+
+.brand_dial_cap {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 0deg,
+        #262a30 0deg 10deg,
+        #171a1f 10deg 20deg
+    );
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    position: relative;
+    transform: rotate(-25deg);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.brand_home_link:hover .brand_dial_cap {
+    transform: rotate(45deg);
+    border-color: var(--accent-color);
+}
+
+.brand_dial_pointer {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--accent-color);
+    box-shadow: 0 0 5px rgba(0, 153, 102, 0.85);
+}
+
+.brand_home_text {
+    font-family: "Raleway", sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    opacity: 0.75;
+    transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.brand_home_link:hover .brand_home_text {
+    opacity: 1;
+    color: var(--accent-color);
+}
+
 .br-top,
 .br-bottom,
 .br-right,

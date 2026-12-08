@@ -1,0 +1,149 @@
+.toolkit_matrix {
+    background: linear-gradient(180deg, #131518 0%, #0c0e10 100%);
+    border: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+}
+
+.toolkit_eyebrow {
+    display: block;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.toolkit_heading {
+    font-family: "Marcellus", serif;
+    font-size: 1.35rem;
+}
+
+.toolkit_filter_btn {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-color);
+    border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
+    border-radius: var(--radius-md);
+    padding: 5px 12px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.toolkit_filter_btn:hover {
+    border-color: var(--accent-color);
+}
+
+.toolkit_filter_btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+}
+
+.toolkit_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.toolkit_chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+    color: var(--text-color);
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.toolkit_chip:hover {
+    border-color: color-mix(in srgb, var(--text-color) 42%, transparent);
+}
+
+.toolkit_chip.active {
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--bg-color) 86%, var(--accent-color) 14%);
+}
+
+.chip_cat {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.chip_badge {
+    font-size: 0.58rem;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.07);
+    opacity: 0.78;
+    letter-spacing: 0.04em;
+}
+
+.chip_name {
+    font-family: "Marcellus", serif;
+    font-size: 0.96rem;
+    margin-top: 2px;
+}
+
+.chip_ext {
+    font-size: 0.78rem;
+    color: var(--accent-color);
+}
+
+.toolkit_readout {
+    border-left: 2px solid var(--accent-color);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: rgba(0, 0, 0, 0.38);
+    padding: 12px 16px;
+}
+
+.readout_name {
+    font-family: "Marcellus", serif;
+    font-size: 1rem;
+}
+
+.readout_tag {
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background: rgba(0, 153, 102, 0.18);
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.readout_desc {
+    font-size: 0.86rem;
+    opacity: 0.86;
+    line-height: 1.55;
+}
+
+.toolkit_launch_btn {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: var(--accent-color);
+    color: #ffffff !important;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.toolkit_launch_btn:hover {
+    background: #00b377;
+    color: #ffffff !important;
+}

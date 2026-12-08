@@ -18,8 +18,36 @@ const Headermain = () => {
     <>
       <header className="fixed-top site__header">
         <div className="d-flex align-items-center justify-content-between">
-          <Link className="navbar-brand nav_ac" to="/">
-            {logotext}
+          <Link
+            className="navbar-brand nav_ac brand_home_link"
+            to="/"
+            title="Home — Fin O'Keeffe"
+            aria-label="Home"
+          >
+            <span className="brand_roland_dial" aria-hidden="true">
+              <svg className="brand_dial_svg" viewBox="0 0 36 36">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="14.5"
+                  className="brand_dial_track"
+                  strokeDasharray="68 92"
+                  transform="rotate(135 18 18)"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="14.5"
+                  className="brand_dial_arc"
+                  strokeDasharray="48 92"
+                  transform="rotate(135 18 18)"
+                />
+              </svg>
+              <span className="brand_dial_cap">
+                <span className="brand_dial_pointer" />
+              </span>
+            </span>
+            <span className="brand_home_text">HOME</span>
           </Link>
           <div className="d-flex align-items-center">
           <AmbientAudio />
@@ -61,7 +89,7 @@ const Headermain = () => {
             <a href={socialprofils.github}>Github</a>
             <a href={socialprofils.twitter}>Twitter</a>
             </div>
-            <p className="copyright m-0">copyright __ {logotext}</p>
+            <p className="copyright m-0">&copy; {logotext}</p>
           </div>
         </div>
       </header>

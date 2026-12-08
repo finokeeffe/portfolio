@@ -9,6 +9,7 @@ import {
   skills,
   services,
 } from "../../content_option";
+import { ToolkitMatrix } from "../../components/toolkit";
 
 export const About = () => {
   return (
@@ -77,6 +78,11 @@ export const About = () => {
                 </div>
               );
             })}
+          </Col>
+        </Row>
+        <Row className="sec_sp">
+          <Col lg="12">
+            <ToolkitMatrix defaultFilter="all" />
           </Col>
         </Row>
         <Row className="sec_sp">

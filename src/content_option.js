@@ -1,7 +1,7 @@
 import pedalboardImg from "./assets/images/pedalboard.jpg";
 import livenEvokeImg from "./assets/images/liven-evoke.jpg";
 
-const logotext = "FIN";
+const logotext = "Fin O'Keeffe";
 const meta = {
     title: "Fin O'Keeffe",
     description:
