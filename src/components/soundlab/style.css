@@ -350,69 +350,380 @@
     letter-spacing: 0.04em;
 }
 
-/* Signal Chain Inspector */
-.soundlab_chain_box {
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+/* Interactive 3-Stage Studio Signal Schematic */
+.schematic_toolbar {
+    border-bottom: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
+}
+
+.schematic_filter_btn {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-color);
+    border: 1px solid color-mix(in srgb, var(--text-color) 20%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 4px 11px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.schematic_filter_btn:hover {
+    border-color: var(--accent-color);
+}
+
+.schematic_filter_btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+}
+
+/* CAD Technical Wireframe Blueprint Canvas & Hardware Vector Glyphs */
+.blueprint_canvas {
+    background-color: #050a09;
+    background-image:
+        linear-gradient(rgba(0, 255, 163, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 163, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(0, 255, 163, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 163, 0.025) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    border: 1px solid rgba(0, 255, 163, 0.28);
     border-radius: var(--radius-md);
-    padding: 1.25rem;
+    padding: 1.25rem 1.4rem;
+    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.9);
+    overflow-x: auto;
 }
 
-.chain_nodes {
+.blueprint_meta_bar {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    color: rgba(0, 255, 163, 0.58);
+    border-bottom: 1px dashed rgba(0, 255, 163, 0.2);
+    padding-bottom: 8px;
+}
+
+/* Single-View Continuous Left-to-Right Signal Flow */
+.bp_flow_main {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    min-width: 820px;
 }
 
-.chain_node {
-    background: color-mix(in srgb, var(--bg-color) 92%, var(--text-color) 8%);
-    border: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+.bp_input_fork {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bp_fork_row,
+.bp_spine_row,
+.bp_fxloop_nodes {
+    display: flex;
+    align-items: center;
+}
+
+.bp_fork_synth {
+    padding-left: 6px;
+}
+
+.bp_synth_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+    color: #ff2a85;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+
+/* Glowing Signal Trace Lines */
+.bp_wire {
+    height: 2px;
+    width: 18px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, rgba(0, 255, 163, 0.3), #00ffa3, rgba(0, 255, 163, 0.3));
+    background-size: 200% 100%;
+    animation: signalPulse 2s linear infinite;
+    position: relative;
+}
+
+.bp_wire::after {
+    content: "▸";
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    transform: translateY(-52%);
+    font-size: 0.6rem;
+    color: #00ffa3;
+}
+
+.bp_wire_pink {
+    background: linear-gradient(90deg, rgba(255, 42, 133, 0.3), #ff2a85, rgba(255, 42, 133, 0.3));
+    background-size: 200% 100%;
+}
+
+.bp_wire_pink::after {
+    color: #ff2a85;
+}
+
+.bp_wire_stretch {
+    flex: 1 1 80px;
+    min-width: 60px;
+}
+
+@keyframes signalPulse {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Y-Merge Bracket into Mixer */
+.bp_y_merge {
+    position: relative;
+    width: 24px;
+    height: 92px;
+    flex-shrink: 0;
+}
+
+.bp_y_merge .y_top {
+    position: absolute;
+    top: 12px;
+    left: 0;
+    width: 12px;
+    height: 34px;
+    border-top: 2px solid #00ffa3;
+    border-right: 2px solid #00ffa3;
+    border-top-right-radius: 5px;
+}
+
+.bp_y_merge .y_bot {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    width: 12px;
+    height: 34px;
+    border-bottom: 2px solid #ff2a85;
+    border-right: 2px solid #ff2a85;
+    border-bottom-right-radius: 5px;
+}
+
+.bp_y_merge .y_out {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 12px;
+    height: 2px;
+    background: #00ffa3;
+}
+
+/* Frameless Blueprint Vector Nodes */
+.bp_node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
     color: var(--text-color);
-    padding: 9px 11px;
-    text-align: left;
+    padding: 6px 8px;
     cursor: pointer;
-    transition: border-color 0.25s ease, background-color 0.25s ease;
-    flex: 1 1 130px;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.25s ease;
+    min-width: 82px;
 }
 
-.chain_node:hover {
-    border-color: color-mix(in srgb, var(--text-color) 48%, transparent);
+.bp_node:hover {
+    transform: translateY(-2px);
+    background: rgba(0, 255, 163, 0.05);
+    border-color: rgba(0, 255, 163, 0.28);
 }
 
-.chain_node.active {
-    border-color: var(--accent-color);
-    background: color-mix(in srgb, var(--bg-color) 86%, var(--accent-color) 14%);
+.bp_node.active {
+    background: rgba(0, 255, 163, 0.1);
+    border-color: #00ffa3;
 }
 
-.node_step {
-    display: block;
-    font-size: 0.6rem;
-    color: var(--accent-color);
+.bp_node.node_synth:hover,
+.bp_node.node_exp:hover {
+    background: rgba(255, 42, 133, 0.06);
+    border-color: rgba(255, 42, 133, 0.35);
 }
 
-.node_name {
+.bp_node.node_synth.active,
+.bp_node.node_exp.active {
+    background: rgba(255, 42, 133, 0.12);
+    border-color: #ff2a85;
+}
+
+.bp_node_title {
     display: block;
     font-family: "Marcellus", serif;
-    font-size: 0.82rem;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 
-.node_type {
+.bp_node_sub {
     display: block;
-    font-size: 0.64rem;
-    opacity: 0.68;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    opacity: 0.62;
+    white-space: nowrap;
 }
 
-.chain_arrow {
-    font-size: 0.78rem;
-    opacity: 0.4;
+/* Tube Amp FX Loop Return Branch Under the Amp */
+.bp_fxloop_branch {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 820px;
+    margin-top: 6px;
 }
 
-@media (max-width: 767px) {
-    .chain_arrow {
-        display: none;
-    }
+.bp_fxloop_box {
+    border: 1px dashed rgba(255, 42, 133, 0.42);
+    border-radius: var(--radius-md);
+    background: rgba(255, 42, 133, 0.03);
+    padding: 8px 14px 10px;
+    position: relative;
+}
+
+.bp_loop_connectors {
+    display: flex;
+    justify-content: space-between;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 4px;
+}
+
+.loop_leg.leg_send {
+    color: #00ffa3;
+}
+
+.loop_leg.leg_return {
+    color: #ff2a85;
+}
+
+.bp_exp_wire {
+    display: inline-flex;
+    align-items: center;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #ff2a85;
+    border-bottom: 1.5px dashed #ff2a85;
+    padding: 0 6px 2px;
+    margin: 0 4px;
+    white-space: nowrap;
+}
+
+/* Vector CAD Hardware SVG Glyph Styling */
+.blueprint_glyph {
+    width: 58px;
+    height: 48px;
+    margin-bottom: 3px;
+    overflow: visible;
+}
+
+.glyph_body {
+    fill: rgba(8, 14, 13, 0.9);
+    stroke: #00ffa3;
+    stroke-width: 1.5;
+    transition: stroke 0.2s ease, filter 0.2s ease;
+}
+
+.node_synth .glyph_body,
+.node_exp .glyph_body {
+    stroke: #ff2a85;
+}
+
+.bp_node.active .glyph_body {
+    filter: drop-shadow(0 0 6px rgba(0, 255, 163, 0.65));
+}
+
+.node_synth.active .glyph_body,
+.node_exp.active .glyph_body {
+    filter: drop-shadow(0 0 6px rgba(255, 42, 133, 0.75));
+}
+
+.glyph_neck,
+.glyph_detail {
+    fill: none;
+    stroke: rgba(0, 255, 163, 0.6);
+    stroke-width: 1.2;
+}
+
+.glyph_detail_pink {
+    fill: none;
+    stroke: rgba(255, 42, 133, 0.65);
+    stroke-width: 1.2;
+}
+
+.glyph_grid_line {
+    stroke: rgba(0, 255, 163, 0.25);
+    stroke-width: 0.9;
+    stroke-dasharray: 2 2;
+}
+
+.glyph_pot {
+    fill: #151b1a;
+    stroke: #00ffa3;
+    stroke-width: 1.3;
+}
+
+.glyph_pot_pink {
+    fill: #1c1318;
+    stroke: #ff2a85;
+    stroke-width: 1.3;
+}
+
+.glyph_needle {
+    stroke: #00ffa3;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.glyph_needle_pink {
+    stroke: #ff2a85;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.glyph_accent {
+    fill: #00ffa3;
+    stroke: none;
+}
+
+.glyph_accent_pink {
+    stroke: #ff2a85;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+}
+
+.glyph_led_pink {
+    fill: #ff2a85;
+    filter: drop-shadow(0 0 4px #ff2a85);
+}
+
+/* Filter Dimming for Path Highlighting */
+.schematic_board.filter_guitar .node_zone_input-synth {
+    opacity: 0.25;
+}
+
+.schematic_board.filter_synth .node_zone_input-guitar {
+    opacity: 0.25;
+}
+
+.schematic_board.filter_fxloop .node_zone_input-guitar,
+.schematic_board.filter_fxloop .node_zone_input-synth,
+.schematic_board.filter_fxloop .node_zone_preamp {
+    opacity: 0.3;
 }
 
 .chain_inspector {
