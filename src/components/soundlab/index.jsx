@@ -671,6 +671,9 @@ export const SoundLab = ({ ref, initialPresetId }) => {
   const [activePedal, setActivePedal] = useState(SIGNAL_NODES.elcap);
   const [activePathFilter, setActivePathFilter] = useState("all");
   const [showChain, setShowChain] = useState(true);
+  const [customPreset, setCustomPreset] = useState(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const fileInputRef = useRef(null);
 
   const audioCtxRef = useRef(null);
   const bufferCacheRef = useRef({});
@@ -1055,9 +1058,97 @@ export const SoundLab = ({ ref, initialPresetId }) => {
     }
   };
 
+  const handleCustomAudioFile = useCallback(
+    async (file) => {
+      if (!file) return;
+      stopAudio();
+      setIsLoading(true);
+      try {
+        const ctx = ensureAudioGraph();
+        const arrayBuffer = await file.arrayBuffer();
+        let decoded;
+        try {
+          decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+        } catch {
+          decoded = decodeWav24Fallback(ctx, arrayBuffer);
+        }
+
+        const customId = `custom-${file.name}`;
+        bufferCacheRef.current[customId] = decoded;
+
+        const newPreset = {
+          id: customId,
+          gameTitle: "Custom User Audio",
+          name: `Custom — ${file.name}`,
+          fileName: file.name,
+          subtitle: `Dropped Audio (${decoded.duration.toFixed(1)}s) • Live DSP`,
+          audioUrl: null,
+          defaultCutoff: 3200,
+          defaultResonance: 2.5,
+          defaultPitch: 1.0,
+          defaultDrive: 0.15,
+          defaultDelay: 0.48,
+          defaultSpace: 0.55,
+          loopGapSec: 0,
+        };
+
+        setCustomPreset(newPreset);
+        applyPresetDefaults(newPreset);
+        playSample(newPreset, loopEnabled);
+      } catch (err) {
+        console.error("Failed to decode dropped audio file:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [applyPresetDefaults, ensureAudioGraph, loopEnabled, playSample, stopAudio]
+  );
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDraggingFile) setIsDraggingFile(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      handleCustomAudioFile(file);
+    }
+  };
+
   return (
     <>
-      <div className="soundlab_panel mb-3" id="sound-lab">
+      <div
+        className={`soundlab_panel mb-3 ${
+          isDraggingFile ? "dragging_audio_file" : ""
+        }`}
+        id="sound-lab"
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"
+          className="d-none"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleCustomAudioFile(file);
+            e.target.value = "";
+          }}
+        />
+
         {/* Hardware Synth Faceplate Bar */}
         <div className="soundlab_header d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
@@ -1101,9 +1192,9 @@ export const SoundLab = ({ ref, initialPresetId }) => {
           </div>
         </div>
 
-        {/* Integrated Sample Bank & Live Oscilloscope Display */}
+        {/* Integrated Sample Bank, Custom Dropzone & Live Oscilloscope Display */}
         <div className="soundlab_top_deck mt-4">
-          <div className="soundlab_presets">
+          <div className="soundlab_presets presets_with_drop">
             {SOUND_PRESETS.map((preset) => (
               <button
                 key={preset.id}
@@ -1118,6 +1209,34 @@ export const SoundLab = ({ ref, initialPresetId }) => {
                 <span className="preset_sub">{preset.subtitle}</span>
               </button>
             ))}
+
+            {/* 4th Slot: Drag & Drop or Browse Custom Audio File */}
+            <button
+              type="button"
+              className={`soundlab_preset_btn soundlab_drop_slot ${
+                customPreset && activePreset.id === customPreset.id ? "active" : ""
+              } ${isDraggingFile ? "drag_over" : ""}`}
+              onClick={() => {
+                if (customPreset && activePreset.id !== customPreset.id) {
+                  handlePresetSelect(customPreset);
+                } else {
+                  fileInputRef.current?.click();
+                }
+              }}
+              title="Drag and drop any WAV/MP3/audio file here or click to browse your computer"
+            >
+              <span className="preset_game_tag tag_drop">
+                {customPreset ? "CUSTOM AUDIO LOADED (CLICK TO CHANGE)" : "DRAG & DROP AUDIO FILE"}
+              </span>
+              <span className="preset_name">
+                {customPreset ? customPreset.fileName : "⊕ Drop Sound File Here"}
+              </span>
+              <span className="preset_sub">
+                {customPreset
+                  ? customPreset.subtitle
+                  : "Or click to load WAV / MP3 from your computer"}
+              </span>
+            </button>
           </div>
 
           <div className="soundlab_scope_wrap mt-3">
@@ -1404,63 +1523,118 @@ export const SoundLab = ({ ref, initialPresetId }) => {
                 </div>
               </div>
 
-              {/* ROW 2: Tube Amp Effects Loop Branch Directly Below the Amp */}
+              {/* ROW 2: Tube Amp Effects Loop Branch Directly Connected to Harley Benton Amp */}
               <div className="bp_fxloop_branch">
-                <div className="bp_fxloop_box">
-                  <div className="bp_loop_connectors" aria-hidden="true">
-                    <span className="loop_leg leg_send">↓ FX SEND</span>
-                    <span className="loop_leg leg_return">↑ FX RETURN</span>
-                  </div>
+                <div className="bp_amp_fx_assembly">
+                  {/* SVG Send & Return Arrows Directly Connecting the Harley Benton Amp Above to the FX Loop Below */}
+                  <svg
+                    className="bp_amp_loop_svg"
+                    viewBox="0 0 380 46"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <marker
+                        id="arrowSend"
+                        markerWidth="6"
+                        markerHeight="6"
+                        refX="5"
+                        refY="3"
+                        orient="auto"
+                      >
+                        <path d="M0,0 L6,3 L0,6 Z" fill="#00ffa3" />
+                      </marker>
+                      <marker
+                        id="arrowReturn"
+                        markerWidth="6"
+                        markerHeight="6"
+                        refX="5"
+                        refY="3"
+                        orient="auto"
+                      >
+                        <path d="M0,0 L6,3 L0,6 Z" fill="#ff2a85" />
+                      </marker>
+                    </defs>
 
-                  <div className="bp_fxloop_nodes">
-                    {/* Dunlop Exp -> El Capistan */}
-                    <button
-                      type="button"
-                      className={`bp_node node_exp node_zone_fxloop ${
-                        activePedal.id === "dunlop" ? "active" : ""
-                      }`}
-                      onClick={() => setActivePedal(SIGNAL_NODES.dunlop)}
-                    >
-                      <HardwareGlyph id="dunlop" />
-                      <span className="bp_node_title">
-                        {SIGNAL_NODES.dunlop.name}
-                      </span>
-                      <span className="bp_node_sub">Repeats Exp</span>
-                    </button>
+                    {/* FX SEND: Comes out of Harley Benton Amp (top right) -> routes down into El Capistan */}
+                    <path
+                      d="M 305 2 L 305 18 L 210 18 L 210 42"
+                      className="svg_loop_send_path"
+                      markerEnd="url(#arrowSend)"
+                    />
+                    <text x="216" y="14" className="svg_loop_label_send">
+                      AMP FX SEND ↴
+                    </text>
 
-                    <span className="bp_exp_wire" title="Controls El Capistan Repeats">
-                      <span>EXP ▸</span>
+                    {/* FX RETURN: Comes out of Empress Reverb (bottom right) -> routes straight up into Harley Benton Amp */}
+                    <path
+                      d="M 342 44 L 342 6"
+                      className="svg_loop_return_path"
+                      markerEnd="url(#arrowReturn)"
+                    />
+                    <text x="348" y="28" className="svg_loop_label_return">
+                      ↑ FX RETURN
+                    </text>
+                  </svg>
+
+                  <div className="bp_fxloop_box">
+                    <span className="fxloop_box_badge">
+                      HARLEY BENTON TUBE AMP — INTERNAL EFFECTS LOOP
                     </span>
 
-                    <button
-                      type="button"
-                      className={`bp_node node_zone_fxloop ${
-                        activePedal.id === "elcap" ? "active" : ""
-                      }`}
-                      onClick={() => setActivePedal(SIGNAL_NODES.elcap)}
-                    >
-                      <HardwareGlyph id="elcap" />
-                      <span className="bp_node_title">
-                        {SIGNAL_NODES.elcap.name}
-                      </span>
-                      <span className="bp_node_sub">dTape Echo</span>
-                    </button>
+                    <div className="bp_fxloop_nodes">
+                      {/* Dunlop Exp -> El Capistan */}
+                      <button
+                        type="button"
+                        className={`bp_node node_exp node_zone_fxloop ${
+                          activePedal.id === "dunlop" ? "active" : ""
+                        }`}
+                        onClick={() => setActivePedal(SIGNAL_NODES.dunlop)}
+                      >
+                        <HardwareGlyph id="dunlop" />
+                        <span className="bp_node_title">
+                          {SIGNAL_NODES.dunlop.name}
+                        </span>
+                        <span className="bp_node_sub">Repeats Exp</span>
+                      </button>
 
-                    <span className="bp_wire bp_wire_pink" aria-hidden="true" />
-
-                    <button
-                      type="button"
-                      className={`bp_node node_zone_fxloop ${
-                        activePedal.id === "empress" ? "active" : ""
-                      }`}
-                      onClick={() => setActivePedal(SIGNAL_NODES.empress)}
-                    >
-                      <HardwareGlyph id="empress" />
-                      <span className="bp_node_title">
-                        {SIGNAL_NODES.empress.name}
+                      <span
+                        className="bp_exp_wire"
+                        title="Controls El Capistan Repeats"
+                      >
+                        <span>EXP ▸</span>
                       </span>
-                      <span className="bp_node_sub">Studio Reverb</span>
-                    </button>
+
+                      <button
+                        type="button"
+                        className={`bp_node node_zone_fxloop ${
+                          activePedal.id === "elcap" ? "active" : ""
+                        }`}
+                        onClick={() => setActivePedal(SIGNAL_NODES.elcap)}
+                      >
+                        <HardwareGlyph id="elcap" />
+                        <span className="bp_node_title">
+                          {SIGNAL_NODES.elcap.name}
+                        </span>
+                        <span className="bp_node_sub">dTape Echo</span>
+                      </button>
+
+                      <span className="bp_wire bp_wire_pink" aria-hidden="true" />
+
+                      <button
+                        type="button"
+                        className={`bp_node node_zone_fxloop ${
+                          activePedal.id === "empress" ? "active" : ""
+                        }`}
+                        onClick={() => setActivePedal(SIGNAL_NODES.empress)}
+                      >
+                        <HardwareGlyph id="empress" />
+                        <span className="bp_node_title">
+                          {SIGNAL_NODES.empress.name}
+                        </span>
+                        <span className="bp_node_sub">Studio Reverb</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

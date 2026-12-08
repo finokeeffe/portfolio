@@ -74,10 +74,42 @@
     gap: 10px;
 }
 
-@media (max-width: 767px) {
-    .soundlab_presets {
+.soundlab_presets.presets_with_drop {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 991px) {
+    .soundlab_presets.presets_with_drop {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .soundlab_presets,
+    .soundlab_presets.presets_with_drop {
         grid-template-columns: 1fr;
     }
+}
+
+.soundlab_panel.dragging_audio_file {
+    border-color: #ff2a85;
+    box-shadow: 0 0 36px rgba(255, 42, 133, 0.35), 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.soundlab_drop_slot {
+    border-style: dashed !important;
+    border-color: rgba(255, 42, 133, 0.45) !important;
+    background: rgba(255, 42, 133, 0.04) !important;
+}
+
+.soundlab_drop_slot:hover,
+.soundlab_drop_slot.drag_over {
+    border-color: #ff2a85 !important;
+    background: rgba(255, 42, 133, 0.14) !important;
+}
+
+.preset_game_tag.tag_drop {
+    color: #ff2a85;
 }
 
 .soundlab_preset_btn {
@@ -693,30 +725,76 @@
 }
 
 /* Tube Amp FX Loop Return Branch Under the Amp */
-.bp_fxloop_box {
-    border: 1px dashed rgba(255, 42, 133, 0.42);
-    border-radius: var(--radius-md);
-    background: rgba(255, 42, 133, 0.03);
-    padding: 8px 14px 10px;
+.bp_amp_fx_assembly {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     position: relative;
 }
 
-.bp_loop_connectors {
-    display: flex;
-    justify-content: space-between;
+.bp_amp_loop_svg {
+    width: 390px;
+    height: 44px;
+    display: block;
+    overflow: visible;
+    margin-bottom: -2px;
+}
+
+.svg_loop_send_path {
+    fill: none;
+    stroke: #00ffa3;
+    stroke-width: 1.8;
+    stroke-dasharray: 4 3;
+    animation: dashFlow 1.2s linear infinite;
+}
+
+.svg_loop_return_path {
+    fill: none;
+    stroke: #ff2a85;
+    stroke-width: 1.8;
+    stroke-dasharray: 4 3;
+    animation: dashFlow 1.2s linear infinite;
+}
+
+@keyframes dashFlow {
+    to {
+        stroke-dashoffset: -14;
+    }
+}
+
+.svg_loop_label_send {
+    fill: #00ffa3;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.58rem;
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    margin-bottom: 4px;
+    letter-spacing: 0.1em;
 }
 
-.loop_leg.leg_send {
-    color: #00ffa3;
+.svg_loop_label_return {
+    fill: #ff2a85;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
 }
 
-.loop_leg.leg_return {
+.bp_fxloop_box {
+    border: 1.5px dashed rgba(255, 42, 133, 0.5);
+    border-radius: var(--radius-md);
+    background: rgba(255, 42, 133, 0.035);
+    padding: 10px 14px 10px;
+    position: relative;
+}
+
+.fxloop_box_badge {
+    display: block;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     color: #ff2a85;
+    margin-bottom: 6px;
+    text-align: right;
 }
 
 .bp_exp_wire {
