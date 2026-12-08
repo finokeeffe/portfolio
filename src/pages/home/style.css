@@ -81,9 +81,17 @@ section {
 }
 
 .intro_sec .text h1 {
-    font-size: 30px;
-    margin-bottom: 50px;
+    font-size: 28px;
+    margin-bottom: 32px;
     font-weight: 700;
+    min-height: 2.6em;
+}
+
+.intro_umbrella {
+    font-family: "Marcellus", serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
 }
 
 .intro_sec .text h3 {

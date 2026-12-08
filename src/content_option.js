@@ -5,18 +5,19 @@ const logotext = "FIN";
 const meta = {
     title: "Fin O'Keeffe",
     description:
-        "Fin O'Keeffe — Game Developer (C++, C#, Unreal Engine, Unity), 3D Artist (Blender), Guitarist, and Sound Designer.",
+        "Fin O'Keeffe — Game Design & Development (C++, C#, Unreal Engine, Unity), 3D Art (Blender), and Sound Design.",
 };
 
 const introdata = {
     title: "I’m Fin O'Keeffe",
+    subtitle: "Creative Technologist & Game Designer",
     animated: {
-        first: "Unreal Engine, Unity & Blender",
-        second: "C++ & C# Game Development",
-        third: "Sound Design & Guitar Signal Craft",
+        first: "Engineering gameplay and interactive systems.",
+        second: "Crafting 3D worlds and environments.",
+        third: "Designing music and atmospheric audio.",
     },
     description:
-        "Game development student working with C++, C#, Unreal Engine, Unity, and Blender—combining technical gameplay programming and 3D world-building with tactile sound design, hardware synthesis, and expressive guitar performance. Creator of Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade.",
+        "Focused on designing and building engaging, atmospheric experiences from the ground up. Working across C++, C#, Unreal Engine, Unity, and Blender, I combine game design and practical gameplay programming with a passion for guitar, music, and sound design.",
     your_img_url: "https://images.unsplash.com/photo-1514790193030-c89d266d5a9d",
     highlights: [
         {
@@ -35,9 +36,9 @@ const introdata = {
 };
 
 const dataabout = {
-    title: "Where Game Engineering Meets Sound Design",
+    title: "Profile & Approach",
     aboutme:
-        "I’m a game development student and musician exploring the intersection of gameplay engineering, 3D world-building, and interactive audio. Halfway through my course, I build games and systems using C++, C#, Unreal Engine, and Unity, alongside 3D modeling and asset creation in Blender—developing projects including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade. As a dedicated guitarist, I’ve also engineered my own parallel-routed pedalboard and use hardware synthesizers like the Sonicware Liven Evoke to craft atmospheric textures, organic soundscapes, and original musical themes for games.",
+        "I’m building a multidisciplinary foundation across game design, gameplay programming (C++, C#), modern game engines (Unreal Engine, Unity), and 3D modeling (Blender)—applied across projects including Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade. Alongside my technical work, I’m an experienced guitarist with a hands-on interest in hardware synthesis and custom audio signal chains, giving me a practical understanding of how design, code, 3D visuals, and sound come together to create cohesive player experiences.",
 };
 
 const worktimeline = [
@@ -88,9 +89,9 @@ const skills = [
 
 const services = [
     {
-        title: "Game Development (Unreal Engine, Unity, C++ & C#)",
+        title: "Game Design & Development (Unreal Engine, Unity, C++ & C#)",
         description:
-            "Building gameplay mechanics, interactive systems, and level flow in Unreal Engine and Unity using C++ and C# across projects like Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade—paired with 3D asset creation in Blender.",
+            "Designing gameplay mechanics, level flow, and interactive systems in Unreal Engine and Unity using C++ and C# across projects like Astral Anomalies, Beyond The Dunes, and Climate Impact Arcade—paired with 3D asset creation in Blender.",
     },
     {
         title: "Game Audio & Atmospheric Sound Design",
