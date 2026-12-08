@@ -114,7 +114,7 @@ const dataportfolio = [
         placeholderType: "astral",
         codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
         soundPresetId: "astral",
-        soundFile: "Sapce Ship.wav",
+        soundFile: "Space Ship.wav",
         docLink:
             "https://github.com/finokeeffe/AstralAnomalies/blob/main/docs/Technical%20Guide%20to%20AstralAnomalies%20code.md",
         docLabel: "Technical Guide ↗",
