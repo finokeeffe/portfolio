@@ -11,6 +11,8 @@ export const SoundLabPage = () => {
   const [searchParams] = useSearchParams();
   const presetParam = searchParams.get("preset");
   const [activePreview, setActivePreview] = useState(null);
+  const [showHardwareRig, setShowHardwareRig] = useState(false);
+  const [showToolkitRack, setShowToolkitRack] = useState(false);
 
   return (
     <HelmetProvider>
@@ -40,42 +42,82 @@ export const SoundLabPage = () => {
         </Row>
         <hr className="t_border my-4 ml-0 text-left" />
 
+        {/* Main Interactive Synthesizer Console + Collapsible 01 Signal Path */}
+        <SoundLab initialPresetId={presetParam} />
+
+        {/* Collapsible Drawer 02: Physical Hardware Rig Photos */}
         {introdata.highlights && introdata.highlights.length > 0 && (
-          <div className="home_highlights mb-4">
-            <span className="highlights_label">
-              PHYSICAL SOUND &amp; HARDWARE RIG — CLICK TO INSPECT UP CLOSE
-            </span>
-            <div className="highlights_grid">
-              {introdata.highlights.map((item, idx) => (
-                <button
-                  type="button"
-                  key={idx}
-                  className="highlight_card"
-                  onClick={() => setActivePreview(item)}
-                >
-                  <div className="highlight_thumb_wrap">
-                    <img
-                      src={item.img}
-                      alt={item.title}
-                      className="highlight_thumb"
-                    />
-                  </div>
-                  <div className="highlight_meta">
-                    <span className="highlight_title">{item.title}</span>
-                    <span className="highlight_sub">{item.subtitle}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
+          <div className="soundlab_drawer mb-3">
+            <button
+              type="button"
+              className="rack_collapse_header"
+              onClick={() => setShowHardwareRig((prev) => !prev)}
+              aria-expanded={showHardwareRig}
+            >
+              <div>
+                <span className="soundlab_eyebrow mb-0">
+                  02 // PHYSICAL SOUND &amp; HARDWARE RIG (PEDALBOARD &amp; LIVEN EVOKE)
+                </span>
+              </div>
+              <span className="rack_toggle_indicator">
+                {showHardwareRig ? "Collapse −" : "Expand Hardware Photos +"}
+              </span>
+            </button>
+
+            {showHardwareRig && (
+              <div className="mt-3">
+                <div className="highlights_grid">
+                  {introdata.highlights.map((item, idx) => (
+                    <button
+                      type="button"
+                      key={idx}
+                      className="highlight_card"
+                      onClick={() => setActivePreview(item)}
+                    >
+                      <div className="highlight_thumb_wrap">
+                        <img
+                          src={item.img}
+                          alt={item.title}
+                          className="highlight_thumb"
+                        />
+                      </div>
+                      <div className="highlight_meta">
+                        <span className="highlight_title">{item.title}</span>
+                        <span className="highlight_sub">
+                          {item.subtitle} — Click to enlarge
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        <div className="mb-5">
-          <SoundLab initialPresetId={presetParam} />
-        </div>
+        {/* Collapsible Drawer 03: Studio Rack & Software Plugins */}
+        <div className="soundlab_drawer mb-5">
+          <button
+            type="button"
+            className="rack_collapse_header"
+            onClick={() => setShowToolkitRack((prev) => !prev)}
+            aria-expanded={showToolkitRack}
+          >
+            <div>
+              <span className="soundlab_eyebrow mb-0">
+                03 // STUDIO RACK, FAVOURITE SYNTHS &amp; PLUGINS (LOGIC PRO, ALCHEMY, VITAL, STRUDEL)
+              </span>
+            </div>
+            <span className="rack_toggle_indicator">
+              {showToolkitRack ? "Collapse −" : "Expand Studio Rack +"}
+            </span>
+          </button>
 
-        <div className="mb-5">
-          <ToolkitMatrix defaultFilter="all" />
+          {showToolkitRack && (
+            <div className="mt-3">
+              <ToolkitMatrix defaultFilter="all" />
+            </div>
+          )}
         </div>
 
         {activePreview && (

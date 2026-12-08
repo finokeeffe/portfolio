@@ -42,16 +42,19 @@ export const Home = () => {
                 </h1>
                 <p className="mb-4">{introdata.description}</p>
 
-                <div className="intro_btn-action pb-5 d-flex flex-wrap flex-sm-nowrap gap-2 gap-md-3">
+                <div className="intro_btn-action pb-5 d-flex flex-wrap gap-2">
                   <Link to="/portfolio" className="home_btn home_btn_primary">
-                    <span>Explore Portfolio</span>
+                    <span>Portfolio</span>
                     <span className="btn_arrow" aria-hidden="true">→</span>
+                  </Link>
+                  <Link to="/design-lab" className="home_btn home_btn_secondary">
+                    <span>3D &amp; Design Lab</span>
                   </Link>
                   <Link to="/sound-lab" className="home_btn home_btn_secondary">
                     <span>Sound Lab</span>
                   </Link>
                   <Link to="/contact" className="home_btn home_btn_secondary">
-                    <span>Get in Touch</span>
+                    <span>Contact</span>
                   </Link>
                 </div>
               </div>

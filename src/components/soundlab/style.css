@@ -125,10 +125,11 @@
 
 .soundlab_scope_wrap {
     position: relative;
-    background: #07090b;
-    border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
+    background: radial-gradient(circle at 50% 50%, #071310 0%, #040807 100%);
+    border: 1px solid rgba(0, 255, 163, 0.24);
     border-radius: var(--radius-md);
     padding: 8px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
 }
 
 .soundlab_canvas {
@@ -143,7 +144,7 @@
     left: 12px;
     font-size: 0.6rem;
     letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(0, 255, 163, 0.62);
 }
 
 /* Roland Hardware Rotary Potentiometer Bank */
@@ -152,7 +153,48 @@
     background: #0b0d10;
     border: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent);
     border-radius: var(--radius-md);
-    padding: 1.4rem 1.5rem;
+    padding: 1rem 1.25rem;
+}
+
+.soundlab_drawer {
+    background: linear-gradient(180deg, #121417 0%, #0c0e11 100%);
+    border: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.4rem;
+}
+
+.rack_collapse_header {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+.rack_toggle_indicator {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent);
+    border-radius: var(--radius-sm);
+    color: var(--text-color);
+    opacity: 0.82;
+    transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    white-space: nowrap;
+}
+
+.rack_collapse_header:hover .rack_toggle_indicator {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    opacity: 1;
 }
 
 .knob_bank_hint {

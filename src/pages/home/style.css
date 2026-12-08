@@ -57,7 +57,7 @@ section {
 }
 
 .intro_sec .intro {
-    max-width: 540px;
+    max-width: 580px;
     margin: 0 auto;
 }
 
@@ -85,7 +85,7 @@ section {
     margin-bottom: 32px;
     font-weight: 700;
     min-height: 2.6em;
-    color: var(--accent-color);
+    color: var(--neon-pink, #ff2a85);
 }
 
 .intro_umbrella {
@@ -112,12 +112,12 @@ section {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 11px 18px;
+    gap: 6px;
+    padding: 10px 15px;
     font-family: "Raleway", sans-serif;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;

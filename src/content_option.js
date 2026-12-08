@@ -202,8 +202,8 @@ const dataportfolio = [
         category: "3D Technical Art",
         status: "Blender • Maya • Substance 3D",
         img: greekPillarImg,
-        internalLink: "/things",
-        internalLabel: "Explore 3D Gallery →",
+        internalLink: "/design-lab",
+        internalLabel: "3D & Design Lab →",
         description:
             "Character retopology in Autodesk Maya, 4K UV and PBR texturing in Substance 3D Painter, and architectural/environment modeling in Blender.",
         tags: [

@@ -333,6 +333,7 @@ export const SoundLab = ({ ref, initialPresetId }) => {
   const [delayFeedback, setDelayFeedback] = useState(initialPreset.defaultDelay);
   const [spaceMix, setSpaceMix] = useState(initialPreset.defaultSpace);
   const [activePedal, setActivePedal] = useState(SIGNAL_CHAIN[2]);
+  const [showChain, setShowChain] = useState(false);
 
   const audioCtxRef = useRef(null);
   const bufferCacheRef = useRef({});
@@ -624,7 +625,9 @@ export const SoundLab = ({ ref, initialPresetId }) => {
       const height = canvas.height;
       c.clearRect(0, 0, width, height);
 
-      c.strokeStyle = "rgba(255, 255, 255, 0.05)";
+      // Authentic oscilloscope phosphor graticule grid
+      c.shadowBlur = 0;
+      c.strokeStyle = "rgba(0, 255, 163, 0.07)";
       c.lineWidth = 1;
       for (let x = 0; x < width; x += 32) {
         c.beginPath();
@@ -639,9 +642,24 @@ export const SoundLab = ({ ref, initialPresetId }) => {
         c.stroke();
       }
 
+      // Center zero-crossing reference line
+      c.strokeStyle = "rgba(0, 255, 163, 0.14)";
       c.beginPath();
-      c.lineWidth = 2;
-      c.strokeStyle = isPlaying ? "#009966" : "rgba(255, 255, 255, 0.22)";
+      c.moveTo(0, height / 2);
+      c.lineTo(width, height / 2);
+      c.stroke();
+
+      // Horizontal gradient bridging Phosphor Mint (#00ffa3), Electric Cyan (#00e5ff), and Fluorescent Pink (#ff2a85)
+      const strokeGrad = c.createLinearGradient(0, 0, width, 0);
+      strokeGrad.addColorStop(0, "#00ffa3");
+      strokeGrad.addColorStop(0.5, "#00e5ff");
+      strokeGrad.addColorStop(1, "#ff2a85");
+
+      c.beginPath();
+      c.lineWidth = isPlaying ? 2.4 : 1.6;
+      c.strokeStyle = isPlaying ? strokeGrad : "rgba(0, 255, 163, 0.45)";
+      c.shadowBlur = isPlaying ? 12 : 6;
+      c.shadowColor = isPlaying ? "rgba(0, 255, 163, 0.65)" : "rgba(0, 255, 163, 0.25)";
 
       if (isPlaying && analyserRef.current) {
         const bufferLength = analyserRef.current.frequencyBinCount;
@@ -668,6 +686,7 @@ export const SoundLab = ({ ref, initialPresetId }) => {
         }
       }
       c.stroke();
+      c.shadowBlur = 0;
       animFrameRef.current = requestAnimationFrame(render);
     };
 
@@ -700,199 +719,215 @@ export const SoundLab = ({ ref, initialPresetId }) => {
   };
 
   return (
-    <div className="soundlab_panel" id="sound-lab">
-      {/* Top Hardware Synth Faceplate Bar */}
-      <div className="soundlab_header d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-          <span className="soundlab_eyebrow">
-            MODEL FO-106 // WEB AUDIO SYNTHESIZER &amp; PARALLEL PEDALBOARD
-          </span>
-          <h3 className="soundlab_title mb-0">
-            Interactive Game Audio &amp; Pedalboard Console
-          </h3>
-        </div>
-        <div className="d-flex flex-wrap align-items-center gap-2">
-          <button
-            type="button"
-            className="soundlab_loop_btn"
-            onClick={() => applyPresetDefaults(activePreset)}
-            title="Reset all rotary knobs to preset defaults"
-          >
-            Reset Knobs
-          </button>
-          <button
-            type="button"
-            className={`soundlab_loop_btn ${loopEnabled ? "active" : ""}`}
-            onClick={handleToggleLoop}
-            title="Toggle between looping with delay trails or single one-shot playback"
-          >
-            {loopEnabled ? "Loop: On" : "One-Shot"}
-          </button>
-          <button
-            type="button"
-            className={`soundlab_play_btn ${isPlaying ? "playing" : ""}`}
-            onClick={() =>
-              isPlaying ? stopAudio() : playSample(activePreset, loopEnabled)
-            }
-          >
-            {isLoading
-              ? "Loading..."
-              : isPlaying
-              ? "Stop Audio"
-              : `Audition — ${activePreset.fileName}`}
-          </button>
-        </div>
-      </div>
-
-      {/* Preset Bank & Oscilloscope Row */}
-      <div className="soundlab_top_deck mt-4">
-        <div className="soundlab_presets">
-          {SOUND_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className={`soundlab_preset_btn ${
-                activePreset.id === preset.id ? "active" : ""
-              }`}
-              onClick={() => handlePresetSelect(preset)}
-            >
-              <span className="preset_game_tag">{preset.gameTitle}</span>
-              <span className="preset_name">{preset.fileName}</span>
-              <span className="preset_sub">{preset.subtitle}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="soundlab_scope_wrap mt-3">
-          <canvas
-            ref={canvasRef}
-            width={760}
-            height={110}
-            className="soundlab_canvas"
-          />
-          <span className="scope_status">
-            {isPlaying
-              ? `ACTIVE SIGNAL // ${activePreset.fileName.toUpperCase()} (${activePreset.gameTitle.toUpperCase()})`
-              : `STANDBY // SELECT A GAME SAMPLE ABOVE OR CLICK AUDITION (${activePreset.fileName})`}
-          </span>
-        </div>
-      </div>
-
-      {/* Roland-Style Rotary Potentiometer Bank */}
-      <div className="roland_knob_bank mt-4">
-        <div className="knob_bank_header d-flex justify-content-between align-items-center mb-3">
-          <span className="soundlab_eyebrow mb-0">
-            ROTARY PARAMETER CONTROL BANK — DRAG UP/DOWN OR SCROLL TO SCULPT SOUND
-          </span>
-          <span className="knob_bank_hint d-none d-md-inline">
-            Double-click any knob to reset
-          </span>
-        </div>
-
-        <div className="roland_knobs_grid">
-          <RolandKnob
-            label="VCF Cutoff"
-            subLabel="Liven Filter"
-            value={cutoff}
-            min={200}
-            max={6000}
-            step={10}
-            defaultValue={activePreset.defaultCutoff}
-            displayValue={`${Math.round(cutoff)} Hz`}
-            onChange={setCutoff}
-          />
-          <RolandKnob
-            label="Resonance"
-            subLabel="Filter Peak Q"
-            value={resonance}
-            min={0.5}
-            max={14}
-            step={0.1}
-            defaultValue={activePreset.defaultResonance}
-            displayValue={`${resonance.toFixed(1)} Q`}
-            onChange={setResonance}
-          />
-          <RolandKnob
-            label="Pitch / Rate"
-            subLabel="Tape Speed"
-            value={pitch}
-            min={0.5}
-            max={1.5}
-            step={0.01}
-            defaultValue={activePreset.defaultPitch}
-            displayValue={`${Math.round(pitch * 100)}%`}
-            onChange={setPitch}
-          />
-          <RolandKnob
-            label="Overdrive"
-            subLabel="Boss BD-2 Gain"
-            value={drive}
-            min={0}
-            max={0.85}
-            step={0.01}
-            defaultValue={activePreset.defaultDrive}
-            displayValue={`${Math.round(drive * 100)}%`}
-            onChange={setDrive}
-          />
-          <RolandKnob
-            label="Tape Delay"
-            subLabel="El Capistan"
-            value={delayFeedback}
-            min={0}
-            max={0.88}
-            step={0.01}
-            defaultValue={activePreset.defaultDelay}
-            displayValue={`${Math.round(delayFeedback * 100)}%`}
-            onChange={setDelayFeedback}
-          />
-          <RolandKnob
-            label="Ambient Mix"
-            subLabel="Empress / Walrus"
-            value={spaceMix}
-            min={0}
-            max={0.95}
-            step={0.01}
-            defaultValue={activePreset.defaultSpace}
-            displayValue={`${Math.round(spaceMix * 100)}%`}
-            onChange={setSpaceMix}
-          />
-        </div>
-      </div>
-
-      {/* Interactive Hardware Signal Chain */}
-      <div className="soundlab_chain_box mt-4">
-        <span className="chain_eyebrow">
-          CUSTOM PEDALBOARD SIGNAL PATH — CLICK ANY STAGE TO INSPECT
-        </span>
-        <div className="chain_nodes mt-2">
-          {SIGNAL_CHAIN.map((pedal, idx) => (
-            <React.Fragment key={pedal.id}>
-              <button
-                type="button"
-                className={`chain_node ${
-                  activePedal.id === pedal.id ? "active" : ""
-                }`}
-                onClick={() => setActivePedal(pedal)}
-              >
-                <span className="node_step">0{idx + 1}</span>
-                <span className="node_name">{pedal.name}</span>
-                <span className="node_type">{pedal.type}</span>
-              </button>
-              {idx < SIGNAL_CHAIN.length - 1 && (
-                <span className="chain_arrow">→</span>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-
-        <div className="chain_inspector mt-3">
-          <div className="d-flex justify-content-between align-items-center mb-1">
-            <strong className="inspector_title">{activePedal.name}</strong>
-            <span className="inspector_badge">{activePedal.type}</span>
+    <>
+      <div className="soundlab_panel mb-3" id="sound-lab">
+        {/* Hardware Synth Faceplate Bar */}
+        <div className="soundlab_header d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span className="soundlab_eyebrow">
+              MODEL FO-106 // WEB AUDIO SYNTHESIZER &amp; DSP UNIT
+            </span>
+            <h3 className="soundlab_title mb-0">
+              Interactive Game Audio &amp; Synth Console
+            </h3>
           </div>
-          <p className="inspector_desc mb-0">{activePedal.role}</p>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <button
+              type="button"
+              className="soundlab_loop_btn"
+              onClick={() => applyPresetDefaults(activePreset)}
+              title="Reset all rotary knobs to preset defaults"
+            >
+              Reset Knobs
+            </button>
+            <button
+              type="button"
+              className={`soundlab_loop_btn ${loopEnabled ? "active" : ""}`}
+              onClick={handleToggleLoop}
+              title="Toggle between looping with delay trails or single one-shot playback"
+            >
+              {loopEnabled ? "Loop: On" : "One-Shot"}
+            </button>
+            <button
+              type="button"
+              className={`soundlab_play_btn ${isPlaying ? "playing" : ""}`}
+              onClick={() =>
+                isPlaying ? stopAudio() : playSample(activePreset, loopEnabled)
+              }
+            >
+              {isLoading
+                ? "Loading..."
+                : isPlaying
+                ? "Stop Audio"
+                : `Audition — ${activePreset.fileName}`}
+            </button>
+          </div>
+        </div>
+
+        {/* Integrated Sample Bank & Live Oscilloscope Display */}
+        <div className="soundlab_top_deck mt-4">
+          <div className="soundlab_presets">
+            {SOUND_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className={`soundlab_preset_btn ${
+                  activePreset.id === preset.id ? "active" : ""
+                }`}
+                onClick={() => handlePresetSelect(preset)}
+              >
+                <span className="preset_game_tag">{preset.gameTitle}</span>
+                <span className="preset_name">{preset.fileName}</span>
+                <span className="preset_sub">{preset.subtitle}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="soundlab_scope_wrap mt-3">
+            <canvas
+              ref={canvasRef}
+              width={760}
+              height={110}
+              className="soundlab_canvas"
+            />
+            <span className="scope_status">
+              {isPlaying
+                ? `ACTIVE SIGNAL // ${activePreset.fileName.toUpperCase()} (${activePreset.gameTitle.toUpperCase()})`
+                : `STANDBY // SELECT A GAME SAMPLE ABOVE OR CLICK AUDITION (${activePreset.fileName})`}
+            </span>
+          </div>
+        </div>
+
+        {/* Integrated Roland-Style Rotary Potentiometer Bank */}
+        <div className="roland_knob_bank mt-3">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <span className="soundlab_eyebrow mb-0">
+              ROTARY PARAMETER CONTROL BANK — DRAG UP/DOWN OR SCROLL TO SCULPT SOUND
+            </span>
+            <span className="knob_bank_hint d-none d-md-inline">
+              Double-click any knob to reset
+            </span>
+          </div>
+          <div className="roland_knobs_grid">
+            <RolandKnob
+              label="VCF Cutoff"
+              subLabel="Liven Filter"
+              value={cutoff}
+              min={200}
+              max={6000}
+              step={10}
+              defaultValue={activePreset.defaultCutoff}
+              displayValue={`${Math.round(cutoff)} Hz`}
+              onChange={setCutoff}
+            />
+            <RolandKnob
+              label="Resonance"
+              subLabel="Filter Peak Q"
+              value={resonance}
+              min={0.5}
+              max={14}
+              step={0.1}
+              defaultValue={activePreset.defaultResonance}
+              displayValue={`${resonance.toFixed(1)} Q`}
+              onChange={setResonance}
+            />
+            <RolandKnob
+              label="Pitch / Rate"
+              subLabel="Tape Speed"
+              value={pitch}
+              min={0.5}
+              max={1.5}
+              step={0.01}
+              defaultValue={activePreset.defaultPitch}
+              displayValue={`${Math.round(pitch * 100)}%`}
+              onChange={setPitch}
+            />
+            <RolandKnob
+              label="Overdrive"
+              subLabel="Boss BD-2 Gain"
+              value={drive}
+              min={0}
+              max={0.85}
+              step={0.01}
+              defaultValue={activePreset.defaultDrive}
+              displayValue={`${Math.round(drive * 100)}%`}
+              onChange={setDrive}
+            />
+            <RolandKnob
+              label="Tape Delay"
+              subLabel="El Capistan"
+              value={delayFeedback}
+              min={0}
+              max={0.88}
+              step={0.01}
+              defaultValue={activePreset.defaultDelay}
+              displayValue={`${Math.round(delayFeedback * 100)}%`}
+              onChange={setDelayFeedback}
+            />
+            <RolandKnob
+              label="Ambient Mix"
+              subLabel="Empress / Walrus"
+              value={spaceMix}
+              min={0}
+              max={0.95}
+              step={0.01}
+              defaultValue={activePreset.defaultSpace}
+              displayValue={`${Math.round(spaceMix * 100)}%`}
+              onChange={setSpaceMix}
+            />
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Collapsible Drawer 01: Interactive Hardware Signal Chain */}
+      <div className="soundlab_drawer mb-3">
+        <button
+          type="button"
+          className="rack_collapse_header"
+          onClick={() => setShowChain((prev) => !prev)}
+          aria-expanded={showChain}
+        >
+          <span className="chain_eyebrow mb-0">
+            01 // CUSTOM PEDALBOARD SIGNAL PATH (6 STAGES)
+          </span>
+          <span className="rack_toggle_indicator">
+            {showChain ? "Collapse −" : "Expand Signal Path +"}
+          </span>
+        </button>
+
+        {showChain && (
+          <div className="mt-3">
+            <div className="chain_nodes">
+              {SIGNAL_CHAIN.map((pedal, idx) => (
+                <React.Fragment key={pedal.id}>
+                  <button
+                    type="button"
+                    className={`chain_node ${
+                      activePedal.id === pedal.id ? "active" : ""
+                    }`}
+                    onClick={() => setActivePedal(pedal)}
+                  >
+                    <span className="node_step">0{idx + 1}</span>
+                    <span className="node_name">{pedal.name}</span>
+                    <span className="node_type">{pedal.type}</span>
+                  </button>
+                  {idx < SIGNAL_CHAIN.length - 1 && (
+                    <span className="chain_arrow">→</span>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+
+            <div className="chain_inspector mt-3">
+              <div className="d-flex justify-content-between align-items-center mb-1">
+                <strong className="inspector_title">{activePedal.name}</strong>
+                <span className="inspector_badge">{activePedal.type}</span>
+              </div>
+              <p className="inspector_desc mb-0">{activePedal.role}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 };

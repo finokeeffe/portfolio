@@ -46,9 +46,12 @@ export const Portfolio = () => {
               <strong>custom guitar &amp; hardware synth sound design</strong>.
             </p>
           </Col>
-          <Col lg="4" className="text-lg-end mt-3 mt-lg-0">
+          <Col lg="4" className="text-lg-end mt-3 mt-lg-0 d-flex flex-wrap justify-content-lg-end gap-2">
+            <Link to="/design-lab" className="showcase_repo_btn d-inline-block">
+              3D &amp; Design Lab →
+            </Link>
             <Link to="/sound-lab" className="showcase_sound_btn d-inline-block">
-              Interactive Sound Lab →
+              Sound Lab →
             </Link>
           </Col>
         </Row>
