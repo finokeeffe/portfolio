@@ -122,24 +122,30 @@ export const ContactUs = () => {
           <Col lg="7" className="d-flex align-items-center">
             <form onSubmit={handleSubmit} className="contact__form w-100">
               <Row>
-                <Col lg="6" className="form-group">
+                <Col lg="6" className="form-group mb-3">
+                  <label htmlFor="name" className="contact_field_label">
+                    Your Name
+                  </label>
                   <input
                     className="form-control"
                     id="name"
                     name="name"
-                    placeholder="Name"
+                    placeholder="Enter your name"
                     value={formData.name || ""}
                     type="text"
                     required
                     onChange={handleChange}
                   />
                 </Col>
-                <Col lg="6" className="form-group">
+                <Col lg="6" className="form-group mb-3">
+                  <label htmlFor="email" className="contact_field_label">
+                    Your Email
+                  </label>
                   <input
-                    className="form-control rounded-0"
+                    className="form-control"
                     id="email"
                     name="email"
-                    placeholder="Email"
+                    placeholder="Enter your email address"
                     type="email"
                     value={formData.email || ""}
                     required
@@ -147,21 +153,25 @@ export const ContactUs = () => {
                   />
                 </Col>
               </Row>
-              <textarea
-                className="form-control rounded-0"
-                id="message"
-                name="message"
-                placeholder="Message"
-                rows="5"
-                value={formData.message}
-                onChange={handleChange}
-                required
-              ></textarea>
-              <br />
+              <div className="form-group mb-4">
+                <label htmlFor="message" className="contact_field_label">
+                  Message
+                </label>
+                <textarea
+                  className="form-control"
+                  id="message"
+                  name="message"
+                  placeholder="Write your message here..."
+                  rows="5"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                ></textarea>
+              </div>
               <Row>
                 <Col lg="12" className="form-group">
-                  <button className="btn ac_btn" type="submit">
-                    {formData.loading ? "Sending..." : "Send"}
+                  <button className="home_btn home_btn_primary" type="submit">
+                    {formData.loading ? "Sending..." : "Send Message →"}
                   </button>
                 </Col>
               </Row>

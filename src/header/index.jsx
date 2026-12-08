@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "./style.css";
 import { VscGrabber, VscClose } from "react-icons/vsc";
 import { Link } from "react-router-dom";
-import { logotext ,socialprofils } from "../content_option";
+import { logotext, socialprofils, introdata } from "../content_option";
 import Themetoggle from "../components/themetoggle";
 import AmbientAudio from "../components/ambientaudio";
 
@@ -24,30 +24,13 @@ const Headermain = () => {
             title="Home — Fin O'Keeffe"
             aria-label="Home"
           >
-            <span className="brand_roland_dial" aria-hidden="true">
-              <svg className="brand_dial_svg" viewBox="0 0 36 36">
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14.5"
-                  className="brand_dial_track"
-                  strokeDasharray="68 92"
-                  transform="rotate(135 18 18)"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14.5"
-                  className="brand_dial_arc"
-                  strokeDasharray="48 92"
-                  transform="rotate(135 18 18)"
-                />
-              </svg>
-              <span className="brand_dial_cap">
-                <span className="brand_dial_pointer" />
-              </span>
+            <span className="brand_hoodie_avatar">
+              <img
+                src={introdata.your_img_url}
+                alt="Fin O'Keeffe — Home"
+                className="brand_hoodie_img"
+              />
             </span>
-            <span className="brand_home_text">HOME</span>
           </Link>
           <div className="d-flex align-items-center">
           <AmbientAudio />

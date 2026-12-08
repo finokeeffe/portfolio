@@ -9,6 +9,8 @@ import "./style.css";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
+import pedalboardImg from "../../assets/images/pedalboard.jpg";
+import livenEvokeImg from "../../assets/images/liven-evoke.jpg";
 
 export const SOUND_PRESETS = [
   {
@@ -1216,19 +1218,49 @@ export const SoundLab = ({ ref, initialPresetId }) => {
 
       {/* Collapsible Drawer 01: Interactive 3-Stage Hybrid Signal Schematic */}
       <div className="soundlab_drawer mb-3">
-        <button
-          type="button"
-          className="rack_collapse_header"
-          onClick={() => setShowChain((prev) => !prev)}
-          aria-expanded={showChain}
-        >
-          <span className="chain_eyebrow mb-0">
-            01 // HYBRID GUITAR, SYNTH &amp; TUBE AMP FX LOOP SIGNAL ARCHITECTURE
-          </span>
-          <span className="rack_toggle_indicator">
-            {showChain ? "Collapse −" : "Expand Signal Schematic +"}
-          </span>
-        </button>
+        <div className="d-flex justify-content-between align-items-center gap-3">
+          <div className="hover_preview_anchor">
+            <span className="chain_eyebrow">
+              01 // HYBRID GUITAR, SYNTH &amp; TUBE AMP FX LOOP ARCHITECTURE
+            </span>
+            <h3 className="soundlab_title mb-0 d-inline-flex align-items-center gap-2 title_with_hover_card">
+              <span>Custom Pedalboard Signal Flow</span>
+              <span className="hover_photo_pill">📷 Hover for Photo</span>
+            </h3>
+
+            {/* Floating Hover Photo Popup for Custom Pedalboard */}
+            <div className="hover_photo_popover popover_pedalboard">
+              <img
+                src={pedalboardImg}
+                alt="Custom Guitar & Synth Pedalboard"
+                className="hover_popover_img"
+              />
+              <div className="hover_popover_body">
+                <span className="hover_popover_tag">
+                  DUAL-INPUT MIXER &amp; TUBE AMP FX LOOP RIG
+                </span>
+                <strong className="hover_popover_title">
+                  Custom Guitar &amp; Synth Pedalboard
+                </strong>
+                <p className="hover_popover_desc mb-0">
+                  Sums Guitar (Lehle Volume → Boss BD-2) and the Liven Evoke synth via
+                  a Behringer MX400 mixer into an MXR 6-Band EQ, Walrus Ambient, and
+                  Ditto Looper at the front of the tube amp—with Strymon El Capistan
+                  (Dunlop Exp repeats) and Empress Reverb in the amp&apos;s FX loop.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="rack_toggle_indicator bg-transparent"
+            onClick={() => setShowChain((prev) => !prev)}
+            aria-expanded={showChain}
+          >
+            {showChain ? "Collapse −" : "Expand Signal Flow +"}
+          </button>
+        </div>
 
         {showChain && (
           <div className="mt-3">
@@ -1294,21 +1326,45 @@ export const SoundLab = ({ ref, initialPresetId }) => {
 
                   <div className="bp_fork_row bp_fork_synth">
                     <span className="bp_synth_tag">CH 2 SYNTH IN</span>
-                    <button
-                      type="button"
-                      className={`bp_node node_synth node_zone_input-synth ${
-                        activePedal.id === "evoke" ? "active" : ""
-                      }`}
-                      onClick={() => setActivePedal(SIGNAL_NODES.evoke)}
-                    >
-                      <HardwareGlyph id="evoke" />
-                      <span className="bp_node_title">
-                        {SIGNAL_NODES.evoke.name}
-                      </span>
-                      <span className="bp_node_sub">
-                        {SIGNAL_NODES.evoke.type}
-                      </span>
-                    </button>
+                    <div className="hover_preview_anchor">
+                      <button
+                        type="button"
+                        className={`bp_node node_synth node_zone_input-synth ${
+                          activePedal.id === "evoke" ? "active" : ""
+                        }`}
+                        onClick={() => setActivePedal(SIGNAL_NODES.evoke)}
+                      >
+                        <HardwareGlyph id="evoke" />
+                        <span className="bp_node_title">
+                          {SIGNAL_NODES.evoke.name}
+                        </span>
+                        <span className="bp_node_sub">
+                          {SIGNAL_NODES.evoke.type} • 📷
+                        </span>
+                      </button>
+
+                      {/* Floating Hover Photo Popup for Sonicware Liven Evoke */}
+                      <div className="hover_photo_popover popover_evoke">
+                        <img
+                          src={livenEvokeImg}
+                          alt="Sonicware Liven Evoke Synthesizer"
+                          className="hover_popover_img"
+                        />
+                        <div className="hover_popover_body">
+                          <span className="hover_popover_tag tag_pink">
+                            CH 2 // ACOUSTRONIC &amp; GRANULAR SYNTH
+                          </span>
+                          <strong className="hover_popover_title">
+                            Sonicware Liven Evoke
+                          </strong>
+                          <p className="hover_popover_desc mb-0">
+                            Hardware Acoustronic Flux Oscillator &amp; real-time Grain FX
+                            routed into Channel 2 of the MX400 mixer so synth pads share
+                            the pedalboard and tube amp FX loop.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                     <span className="bp_wire bp_wire_pink bp_wire_stretch" aria-hidden="true" />
                   </div>
                 </div>
