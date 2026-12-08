@@ -1,29 +1,307 @@
-import React, { useState } from "react";
+import React from "react";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link, useLocation } from "react-router-dom";
 import { meta } from "../../content_option";
-import { SoundLab, FluxOscEmblem } from "../../components/soundlab";
+import {
+  SoundLab,
+  PedalboardSignalFlow,
+  FluxOscEmblem,
+  SOUND_PRESETS,
+} from "../../components/soundlab";
 import { ToolkitMatrix } from "../../components/toolkit";
+import pedalboardImg from "../../assets/images/pedalboard.jpg";
+import livenEvokeImg from "../../assets/images/liven-evoke.jpg";
 import "../home/style.css";
 
+const SOUNDLAB_TABS = [
+  {
+    path: "/sound-lab",
+    code: "HUB",
+    label: "Sound Lab Umbrella",
+    exact: true,
+  },
+  {
+    path: "/sound-lab/flux-osc",
+    code: "01",
+    label: "FLUX-OSC FO-1",
+  },
+  {
+    path: "/sound-lab/signal-flow",
+    code: "02",
+    label: "Pedalboard Signal Flow",
+  },
+  {
+    path: "/sound-lab/toolkit",
+    code: "03",
+    label: "Studio Rack & Toolkit",
+  },
+];
+
+function SoundLabSubNav() {
+  const location = useLocation();
+
+  return (
+    <nav className="soundlab_subnav mb-4" aria-label="Sound Lab Sections">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div className="d-flex flex-wrap gap-2">
+          {SOUNDLAB_TABS.map((tab) => {
+            const isActive = tab.exact
+              ? location.pathname === tab.path
+              : location.pathname.startsWith(tab.path);
+            return (
+              <Link
+                key={tab.path}
+                to={tab.path}
+                className={`soundlab_subnav_key ${isActive ? "active" : ""}`}
+              >
+                <span className="subnav_key_code">{tab.code}</span>
+                <span className="subnav_key_label">{tab.label}</span>
+                <span className="subnav_key_led" />
+              </Link>
+            );
+          })}
+        </div>
+
+        <Link to="/portfolio" className="showcase_repo_btn d-inline-block">
+          ← Back to Portfolio
+        </Link>
+      </div>
+    </nav>
+  );
+}
+
+/**
+ * UMBRELLA PAGE: /sound-lab
+ * Hub page introducing Fin's 3 Sound Lab pillars & linking to each dedicated page.
+ */
 export const SoundLabPage = () => {
+  return (
+    <HelmetProvider>
+      <Container className="About-header">
+        <Helmet>
+          <meta charSet="utf-8" />
+          <title> Sound Lab | {meta.title} </title>
+          <meta name="description" content={meta.description} />
+        </Helmet>
+
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <span className="soundlab_eyebrow">
+              AUDIO ENGINEERING, WEB DSP PRODUCTS &amp; HARDWARE SYNTHESIS
+            </span>
+            <h1 className="display-4 mb-2">Sound Lab</h1>
+            <p className="portfolio_lead mb-0">
+              My dedicated audio and signal design umbrella—bringing together{" "}
+              <strong>FLUX-OSC FO-1</strong> (a browser-based Sonic Sound Sculptor
+              and WAV recorder I built), the{" "}
+              <strong>CAD signal flow schematic</strong> for my custom guitar
+              &amp; synth pedalboard, and my{" "}
+              <strong>Studio Rack &amp; Technical Toolkit</strong>.
+            </p>
+          </Col>
+        </Row>
+
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav />
+
+        <Row className="g-4 mb-5">
+          {/* MODULE 01: FLUX-OSC FO-1 (Full-Width Hero Product Card) */}
+          <Col lg="12">
+            <div className="soundlab_hub_card hub_card_flux">
+              <Row className="align-items-center g-4">
+                <Col lg="8">
+                  <div className="d-flex align-items-center gap-3 mb-2">
+                    <FluxOscEmblem size={54} />
+                    <div>
+                      <span className="hub_module_code">
+                        01 // CUSTOM WEB AUDIO DSP PRODUCT
+                      </span>
+                      <h2 className="hub_card_title mb-0">FLUX-OSC FO-1</h2>
+                      <span className="flux_page_sub">
+                        Sonic Sound Sculptor • Built by Fin O&apos;Keeffe
+                      </span>
+                    </div>
+                  </div>
+                  <p className="hub_card_desc mt-3 mb-3">
+                    An interactive browser synthesizer and audio processor inspired
+                    by the <strong>Acoustronic Flux Oscillator</strong> on my
+                    Sonicware Liven Evoke and my guitar pedalboard. Drag and drop
+                    any audio file from your computer—or audition my built-in game
+                    audio banks—sculpt it across{" "}
+                    <strong>8 color-coded rotary pots</strong> (Pitch/Rate,
+                    White/Pink/Brown Noise Gen, Resonant VCF Filter, Boss BD-2
+                    Overdrive, dTape Flutter, Strymon Tape Delay &amp; Empress
+                    Ambient Reverb), and record live to a{" "}
+                    <strong>16-bit PCM .WAV</strong> file.
+                  </p>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <Link
+                      to="/sound-lab/flux-osc"
+                      className="hub_launch_btn btn_mint"
+                    >
+                      Launch FLUX-OSC FO-1 →
+                    </Link>
+                    {SOUND_PRESETS.map((preset, i) => (
+                      <Link
+                        key={preset.id}
+                        to={`/sound-lab/flux-osc?preset=${preset.id}`}
+                        className="hub_preset_chip"
+                      >
+                        <span className="chip_mem">M{i + 1}</span>
+                        <span>{preset.gameTitle}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </Col>
+
+                <Col lg="4">
+                  <div className="hub_spec_box">
+                    <span className="spec_box_title">
+                      HARDWARE &amp; DSP SPECIFICATIONS
+                    </span>
+                    <ul className="spec_list mb-0">
+                      <li>
+                        <span>SOURCE &amp; NOISE</span>
+                        <strong>Pitch + White / Pink / Brown</strong>
+                      </li>
+                      <li>
+                        <span>FILTER STAGE</span>
+                        <strong>Resonant 12dB Low-Pass VCF</strong>
+                      </li>
+                      <li>
+                        <span>DRIVE &amp; MOD</span>
+                        <strong>BD-2 Waveshaper + Tape LFO</strong>
+                      </li>
+                      <li>
+                        <span>SPACE &amp; EXPORT</span>
+                        <strong>dTape Delay + 16-Bit .WAV Rec</strong>
+                      </li>
+                    </ul>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          </Col>
+
+          {/* MODULE 02: CUSTOM PEDALBOARD SIGNAL FLOW */}
+          <Col lg="6" className="d-flex">
+            <div className="soundlab_hub_card hub_card_rig w-100 d-flex flex-column justify-content-between">
+              <div>
+                <div className="hub_media_strip mb-3">
+                  <img
+                    src={pedalboardImg}
+                    alt="Custom Guitar & Synth Pedalboard"
+                    className="hub_media_img"
+                  />
+                  <img
+                    src={livenEvokeImg}
+                    alt="Sonicware Liven Evoke Synthesizer"
+                    className="hub_media_img"
+                  />
+                </div>
+                <span className="hub_module_code">
+                  02 // CAD BLUEPRINT ARCHITECTURE (FO-RIG-REV.5)
+                </span>
+                <h3 className="hub_card_title mt-1 mb-2">
+                  Custom Pedalboard Signal Flow
+                </h3>
+                <p className="hub_card_desc mb-3">
+                  Interactive single-view CAD schematic mapping how my electric
+                  guitar (Lehle Volume → Boss BD-2) and{" "}
+                  <strong>Sonicware Liven Evoke</strong> synth merge through a
+                  Behringer MX400 mixer into an MXR 6-Band EQ, Walrus Ambient, and
+                  Ditto Looper—with a <strong>Strymon El Capistan</strong> (Dunlop
+                  Exp repeats) and <strong>Empress Reverb</strong> wired inside my
+                  Harley Benton tube amp&apos;s FX loop.
+                </p>
+              </div>
+              <div>
+                <Link
+                  to="/sound-lab/signal-flow"
+                  className="hub_launch_btn btn_pink"
+                >
+                  Open Pedalboard Signal Flow →
+                </Link>
+              </div>
+            </div>
+          </Col>
+
+          {/* MODULE 03: STUDIO RACK & TECHNICAL TOOLKIT */}
+          <Col lg="6" className="d-flex">
+            <div className="soundlab_hub_card hub_card_toolkit w-100 d-flex flex-column justify-content-between">
+              <div>
+                <div className="hub_toolkit_badges mb-3">
+                  {[
+                    "Logic Pro",
+                    "Alchemy",
+                    "Valhalla Supermassive",
+                    "Vital",
+                    "Universal Audio",
+                    "Amigo Sampler",
+                    "Esse",
+                    "Strudel",
+                    "Roland 50 Studio",
+                    "Unreal & Unity",
+                  ].map((t) => (
+                    <span key={t} className="hub_tool_pill">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <span className="hub_module_code">
+                  03 // DAW, SYNTHS, SPATIAL FX &amp; LIVE CODING
+                </span>
+                <h3 className="hub_card_title mt-1 mb-2">
+                  Studio Rack &amp; Technical Toolkit
+                </h3>
+                <p className="hub_card_desc mb-3">
+                  Explore the complete software and hardware production stack
+                  behind my game audio, ambient compositions, and interactive
+                  systems—from spectral &amp; granular synthesis in{" "}
+                  <strong>Alchemy</strong> and <strong>Vital</strong> to massive
+                  reverbs in <strong>Valhalla Supermassive</strong>, algorithmic
+                  live-coding in <strong>Strudel</strong>, and{" "}
+                  <strong>Roland 50 Studio</strong>.
+                </p>
+              </div>
+              <div>
+                <Link
+                  to="/sound-lab/toolkit"
+                  className="hub_launch_btn btn_cyan"
+                >
+                  Open Studio Rack &amp; Toolkit →
+                </Link>
+              </div>
+            </div>
+          </Col>
+        </Row>
+      </Container>
+    </HelmetProvider>
+  );
+};
+
+/**
+ * DEDICATED PAGE 01: /sound-lab/flux-osc
+ * Standalone product page for Fin's FLUX-OSC FO-1 Sonic Sound Sculptor.
+ */
+export const FluxOscPage = () => {
   const [searchParams] = useSearchParams();
   const presetParam = searchParams.get("preset");
-  const [showToolkitRack, setShowToolkitRack] = useState(false);
 
   return (
     <HelmetProvider>
       <Container className="About-header">
         <Helmet>
           <meta charSet="utf-8" />
-          <title> FLUX-OSC FO-1 | {meta.title} </title>
+          <title> FLUX-OSC FO-1 — Sonic Sound Sculptor | {meta.title} </title>
           <meta name="description" content={meta.description} />
         </Helmet>
 
-        <Row className="mb-4 mt-3 pt-md-3 align-items-end">
-          <Col lg="8">
-            <div className="d-flex align-items-center gap-3 mb-3">
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <div className="d-flex align-items-center gap-3 mb-2">
               <FluxOscEmblem size={56} />
               <div>
                 <h1 className="display-5 mb-0">FLUX-OSC FO-1</h1>
@@ -41,43 +319,97 @@ export const SoundLabPage = () => {
               and export the processed result as a <strong>.WAV</strong> file.
             </p>
           </Col>
-          <Col lg="4" className="text-lg-end mt-3 mt-lg-0">
-            <Link to="/portfolio" className="showcase_repo_btn d-inline-block">
-              ← Back to Portfolio
-            </Link>
+        </Row>
+
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav />
+
+        <div className="mb-5">
+          <SoundLab initialPresetId={presetParam} />
+        </div>
+      </Container>
+    </HelmetProvider>
+  );
+};
+
+/**
+ * DEDICATED PAGE 02: /sound-lab/signal-flow
+ * Standalone page for Fin's Custom Pedalboard & Hybrid Synth Signal Flow.
+ */
+export const SignalFlowPage = () => {
+  return (
+    <HelmetProvider>
+      <Container className="About-header">
+        <Helmet>
+          <meta charSet="utf-8" />
+          <title> Custom Pedalboard Signal Flow | {meta.title} </title>
+          <meta name="description" content={meta.description} />
+        </Helmet>
+
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <span className="soundlab_eyebrow">
+              02 // HARDWARE SIGNAL ROUTING &amp; TUBE AMP FX LOOP
+            </span>
+            <h1 className="display-5 mb-2">Custom Pedalboard Signal Flow</h1>
+            <p className="portfolio_lead mb-0">
+              Interactive CAD blueprint schematic of my dual-input guitar and{" "}
+              <strong>Sonicware Liven Evoke</strong> synthesizer rig—showing how
+              both instruments sum into the front of my{" "}
+              <strong>Harley Benton tube amp</strong> while{" "}
+              <strong>Strymon El Capistan</strong> (with Dunlop expression control)
+              and <strong>Empress Reverb</strong> run inside the amp&apos;s effects
+              loop.
+            </p>
           </Col>
         </Row>
-        <hr className="t_border my-4 ml-0 text-left" />
 
-        {/* Main Interactive Synthesizer Console + Collapsible 01 Signal Flow */}
-        <SoundLab initialPresetId={presetParam} />
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav />
 
-        {/* Collapsible Drawer 02: Studio Rack & Software Plugins */}
-        <div className="soundlab_drawer mb-5">
-          <button
-            type="button"
-            className="rack_collapse_header"
-            onClick={() => setShowToolkitRack((prev) => !prev)}
-            aria-expanded={showToolkitRack}
-          >
-            <div>
-              <span className="soundlab_eyebrow">
-                02 // DAW, FAVOURITE SYNTHS &amp; PLUGINS
-              </span>
-              <h3 className="soundlab_title mb-0">
-                Studio Rack &amp; Technical Toolkit
-              </h3>
-            </div>
-            <span className="rack_toggle_indicator">
-              {showToolkitRack ? "Collapse −" : "Expand Studio Rack +"}
+        <div className="mb-5">
+          <PedalboardSignalFlow />
+        </div>
+      </Container>
+    </HelmetProvider>
+  );
+};
+
+/**
+ * DEDICATED PAGE 03: /sound-lab/toolkit
+ * Standalone page for Fin's Studio Rack & Technical Toolkit.
+ */
+export const SoundToolkitPage = () => {
+  return (
+    <HelmetProvider>
+      <Container className="About-header">
+        <Helmet>
+          <meta charSet="utf-8" />
+          <title> Studio Rack &amp; Technical Toolkit | {meta.title} </title>
+          <meta name="description" content={meta.description} />
+        </Helmet>
+
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <span className="soundlab_eyebrow">
+              03 // DAW, SYNTHESIZERS, SPATIAL FX PLUGINS &amp; LIVE CODING
             </span>
-          </button>
+            <h1 className="display-5 mb-2">
+              Studio Rack &amp; Technical Toolkit
+            </h1>
+            <p className="portfolio_lead mb-0">
+              The software instruments, spatial FX processors, live-coding
+              environments, and game engines I use to compose music, sculpt game
+              audio stems, and build interactive worlds.
+            </p>
+          </Col>
+        </Row>
 
-          {showToolkitRack && (
-            <div className="mt-3">
-              <ToolkitMatrix defaultFilter="all" hideHeader />
-            </div>
-          )}
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav />
+
+        <div className="soundlab_panel mb-5">
+          <ToolkitMatrix />
         </div>
       </Container>
     </HelmetProvider>

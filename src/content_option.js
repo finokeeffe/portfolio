@@ -168,12 +168,33 @@ const dataportfolio = [
         ],
     },
     {
+        title: "FLUX-OSC FO-1 — Sonic Sound Sculptor",
+        category: "Sound Design & Web Audio Product",
+        status: "Custom Synth & WAV Recorder",
+        img: null,
+        placeholderType: "fluxosc",
+        codeLabel: "PRODUCT // FLUX-OSC FO-1 — WEB AUDIO DSP",
+        placeholderSub:
+            "Interactive Browser Synthesizer • 8 Rotary Pots • White/Pink/Brown Noise Gen • 16-Bit PCM WAV Recorder",
+        internalLink: "/sound-lab/flux-osc",
+        internalLabel: "Launch FLUX-OSC FO-1 →",
+        description:
+            "A browser-based sonic sound sculptor and interactive synthesizer I designed and built using the Web Audio API—inspired by the Sonicware Liven Evoke's Acoustronic Flux Oscillator and my custom guitar pedalboard. Features drag-and-drop audio sculpting, White/Pink/Brown noise generation, a resonant low-pass VCF filter, Boss BD-2 waveshaping overdrive, dTape wow/flutter modulation, Strymon/Empress delay & reverb stages, and live 16-bit PCM .WAV recording and export.",
+        tags: [
+            "Web Audio API",
+            "Custom DSP Product",
+            "Resonant VCF & Noise Gen",
+            "BD-2 Waveshaper & Tape LFO",
+            "16-Bit PCM WAV Export",
+        ],
+    },
+    {
         title: "Custom Hybrid Guitar, Synth & Tube Amp Pedalboard",
         category: "Sound Design & Signal Engineering",
         status: "Hardware Build",
         img: pedalboardImg,
-        internalLink: "/sound-lab",
-        internalLabel: "Inspect Signal Schematic →",
+        internalLink: "/sound-lab/signal-flow",
+        internalLabel: "Inspect Signal Flow →",
         description:
             "Engineered to merge electric guitar and hardware synthesis into one cohesive ambient rig. Guitar runs through a Lehle Volume swell pedal and Boss BD-2 Blues Driver into a Behringer MX400 mixer alongside the Sonicware Liven Evoke synth. The summed signal feeds an MXR 6-Band EQ, Walrus Fundamental Ambient, and Ditto Looper into the front of a Harley Benton tube amp—while a Strymon El Capistan dTape Echo (with a Dunlop Volume pedal sweeping its tape repeats) and Empress Reverb sit inside the amp's FX loop.",
         tags: [
