@@ -1,5 +1,6 @@
 import pedalboardImg from "./assets/images/pedalboard.jpg";
 import livenEvokeImg from "./assets/images/liven-evoke.jpg";
+import greekPillarImg from "./assets/images/Greek_Temple_Pillar.png";
 
 const logotext = "Fin O'Keeffe";
 const meta = {
@@ -197,19 +198,19 @@ const dataportfolio = [
         ],
     },
     {
-        title: "Blender 3D Modeling & Environment Pipeline",
+        title: "3D Modeling, Retopology & PBR Texturing",
         category: "3D Technical Art",
-        status: "Coursework & Renders",
-        img: null,
-        placeholderType: "blender",
-        codeLabel: "3D PIPELINE // BLENDER VIEWPORT",
+        status: "Blender • Maya • Substance 3D",
+        img: greekPillarImg,
+        internalLink: "/things",
+        internalLabel: "Explore 3D Gallery →",
         description:
-            "Ongoing 3D modeling, hard-surface prop creation, shading, and lighting studies supporting my game projects. Built to bring cohesive visual assets into playable game scenes.",
+            "Character retopology in Autodesk Maya, 4K UV and PBR texturing in Substance 3D Painter, and architectural/environment modeling in Blender.",
         tags: [
             "Blender 3D",
-            "3D Props & Environments",
-            "Shading & Lighting",
-            "Game Asset Pipeline",
+            "Autodesk Maya",
+            "Substance 3D Painter",
+            "Retopology & UV",
         ],
     },
 ];

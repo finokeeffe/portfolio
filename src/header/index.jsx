@@ -71,6 +71,9 @@ const Headermain = () => {
                     <Link onClick={handleToggle} to="/portfolio" className="my-3"> Portfolio</Link>
                   </li>
                   <li className="menu_item">
+                    <Link onClick={handleToggle} to="/things" className="my-3"> Things</Link>
+                  </li>
+                  <li className="menu_item">
                     <Link onClick={handleToggle} to="/sound-lab" className="my-3"> Sound Lab</Link>
                   </li>
                   <li className="menu_item">
