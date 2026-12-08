@@ -22,43 +22,47 @@
 }
 
 .soundlab_loop_btn {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.03);
     color: var(--text-color);
-    border: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent);
-    padding: 8px 14px;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent);
+    border-radius: 2px;
+    padding: 9px 15px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
 }
 
 .soundlab_loop_btn:hover {
-    border-color: color-mix(in srgb, var(--text-color) 65%, transparent);
+    border-color: var(--accent-color);
 }
 
 .soundlab_loop_btn.active {
-    border-color: var(--text-color);
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
 }
 
 .soundlab_play_btn {
-    background: transparent;
-    color: var(--text-color);
-    border: 1px solid var(--text-color);
-    padding: 8px 18px;
+    background: var(--accent-color);
+    color: #ffffff;
+    border: 1px solid var(--accent-color);
+    border-radius: 2px;
+    padding: 9px 20px;
     font-weight: 600;
-    font-size: 0.74rem;
-    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .soundlab_play_btn:hover,
 .soundlab_play_btn.playing {
-    background: var(--text-color);
-    color: var(--bg-color);
+    background: #00b377;
+    border-color: #00b377;
+    color: #ffffff;
 }
 
 .soundlab_grid {
