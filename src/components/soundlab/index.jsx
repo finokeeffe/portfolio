@@ -413,9 +413,9 @@ export const SoundLab = ({ ref }) => {
       }
 
       c.beginPath();
-      c.lineWidth = 1.6;
+      c.lineWidth = 1.8;
       c.strokeStyle = isPlaying
-        ? "rgba(255, 255, 255, 0.9)"
+        ? "#009966"
         : "rgba(255, 255, 255, 0.22)";
 
       if (isPlaying && analyserRef.current) {

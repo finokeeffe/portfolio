@@ -85,13 +85,14 @@ section {
     margin-bottom: 32px;
     font-weight: 700;
     min-height: 2.6em;
+    color: var(--accent-color);
 }
 
 .intro_umbrella {
     font-family: "Marcellus", serif;
     font-size: 1.15rem;
     letter-spacing: 0.06em;
-    opacity: 0.78;
+    opacity: 0.88;
 }
 
 .intro_sec .text h3 {
@@ -219,7 +220,7 @@ section {
     font-size: 0.68rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    opacity: 0.68;
+    color: var(--accent-color);
     margin-bottom: 10px;
     font-weight: 700;
 }

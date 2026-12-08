@@ -27,7 +27,11 @@
     width: 2px;
     height: 4px;
     background: var(--text-color-2);
-    transition: height 0.2s ease;
+    transition: height 0.2s ease, background-color 0.2s ease;
+}
+
+.ambient_toggle.is_playing .bar {
+    background: var(--accent-color);
 }
 
 .ambient_toggle.is_playing .bar.b1 {
