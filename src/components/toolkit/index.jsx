@@ -110,7 +110,7 @@ const FILTERS = [
   { id: "gamedev", label: "Engines, Code & 3D" },
 ];
 
-export const ToolkitMatrix = ({ defaultFilter = "all" }) => {
+export const ToolkitMatrix = ({ defaultFilter = "all", hideHeader = false }) => {
   const [filter, setFilter] = useState(defaultFilter);
   const [selectedTool, setSelectedTool] = useState(TOOLKIT_ITEMS[0]);
 
@@ -122,14 +122,16 @@ export const ToolkitMatrix = ({ defaultFilter = "all" }) => {
   return (
     <div className="toolkit_matrix">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-          <span className="toolkit_eyebrow">
-            FAVOURITE TOOLS, SYNTHS, PLUGINS &amp; ENGINES
-          </span>
-          <h4 className="toolkit_heading mb-0">
-            Studio Rack &amp; Technical Toolkit
-          </h4>
-        </div>
+        {!hideHeader && (
+          <div>
+            <span className="toolkit_eyebrow">
+              FAVOURITE TOOLS, SYNTHS, PLUGINS &amp; ENGINES
+            </span>
+            <h4 className="toolkit_heading mb-0">
+              Studio Rack &amp; Technical Toolkit
+            </h4>
+          </div>
+        )}
 
         <div className="d-flex flex-wrap gap-2">
           {FILTERS.map((f) => (
