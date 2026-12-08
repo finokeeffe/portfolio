@@ -25,11 +25,11 @@ export const SoundLabPage = () => {
           <Col lg="8">
             <h1 className="display-4 mb-3">Sound &amp; Pedalboard Lab</h1>
             <p className="portfolio_lead mb-0">
-              An interactive Web Audio console inspired by my{" "}
-              <strong>Sonicware Liven Evoke</strong> synthesizer and{" "}
-              <strong>custom parallel-routed guitar pedalboard</strong>. Select a game
-              audio sample below and turn the rotary pots to sculpt the filter,
-              resonance, pitch, overdrive, tape delay, and ambient wash in real time.
+              <strong>Drag and drop any sound file from your computer</strong> into
+              the synthesizer console below to sculpt it in real time using the
+              rotary filter, resonance, pitch, overdrive, tape delay, and ambient
+              wash pots—or test the rig with one of the included demo samples from my
+              game projects.
             </p>
           </Col>
           <Col lg="4" className="text-lg-end mt-3 mt-lg-0">
