@@ -19,8 +19,8 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 1px;
-    background: var(--text-color);
+    height: 2px;
+    background: var(--accent-color);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);

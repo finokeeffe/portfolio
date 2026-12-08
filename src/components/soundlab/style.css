@@ -11,7 +11,7 @@
     font-size: 0.68rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    opacity: 0.65;
+    color: var(--accent-color);
     font-weight: 600;
     margin-bottom: 4px;
 }
@@ -100,8 +100,8 @@
 }
 
 .soundlab_preset_btn.active {
-    border-color: var(--text-color);
-    background: color-mix(in srgb, var(--bg-color) 82%, var(--text-color) 18%);
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--bg-color) 86%, var(--accent-color) 14%);
 }
 
 .preset_game_tag {
@@ -109,7 +109,7 @@
     font-size: 0.6rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    opacity: 0.65;
+    color: var(--accent-color);
     font-weight: 600;
     margin-bottom: 3px;
 }
@@ -169,7 +169,7 @@
 }
 
 .soundlab_control input[type="range"] {
-    accent-color: var(--text-color);
+    accent-color: var(--accent-color);
     width: 100%;
     cursor: pointer;
 }
@@ -204,14 +204,14 @@
 }
 
 .chain_node.active {
-    border-color: var(--text-color);
-    background: color-mix(in srgb, var(--bg-color) 80%, var(--text-color) 20%);
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--bg-color) 86%, var(--accent-color) 14%);
 }
 
 .node_step {
     display: block;
     font-size: 0.6rem;
-    opacity: 0.55;
+    color: var(--accent-color);
 }
 
 .node_name {
@@ -238,7 +238,7 @@
 }
 
 .chain_inspector {
-    border-left: 2px solid var(--text-color);
+    border-left: 2px solid var(--accent-color);
     background: rgba(0, 0, 0, 0.3);
     padding: 10px 14px;
 }
