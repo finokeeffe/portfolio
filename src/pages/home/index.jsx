@@ -79,6 +79,9 @@ export const Home = () => {
                     <span>Explore Portfolio</span>
                     <span className="btn_arrow" aria-hidden="true">→</span>
                   </Link>
+                  <Link to="/sound-lab" className="home_btn home_btn_secondary">
+                    <span>Sound Lab</span>
+                  </Link>
                   <Link to="/contact" className="home_btn home_btn_secondary">
                     <span>Get in Touch</span>
                   </Link>
@@ -117,11 +120,11 @@ export const Home = () => {
                 <h4>{activePreview.title}</h4>
                 <p>{activePreview.detail}</p>
                 <Link
-                  to="/portfolio"
+                  to="/sound-lab"
                   className="gear_lightbox_link"
                   onClick={() => setActivePreview(null)}
                 >
-                  Explore Full Narrative in Portfolio →
+                  Open Interactive Sound &amp; Pedalboard Lab →
                 </Link>
               </div>
             </div>

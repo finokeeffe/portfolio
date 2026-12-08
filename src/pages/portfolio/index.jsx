@@ -1,9 +1,9 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import "./style.css";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import { dataportfolio, meta } from "../../content_option";
-import { SoundLab } from "../../components/soundlab";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -23,43 +23,36 @@ function matchesCategory(item, filterId) {
 
 export const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState("all");
-  const soundLabRef = useRef(null);
 
   const filteredItems = dataportfolio.filter((item) =>
     matchesCategory(item, activeFilter)
   );
-
-  const handleAuditionSound = (presetId) => {
-    soundLabRef.current?.auditionPreset(presetId);
-    const labEl = document.getElementById("sound-lab");
-    if (labEl) {
-      labEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  };
 
   return (
     <HelmetProvider>
       <Container className="About-header">
         <Helmet>
           <meta charSet="utf-8" />
-          <title> Creative Lab &amp; Portfolio | {meta.title} </title>
+          <title> Portfolio | {meta.title} </title>
           <meta name="description" content={meta.description} />
         </Helmet>
-        <Row className="mb-4 mt-3 pt-md-3">
-          <Col lg="9">
-            <h1 className="display-4 mb-3">Games, 3D &amp; Sound Lab</h1>
-            <p className="portfolio_lead">
+        <Row className="mb-4 mt-3 pt-md-3 align-items-end">
+          <Col lg="8">
+            <h1 className="display-4 mb-3">Portfolio &amp; Projects</h1>
+            <p className="portfolio_lead mb-0">
               A showcase of my game projects (<strong>Astral Anomalies</strong>,{" "}
               <strong>Beyond The Dunes</strong>, and <strong>Climate Impact Arcade</strong>
               ) alongside my <strong>Blender 3D pipeline</strong> and{" "}
               <strong>custom guitar &amp; hardware synth sound design</strong>.
             </p>
-            <hr className="t_border my-4 ml-0 text-left" />
+          </Col>
+          <Col lg="4" className="text-lg-end mt-3 mt-lg-0">
+            <Link to="/sound-lab" className="showcase_sound_btn d-inline-block">
+              Interactive Sound Lab →
+            </Link>
           </Col>
         </Row>
-
-        {/* Interactive Web Audio Synth & Pedalboard Signal Chain Lab */}
-        <SoundLab ref={soundLabRef} />
+        <hr className="t_border my-4 ml-0 text-left" />
 
         {/* Dynamic React Filter Bar */}
         <div className="portfolio_filters d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -120,13 +113,12 @@ export const Portfolio = () => {
                     <h3 className="showcase_title mb-0">{item.title}</h3>
                     <div className="d-flex align-items-center flex-wrap gap-2">
                       {item.soundPresetId && (
-                        <button
-                          type="button"
+                        <Link
+                          to={`/sound-lab?preset=${item.soundPresetId}`}
                           className="showcase_sound_btn"
-                          onClick={() => handleAuditionSound(item.soundPresetId)}
                         >
-                          Play Audio
-                        </button>
+                          Sound Lab ↗
+                        </Link>
                       )}
                       {item.docLink && (
                         <a

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { Home } from "../pages/home";
 import { Portfolio } from "../pages/portfolio";
+import { SoundLabPage } from "../pages/soundlab";
 import { ContactUs } from "../pages/contact";
 import { About } from "../pages/about";
 import { Socialicons } from "../components/socialicons";
@@ -14,6 +15,7 @@ function RouteView({ pathname }) {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/portfolio" element={<Portfolio />} />
+      <Route path="/sound-lab" element={<SoundLabPage />} />
       <Route path="/contact" element={<ContactUs />} />
       <Route path="*" element={<Home />} />
     </Routes>
