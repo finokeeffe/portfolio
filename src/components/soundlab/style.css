@@ -1893,10 +1893,13 @@
     min-width: 0;
 }
 
-/* Row 2: Wide ADSR Envelope Bank & 3-Pot Effects Bank each span 50% width (3 cols) */
-.jx_module.jx_module_env,
+/* Row 2: Dual ADSR Envelope Bank (2 cols) & 5-Pot Effects + Microcosm Bank (4 cols) */
+.jx_module.jx_module_env {
+    grid-column: span 2;
+}
+
 .jx_module.jx_module_fx {
-    grid-column: span 3;
+    grid-column: span 4;
 }
 
 @media (max-width: 991px) {
@@ -2027,6 +2030,66 @@
     border-color: #ffffff !important;
 }
 
+.jx_osc_pots_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.jx_osc_pots_grid .jx_knob_unit .roland_knob_dial_wrap {
+    width: 68px;
+    height: 68px;
+}
+
+.jx_osc_pots_grid .jx_knob_unit .roland_knob_cap {
+    width: 42px;
+    height: 42px;
+}
+
+.jx_osc_pots_grid .jx_knob_unit .roland_knob_inner_cap {
+    width: 30px;
+    height: 30px;
+}
+
+.jx_noise_pot_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.jx_mini_mode_switch {
+    display: inline-flex;
+    gap: 2px;
+    background: #06080b;
+    padding: 2px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.jx_mini_mode_btn {
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.55);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 700;
+    padding: 2px 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.jx_mini_mode_btn:hover {
+    color: #ffffff;
+}
+
+.jx_mini_mode_btn.active {
+    background: #ff5a1f;
+    color: #08090c;
+}
+
 .jx_osc_select_row,
 .jx_filter_slope_row {
     display: flex;
@@ -2035,39 +2098,75 @@
     flex-wrap: wrap;
 }
 
+.jx_wave_toggle_btn,
 .jx_mini_led_pill,
 .jx_slope_btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 7px;
+    padding: 4px 8px;
     border-radius: 4px;
     background: #090b0e;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.54rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.55);
     cursor: pointer;
+    transition: all 0.15s ease;
 }
 
+.jx_wave_toggle_btn:hover,
+.jx_slope_btn:hover {
+    border-color: rgba(255, 255, 255, 0.38);
+    color: #ffffff;
+}
+
+.jx_wave_toggle_btn.active,
 .jx_slope_btn.active,
 .jx_mini_led_pill.active {
-    border-color: rgba(255, 59, 48, 0.6);
+    border-color: rgba(255, 59, 48, 0.7);
+    background: #1a1012;
     color: #ffffff;
 }
 
 .jx_red_dot {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.18);
 }
 
+.jx_wave_toggle_btn.active .jx_red_dot,
 .jx_slope_btn.active .jx_red_dot,
 .jx_mini_led_pill.active .jx_red_dot {
     background: #ff3b30;
-    box-shadow: 0 0 6px #ff3b30;
+    box-shadow: 0 0 7px #ff3b30;
+}
+
+.jx_env_switch {
+    display: inline-flex;
+    gap: 3px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 2px;
+    border-radius: 4px;
+}
+
+.jx_env_tab_btn {
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: rgba(9, 10, 12, 0.75);
+    cursor: pointer;
+}
+
+.jx_env_tab_btn.active {
+    background: #090a0c;
+    color: #ff783d;
 }
 
 /* Vertical ADSR Hardware Faders */
@@ -2147,10 +2246,25 @@
     color: #ffffff;
 }
 
-.jx_fx_grid {
+.jx_fx_grid,
+.jx_fx_grid_5 {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+}
+
+@media (max-width: 767px) {
+    .jx_fx_grid_5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .jx_osc_pots_grid,
+    .jx_fx_grid_5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* Center Performance Strip: Purple/Green Mode Buttons + Red 7-Segment LED + 16 RGB Pads */
