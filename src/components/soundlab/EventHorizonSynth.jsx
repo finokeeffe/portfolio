@@ -257,6 +257,47 @@ function inferChordName(midiNotes) {
   return `${rootName} (${sorted.length}n)`;
 }
 
+// Generate 4-second looping White, Pink, or Brown noise AudioBuffer
+function createNoiseBuffer(ctx, type = "pink") {
+  const bufferSize = ctx.sampleRate * 4;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const output = buffer.getChannelData(0);
+
+  if (type === "white") {
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * 0.38;
+    }
+  } else if (type === "pink") {
+    let b0 = 0,
+      b1 = 0,
+      b2 = 0,
+      b3 = 0,
+      b4 = 0,
+      b5 = 0,
+      b6 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.969 * b2 + white * 0.153852;
+      b3 = 0.8665 * b3 + white * 0.3104856;
+      b4 = 0.55 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.016898;
+      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+      b6 = white * 0.115926;
+    }
+  } else {
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      output[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = output[i];
+      output[i] *= 1.6;
+    }
+  }
+  return buffer;
+}
+
 // Create a lush 3.2-second stereo cloud reverb impulse response
 function createLushReverbImpulse(ctx) {
   const duration = 3.2;
@@ -497,34 +538,54 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [followPlayhead, setFollowPlayhead] = useState(true);
   const [chordStampId, setChordStampId] = useState("single");
 
-  // Transport & Recorder State
+  // Transport, Master Volume & Recorder State
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [bpm, setBpm] = useState(initialPreset.bpm);
+  const [masterVol, setMasterVol] = useState(0.82);
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [lastExportUrl, setLastExportUrl] = useState(null);
   const [lastExportName, setLastExportName] = useState("");
 
-  // Jupiter-X Synth Parameters
+  // 4-Waveform Oscillator Bank & Analog Noise Generator
+  const [oscWaves, setOscWaves] = useState({
+    saw: true, // 1: Super-Saw Detuned Pair
+    pulse: true, // 2: Vintage PWM Pulse/Square
+    sub: true, // 3: Sub-Octave Triangle
+    air: true, // 4: +12st Harmonic Sine/Bell Air
+  });
   const [detuneSpread, setDetuneSpread] = useState(18); // Super-Saw cents detune
-  const [subWarmth, setSubWarmth] = useState(0.55); // Warm Sub / Triangle pad body
-  const [cutoff, setCutoff] = useState(2100); // Vintage Jupiter LPF cutoff Hz
-  const [resonance, setResonance] = useState(2.2); // Filter Q
-  const [filterSlope, setFilterSlope] = useState("24dB");
-  const [lfoRate, setLfoRate] = useState(0.28); // Slow 0.28 Hz horizon sweep
-  const [lfoDepth, setLfoDepth] = useState(650); // Filter modulation depth
+  const [subWarmth, setSubWarmth] = useState(0.6); // Pulse & Sub body blend
+  const [noiseLevel, setNoiseLevel] = useState(0.08);
+  const [noiseType, setNoiseType] = useState("pink");
 
-  // Envelope ADSR Sliders
-  const [envAttack, setEnvAttack] = useState(0.38); // Lush pad swell attack (sec)
+  // 24dB Low-Pass Filter & LFO Sweep
+  const [cutoff, setCutoff] = useState(2100);
+  const [resonance, setResonance] = useState(2.2);
+  const [filterSlope, setFilterSlope] = useState("24dB");
+  const [lfoRate, setLfoRate] = useState(0.28);
+  const [lfoDepth, setLfoDepth] = useState(650);
+
+  // Dual Envelopes: ENV 1 (Main Amp ADSR) & ENV 2 (Filter Cutoff & Layer 2/4 Swell ADSR)
+  const [activeEnvTab, setActiveEnvTab] = useState("env1");
+  const [envAttack, setEnvAttack] = useState(0.38);
   const [envDecay, setEnvDecay] = useState(0.85);
   const [envSustain, setEnvSustain] = useState(0.82);
-  const [envRelease, setEnvRelease] = useState(1.45); // Long atmospheric tail (sec)
+  const [envRelease, setEnvRelease] = useState(1.45);
 
-  // Effects Section (Chorus, Stereo Delay, Lush Reverb)
+  const [env2Attack, setEnv2Attack] = useState(0.78);
+  const [env2Decay, setEnv2Decay] = useState(1.25);
+  const [env2Sustain, setEnv2Sustain] = useState(0.68);
+  const [env2Release, setEnv2Release] = useState(1.85);
+
+  // Effects & Hologram Microcosm / Shimmer Section
   const [chorusMix, setChorusMix] = useState(0.65);
   const [delayMix, setDelayMix] = useState(0.42);
   const [reverbMix, setReverbMix] = useState(0.74);
+  const [shimmerMix, setShimmerMix] = useState(0.52);
+  const [microcosmMix, setMicrocosmMix] = useState(0.48);
+  const [microcosmMode, setMicrocosmMode] = useState("mosaic");
 
   // Performance Modes
   const [unisonMode, setUnisonMode] = useState(true);
@@ -532,15 +593,23 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
   // Refs for Web Audio & Sequencer Engine
   const audioCtxRef = useRef(null);
+  const masterGainRef = useRef(null);
   const filterNodeRef = useRef(null);
   const filter2NodeRef = useRef(null);
   const lfoOscRef = useRef(null);
   const lfoGainRef = useRef(null);
+  const noiseGainRef = useRef(null);
+  const noiseSourceRef = useRef(null);
+  const noiseBuffersRef = useRef({});
   const chorusWetRef = useRef(null);
   const delayFeedbackRef = useRef(null);
   const reverbWetRef = useRef(null);
+  const shimmerBusRef = useRef(null);
+  const shimmerWetRef = useRef(null);
+  const microcosmWetRef = useRef(null);
+  const microTapsRef = useRef(null);
   const analyserRef = useRef(null);
-  const activeVoicesRef = useRef(new Map()); // midiNote -> voice object
+  const activeVoicesRef = useRef(new Map());
   const stepTimerRef = useRef(null);
   const gridRef = useRef(gridData);
   const paramsRef = useRef({});
@@ -559,8 +628,11 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
   useEffect(() => {
     paramsRef.current = {
+      oscWaves,
       detuneSpread,
       subWarmth,
+      noiseLevel,
+      noiseType,
       cutoff,
       resonance,
       filterSlope,
@@ -570,9 +642,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       envDecay,
       envSustain,
       envRelease,
+      env2Attack,
+      env2Decay,
+      env2Sustain,
+      env2Release,
       chorusMix,
       delayMix,
       reverbMix,
+      shimmerMix,
+      microcosmMix,
+      microcosmMode,
       unisonMode,
       analogDrift,
       bpm,
@@ -581,8 +660,11 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       followPlayhead,
     };
   }, [
+    oscWaves,
     detuneSpread,
     subWarmth,
+    noiseLevel,
+    noiseType,
     cutoff,
     resonance,
     filterSlope,
@@ -592,9 +674,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     envDecay,
     envSustain,
     envRelease,
+    env2Attack,
+    env2Decay,
+    env2Sustain,
+    env2Release,
     chorusMix,
     delayMix,
     reverbMix,
+    shimmerMix,
+    microcosmMix,
+    microcosmMode,
     unisonMode,
     analogDrift,
     bpm,
@@ -616,13 +705,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     audioCtxRef.current = ctx;
 
     const masterGain = ctx.createGain();
-    masterGain.gain.value = 0.78;
+    masterGain.gain.value = masterVol;
+    masterGainRef.current = masterGain;
 
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
     analyserRef.current = analyser;
 
-    // Dual cascaded low-pass filters for authentic 24dB/oct Roland Jupiter VCF
+    // Dual cascaded low-pass filters for 24dB/oct resonant VCF
     const filter1 = ctx.createBiquadFilter();
     filter1.type = "lowpass";
     filter1.frequency.value = cutoff;
@@ -650,7 +740,26 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     lfoOscRef.current = lfo;
     lfoGainRef.current = lfoGain;
 
-    // Roland Juno / Jupiter Ensemble Chorus
+    // Analog Noise Generator (White / Pink / Brown) feeding into VCF
+    noiseBuffersRef.current = {
+      white: createNoiseBuffer(ctx, "white"),
+      pink: createNoiseBuffer(ctx, "pink"),
+      brown: createNoiseBuffer(ctx, "brown"),
+    };
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.value = 0; // Active when voices play
+    noiseGainRef.current = noiseGain;
+    noiseGain.connect(filter1);
+
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer =
+      noiseBuffersRef.current[noiseType] || noiseBuffersRef.current.pink;
+    noiseSrc.loop = true;
+    noiseSrc.connect(noiseGain);
+    noiseSrc.start();
+    noiseSourceRef.current = noiseSrc;
+
+    // Stereo Ensemble Chorus
     const chorusDelay = ctx.createDelay(0.1);
     chorusDelay.delayTime.value = 0.018;
     const chorusLfo = ctx.createOscillator();
@@ -666,12 +775,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     chorusWet.gain.value = chorusMix * 0.55;
     chorusWetRef.current = chorusWet;
 
-    filter2.connect(masterGain); // Dry path
+    filter2.connect(masterGain);
     filter2.connect(chorusDelay);
     chorusDelay.connect(chorusWet);
     chorusWet.connect(masterGain);
 
-    // Stereo Atmospheric Tape Delay (dotted-eighth jungle feel)
+    // Stereo Atmospheric Tape Delay
     const delayNode = ctx.createDelay(2.0);
     delayNode.delayTime.value = 0.42;
     const delayFb = ctx.createGain();
@@ -699,6 +808,93 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     convolver.connect(reverbWet);
     reverbWet.connect(masterGain);
 
+    // Octave Shimmer Halo Bus (+12st / +19st harmonics feeding into Pre-Delay + Convolver Reverb)
+    const shimmerBus = ctx.createGain();
+    shimmerBus.gain.value = 1.0;
+    shimmerBusRef.current = shimmerBus;
+
+    const shimmerFilter = ctx.createBiquadFilter();
+    shimmerFilter.type = "bandpass";
+    shimmerFilter.frequency.value = 2200;
+    shimmerFilter.Q.value = 0.7;
+
+    const shimmerPreDelay = ctx.createDelay(0.5);
+    shimmerPreDelay.delayTime.value = 0.095;
+
+    const shimmerWet = ctx.createGain();
+    shimmerWet.gain.value = shimmerMix * 0.65;
+    shimmerWetRef.current = shimmerWet;
+
+    shimmerBus.connect(shimmerFilter);
+    shimmerFilter.connect(shimmerPreDelay);
+    shimmerPreDelay.connect(shimmerWet);
+    shimmerWet.connect(convolver);
+    shimmerWet.connect(masterGain);
+
+    // Hologram Electronics Microcosm Inspired Multi-Tap Granular / Mosaic Cloud Network
+    const microTap1 = ctx.createDelay(1.5);
+    const microTap2 = ctx.createDelay(1.5);
+    const microTap3 = ctx.createDelay(1.5);
+    microTap1.delayTime.value = 0.14;
+    microTap2.delayTime.value = 0.29;
+    microTap3.delayTime.value = 0.46;
+
+    const microLfo1 = ctx.createOscillator();
+    microLfo1.type = "sine";
+    microLfo1.frequency.value = 2.1;
+    const microMod1 = ctx.createGain();
+    microMod1.gain.value = 0.0045;
+    microLfo1.connect(microMod1);
+    microMod1.connect(microTap1.delayTime);
+    microMod1.connect(microTap3.delayTime);
+    microLfo1.start();
+
+    const microLfo2 = ctx.createOscillator();
+    microLfo2.type = "triangle";
+    microLfo2.frequency.value = 0.48;
+    const microMod2 = ctx.createGain();
+    microMod2.gain.value = 0.008;
+    microLfo2.connect(microMod2);
+    microMod2.connect(microTap2.delayTime);
+    microLfo2.start();
+
+    const microFilter = ctx.createBiquadFilter();
+    microFilter.type = "bandpass";
+    microFilter.frequency.value = 1850;
+    microFilter.Q.value = 0.65;
+
+    const microFb = ctx.createGain();
+    microFb.gain.value = 0.46;
+
+    const microWet = ctx.createGain();
+    microWet.gain.value = microcosmMix * 0.75;
+    microcosmWetRef.current = microWet;
+
+    filter2.connect(microTap1);
+    shimmerBus.connect(microTap2);
+    filter2.connect(microTap3);
+
+    microTap1.connect(microFilter);
+    microTap2.connect(microFilter);
+    microTap3.connect(microFilter);
+
+    microFilter.connect(microFb);
+    microFb.connect(microTap2);
+
+    microFilter.connect(microWet);
+    microWet.connect(convolver);
+    microWet.connect(masterGain);
+
+    microTapsRef.current = {
+      microTap1,
+      microTap2,
+      microTap3,
+      microLfo1,
+      microMod1,
+      microMod2,
+      microFilter,
+    };
+
     masterGain.connect(analyser);
     analyser.connect(ctx.destination);
 
@@ -716,9 +912,21 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     silentGain.connect(ctx.destination);
 
     return ctx;
-  }, [chorusMix, cutoff, delayMix, lfoDepth, lfoRate, resonance, reverbMix]);
+  }, [
+    chorusMix,
+    cutoff,
+    delayMix,
+    lfoDepth,
+    lfoRate,
+    masterVol,
+    microcosmMix,
+    noiseType,
+    resonance,
+    reverbMix,
+    shimmerMix,
+  ]);
 
-  // Spawn a single polyphonic Jupiter pad voice
+  // Spawn a multi-waveform polyphonic pad voice with Dual Envelopes (ENV 1 Amp & ENV 2 Filter/Layer Swell)
   const triggerVoiceOn = useCallback(
     (midiNote) => {
       const ctx = ensureAudioGraph();
@@ -727,8 +935,38 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       const p = paramsRef.current;
       const now = ctx.currentTime;
       const freq = midiToFreq(midiNote);
-      const driftCents = p.analogDrift ? (Math.random() - 0.5) * 5 : 0;
+      const driftCents = p.analogDrift ? (Math.random() - 0.5) * 6 : 0;
 
+      // Turn on analog noise bed when voices are active
+      if (noiseGainRef.current) {
+        noiseGainRef.current.gain.setTargetAtTime(
+          p.noiseLevel * 0.26,
+          now,
+          0.08
+        );
+      }
+
+      // ENV 2: Filter Cutoff Bloom Envelope on chord attack
+      if (filterNodeRef.current && filter2NodeRef.current) {
+        const envPeakFreq = Math.min(7200, p.cutoff + 900);
+        const envSusFreq = Math.min(
+          7200,
+          p.cutoff + 900 * p.env2Sustain * 0.5
+        );
+        filterNodeRef.current.frequency.cancelScheduledValues(now);
+        filterNodeRef.current.frequency.setValueAtTime(p.cutoff, now);
+        filterNodeRef.current.frequency.linearRampToValueAtTime(
+          envPeakFreq,
+          now + Math.max(0.03, p.env2Attack)
+        );
+        filterNodeRef.current.frequency.setTargetAtTime(
+          envSusFreq,
+          now + Math.max(0.03, p.env2Attack),
+          Math.max(0.08, p.env2Decay / 3)
+        );
+      }
+
+      // ENV 1: Main Voice Amp ADSR
       const voiceGain = ctx.createGain();
       const peakGain = 0.13;
       const sustainGain = Math.max(0.02, peakGain * p.envSustain);
@@ -744,48 +982,97 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         Math.max(0.05, p.envDecay / 3)
       );
 
-      // Osc 1 & 2: Detuned Super-Saw pair
-      const osc1 = ctx.createOscillator();
-      osc1.type = "sawtooth";
-      osc1.frequency.value = freq;
-      osc1.detune.value = -p.detuneSpread + driftCents;
+      // ENV 2: Secondary Layer Swell Envelope (shapes Pulse & Harmonic Air layers)
+      const swellEnvGain = ctx.createGain();
+      swellEnvGain.gain.setValueAtTime(0.0001, now);
+      swellEnvGain.gain.linearRampToValueAtTime(
+        1.0,
+        now + Math.max(0.04, p.env2Attack)
+      );
+      swellEnvGain.gain.setTargetAtTime(
+        Math.max(0.15, p.env2Sustain),
+        now + Math.max(0.04, p.env2Attack),
+        Math.max(0.08, p.env2Decay / 3)
+      );
 
-      const osc2 = ctx.createOscillator();
-      osc2.type = "sawtooth";
-      osc2.frequency.value = freq;
-      osc2.detune.value = p.detuneSpread + driftCents;
+      // WAVE 1: Detuned Super-Saw Pair
+      const sawGain = ctx.createGain();
+      sawGain.gain.value = p.oscWaves.saw ? 1.0 : 0.0;
+      const oscSaw1 = ctx.createOscillator();
+      oscSaw1.type = "sawtooth";
+      oscSaw1.frequency.value = freq;
+      oscSaw1.detune.value = -p.detuneSpread + driftCents;
 
-      // Osc 3: Warm Triangle/Sub Body
+      const oscSaw2 = ctx.createOscillator();
+      oscSaw2.type = "sawtooth";
+      oscSaw2.frequency.value = freq;
+      oscSaw2.detune.value = p.detuneSpread + driftCents;
+
+      oscSaw1.connect(sawGain);
+      oscSaw2.connect(sawGain);
+      sawGain.connect(voiceGain);
+
+      // WAVE 2: Vintage Square / Pulse Layer (routed through ENV 2 swell)
+      const pulseGain = ctx.createGain();
+      pulseGain.gain.value = p.oscWaves.pulse ? p.subWarmth * 0.65 : 0.0;
+      const oscPulse = ctx.createOscillator();
+      oscPulse.type = "square";
+      oscPulse.frequency.value = freq;
+      oscPulse.detune.value = -p.detuneSpread * 0.45 - driftCents;
+      oscPulse.connect(pulseGain);
+      pulseGain.connect(swellEnvGain);
+
+      // WAVE 3: Sub-Octave Triangle Body
+      const subGain = ctx.createGain();
+      subGain.gain.value = p.oscWaves.sub ? p.subWarmth * 0.85 : 0.0;
       const oscSub = ctx.createOscillator();
       oscSub.type = "triangle";
       oscSub.frequency.value = p.unisonMode ? freq * 0.5 : freq;
       oscSub.detune.value = driftCents * 0.5;
-
-      const subGain = ctx.createGain();
-      subGain.gain.value = p.subWarmth * 0.85;
-
-      osc1.connect(voiceGain);
-      osc2.connect(voiceGain);
       oscSub.connect(subGain);
       subGain.connect(voiceGain);
 
+      // WAVE 4: +12st Harmonic Air / Shimmer Source (routed through ENV 2 swell + Shimmer Bus)
+      const airGain = ctx.createGain();
+      airGain.gain.value = p.oscWaves.air ? 0.36 : 0.0;
+      const oscAir = ctx.createOscillator();
+      oscAir.type = "sine";
+      oscAir.frequency.value = freq * 2; // +12 semitones octave overtone
+      oscAir.detune.value = p.detuneSpread * 0.6 + driftCents;
+      oscAir.connect(airGain);
+      airGain.connect(swellEnvGain);
+
+      if (shimmerBusRef.current) {
+        airGain.connect(shimmerBusRef.current);
+      }
+
+      swellEnvGain.connect(voiceGain);
       voiceGain.connect(filterNodeRef.current);
 
-      osc1.start(now);
-      osc2.start(now);
+      oscSaw1.start(now);
+      oscSaw2.start(now);
+      oscPulse.start(now);
       oscSub.start(now);
+      oscAir.start(now);
 
       activeVoicesRef.current.set(midiNote, {
-        osc1,
-        osc2,
+        oscSaw1,
+        oscSaw2,
+        oscPulse,
         oscSub,
+        oscAir,
+        sawGain,
+        pulseGain,
+        subGain,
+        airGain,
         voiceGain,
+        swellEnvGain,
       });
     },
     [ensureAudioGraph]
   );
 
-  // Release a polyphonic voice smoothly using the ADSR Release slider
+  // Release a polyphonic voice smoothly using ENV 1 & ENV 2 Release sliders
   const releaseVoice = useCallback((midiNote, immediate = false) => {
     const voice = activeVoicesRef.current.get(midiNote);
     if (!voice) return;
@@ -795,7 +1082,17 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     if (!ctx || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
-    const rel = immediate ? 0.04 : Math.max(0.08, paramsRef.current.envRelease);
+    const rel = immediate
+      ? 0.04
+      : Math.max(
+          0.08,
+          paramsRef.current.envRelease,
+          paramsRef.current.env2Release * 0.75
+        );
+
+    if (activeVoicesRef.current.size === 0 && noiseGainRef.current) {
+      noiseGainRef.current.gain.setTargetAtTime(0, now, rel * 0.35);
+    }
 
     try {
       voice.voiceGain.gain.cancelScheduledValues(now);
@@ -804,10 +1101,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         now
       );
       voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
-      const stopTime = now + rel + 0.05;
-      voice.osc1.stop(stopTime);
-      voice.osc2.stop(stopTime);
+      const stopTime = now + rel + 0.06;
+      voice.oscSaw1.stop(stopTime);
+      voice.oscSaw2.stop(stopTime);
+      voice.oscPulse.stop(stopTime);
       voice.oscSub.stop(stopTime);
+      voice.oscAir.stop(stopTime);
     } catch {
       // ignore cleanup error
     }
@@ -828,14 +1127,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       const notesAtStep = new Set(gridRef.current.steps[stepIdx] || []);
       const currentlyPlaying = Array.from(activeVoicesRef.current.keys());
 
-      // Release voices that are no longer active in this step
       currentlyPlaying.forEach((midi) => {
         if (!notesAtStep.has(midi)) {
           releaseVoice(midi, false);
         }
       });
 
-      // Trigger new notes that just started on this step
       notesAtStep.forEach((midi) => {
         if (!activeVoicesRef.current.has(midi)) {
           triggerVoiceOn(midi);
@@ -859,7 +1156,76 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     [ensureAudioGraph, isPlaying, releaseVoice, triggerVoiceOn]
   );
 
-  // Live updates for Filter, LFO, Detune, and FX knobs
+  // Live updates for Master Volume, Waveforms, Noise, Filter, LFO, Shimmer & Microcosm
+  useEffect(() => {
+    if (masterGainRef.current && audioCtxRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(
+        masterVol,
+        audioCtxRef.current.currentTime,
+        0.02
+      );
+    }
+  }, [masterVol]);
+
+  useEffect(() => {
+    const now = audioCtxRef.current?.currentTime || 0;
+    activeVoicesRef.current.forEach((v) => {
+      if (v.sawGain)
+        v.sawGain.gain.setTargetAtTime(oscWaves.saw ? 1.0 : 0.0, now, 0.03);
+      if (v.pulseGain)
+        v.pulseGain.gain.setTargetAtTime(
+          oscWaves.pulse ? subWarmth * 0.65 : 0.0,
+          now,
+          0.03
+        );
+      if (v.subGain)
+        v.subGain.gain.setTargetAtTime(
+          oscWaves.sub ? subWarmth * 0.85 : 0.0,
+          now,
+          0.03
+        );
+      if (v.airGain)
+        v.airGain.gain.setTargetAtTime(oscWaves.air ? 0.36 : 0.0, now, 0.03);
+    });
+  }, [oscWaves, subWarmth]);
+
+  useEffect(() => {
+    if (
+      noiseGainRef.current &&
+      audioCtxRef.current &&
+      activeVoicesRef.current.size > 0
+    ) {
+      noiseGainRef.current.gain.setTargetAtTime(
+        noiseLevel * 0.26,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [noiseLevel]);
+
+  useEffect(() => {
+    if (
+      noiseSourceRef.current &&
+      noiseGainRef.current &&
+      noiseBuffersRef.current[noiseType] &&
+      audioCtxRef.current &&
+      audioCtxRef.current.state !== "closed"
+    ) {
+      try {
+        noiseSourceRef.current.stop();
+        noiseSourceRef.current.disconnect();
+      } catch {
+        // ignore
+      }
+      const nextNoise = audioCtxRef.current.createBufferSource();
+      nextNoise.buffer = noiseBuffersRef.current[noiseType];
+      nextNoise.loop = true;
+      nextNoise.connect(noiseGainRef.current);
+      nextNoise.start();
+      noiseSourceRef.current = nextNoise;
+    }
+  }, [noiseType]);
+
   useEffect(() => {
     if (filterNodeRef.current && filter2NodeRef.current && audioCtxRef.current) {
       const now = audioCtxRef.current.currentTime;
@@ -917,10 +1283,57 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   }, [reverbMix]);
 
   useEffect(() => {
+    if (shimmerWetRef.current && audioCtxRef.current) {
+      shimmerWetRef.current.gain.setTargetAtTime(
+        shimmerMix * 0.65,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [shimmerMix]);
+
+  useEffect(() => {
+    if (microcosmWetRef.current && audioCtxRef.current) {
+      microcosmWetRef.current.gain.setTargetAtTime(
+        microcosmMix * 0.75,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [microcosmMix]);
+
+  useEffect(() => {
+    if (microTapsRef.current && audioCtxRef.current) {
+      const now = audioCtxRef.current.currentTime;
+      const t = microTapsRef.current;
+      if (microcosmMode === "mosaic") {
+        t.microTap1.delayTime.setTargetAtTime(0.14, now, 0.04);
+        t.microTap2.delayTime.setTargetAtTime(0.28, now, 0.04);
+        t.microTap3.delayTime.setTargetAtTime(0.42, now, 0.04);
+        t.microMod1.gain.setTargetAtTime(0.0045, now, 0.04);
+        t.microFilter.frequency.setTargetAtTime(2100, now, 0.04);
+      } else if (microcosmMode === "haze") {
+        t.microTap1.delayTime.setTargetAtTime(0.23, now, 0.04);
+        t.microTap2.delayTime.setTargetAtTime(0.39, now, 0.04);
+        t.microTap3.delayTime.setTargetAtTime(0.61, now, 0.04);
+        t.microMod1.gain.setTargetAtTime(0.0025, now, 0.04);
+        t.microFilter.frequency.setTargetAtTime(1350, now, 0.04);
+      } else {
+        // glide
+        t.microTap1.delayTime.setTargetAtTime(0.18, now, 0.04);
+        t.microTap2.delayTime.setTargetAtTime(0.33, now, 0.04);
+        t.microTap3.delayTime.setTargetAtTime(0.52, now, 0.04);
+        t.microMod1.gain.setTargetAtTime(0.011, now, 0.04);
+        t.microFilter.frequency.setTargetAtTime(1650, now, 0.04);
+      }
+    }
+  }, [microcosmMode]);
+
+  useEffect(() => {
     activeVoicesRef.current.forEach((voice) => {
-      if (voice.osc1 && voice.osc2) {
-        voice.osc1.detune.value = -detuneSpread;
-        voice.osc2.detune.value = detuneSpread;
+      if (voice.oscSaw1 && voice.oscSaw2) {
+        voice.oscSaw1.detune.value = -detuneSpread;
+        voice.oscSaw2.detune.value = detuneSpread;
       }
     });
   }, [detuneSpread]);
@@ -1071,8 +1484,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   };
 
   const handleResetSynthParams = () => {
+    setMasterVol(0.82);
+    setOscWaves({ saw: true, pulse: true, sub: true, air: true });
     setDetuneSpread(18);
-    setSubWarmth(0.55);
+    setSubWarmth(0.6);
+    setNoiseLevel(0.08);
+    setNoiseType("pink");
     setCutoff(2100);
     setResonance(2.2);
     setFilterSlope("24dB");
@@ -1082,9 +1499,27 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     setEnvDecay(0.85);
     setEnvSustain(0.82);
     setEnvRelease(1.45);
+    setEnv2Attack(0.78);
+    setEnv2Decay(1.25);
+    setEnv2Sustain(0.68);
+    setEnv2Release(1.85);
     setChorusMix(0.65);
     setDelayMix(0.42);
     setReverbMix(0.74);
+    setShimmerMix(0.52);
+    setMicrocosmMix(0.48);
+    setMicrocosmMode("mosaic");
+  };
+
+  const toggleOscWave = (waveKey) => {
+    setOscWaves((prev) => {
+      const next = { ...prev, [waveKey]: !prev[waveKey] };
+      // Ensure at least one oscillator waveform remains active
+      if (!next.saw && !next.pulse && !next.sub && !next.air) {
+        return prev;
+      }
+      return next;
+    });
   };
 
   // Piano Roll Cell Painting & Chord Stamping
@@ -1266,12 +1701,6 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         <div className="d-flex align-items-center gap-3">
           <EventHorizonEmblem size={48} />
           <div>
-            <div className="d-flex align-items-center gap-2 flex-wrap">
-              <span className="jx_brand_badge">
-                ANALOG-MODELED POLY-SYNTH ARCHITECTURE
-              </span>
-              <span className="jx_poly_tag">5-VOICE LUSH PAD ENGINE</span>
-            </div>
             <h3 className="soundlab_title jx_model_title mb-0">
               EVENT HORIZON FO-2
             </h3>
@@ -1281,8 +1710,37 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* Same Recessed Mechanical Transport & .WAV Recorder Cluster as FO-1 */}
-        <div className="d-flex flex-wrap align-items-center gap-3">
+        {/* Master Volume, Tempo & Recessed Mechanical Transport / .WAV Recorder Cluster */}
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="jx_bpm_box">
+            <span className="jx_bpm_label">MASTER VOL</span>
+            <div className="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() =>
+                  setMasterVol((v) => Math.max(0, Number((v - 0.05).toFixed(2))))
+                }
+                aria-label="Decrease Master Volume"
+              >
+                −
+              </button>
+              <span className="jx_bpm_readout">
+                {Math.round(masterVol * 100)}%
+              </span>
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() =>
+                  setMasterVol((v) => Math.min(1, Number((v + 0.05).toFixed(2))))
+                }
+                aria-label="Increase Master Volume"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
           <div className="jx_bpm_box">
             <span className="jx_bpm_label">TEMPO</span>
             <div className="d-flex align-items-center gap-1">
@@ -1465,16 +1923,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* MODULE 2: OSC & MIXER */}
-        <div className="jx_module">
+        {/* MODULE 2: OSC, NOISE GEN & 4-WAVEFORM MIXER */}
+        <div className="jx_module jx_module_osc">
           <div className="jx_orange_bar">
             <span>OSC &amp; MIXER</span>
           </div>
           <div className="jx_module_body d-flex flex-column justify-content-between">
-            <div className="pot_module_pair">
+            <div className="jx_osc_pots_grid">
               <JupiterKnob
                 label="Super-Saw"
-                subLabel="Detune Spread"
+                subLabel="Detune"
                 value={detuneSpread}
                 min={2}
                 max={45}
@@ -1484,27 +1942,89 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 onChange={setDetuneSpread}
               />
               <JupiterKnob
-                label="Sub & Tri"
+                label="Pulse & Sub"
                 subLabel="Warm Body"
                 value={subWarmth}
                 min={0}
                 max={1}
                 step={0.01}
-                defaultValue={0.55}
+                defaultValue={0.6}
                 displayValue={`${Math.round(subWarmth * 100)}%`}
                 onChange={setSubWarmth}
               />
+              <div className="jx_noise_pot_col">
+                <JupiterKnob
+                  label="Noise Gen"
+                  subLabel=""
+                  value={noiseLevel}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.08}
+                  displayValue={`${Math.round(noiseLevel * 100)}%`}
+                  onChange={setNoiseLevel}
+                />
+                <div
+                  className="jx_mini_mode_switch"
+                  role="group"
+                  aria-label="Noise Color"
+                >
+                  {[
+                    { id: "white", label: "WHT" },
+                    { id: "pink", label: "PNK" },
+                    { id: "brown", label: "BRN" },
+                  ].map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      className={`jx_mini_mode_btn ${
+                        noiseType === n.id ? "active" : ""
+                      }`}
+                      onClick={() => setNoiseType(n.id)}
+                    >
+                      {n.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <div className="jx_osc_select_row mt-2">
-              {["OSC 1 SAW", "OSC 2 DET", "OSC 3 SUB", "DRIFT"].map(
-                (lbl, idx) => (
-                  <span key={lbl} className="jx_mini_led_pill active">
-                    <span className="jx_red_dot" />
-                    {idx + 1}
-                  </span>
-                )
-              )}
+            <div
+              className="jx_osc_select_row mt-2"
+              role="group"
+              aria-label="Oscillator Waveform Layers"
+            >
+              {[
+                { key: "saw", label: "1 SAW", title: "Toggle Super-Saw Pair" },
+                {
+                  key: "pulse",
+                  label: "2 PLS",
+                  title: "Toggle Vintage Square/Pulse Layer",
+                },
+                {
+                  key: "sub",
+                  label: "3 SUB",
+                  title: "Toggle Sub-Octave Triangle",
+                },
+                {
+                  key: "air",
+                  label: "4 AIR",
+                  title: "Toggle +12st Harmonic Air Layer",
+                },
+              ].map((w) => (
+                <button
+                  key={w.key}
+                  type="button"
+                  className={`jx_wave_toggle_btn ${
+                    oscWaves[w.key] ? "active" : ""
+                  }`}
+                  onClick={() => toggleOscWave(w.key)}
+                  title={w.title}
+                >
+                  <span className="jx_red_dot" />
+                  <span>{w.label}</span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -1559,63 +2079,126 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* MODULE 4: ENV 1 & AMP ADSR VERTICAL SLIDER BANK */}
+        {/* MODULE 4: DUAL ENVELOPES (ENV 1 AMP ADSR & ENV 2 FILTER/LAYER SWELL ADSR) */}
         <div className="jx_module jx_module_env">
-          <div className="jx_orange_bar">
-            <span>ENV 1 &amp; AMP ADSR</span>
+          <div className="jx_orange_bar d-flex justify-content-between align-items-center px-2">
+            <span>DUAL ENVELOPE ADSR</span>
+            <div className="jx_env_switch" role="group" aria-label="Envelope Selector">
+              <button
+                type="button"
+                className={`jx_env_tab_btn ${
+                  activeEnvTab === "env1" ? "active" : ""
+                }`}
+                onClick={() => setActiveEnvTab("env1")}
+                title="ENV 1: Main Amplifier ADSR"
+              >
+                ENV 1 AMP
+              </button>
+              <button
+                type="button"
+                className={`jx_env_tab_btn ${
+                  activeEnvTab === "env2" ? "active" : ""
+                }`}
+                onClick={() => setActiveEnvTab("env2")}
+                title="ENV 2: Filter Cutoff & Pulse/Air Swell ADSR"
+              >
+                ENV 2 SWELL
+              </button>
+            </div>
           </div>
           <div className="jx_module_body">
-            <div className="jx_fader_bank">
-              <JupiterVerticalSlider
-                label="A"
-                value={envAttack}
-                min={0.02}
-                max={1.5}
-                step={0.02}
-                displayValue={`${envAttack.toFixed(2)}s`}
-                onChange={setEnvAttack}
-              />
-              <JupiterVerticalSlider
-                label="D"
-                value={envDecay}
-                min={0.1}
-                max={2.0}
-                step={0.05}
-                displayValue={`${envDecay.toFixed(2)}s`}
-                onChange={setEnvDecay}
-              />
-              <JupiterVerticalSlider
-                label="S"
-                value={envSustain}
-                min={0.1}
-                max={1.0}
-                step={0.02}
-                displayValue={`${Math.round(envSustain * 100)}%`}
-                onChange={setEnvSustain}
-              />
-              <JupiterVerticalSlider
-                label="R"
-                value={envRelease}
-                min={0.15}
-                max={3.2}
-                step={0.05}
-                displayValue={`${envRelease.toFixed(2)}s`}
-                onChange={setEnvRelease}
-              />
-            </div>
+            {activeEnvTab === "env1" ? (
+              <div className="jx_fader_bank">
+                <JupiterVerticalSlider
+                  label="A"
+                  value={envAttack}
+                  min={0.02}
+                  max={1.5}
+                  step={0.02}
+                  displayValue={`${envAttack.toFixed(2)}s`}
+                  onChange={setEnvAttack}
+                />
+                <JupiterVerticalSlider
+                  label="D"
+                  value={envDecay}
+                  min={0.1}
+                  max={2.0}
+                  step={0.05}
+                  displayValue={`${envDecay.toFixed(2)}s`}
+                  onChange={setEnvDecay}
+                />
+                <JupiterVerticalSlider
+                  label="S"
+                  value={envSustain}
+                  min={0.1}
+                  max={1.0}
+                  step={0.02}
+                  displayValue={`${Math.round(envSustain * 100)}%`}
+                  onChange={setEnvSustain}
+                />
+                <JupiterVerticalSlider
+                  label="R"
+                  value={envRelease}
+                  min={0.15}
+                  max={3.2}
+                  step={0.05}
+                  displayValue={`${envRelease.toFixed(2)}s`}
+                  onChange={setEnvRelease}
+                />
+              </div>
+            ) : (
+              <div className="jx_fader_bank">
+                <JupiterVerticalSlider
+                  label="A"
+                  value={env2Attack}
+                  min={0.05}
+                  max={2.2}
+                  step={0.02}
+                  displayValue={`${env2Attack.toFixed(2)}s`}
+                  onChange={setEnv2Attack}
+                />
+                <JupiterVerticalSlider
+                  label="D"
+                  value={env2Decay}
+                  min={0.1}
+                  max={2.5}
+                  step={0.05}
+                  displayValue={`${env2Decay.toFixed(2)}s`}
+                  onChange={setEnv2Decay}
+                />
+                <JupiterVerticalSlider
+                  label="S"
+                  value={env2Sustain}
+                  min={0.1}
+                  max={1.0}
+                  step={0.02}
+                  displayValue={`${Math.round(env2Sustain * 100)}%`}
+                  onChange={setEnv2Sustain}
+                />
+                <JupiterVerticalSlider
+                  label="R"
+                  value={env2Release}
+                  min={0.2}
+                  max={3.5}
+                  step={0.05}
+                  displayValue={`${env2Release.toFixed(2)}s`}
+                  onChange={setEnv2Release}
+                />
+              </div>
+            )}
           </div>
         </div>
 
-        {/* MODULE 5: EFFECTS (ENSEMBLE CHORUS, DELAY, LUSH REVERB) */}
+        {/* MODULE 5: EFFECTS, SHIMMER & COSMIC FLUX ENGINE */}
         <div className="jx_module jx_module_fx">
           <div className="jx_orange_bar">
-            <span>EFFECTS</span>
+            <span>EFFECTS • SHIMMER &amp; COSMIC FLUX</span>
           </div>
           <div className="jx_module_body">
-            <div className="jx_fx_grid">
+            <div className="jx_fx_grid_5">
               <JupiterKnob
                 label="Chorus"
-                subLabel="Juno Ensemble"
+                subLabel="Ensemble"
                 value={chorusMix}
                 min={0}
                 max={1}
@@ -1646,6 +2229,52 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 displayValue={`${Math.round(reverbMix * 100)}%`}
                 onChange={setReverbMix}
               />
+              <JupiterKnob
+                label="Shimmer"
+                subLabel="+12st Halo"
+                value={shimmerMix}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0.52}
+                displayValue={`${Math.round(shimmerMix * 100)}%`}
+                onChange={setShimmerMix}
+              />
+              <div className="jx_noise_pot_col">
+                <JupiterKnob
+                  label="Cosmic Flux"
+                  subLabel=""
+                  value={microcosmMix}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.48}
+                  displayValue={`${Math.round(microcosmMix * 100)}%`}
+                  onChange={setMicrocosmMix}
+                />
+                <div
+                  className="jx_mini_mode_switch"
+                  role="group"
+                  aria-label="Cosmic Flux Granular Mode"
+                >
+                  {[
+                    { id: "mosaic", label: "MOSAIC" },
+                    { id: "haze", label: "HAZE" },
+                    { id: "glide", label: "GLIDE" },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`jx_mini_mode_btn ${
+                        microcosmMode === m.id ? "active" : ""
+                      }`}
+                      onClick={() => setMicrocosmMode(m.id)}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
