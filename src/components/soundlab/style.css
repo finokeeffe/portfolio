@@ -1831,15 +1831,18 @@
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-/* BPM Stepper Box */
+/* BPM & Master Volume Flush Header Boxes */
 .jx_bpm_box {
     background: #090b0e;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 7px;
     padding: 5px 10px;
+    height: 62px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     align-items: center;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
 .jx_bpm_label {
@@ -1876,11 +1879,39 @@
     color: #ff6b2b;
 }
 
-/* Jupiter-X Orange-Capped Synthesizer Control Surface Grid (2-Row Spacious Rack Layout) */
+/* Jupiter-X Orange-Capped Synthesizer Control Surface Grid (Aligned 3-Column Hardware Deck) */
 .jx_synth_surface {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 12px;
+}
+
+.jx_top_deck_col {
+    grid-column: span 2;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+}
+
+.jx_transport_col {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.jx_transport_col .te_key {
+    width: 100%;
+}
+
+.jx_vol_tempo_col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.jx_vol_tempo_col .jx_bpm_box {
+    width: 100%;
 }
 
 .jx_module {
@@ -1893,7 +1924,7 @@
     min-width: 0;
 }
 
-/* Row 2: Dual ADSR Envelope Bank (2 cols) & 5-Pot Effects + Microcosm Bank (4 cols) */
+/* Row 2: Dual ADSR Envelope Bank (2 cols) & 5-Pot Effects + Cosmic Flux Bank (4 cols) */
 .jx_module.jx_module_env {
     grid-column: span 2;
 }
@@ -1907,6 +1938,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .jx_top_deck_col,
     .jx_module,
     .jx_module.jx_module_env {
         grid-column: span 1;
@@ -1922,6 +1954,7 @@
         grid-template-columns: 1fr;
     }
 
+    .jx_top_deck_col,
     .jx_module,
     .jx_module.jx_module_env,
     .jx_module.jx_module_fx {
@@ -1948,67 +1981,88 @@
     flex: 1;
 }
 
-/* Graphic Blue/Cyan OLED Patch & Waveform Screen */
+/* Flush Header Graphic Blue/Cyan OLED Patch & Waveform Screen */
 .jx_oled_screen {
     background: radial-gradient(circle at 50% 30%, #071929 0%, #030911 100%);
-    border: 1.5px solid rgba(56, 189, 248, 0.45);
-    border-radius: 5px;
-    padding: 7px 9px;
+    border: 1.5px solid rgba(56, 189, 248, 0.48);
+    border-radius: 7px;
+    padding: 6px 10px;
     box-shadow:
-        inset 0 0 14px rgba(56, 189, 248, 0.16),
+        inset 0 0 14px rgba(56, 189, 248, 0.18),
         0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.jx_oled_header_screen {
+    height: 62px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.jx_oled_meta_col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 102px;
+    flex-shrink: 0;
 }
 
 .oled_patch_code,
 .oled_bar_counter {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.56rem;
+    font-size: 0.54rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: #38bdf8;
+    line-height: 1.1;
 }
 
 .oled_chord_name {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 1.05rem;
+    font-size: 0.96rem;
+    line-height: 1.1;
     color: #ffffff;
     text-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
 }
 
 .oled_genre_tag {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.54rem;
+    font-size: 0.5rem;
     color: #00ffa3;
     letter-spacing: 0.08em;
 }
 
 .jx_oled_canvas {
-    width: 100%;
-    height: 46px;
+    flex: 1;
+    min-width: 0;
+    height: 44px;
     display: block;
-    margin-top: 4px;
+    border-left: 1px solid rgba(56, 189, 248, 0.2);
+    padding-left: 8px;
 }
 
-/* Silver Central Cutoff Knob & Mini Red LED Switches */
+/* Uniform Compact Rotary Knob Sizing Across All Synth Modules */
 .jx_knob_unit {
     min-width: 0;
     width: 100%;
-    padding: 0.45rem 0.35rem;
+    padding: 0.4rem 0.3rem;
 }
 
 .jx_knob_unit .roland_knob_dial_wrap {
-    width: 78px;
-    height: 78px;
+    width: 68px;
+    height: 68px;
 }
 
 .jx_knob_unit .roland_knob_cap {
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
 }
 
 .jx_knob_unit .roland_knob_inner_cap {
-    width: 35px;
-    height: 35px;
+    width: 30px;
+    height: 30px;
 }
 
 .jx_knob_unit .knob_arc_active {
