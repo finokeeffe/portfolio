@@ -189,6 +189,27 @@ const dataportfolio = [
         ],
     },
     {
+        title: "EVENT HORIZON FO-2 — Polyphonic Synth & Chord Sequencer",
+        category: "Sound Design & Web Audio Product",
+        status: "Polyphonic Synth & 32-Bar Piano Roll",
+        img: null,
+        placeholderType: "eventhorizon",
+        codeLabel: "PRODUCT // EVENT HORIZON FO-2 — POLY-SYNTH & SEQUENCER",
+        placeholderSub:
+            "5-Voice Lush Pad Synthesizer • 4×8-Bar Piano Roll Sequencer • Lush 1 Chord Progression • .WAV Recorder",
+        internalLink: "/sound-lab/event-horizon",
+        internalLabel: "Launch EVENT HORIZON FO-2 →",
+        description:
+            "A browser-based multi-voice polyphonic pad synthesizer and 32-bar Piano Roll chord sequencer built around classic JP-series analog-modeled poly-synth architecture—engineered for lush atmospheric pads and evolving harmonic progressions. Features detuned Super-Saw and Sub oscillators, a 24dB resonant low-pass VCF, vertical ADSR envelope faders, stereo ensemble chorus, 4 × 8-bar toggleable sequencer sections (Bars 1–8, 9–16, 17–24, 25–32) with the Lush 1 chord progression preset, and live 16-bit PCM .WAV recording.",
+        tags: [
+            "Polyphonic Pad Synthesizer",
+            "32-Bar Piano Roll Sequencer",
+            "Lush 1 Chord Progression",
+            "Super-Saw & 24dB VCF",
+            "16-Bit PCM WAV Export",
+        ],
+    },
+    {
         title: "Custom Hybrid Guitar, Synth & Tube Amp Pedalboard",
         category: "Sound Design & Signal Engineering",
         status: "Hardware Build",

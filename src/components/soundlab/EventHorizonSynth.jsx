@@ -1,0 +1,1965 @@
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
+
+/**
+ * Custom Wireframe Event Horizon FO-2 Emblem SVG (Roland Jupiter-X Inspired)
+ */
+export function EventHorizonEmblem({ size = 44 }) {
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      width={size}
+      height={size}
+      className="flux_osc_emblem jx_emblem"
+      aria-hidden="true"
+    >
+      {/* Brushed aluminum & dark chassis frame */}
+      <rect x="4" y="4" width="48" height="48" rx="8" className="emblem_frame" />
+      {/* Jupiter Orange top header bar accent */}
+      <path
+        d="M 8 10 H 48"
+        stroke="#ff5a1f"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      {/* Event Horizon Dual Orbit Rings */}
+      <ellipse
+        cx="28"
+        cy="30"
+        rx="17"
+        ry="10"
+        className="jx_emblem_orbit"
+      />
+      <circle cx="28" cy="30" r="11" className="jx_emblem_ring" />
+      {/* Horizon Pad Wave */}
+      <path
+        d="M 11 30 C 17 20, 23 20, 28 30 C 33 40, 39 40, 45 30"
+        className="jx_emblem_wave"
+      />
+      {/* Core Singularity Node */}
+      <circle cx="28" cy="30" r="3" className="jx_emblem_core" />
+    </svg>
+  );
+}
+
+/**
+ * 24-Note Piano Roll Pitch Register (C3 = MIDI 48 up to B4 = MIDI 71)
+ * Ordered top-to-bottom (B4 down to C3) for standard DAW piano roll layout.
+ */
+const NOTE_NAMES = [
+  "C",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "Gb",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+];
+
+const BLACK_KEY_INDICES = new Set([1, 3, 6, 8, 10]);
+
+export const PIANO_ROLL_NOTES = Array.from({ length: 24 }, (_, idx) => {
+  const midi = 71 - idx; // 71 (B4) down to 48 (C3)
+  const semitone = midi % 12;
+  const octave = Math.floor(midi / 12) - 1;
+  const name = `${NOTE_NAMES[semitone]}${octave}`;
+  const isBlack = BLACK_KEY_INDICES.has(semitone);
+  return { midi, name, noteClass: NOTE_NAMES[semitone], octave, isBlack };
+});
+
+// 4 Sections x 8 Bars = 32 Bars Total. Each bar has 2 half-bar steps = 16 steps per section (64 steps total).
+export const TOTAL_BARS = 32;
+export const STEPS_PER_BAR = 2;
+export const STEPS_PER_SECTION = 16; // 8 bars * 2 steps/bar
+export const TOTAL_STEPS = TOTAL_BARS * STEPS_PER_BAR; // 64 steps
+
+export const SECTIONS = [
+  { id: 0, code: "SEC A", label: "Bars 1–8", startBar: 1, endBar: 8 },
+  { id: 1, code: "SEC B", label: "Bars 9–16", startBar: 9, endBar: 16 },
+  { id: 2, code: "SEC C", label: "Bars 17–24", startBar: 17, endBar: 24 },
+  { id: 3, code: "SEC D", label: "Bars 25–32", startBar: 25, endBar: 32 },
+];
+
+// One-click Chord Stamp Voicings (intervals in semitones above clicked root note)
+export const CHORD_STAMPS = [
+  { id: "single", label: "1-Note", intervals: [0] },
+  { id: "min9", label: "m9", intervals: [0, 3, 7, 10, 14] },
+  { id: "maj9", label: "maj9", intervals: [0, 4, 7, 11, 14] },
+  { id: "min11", label: "m11", intervals: [0, 3, 7, 10, 17] },
+  { id: "maj7s11", label: "maj7#11", intervals: [0, 4, 7, 11, 18] },
+  { id: "9sus4", label: "9sus4", intervals: [0, 5, 7, 10, 14] },
+];
+
+/**
+ * LUSH 1 — 32-Bar Atmospheric Pad Progression (Fm9 / Dbmaj9 / Abmaj9)
+ */
+const LUSH_1_BLOCKS = [
+  // SECTION A: BARS 1–8
+  { startBar: 1, endBar: 2, chordName: "Fm9", notes: [53, 56, 60, 63, 67] },
+  { startBar: 3, endBar: 4, chordName: "Dbmaj9", notes: [49, 53, 56, 60, 63] },
+  { startBar: 5, endBar: 6, chordName: "Bbm9", notes: [58, 61, 65, 68, 70] },
+  { startBar: 7, endBar: 8, chordName: "Cm11", notes: [48, 55, 58, 63, 65] },
+
+  // SECTION B: BARS 9–16
+  { startBar: 9, endBar: 10, chordName: "Fm11", notes: [53, 58, 60, 63, 68] },
+  { startBar: 11, endBar: 12, chordName: "Eb6/9", notes: [51, 55, 58, 60, 65] },
+  { startBar: 13, endBar: 14, chordName: "Abmaj9", notes: [56, 60, 63, 67, 70] },
+  { startBar: 15, endBar: 16, chordName: "G7sus4", notes: [55, 60, 62, 65, 69] },
+
+  // SECTION C: BARS 17–24
+  { startBar: 17, endBar: 18, chordName: "Dbmaj9", notes: [49, 53, 56, 60, 63] },
+  { startBar: 19, endBar: 20, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+  { startBar: 21, endBar: 22, chordName: "Bbm11", notes: [58, 61, 65, 68, 63] },
+  { startBar: 23, endBar: 24, chordName: "Eb9sus4", notes: [51, 56, 58, 61, 65] },
+
+  // SECTION D: BARS 25–32
+  { startBar: 25, endBar: 26, chordName: "Fm9", notes: [53, 56, 60, 63, 67] },
+  { startBar: 27, endBar: 28, chordName: "Abmaj9/Eb", notes: [51, 56, 60, 67, 70] },
+  { startBar: 29, endBar: 30, chordName: "Dbmaj7#11", notes: [49, 56, 60, 65, 67] },
+  { startBar: 31, endBar: 32, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+];
+
+/**
+ * LUSH 2 — 32-Bar Nocturnal Drift Progression (Dm9 / Bbmaj9 / Ebmaj9)
+ */
+const LUSH_2_BLOCKS = [
+  // SECTION A: BARS 1–8
+  { startBar: 1, endBar: 2, chordName: "Dm9", notes: [50, 53, 57, 60, 64] },
+  { startBar: 3, endBar: 4, chordName: "Bbmaj9", notes: [58, 60, 62, 65, 69] },
+  { startBar: 5, endBar: 6, chordName: "Gm11", notes: [55, 58, 60, 62, 65] },
+  { startBar: 7, endBar: 8, chordName: "Am11", notes: [57, 60, 62, 64, 67] },
+
+  // SECTION B: BARS 9–16
+  { startBar: 9, endBar: 10, chordName: "Ebmaj9", notes: [51, 55, 58, 62, 65] },
+  { startBar: 11, endBar: 12, chordName: "Dm11", notes: [50, 55, 57, 60, 65] },
+  { startBar: 13, endBar: 14, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+  { startBar: 15, endBar: 16, chordName: "A7sus4", notes: [57, 62, 64, 67, 71] },
+
+  // SECTION C: BARS 17–24
+  { startBar: 17, endBar: 18, chordName: "Bbmaj7#11", notes: [58, 62, 64, 65, 69] },
+  { startBar: 19, endBar: 20, chordName: "Am9", notes: [57, 60, 64, 67, 71] },
+  { startBar: 21, endBar: 22, chordName: "Gm9", notes: [55, 58, 62, 65, 69] },
+  { startBar: 23, endBar: 24, chordName: "C9sus4", notes: [48, 53, 55, 58, 62] },
+
+  // SECTION D: BARS 25–32
+  { startBar: 25, endBar: 26, chordName: "Dm9", notes: [50, 53, 57, 60, 64] },
+  { startBar: 27, endBar: 28, chordName: "Fmaj9/C", notes: [48, 53, 57, 64, 67] },
+  { startBar: 29, endBar: 30, chordName: "Bbmaj9", notes: [58, 60, 62, 65, 69] },
+  { startBar: 31, endBar: 32, chordName: "Am9", notes: [57, 60, 64, 67, 71] },
+];
+
+/**
+ * LUSH 3 — 32-Bar Deep Horizon Progression (Cm9 / Abmaj9 / Dbmaj7#11)
+ */
+const LUSH_3_BLOCKS = [
+  // SECTION A: BARS 1–8
+  { startBar: 1, endBar: 2, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+  { startBar: 3, endBar: 4, chordName: "Abmaj9", notes: [56, 60, 63, 67, 70] },
+  { startBar: 5, endBar: 6, chordName: "Fm11", notes: [53, 56, 60, 63, 70] },
+  { startBar: 7, endBar: 8, chordName: "G7sus4", notes: [55, 60, 62, 65, 70] },
+
+  // SECTION B: BARS 9–16
+  { startBar: 9, endBar: 10, chordName: "Dbmaj7#11", notes: [49, 53, 56, 60, 67] },
+  { startBar: 11, endBar: 12, chordName: "Cm11", notes: [48, 53, 55, 58, 63] },
+  { startBar: 13, endBar: 14, chordName: "Bbm9", notes: [58, 60, 61, 65, 68] },
+  { startBar: 15, endBar: 16, chordName: "Eb9sus4", notes: [51, 56, 58, 61, 65] },
+
+  // SECTION C: BARS 17–24
+  { startBar: 17, endBar: 18, chordName: "Abmaj9", notes: [56, 60, 63, 67, 70] },
+  { startBar: 19, endBar: 20, chordName: "Gm9", notes: [55, 58, 62, 65, 69] },
+  { startBar: 21, endBar: 22, chordName: "Fm9", notes: [53, 56, 60, 63, 67] },
+  { startBar: 23, endBar: 24, chordName: "Bb9sus4", notes: [58, 60, 63, 65, 68] },
+
+  // SECTION D: BARS 25–32
+  { startBar: 25, endBar: 26, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+  { startBar: 27, endBar: 28, chordName: "Ebmaj9", notes: [51, 55, 58, 62, 65] },
+  { startBar: 29, endBar: 30, chordName: "Abmaj7#11", notes: [56, 60, 62, 63, 67] },
+  { startBar: 31, endBar: 32, chordName: "Gm11", notes: [55, 58, 60, 62, 65] },
+];
+
+export const CHORD_PROGRESSION_PRESETS = [
+  {
+    id: "lush-1",
+    name: "Lush 1",
+    subtitle: "Fm9 • Dbmaj9 • Abmaj9",
+    bpm: 164,
+    blocks: LUSH_1_BLOCKS,
+  },
+  {
+    id: "lush-2",
+    name: "Lush 2",
+    subtitle: "Dm9 • Bbmaj9 • Ebmaj9",
+    bpm: 162,
+    blocks: LUSH_2_BLOCKS,
+  },
+  {
+    id: "lush-3",
+    name: "Lush 3",
+    subtitle: "Cm9 • Abmaj9 • Dbmaj7#11",
+    bpm: 166,
+    blocks: LUSH_3_BLOCKS,
+  },
+];
+
+function buildGridFromBlocks(blocks) {
+  const steps = Array.from({ length: TOTAL_STEPS }, () => []);
+  const barLabels = Array.from({ length: TOTAL_BARS }, () => "");
+
+  blocks.forEach((b) => {
+    for (let bar = b.startBar; bar <= b.endBar; bar++) {
+      barLabels[bar - 1] = b.chordName;
+      const step0 = (bar - 1) * STEPS_PER_BAR;
+      const step1 = step0 + 1;
+      steps[step0] = [...b.notes];
+      steps[step1] = [...b.notes];
+    }
+  });
+
+  return { steps, barLabels };
+}
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+// Detect a readable chord label for any painted column of MIDI notes
+function inferChordName(midiNotes) {
+  if (!midiNotes || midiNotes.length === 0) return "—";
+  const sorted = [...midiNotes].sort((a, b) => a - b);
+  const rootMidi = sorted[0];
+  const rootName = NOTE_NAMES[rootMidi % 12];
+  if (sorted.length === 1) return `${rootName}${Math.floor(rootMidi / 12) - 1}`;
+
+  const intervals = new Set(sorted.map((n) => (n - rootMidi) % 12));
+  const hasMinor3 = intervals.has(3);
+  const hasMajor3 = intervals.has(4);
+  const hasSus4 = intervals.has(5);
+  const hasMin7 = intervals.has(10);
+  const hasMaj7 = intervals.has(11);
+  const has9 = intervals.has(2);
+
+  if (hasMinor3 && hasMin7 && has9) return `${rootName}m9`;
+  if (hasMajor3 && hasMaj7 && has9) return `${rootName}maj9`;
+  if (hasMinor3 && hasMin7) return `${rootName}m7`;
+  if (hasMajor3 && hasMaj7) return `${rootName}maj7`;
+  if (hasSus4 && hasMin7) return `${rootName}7sus4`;
+  if (hasMinor3) return `${rootName}m`;
+  if (hasMajor3) return `${rootName}`;
+  return `${rootName} (${sorted.length}n)`;
+}
+
+// Create a lush 3.2-second stereo cloud reverb impulse response
+function createLushReverbImpulse(ctx) {
+  const duration = 3.2;
+  const length = Math.floor(ctx.sampleRate * duration);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      // Smooth pre-delay fade-in + exponential decay tail
+      const env = Math.sin(Math.min(1, t * 18) * (Math.PI / 2)) * Math.pow(1 - t, 2.35);
+      data[i] = (Math.random() * 2 - 1) * env * 0.45;
+    }
+  }
+  return impulse;
+}
+
+// Encode recorded Float32 PCM chunks into a standard 16-bit RIFF WAVE Blob
+function encodeFloat32ChunksToWavBlob(chunks, sampleRate = 44100) {
+  const totalSamples = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+  const buffer = new ArrayBuffer(44 + totalSamples * 2);
+  const view = new DataView(buffer);
+
+  const writeString = (offset, str) => {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  };
+
+  writeString(0, "RIFF");
+  view.setUint32(4, 36 + totalSamples * 2, true);
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, "data");
+  view.setUint32(40, totalSamples * 2, true);
+
+  let offset = 44;
+  for (const chunk of chunks) {
+    for (let i = 0; i < chunk.length; i++) {
+      const s = Math.max(-1, Math.min(1, chunk[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([buffer], { type: "audio/wav" });
+}
+
+/**
+ * Tactile Jupiter-X Style Rotary Potentiometer
+ */
+function JupiterKnob({
+  label,
+  subLabel,
+  value,
+  min,
+  max,
+  step = 1,
+  defaultValue,
+  displayValue,
+  onChange,
+  large = false,
+}) {
+  const dragRef = useRef({ active: false, startY: 0, startVal: value });
+  const normalized = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const angleDeg = -135 + normalized * 270;
+
+  const clampAndStep = useCallback(
+    (raw) => {
+      const clamped = Math.min(max, Math.max(min, raw));
+      const stepped = Math.round(clamped / step) * step;
+      return Number(stepped.toFixed(4));
+    },
+    [max, min, step]
+  );
+
+  const handlePointerDown = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { active: true, startY: e.clientY, startVal: value };
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return;
+    const deltaY = dragRef.current.startY - e.clientY;
+    const deltaVal = (deltaY / 140) * (max - min);
+    onChange(clampAndStep(dragRef.current.startVal + deltaVal));
+  };
+
+  const handlePointerUp = (e) => {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    const dir = e.deltaY < 0 ? 1 : -1;
+    onChange(clampAndStep(value + ((max - min) / 40) * dir));
+  };
+
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const arcLength = circumference * 0.75;
+  const activeArc = arcLength * normalized;
+
+  return (
+    <div className={`roland_knob_unit jx_knob_unit ${large ? "jx_knob_large" : ""}`}>
+      <div
+        className="roland_knob_dial_wrap"
+        role="slider"
+        tabIndex={0}
+        aria-label={label}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)}
+        title="Drag up/down or scroll • Double-click to reset"
+      >
+        <svg className="roland_knob_svg" viewBox="0 0 88 88">
+          {Array.from({ length: 11 }).map((_, idx) => {
+            const tickAngle = (-135 + idx * 27 - 90) * (Math.PI / 180);
+            const x1 = 44 + Math.cos(tickAngle) * 39;
+            const y1 = 44 + Math.sin(tickAngle) * 39;
+            const x2 = 44 + Math.cos(tickAngle) * 42.5;
+            const y2 = 44 + Math.sin(tickAngle) * 42.5;
+            const isLit = idx / 10 <= normalized + 0.01;
+            return (
+              <line
+                key={idx}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                className={`knob_tick ${isLit ? "lit" : ""}`}
+              />
+            );
+          })}
+          <circle
+            cx="44"
+            cy="44"
+            r={radius}
+            className="knob_arc_bg"
+            strokeDasharray={`${arcLength} ${circumference}`}
+            transform="rotate(135 44 44)"
+          />
+          <circle
+            cx="44"
+            cy="44"
+            r={radius}
+            className="knob_arc_active"
+            strokeDasharray={`${activeArc} ${circumference}`}
+            transform="rotate(135 44 44)"
+          />
+        </svg>
+
+        <div
+          className={`roland_knob_cap ${large ? "jx_silver_cap" : ""}`}
+          style={{ transform: `rotate(${angleDeg.toFixed(1)}deg)` }}
+        >
+          <div className="roland_knob_inner_cap">
+            <span className="roland_knob_pointer" />
+          </div>
+        </div>
+      </div>
+
+      <span className="roland_knob_val">{displayValue}</span>
+      <span className="roland_knob_label">{label}</span>
+      {subLabel && <span className="roland_knob_sub">{subLabel}</span>}
+    </div>
+  );
+}
+
+/**
+ * Tactile Jupiter-X Vertical Envelope Fader Slider (A / D / S / R)
+ */
+function JupiterVerticalSlider({ label, value, min, max, step = 0.01, displayValue, onChange }) {
+  const normalized = Math.min(1, Math.max(0, (value - min) / (max - min)));
+
+  return (
+    <div className="jx_fader_col">
+      <div className="jx_fader_track_wrap">
+        <div className="jx_fader_ticks" aria-hidden="true">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <span key={i} className="jx_fader_tick" />
+          ))}
+        </div>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange( parseFloat(e.target.value) )}
+          className="jx_vertical_range"
+          aria-label={label}
+        />
+        <div
+          className="jx_fader_fill"
+          style={{ height: `${(normalized * 100).toFixed(1)}%` }}
+        />
+      </div>
+      <span className="jx_fader_val">{displayValue}</span>
+      <span className="jx_fader_label">{label}</span>
+    </div>
+  );
+}
+
+export const EventHorizonSynth = ({ initialPresetId }) => {
+  const initialPreset =
+    CHORD_PROGRESSION_PRESETS.find((p) => p.id === initialPresetId) ||
+    CHORD_PROGRESSION_PRESETS[0];
+
+  // Piano Roll Grid State (64 half-bar steps across 32 bars)
+  const [gridData, setGridData] = useState(() =>
+    buildGridFromBlocks(initialPreset.blocks)
+  );
+  const [activePresetId, setActivePresetId] = useState(initialPreset.id);
+  const [justPainted, setJustPainted] = useState(false);
+  const [activeSection, setActiveSection] = useState(0); // 0: Bars 1-8, 1: 9-16, 2: 17-24, 3: 25-32
+  const [loopSectionOnly, setLoopSectionOnly] = useState(false);
+  const [followPlayhead, setFollowPlayhead] = useState(true);
+  const [chordStampId, setChordStampId] = useState("single");
+
+  // Transport & Recorder State
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [bpm, setBpm] = useState(initialPreset.bpm);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [lastExportUrl, setLastExportUrl] = useState(null);
+  const [lastExportName, setLastExportName] = useState("");
+
+  // Jupiter-X Synth Parameters
+  const [detuneSpread, setDetuneSpread] = useState(18); // Super-Saw cents detune
+  const [subWarmth, setSubWarmth] = useState(0.55); // Warm Sub / Triangle pad body
+  const [cutoff, setCutoff] = useState(2100); // Vintage Jupiter LPF cutoff Hz
+  const [resonance, setResonance] = useState(2.2); // Filter Q
+  const [filterSlope, setFilterSlope] = useState("24dB");
+  const [lfoRate, setLfoRate] = useState(0.28); // Slow 0.28 Hz horizon sweep
+  const [lfoDepth, setLfoDepth] = useState(650); // Filter modulation depth
+
+  // Envelope ADSR Sliders
+  const [envAttack, setEnvAttack] = useState(0.38); // Lush pad swell attack (sec)
+  const [envDecay, setEnvDecay] = useState(0.85);
+  const [envSustain, setEnvSustain] = useState(0.82);
+  const [envRelease, setEnvRelease] = useState(1.45); // Long atmospheric tail (sec)
+
+  // Effects Section (Chorus, Stereo Delay, Lush Reverb)
+  const [chorusMix, setChorusMix] = useState(0.65);
+  const [delayMix, setDelayMix] = useState(0.42);
+  const [reverbMix, setReverbMix] = useState(0.74);
+
+  // Performance Modes
+  const [unisonMode, setUnisonMode] = useState(true);
+  const [analogDrift, setAnalogDrift] = useState(true);
+
+  // Refs for Web Audio & Sequencer Engine
+  const audioCtxRef = useRef(null);
+  const filterNodeRef = useRef(null);
+  const filter2NodeRef = useRef(null);
+  const lfoOscRef = useRef(null);
+  const lfoGainRef = useRef(null);
+  const chorusWetRef = useRef(null);
+  const delayFeedbackRef = useRef(null);
+  const reverbWetRef = useRef(null);
+  const analyserRef = useRef(null);
+  const activeVoicesRef = useRef(new Map()); // midiNote -> voice object
+  const stepTimerRef = useRef(null);
+  const gridRef = useRef(gridData);
+  const paramsRef = useRef({});
+  const isPaintingRef = useRef({ active: false, mode: "add" });
+  const oledCanvasRef = useRef(null);
+  const animFrameRef = useRef(null);
+
+  // WAV Recorder Refs
+  const isRecordingRef = useRef(false);
+  const recordedChunksRef = useRef([]);
+  const recordTimerRef = useRef(null);
+
+  useEffect(() => {
+    gridRef.current = gridData;
+  }, [gridData]);
+
+  useEffect(() => {
+    paramsRef.current = {
+      detuneSpread,
+      subWarmth,
+      cutoff,
+      resonance,
+      filterSlope,
+      lfoRate,
+      lfoDepth,
+      envAttack,
+      envDecay,
+      envSustain,
+      envRelease,
+      chorusMix,
+      delayMix,
+      reverbMix,
+      unisonMode,
+      analogDrift,
+      bpm,
+      loopSectionOnly,
+      activeSection,
+      followPlayhead,
+    };
+  }, [
+    detuneSpread,
+    subWarmth,
+    cutoff,
+    resonance,
+    filterSlope,
+    lfoRate,
+    lfoDepth,
+    envAttack,
+    envDecay,
+    envSustain,
+    envRelease,
+    chorusMix,
+    delayMix,
+    reverbMix,
+    unisonMode,
+    analogDrift,
+    bpm,
+    loopSectionOnly,
+    activeSection,
+    followPlayhead,
+  ]);
+
+  const ensureAudioGraph = useCallback(() => {
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      if (audioCtxRef.current.state === "suspended") {
+        audioCtxRef.current.resume();
+      }
+      return audioCtxRef.current;
+    }
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+    audioCtxRef.current = ctx;
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.value = 0.78;
+
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyserRef.current = analyser;
+
+    // Dual cascaded low-pass filters for authentic 24dB/oct Roland Jupiter VCF
+    const filter1 = ctx.createBiquadFilter();
+    filter1.type = "lowpass";
+    filter1.frequency.value = cutoff;
+    filter1.Q.value = resonance;
+    filterNodeRef.current = filter1;
+
+    const filter2 = ctx.createBiquadFilter();
+    filter2.type = "lowpass";
+    filter2.frequency.value = cutoff;
+    filter2.Q.value = Math.max(0.7, resonance * 0.45);
+    filter2NodeRef.current = filter2;
+
+    filter1.connect(filter2);
+
+    // Slow LFO sweeping both filter stages
+    const lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = lfoRate;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = lfoDepth;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter1.frequency);
+    lfoGain.connect(filter2.frequency);
+    lfo.start();
+    lfoOscRef.current = lfo;
+    lfoGainRef.current = lfoGain;
+
+    // Roland Juno / Jupiter Ensemble Chorus
+    const chorusDelay = ctx.createDelay(0.1);
+    chorusDelay.delayTime.value = 0.018;
+    const chorusLfo = ctx.createOscillator();
+    chorusLfo.type = "triangle";
+    chorusLfo.frequency.value = 0.65;
+    const chorusDepth = ctx.createGain();
+    chorusDepth.gain.value = 0.0035;
+    chorusLfo.connect(chorusDepth);
+    chorusDepth.connect(chorusDelay.delayTime);
+    chorusLfo.start();
+
+    const chorusWet = ctx.createGain();
+    chorusWet.gain.value = chorusMix * 0.55;
+    chorusWetRef.current = chorusWet;
+
+    filter2.connect(masterGain); // Dry path
+    filter2.connect(chorusDelay);
+    chorusDelay.connect(chorusWet);
+    chorusWet.connect(masterGain);
+
+    // Stereo Atmospheric Tape Delay (dotted-eighth jungle feel)
+    const delayNode = ctx.createDelay(2.0);
+    delayNode.delayTime.value = 0.42;
+    const delayFb = ctx.createGain();
+    delayFb.gain.value = delayMix * 0.65;
+    delayFeedbackRef.current = delayFb;
+    const delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 2600;
+
+    filter2.connect(delayNode);
+    delayNode.connect(delayFilter);
+    delayFilter.connect(delayFb);
+    delayFb.connect(delayNode);
+    delayFilter.connect(masterGain);
+
+    // Lush 3.2s Cloud Convolver Reverb
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createLushReverbImpulse(ctx);
+    const reverbWet = ctx.createGain();
+    reverbWet.gain.value = reverbMix * 0.85;
+    reverbWetRef.current = reverbWet;
+
+    filter2.connect(convolver);
+    delayFilter.connect(convolver);
+    convolver.connect(reverbWet);
+    reverbWet.connect(masterGain);
+
+    masterGain.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    // Live 16-bit PCM WAV Recorder node
+    const recorder = ctx.createScriptProcessor(4096, 1, 1);
+    recorder.onaudioprocess = (e) => {
+      if (!isRecordingRef.current) return;
+      const inputData = e.inputBuffer.getChannelData(0);
+      recordedChunksRef.current.push(new Float32Array(inputData));
+    };
+    const silentGain = ctx.createGain();
+    silentGain.gain.value = 0;
+    masterGain.connect(recorder);
+    recorder.connect(silentGain);
+    silentGain.connect(ctx.destination);
+
+    return ctx;
+  }, [chorusMix, cutoff, delayMix, lfoDepth, lfoRate, resonance, reverbMix]);
+
+  // Spawn a single polyphonic Jupiter pad voice
+  const triggerVoiceOn = useCallback(
+    (midiNote) => {
+      const ctx = ensureAudioGraph();
+      if (activeVoicesRef.current.has(midiNote)) return;
+
+      const p = paramsRef.current;
+      const now = ctx.currentTime;
+      const freq = midiToFreq(midiNote);
+      const driftCents = p.analogDrift ? (Math.random() - 0.5) * 5 : 0;
+
+      const voiceGain = ctx.createGain();
+      const peakGain = 0.13;
+      const sustainGain = Math.max(0.02, peakGain * p.envSustain);
+
+      voiceGain.gain.setValueAtTime(0.0001, now);
+      voiceGain.gain.linearRampToValueAtTime(
+        peakGain,
+        now + Math.max(0.02, p.envAttack)
+      );
+      voiceGain.gain.setTargetAtTime(
+        sustainGain,
+        now + Math.max(0.02, p.envAttack),
+        Math.max(0.05, p.envDecay / 3)
+      );
+
+      // Osc 1 & 2: Detuned Super-Saw pair
+      const osc1 = ctx.createOscillator();
+      osc1.type = "sawtooth";
+      osc1.frequency.value = freq;
+      osc1.detune.value = -p.detuneSpread + driftCents;
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = "sawtooth";
+      osc2.frequency.value = freq;
+      osc2.detune.value = p.detuneSpread + driftCents;
+
+      // Osc 3: Warm Triangle/Sub Body
+      const oscSub = ctx.createOscillator();
+      oscSub.type = "triangle";
+      oscSub.frequency.value = p.unisonMode ? freq * 0.5 : freq;
+      oscSub.detune.value = driftCents * 0.5;
+
+      const subGain = ctx.createGain();
+      subGain.gain.value = p.subWarmth * 0.85;
+
+      osc1.connect(voiceGain);
+      osc2.connect(voiceGain);
+      oscSub.connect(subGain);
+      subGain.connect(voiceGain);
+
+      voiceGain.connect(filterNodeRef.current);
+
+      osc1.start(now);
+      osc2.start(now);
+      oscSub.start(now);
+
+      activeVoicesRef.current.set(midiNote, {
+        osc1,
+        osc2,
+        oscSub,
+        voiceGain,
+      });
+    },
+    [ensureAudioGraph]
+  );
+
+  // Release a polyphonic voice smoothly using the ADSR Release slider
+  const releaseVoice = useCallback((midiNote, immediate = false) => {
+    const voice = activeVoicesRef.current.get(midiNote);
+    if (!voice) return;
+    activeVoicesRef.current.delete(midiNote);
+
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state === "closed") return;
+
+    const now = ctx.currentTime;
+    const rel = immediate ? 0.04 : Math.max(0.08, paramsRef.current.envRelease);
+
+    try {
+      voice.voiceGain.gain.cancelScheduledValues(now);
+      voice.voiceGain.gain.setValueAtTime(
+        Math.max(0.0001, voice.voiceGain.gain.value),
+        now
+      );
+      voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+      const stopTime = now + rel + 0.05;
+      voice.osc1.stop(stopTime);
+      voice.osc2.stop(stopTime);
+      voice.oscSub.stop(stopTime);
+    } catch {
+      // ignore cleanup error
+    }
+  }, []);
+
+  const releaseAllVoices = useCallback(
+    (immediate = false) => {
+      Array.from(activeVoicesRef.current.keys()).forEach((midi) =>
+        releaseVoice(midi, immediate)
+      );
+    },
+    [releaseVoice]
+  );
+
+  // Play a step and sustain tied notes seamlessly across bars
+  const playStepNotes = useCallback(
+    (stepIdx) => {
+      const notesAtStep = new Set(gridRef.current.steps[stepIdx] || []);
+      const currentlyPlaying = Array.from(activeVoicesRef.current.keys());
+
+      // Release voices that are no longer active in this step
+      currentlyPlaying.forEach((midi) => {
+        if (!notesAtStep.has(midi)) {
+          releaseVoice(midi, false);
+        }
+      });
+
+      // Trigger new notes that just started on this step
+      notesAtStep.forEach((midi) => {
+        if (!activeVoicesRef.current.has(midi)) {
+          triggerVoiceOn(midi);
+        }
+      });
+    },
+    [releaseVoice, triggerVoiceOn]
+  );
+
+  // Audition a single note or chord when clicking keys or steps while stopped
+  const auditionNotes = useCallback(
+    (midiArray, durationMs = 700) => {
+      ensureAudioGraph();
+      midiArray.forEach((m) => triggerVoiceOn(m));
+      setTimeout(() => {
+        if (!isPlaying) {
+          midiArray.forEach((m) => releaseVoice(m, false));
+        }
+      }, durationMs);
+    },
+    [ensureAudioGraph, isPlaying, releaseVoice, triggerVoiceOn]
+  );
+
+  // Live updates for Filter, LFO, Detune, and FX knobs
+  useEffect(() => {
+    if (filterNodeRef.current && filter2NodeRef.current && audioCtxRef.current) {
+      const now = audioCtxRef.current.currentTime;
+      filterNodeRef.current.frequency.setTargetAtTime(cutoff, now, 0.03);
+      filterNodeRef.current.Q.setTargetAtTime(resonance, now, 0.03);
+      filter2NodeRef.current.frequency.setTargetAtTime(
+        filterSlope === "24dB" ? cutoff : 16000,
+        now,
+        0.03
+      );
+      filter2NodeRef.current.Q.setTargetAtTime(
+        filterSlope === "24dB" ? Math.max(0.7, resonance * 0.45) : 0.7,
+        now,
+        0.03
+      );
+    }
+  }, [cutoff, resonance, filterSlope]);
+
+  useEffect(() => {
+    if (lfoOscRef.current && lfoGainRef.current && audioCtxRef.current) {
+      const now = audioCtxRef.current.currentTime;
+      lfoOscRef.current.frequency.setTargetAtTime(lfoRate, now, 0.03);
+      lfoGainRef.current.gain.setTargetAtTime(lfoDepth, now, 0.03);
+    }
+  }, [lfoRate, lfoDepth]);
+
+  useEffect(() => {
+    if (chorusWetRef.current && audioCtxRef.current) {
+      chorusWetRef.current.gain.setTargetAtTime(
+        chorusMix * 0.55,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [chorusMix]);
+
+  useEffect(() => {
+    if (delayFeedbackRef.current && audioCtxRef.current) {
+      delayFeedbackRef.current.gain.setTargetAtTime(
+        delayMix * 0.65,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [delayMix]);
+
+  useEffect(() => {
+    if (reverbWetRef.current && audioCtxRef.current) {
+      reverbWetRef.current.gain.setTargetAtTime(
+        reverbMix * 0.85,
+        audioCtxRef.current.currentTime,
+        0.03
+      );
+    }
+  }, [reverbMix]);
+
+  useEffect(() => {
+    activeVoicesRef.current.forEach((voice) => {
+      if (voice.osc1 && voice.osc2) {
+        voice.osc1.detune.value = -detuneSpread;
+        voice.osc2.detune.value = detuneSpread;
+      }
+    });
+  }, [detuneSpread]);
+
+  // Sequencer Clock Loop (2 steps per 4/4 bar = 2 beats per step)
+  const stopSequencer = useCallback(() => {
+    if (stepTimerRef.current) {
+      clearInterval(stepTimerRef.current);
+      stepTimerRef.current = null;
+    }
+    releaseAllVoices(false);
+    setIsPlaying(false);
+  }, [releaseAllVoices]);
+
+  const startSequencer = useCallback(
+    (startFromStep) => {
+      ensureAudioGraph();
+      if (stepTimerRef.current) clearInterval(stepTimerRef.current);
+
+      const initialStep =
+        startFromStep !== undefined
+          ? startFromStep
+          : activeSection * STEPS_PER_SECTION;
+
+      setCurrentStep(initialStep);
+      playStepNotes(initialStep);
+      setIsPlaying(true);
+
+      const stepRef = { current: initialStep };
+      const stepDurationMs = (60 / bpm) * 2 * 1000; // Half-bar (2 beats) per step
+
+      stepTimerRef.current = setInterval(() => {
+        const p = paramsRef.current;
+        let next = stepRef.current + 1;
+
+        if (p.loopSectionOnly) {
+          const secStart = p.activeSection * STEPS_PER_SECTION;
+          const secEnd = secStart + STEPS_PER_SECTION;
+          if (next >= secEnd || next < secStart) {
+            next = secStart;
+            releaseAllVoices(false);
+          }
+        } else {
+          if (next >= TOTAL_STEPS) {
+            next = 0;
+            releaseAllVoices(false);
+          }
+          if (p.followPlayhead) {
+            const nextSec = Math.floor(next / STEPS_PER_SECTION);
+            setActiveSection(nextSec);
+          }
+        }
+
+        stepRef.current = next;
+        setCurrentStep(next);
+        playStepNotes(next);
+      }, stepDurationMs);
+    },
+    [activeSection, bpm, ensureAudioGraph, playStepNotes, releaseAllVoices]
+  );
+
+  // Dynamically update clock interval if BPM changes while playing
+  useEffect(() => {
+    if (isPlaying) {
+      startSequencer(currentStep);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bpm]);
+
+  useEffect(() => {
+    return () => {
+      if (stepTimerRef.current) clearInterval(stepTimerRef.current);
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      releaseAllVoices(true);
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close();
+      }
+    };
+  }, [releaseAllVoices]);
+
+  // Live 16-bit PCM WAV Recording & Download (matching FLUX-OSC FO-1)
+  const startRecording = () => {
+    if (!isPlaying) {
+      startSequencer(activeSection * STEPS_PER_SECTION);
+    }
+    recordedChunksRef.current = [];
+    isRecordingRef.current = true;
+    setIsRecording(true);
+    setRecordSeconds(0);
+    if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+    recordTimerRef.current = setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+  };
+
+  const stopAndExportWav = useCallback(() => {
+    isRecordingRef.current = false;
+    setIsRecording(false);
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+
+    const chunks = recordedChunksRef.current;
+    if (!chunks || chunks.length === 0) return;
+
+    const sampleRate = audioCtxRef.current?.sampleRate || 44100;
+    const wavBlob = encodeFloat32ChunksToWavBlob(chunks, sampleRate);
+    const url = URL.createObjectURL(wavBlob);
+    const exportFileName = `event-horizon-fo2-${activePresetId || "custom"}.wav`;
+
+    setLastExportUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return url;
+    });
+    setLastExportName(exportFileName);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = exportFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }, [activePresetId]);
+
+  // Load & Paint Progression Preset (Lush 1 / Lush 2 / Lush 3)
+  const handleLoadProgressionPreset = (preset) => {
+    const targetPreset =
+      preset ||
+      CHORD_PROGRESSION_PRESETS.find((p) => p.id === activePresetId) ||
+      CHORD_PROGRESSION_PRESETS[0];
+    const built = buildGridFromBlocks(targetPreset.blocks);
+    setGridData(built);
+    setActivePresetId(targetPreset.id);
+    setBpm(targetPreset.bpm);
+    setJustPainted(true);
+    setTimeout(() => setJustPainted(false), 850);
+
+    if (isPlaying) {
+      releaseAllVoices(false);
+      setTimeout(() => playStepNotes(currentStep), 25);
+    } else {
+      const firstStep = activeSection * STEPS_PER_SECTION;
+      if (built.steps[firstStep]?.length) {
+        auditionNotes(built.steps[firstStep], 900);
+      }
+    }
+  };
+
+  const handleResetSynthParams = () => {
+    setDetuneSpread(18);
+    setSubWarmth(0.55);
+    setCutoff(2100);
+    setResonance(2.2);
+    setFilterSlope("24dB");
+    setLfoRate(0.28);
+    setLfoDepth(650);
+    setEnvAttack(0.38);
+    setEnvDecay(0.85);
+    setEnvSustain(0.82);
+    setEnvRelease(1.45);
+    setChorusMix(0.65);
+    setDelayMix(0.42);
+    setReverbMix(0.74);
+  };
+
+  // Piano Roll Cell Painting & Chord Stamping
+  const applyPaintAtCell = useCallback(
+    (globalStepIndex, midiNote, forceMode) => {
+      const stamp =
+        CHORD_STAMPS.find((s) => s.id === chordStampId) || CHORD_STAMPS[0];
+      const targetNotes = stamp.intervals
+        .map((interval) => midiNote + interval)
+        .filter((m) => m >= 48 && m <= 71);
+
+      setGridData((prev) => {
+        const nextSteps = prev.steps.map((col) => [...col]);
+        const nextBarLabels = [...prev.barLabels];
+        const currentCol = new Set(nextSteps[globalStepIndex]);
+        const hasRoot = currentCol.has(midiNote);
+        const mode = forceMode || (hasRoot ? "remove" : "add");
+
+        if (mode === "add") {
+          targetNotes.forEach((n) => currentCol.add(n));
+        } else {
+          if (stamp.id === "single") {
+            currentCol.delete(midiNote);
+          } else {
+            targetNotes.forEach((n) => currentCol.delete(n));
+          }
+        }
+
+        const updatedArr = Array.from(currentCol).sort((a, b) => a - b);
+        nextSteps[globalStepIndex] = updatedArr;
+
+        const barIdx = Math.floor(globalStepIndex / STEPS_PER_BAR);
+        nextBarLabels[barIdx] = inferChordName(updatedArr);
+
+        return { steps: nextSteps, barLabels: nextBarLabels };
+      });
+    },
+    [chordStampId]
+  );
+
+  const handleCellPointerDown = (e, globalStepIndex, midiNote) => {
+    e.preventDefault();
+    const currentCol = gridData.steps[globalStepIndex] || [];
+    const exists = currentCol.includes(midiNote);
+    const mode = exists ? "remove" : "add";
+    isPaintingRef.current = { active: true, mode };
+
+    applyPaintAtCell(globalStepIndex, midiNote, mode);
+
+    if (mode === "add" && !isPlaying) {
+      const stamp =
+        CHORD_STAMPS.find((s) => s.id === chordStampId) || CHORD_STAMPS[0];
+      const auditionArr = stamp.intervals
+        .map((i) => midiNote + i)
+        .filter((m) => m >= 48 && m <= 71);
+      auditionNotes(auditionArr, 550);
+    }
+  };
+
+  const handleCellPointerEnter = (globalStepIndex, midiNote) => {
+    if (!isPaintingRef.current.active) return;
+    applyPaintAtCell(globalStepIndex, midiNote, isPaintingRef.current.mode);
+  };
+
+  useEffect(() => {
+    const handleGlobalUp = () => {
+      isPaintingRef.current.active = false;
+    };
+    window.addEventListener("pointerup", handleGlobalUp);
+    return () => window.removeEventListener("pointerup", handleGlobalUp);
+  }, []);
+
+  const clearCurrentSection = () => {
+    const startStep = activeSection * STEPS_PER_SECTION;
+    const endStep = startStep + STEPS_PER_SECTION;
+    setGridData((prev) => {
+      const nextSteps = prev.steps.map((col, idx) =>
+        idx >= startStep && idx < endStep ? [] : [...col]
+      );
+      const nextLabels = prev.barLabels.map((lbl, barIdx) => {
+        const sec = Math.floor(barIdx / 8);
+        return sec === activeSection ? "—" : lbl;
+      });
+      return { steps: nextSteps, barLabels: nextLabels };
+    });
+    if (isPlaying) releaseAllVoices(false);
+  };
+
+  // Jupiter-X Blue Graphic OLED Oscilloscope Visualizer
+  useEffect(() => {
+    const canvas = oledCanvasRef.current;
+    if (!canvas) return;
+    const c = canvas.getContext("2d");
+    let phase = 0;
+
+    const render = () => {
+      const width = canvas.width;
+      const height = canvas.height;
+      c.clearRect(0, 0, width, height);
+
+      // Subtle OLED pixel grid
+      c.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      c.lineWidth = 1;
+      for (let x = 0; x < width; x += 24) {
+        c.beginPath();
+        c.moveTo(x, 0);
+        c.lineTo(x, height);
+        c.stroke();
+      }
+      for (let y = 0; y < height; y += 20) {
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(width, y);
+        c.stroke();
+      }
+
+      const grad = c.createLinearGradient(0, 0, width, 0);
+      grad.addColorStop(0, "#38bdf8");
+      grad.addColorStop(0.5, "#00ffa3");
+      grad.addColorStop(1, "#ff5a1f");
+
+      c.beginPath();
+      c.lineWidth = isPlaying ? 2.2 : 1.5;
+      c.strokeStyle = isPlaying ? grad : "rgba(56, 189, 248, 0.5)";
+      c.shadowBlur = isPlaying ? 10 : 4;
+      c.shadowColor = "rgba(56, 189, 248, 0.65)";
+
+      if (isPlaying && analyserRef.current) {
+        const bufferLength = analyserRef.current.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        analyserRef.current.getByteTimeDomainData(dataArray);
+        const sliceWidth = width / bufferLength;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const v = dataArray[i] / 128.0;
+          const y = (v * height) / 2;
+          if (i === 0) c.moveTo(x, y);
+          else c.lineTo(x, y);
+          x += sliceWidth;
+        }
+      } else {
+        phase += 0.035;
+        for (let x = 0; x < width; x++) {
+          const y =
+            height / 2 +
+            Math.sin(x * 0.04 + phase) * 9 * Math.cos(x * 0.015 - phase * 0.6);
+          if (x === 0) c.moveTo(x, y);
+          else c.lineTo(x, y);
+        }
+      }
+      c.stroke();
+      c.shadowBlur = 0;
+      animFrameRef.current = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    };
+  }, [isPlaying]);
+
+  const sectionStartStep = activeSection * STEPS_PER_SECTION;
+  const activeBarNumber = Math.floor(currentStep / STEPS_PER_BAR) + 1;
+  const currentChordName =
+    gridData.barLabels[activeBarNumber - 1] ||
+    inferChordName(gridData.steps[currentStep]);
+
+  return (
+    <div className="soundlab_panel jx_chassis_panel mb-4" id="event-horizon-fo2">
+      {/* Top Roland Jupiter-X Recessed Ventilation Grille */}
+      <div className="jx_vent_grille" aria-hidden="true">
+        {Array.from({ length: 38 }).map((_, i) => (
+          <span key={i} className="jx_vent_slot" />
+        ))}
+      </div>
+
+      {/* Hardware Synth Header Bar with Brand Silkscreen & FO-1 Matching WAV Recorder */}
+      <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="d-flex align-items-center gap-3">
+          <EventHorizonEmblem size={48} />
+          <div>
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              <span className="jx_brand_badge">
+                ANALOG-MODELED POLY-SYNTH ARCHITECTURE
+              </span>
+              <span className="jx_poly_tag">5-VOICE LUSH PAD ENGINE</span>
+            </div>
+            <h3 className="soundlab_title jx_model_title mb-0">
+              EVENT HORIZON FO-2
+            </h3>
+            <span className="flux_sub_title">
+              Polyphonic Horizon Synthesizer &amp; 32-Bar Chord Sequencer
+            </span>
+          </div>
+        </div>
+
+        {/* Same Recessed Mechanical Transport & .WAV Recorder Cluster as FO-1 */}
+        <div className="d-flex flex-wrap align-items-center gap-3">
+          <div className="jx_bpm_box">
+            <span className="jx_bpm_label">TEMPO</span>
+            <div className="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() => setBpm((b) => Math.max(80, b - 2))}
+                aria-label="Decrease BPM"
+              >
+                −
+              </button>
+              <span className="jx_bpm_readout">{bpm} BPM</span>
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() => setBpm((b) => Math.min(185, b + 2))}
+                aria-label="Increase BPM"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="te_transport_well"
+            role="group"
+            aria-label="Event Horizon FO-2 Transport Controls"
+          >
+            <button
+              type="button"
+              className="te_key"
+              onClick={handleResetSynthParams}
+              title="Reset synth parameters to Lush 1 defaults"
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">↺</span>
+                <span className="te_led" />
+              </span>
+              <span className="te_label">RESET</span>
+            </button>
+
+            <button
+              type="button"
+              className={`te_key ${!loopSectionOnly ? "is_active" : ""}`}
+              onClick={() => setLoopSectionOnly((v) => !v)}
+              title="Toggle between looping all 32 Bars vs. current 8-Bar Section"
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">∞</span>
+                <span className="te_led led_mint" />
+              </span>
+              <span className="te_label">
+                {loopSectionOnly ? "8-BAR" : "32-BAR"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`te_key te_key_play ${isPlaying ? "is_active" : ""}`}
+              onClick={() => {
+                if (isPlaying) {
+                  if (isRecording) stopAndExportWav();
+                  stopSequencer();
+                } else {
+                  startSequencer(activeSection * STEPS_PER_SECTION);
+                }
+              }}
+              title={isPlaying ? "Stop sequencer" : "Play chord progression"}
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">{isPlaying ? "■" : "▶"}</span>
+                <span className="te_led led_mint" />
+              </span>
+              <span className="te_label">{isPlaying ? "STOP" : "PLAY"}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`te_key te_key_rec ${
+                isRecording ? "is_recording" : ""
+              }`}
+              onClick={() =>
+                isRecording ? stopAndExportWav() : startRecording()
+              }
+              title={
+                isRecording
+                  ? "Stop recording and download .WAV file"
+                  : "Record live synth pad output to a 16-bit .WAV file"
+              }
+            >
+              <span className="te_key_top">
+                <span className="te_rec_circle" />
+                <span className="te_led led_pink" />
+              </span>
+              <span className="te_label">
+                {isRecording
+                  ? `00:${String(recordSeconds).padStart(2, "0")}`
+                  : "REC .WAV"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {lastExportUrl && !isRecording && (
+        <div className="soundlab_export_banner mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>
+            ✓ Saved Event Horizon FO-2 audition:{" "}
+            <strong>{lastExportName}</strong>
+          </span>
+          <a
+            href={lastExportUrl}
+            download={lastExportName}
+            className="export_dl_link"
+          >
+            Download {lastExportName} Again ↓
+          </a>
+        </div>
+      )}
+
+      {/* =====================================================================
+          ROLAND JUPITER-X ORANGE-CAPPED SYNTHESIZER CONTROL MODULES
+         ===================================================================== */}
+      <div className="jx_synth_surface mt-3">
+        {/* LEFT COLUMN: GRAPHIC OLED PATCH SCREEN & LFO */}
+        <div className="jx_module jx_module_oled">
+          <div className="jx_orange_bar">
+            <span>SCENE / LFO MOD</span>
+          </div>
+          <div className="jx_module_body">
+            <div className="jx_oled_screen">
+              <div className="jx_oled_top d-flex justify-content-between align-items-center">
+                <span className="oled_patch_code">
+                  {(
+                    CHORD_PROGRESSION_PRESETS.find(
+                      (p) => p.id === activePresetId
+                    )?.name || "LUSH 1"
+                  ).toUpperCase()}
+                </span>
+                <span className="oled_bar_counter">
+                  BAR {String(activeBarNumber).padStart(2, "0")}/32
+                </span>
+              </div>
+              <div className="jx_oled_chord_row d-flex justify-content-between align-items-baseline">
+                <strong className="oled_chord_name">{currentChordName}</strong>
+                <span className="oled_genre_tag">HORIZON PAD</span>
+              </div>
+              <canvas
+                ref={oledCanvasRef}
+                width={240}
+                height={58}
+                className="jx_oled_canvas"
+              />
+            </div>
+
+            <div className="pot_module_pair mt-2">
+              <JupiterKnob
+                label="LFO Rate"
+                subLabel="Sweep Speed"
+                value={lfoRate}
+                min={0.05}
+                max={3.5}
+                step={0.01}
+                defaultValue={0.28}
+                displayValue={`${lfoRate.toFixed(2)} Hz`}
+                onChange={setLfoRate}
+              />
+              <JupiterKnob
+                label="LFO Depth"
+                subLabel="Filter Mod"
+                value={lfoDepth}
+                min={0}
+                max={1800}
+                step={10}
+                defaultValue={650}
+                displayValue={`${Math.round((lfoDepth / 1800) * 100)}%`}
+                onChange={setLfoDepth}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* MODULE 2: OSC & MIXER */}
+        <div className="jx_module">
+          <div className="jx_orange_bar">
+            <span>OSC &amp; MIXER</span>
+          </div>
+          <div className="jx_module_body d-flex flex-column justify-content-between">
+            <div className="pot_module_pair">
+              <JupiterKnob
+                label="Super-Saw"
+                subLabel="Detune Spread"
+                value={detuneSpread}
+                min={2}
+                max={45}
+                step={1}
+                defaultValue={18}
+                displayValue={`${detuneSpread} ct`}
+                onChange={setDetuneSpread}
+              />
+              <JupiterKnob
+                label="Sub & Tri"
+                subLabel="Warm Body"
+                value={subWarmth}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0.55}
+                displayValue={`${Math.round(subWarmth * 100)}%`}
+                onChange={setSubWarmth}
+              />
+            </div>
+
+            <div className="jx_osc_select_row mt-2">
+              {["OSC 1 SAW", "OSC 2 DET", "OSC 3 SUB", "DRIFT"].map(
+                (lbl, idx) => (
+                  <span key={lbl} className="jx_mini_led_pill active">
+                    <span className="jx_red_dot" />
+                    {idx + 1}
+                  </span>
+                )
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* MODULE 3: VINTAGE JUPITER FILTER */}
+        <div className="jx_module jx_module_filter">
+          <div className="jx_orange_bar">
+            <span>FILTER</span>
+          </div>
+          <div className="jx_module_body d-flex flex-column justify-content-between">
+            <div className="pot_module_pair">
+              <JupiterKnob
+                label="Cutoff"
+                subLabel="24dB Low-Pass"
+                value={cutoff}
+                min={220}
+                max={6800}
+                step={20}
+                defaultValue={2100}
+                displayValue={`${Math.round(cutoff)} Hz`}
+                onChange={setCutoff}
+                large
+              />
+              <JupiterKnob
+                label="Resonance"
+                subLabel="Emphasis Q"
+                value={resonance}
+                min={0.5}
+                max={10}
+                step={0.1}
+                defaultValue={2.2}
+                displayValue={`${resonance.toFixed(1)} Q`}
+                onChange={setResonance}
+              />
+            </div>
+
+            <div className="jx_filter_slope_row mt-2">
+              {["24dB", "12dB"].map((slope) => (
+                <button
+                  key={slope}
+                  type="button"
+                  className={`jx_slope_btn ${
+                    filterSlope === slope ? "active" : ""
+                  }`}
+                  onClick={() => setFilterSlope(slope)}
+                >
+                  <span className="jx_red_dot" />
+                  {slope} VINTAGE
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* MODULE 4: ENV 1 & AMP ADSR VERTICAL SLIDER BANK */}
+        <div className="jx_module jx_module_env">
+          <div className="jx_orange_bar">
+            <span>ENV 1 &amp; AMP ADSR</span>
+          </div>
+          <div className="jx_module_body">
+            <div className="jx_fader_bank">
+              <JupiterVerticalSlider
+                label="A"
+                value={envAttack}
+                min={0.02}
+                max={1.5}
+                step={0.02}
+                displayValue={`${envAttack.toFixed(2)}s`}
+                onChange={setEnvAttack}
+              />
+              <JupiterVerticalSlider
+                label="D"
+                value={envDecay}
+                min={0.1}
+                max={2.0}
+                step={0.05}
+                displayValue={`${envDecay.toFixed(2)}s`}
+                onChange={setEnvDecay}
+              />
+              <JupiterVerticalSlider
+                label="S"
+                value={envSustain}
+                min={0.1}
+                max={1.0}
+                step={0.02}
+                displayValue={`${Math.round(envSustain * 100)}%`}
+                onChange={setEnvSustain}
+              />
+              <JupiterVerticalSlider
+                label="R"
+                value={envRelease}
+                min={0.15}
+                max={3.2}
+                step={0.05}
+                displayValue={`${envRelease.toFixed(2)}s`}
+                onChange={setEnvRelease}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* MODULE 5: EFFECTS (ENSEMBLE CHORUS, DELAY, LUSH REVERB) */}
+        <div className="jx_module jx_module_fx">
+          <div className="jx_orange_bar">
+            <span>EFFECTS</span>
+          </div>
+          <div className="jx_module_body">
+            <div className="jx_fx_grid">
+              <JupiterKnob
+                label="Chorus"
+                subLabel="Juno Ensemble"
+                value={chorusMix}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0.65}
+                displayValue={`${Math.round(chorusMix * 100)}%`}
+                onChange={setChorusMix}
+              />
+              <JupiterKnob
+                label="Tape Delay"
+                subLabel="Stereo Echo"
+                value={delayMix}
+                min={0}
+                max={0.9}
+                step={0.01}
+                defaultValue={0.42}
+                displayValue={`${Math.round(delayMix * 100)}%`}
+                onChange={setDelayMix}
+              />
+              <JupiterKnob
+                label="Lush Reverb"
+                subLabel="Horizon Hall"
+                value={reverbMix}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0.74}
+                displayValue={`${Math.round(reverbMix * 100)}%`}
+                onChange={setReverbMix}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          JUPITER-X CENTER RED 7-SEGMENT LED DISPLAY & 16 RGB STEP PADS
+         ===================================================================== */}
+      <div className="jx_performance_strip mt-3">
+        {/* Left Purple & Green Translucent Mode Buttons */}
+        <div className="jx_mode_buttons">
+          <button
+            type="button"
+            className={`jx_lit_btn btn_purple ${unisonMode ? "active" : ""}`}
+            onClick={() => setUnisonMode((v) => !v)}
+            title="Toggle Sub-Octave Unison Depth"
+          >
+            <span>UNISON SUB</span>
+          </button>
+          <button
+            type="button"
+            className={`jx_lit_btn btn_purple ${analogDrift ? "active" : ""}`}
+            onClick={() => setAnalogDrift((v) => !v)}
+            title="Toggle Vintage Analog Pitch Drift"
+          >
+            <span>VINTAGE DRIFT</span>
+          </button>
+          <button
+            type="button"
+            className={`jx_lit_btn btn_green ${followPlayhead ? "active" : ""}`}
+            onClick={() => setFollowPlayhead((v) => !v)}
+            title="Auto-switch 8-bar section view to follow playhead"
+          >
+            <span>FOLLOW BARS</span>
+          </button>
+        </div>
+
+        {/* Iconic Red 7-Segment LED Readout (01--01) */}
+        <div className="jx_red_led_bezel" aria-live="polite">
+          <span className="jx_led_digits">
+            {String(activeSection + 1).padStart(2, "0")}--
+            {String(activeBarNumber).padStart(2, "0")}
+          </span>
+          <span className="jx_led_caption">{currentChordName}</span>
+        </div>
+
+        {/* 16 Translucent Illuminated Step Pads for the Active 8-Bar Section */}
+        <div
+          className="jx_rgb_step_row"
+          role="group"
+          aria-label="16 Half-Bar Step Audition Pads"
+        >
+          {Array.from({ length: 16 }).map((_, idx) => {
+            const globalStep = sectionStartStep + idx;
+            const hasNotes = (gridData.steps[globalStep]?.length || 0) > 0;
+            const isCurrent = isPlaying && currentStep === globalStep;
+            const colorClass =
+              idx < 2
+                ? "pad_red"
+                : idx < 4
+                ? "pad_blue"
+                : idx < 8
+                ? "pad_yellow"
+                : idx < 10
+                ? "pad_orange"
+                : "pad_red";
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                className={`jx_step_pad ${colorClass} ${
+                  hasNotes ? "has_notes" : ""
+                } ${isCurrent ? "is_playing_step" : ""}`}
+                onClick={() => {
+                  setCurrentStep(globalStep);
+                  if (gridData.steps[globalStep]?.length) {
+                    auditionNotes(gridData.steps[globalStep], 650);
+                  }
+                }}
+                title={`Step ${idx + 1} (Bar ${
+                  SECTIONS[activeSection].startBar + Math.floor(idx / 2)
+                })`}
+              >
+                <span className="pad_num">{idx + 1}</span>
+                <span className="pad_lamp" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* =====================================================================
+          32-BAR PIANO ROLL CHORD SEQUENCER (4 x 8-BAR SECTIONS)
+         ===================================================================== */}
+      <div
+        className={`jx_pianoroll_container mt-3 ${
+          justPainted ? "grid_painted_flash" : ""
+        }`}
+      >
+        {/* Top Sequencer Control Bar: 4 x 8-Bar Section Toggles + Lush 1/2/3 Toggle & Paint Action */}
+        <div className="jx_pianoroll_toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+          {/* 4 x 8-Bar Section Selector Tabs */}
+          <div
+            className="jx_section_tabs"
+            role="tablist"
+            aria-label="8-Bar Sequencer Sections"
+          >
+            {SECTIONS.map((sec) => {
+              const isSelected = activeSection === sec.id;
+              const isPlayingInSec =
+                isPlaying &&
+                Math.floor(currentStep / STEPS_PER_SECTION) === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`jx_section_tab ${isSelected ? "active" : ""} ${
+                    isPlayingInSec ? "playing_here" : ""
+                  }`}
+                  onClick={() => setActiveSection(sec.id)}
+                >
+                  <span className="sec_range">{sec.label}</span>
+                  <span className="sec_led" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Preset Toggle (Lush 1 / Lush 2 / Lush 3) + Prominent PAINT CHORDS Button */}
+          <div className="jx_preset_cluster d-flex flex-wrap align-items-center gap-2">
+            <div
+              className="jx_preset_toggle_well"
+              role="group"
+              aria-label="Lush Chord Progression Presets"
+            >
+              {CHORD_PROGRESSION_PRESETS.map((preset) => {
+                const isActive = activePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`jx_preset_toggle_btn ${
+                      isActive ? "active" : ""
+                    }`}
+                    onClick={() => handleLoadProgressionPreset(preset)}
+                    title={`${preset.name}: ${preset.subtitle}`}
+                  >
+                    <span className="preset_led" />
+                    <span>{preset.name.toUpperCase()}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className={`jx_paint_action_btn ${
+                justPainted ? "is_painted" : ""
+              }`}
+              onClick={() => handleLoadProgressionPreset()}
+              title="Paint the selected Lush progression onto all 32 bars"
+            >
+              <span>{justPainted ? "✓ PAINTED" : "✦ PAINT CHORDS"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Concise Stamp & Clear Bar */}
+        <div className="jx_paint_brush_bar d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+          <div className="d-flex flex-wrap align-items-center gap-1">
+            <span className="seq_toolbar_label me-1">STAMP:</span>
+            {CHORD_STAMPS.map((stamp) => (
+              <button
+                key={stamp.id}
+                type="button"
+                className={`jx_brush_pill ${
+                  chordStampId === stamp.id ? "active" : ""
+                }`}
+                onClick={() => setChordStampId(stamp.id)}
+              >
+                {stamp.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="jx_clear_btn"
+            onClick={clearCurrentSection}
+          >
+            CLEAR {SECTIONS[activeSection].label.toUpperCase()}
+          </button>
+        </div>
+
+        {/* THE PIANO ROLL MATRIX (24 Pitch Rows x 16 Half-Bar Steps for Active 8-Bar Section) */}
+        <div className="jx_pianoroll_scroll_wrap mt-2">
+          <div className="jx_pianoroll_grid">
+            {/* HEADER ROW: Piano Key Legend Corner + 8 Bar Columns (Each spanning 2 half-bar steps) */}
+            <div className="pr_header_row">
+              <div className="pr_key_header_cell">
+                <span>PITCH</span>
+                <span>{SECTIONS[activeSection].label.toUpperCase()}</span>
+              </div>
+
+              {Array.from({ length: 8 }).map((_, barOffset) => {
+                const barNum = SECTIONS[activeSection].startBar + barOffset;
+                const stepA = sectionStartStep + barOffset * 2;
+                const stepB = stepA + 1;
+                const isBarActive =
+                  isPlaying &&
+                  (currentStep === stepA || currentStep === stepB);
+                const chordLabel =
+                  gridData.barLabels[barNum - 1] ||
+                  inferChordName(gridData.steps[stepA]);
+
+                return (
+                  <div
+                    key={barNum}
+                    className={`pr_bar_header_cell ${
+                      isBarActive ? "active_bar" : ""
+                    }`}
+                  >
+                    <span className="pr_bar_num">BAR {barNum}</span>
+                    <span className="pr_bar_chord">{chordLabel}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* 24 PIANO ROLL NOTE ROWS (B4 down to C3) */}
+            {PIANO_ROLL_NOTES.map((noteObj) => (
+              <div
+                key={noteObj.midi}
+                className={`pr_note_row ${
+                  noteObj.isBlack ? "row_black_key" : "row_white_key"
+                } ${noteObj.noteClass === "C" ? "row_octave_c" : ""}`}
+              >
+                {/* Left Piano Key Audition Button */}
+                <button
+                  type="button"
+                  className={`pr_piano_key ${
+                    noteObj.isBlack ? "key_black" : "key_white"
+                  }`}
+                  onClick={() => auditionNotes([noteObj.midi], 500)}
+                  title={`Audition ${noteObj.name}`}
+                >
+                  <span className="pr_key_name">{noteObj.name}</span>
+                </button>
+
+                {/* 16 Half-Bar Step Cells across the 8 Bars */}
+                {Array.from({ length: STEPS_PER_SECTION }).map((_, stepIdx) => {
+                  const globalStep = sectionStartStep + stepIdx;
+                  const colNotes = gridData.steps[globalStep] || [];
+                  const isActive = colNotes.includes(noteObj.midi);
+                  const prevActive =
+                    stepIdx > 0 &&
+                    (gridData.steps[globalStep - 1] || []).includes(
+                      noteObj.midi
+                    );
+                  const nextActive =
+                    stepIdx < STEPS_PER_SECTION - 1 &&
+                    (gridData.steps[globalStep + 1] || []).includes(
+                      noteObj.midi
+                    );
+                  const isPlayhead = isPlaying && currentStep === globalStep;
+
+                  return (
+                    <div
+                      key={stepIdx}
+                      role="gridcell"
+                      aria-label={`${noteObj.name} Step ${stepIdx + 1}`}
+                      aria-selected={isActive}
+                      className={`pr_cell ${
+                        stepIdx % 2 === 0 ? "cell_bar_start" : "cell_bar_half"
+                      } ${isActive ? "cell_painted" : ""} ${
+                        isActive && prevActive ? "cell_tie_left" : ""
+                      } ${isActive && nextActive ? "cell_tie_right" : ""} ${
+                        isPlayhead ? "cell_playhead" : ""
+                      }`}
+                      onPointerDown={(e) =>
+                        handleCellPointerDown(e, globalStep, noteObj.midi)
+                      }
+                      onPointerEnter={() =>
+                        handleCellPointerEnter(globalStep, noteObj.midi)
+                      }
+                    >
+                      {isActive && !prevActive && (
+                        <span className="pr_note_pill_label">
+                          {noteObj.name}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Hardware Silkscreen Signature Bar */}
+      <div className="chassis_signature_bar mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>
+          EVENT HORIZON FO-2 — POLYPHONIC PAD SYNTHESIZER &amp; 32-BAR CHORD
+          SEQUENCER • BUILT BY FIN O&apos;KEEFFE
+        </span>
+        <span>
+          SUPER-SAW + SUB OSC • 24dB RESONANT VCF • ADSR ENVELOPE • 4×8-BAR
+          PIANO ROLL • 16-BIT PCM WAV EXPORT
+        </span>
+      </div>
+    </div>
+  );
+};

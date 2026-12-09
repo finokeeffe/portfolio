@@ -5,6 +5,7 @@ import { Portfolio } from "../pages/portfolio";
 import {
   SoundLabPage,
   FluxOscPage,
+  EventHorizonPage,
   SignalFlowPage,
   SoundToolkitPage,
 } from "../pages/soundlab";
@@ -25,6 +26,8 @@ function RouteView({ pathname }) {
       <Route path="/things" element={<ThingsPage />} />
       <Route path="/sound-lab" element={<SoundLabPage />} />
       <Route path="/sound-lab/flux-osc" element={<FluxOscPage />} />
+      <Route path="/sound-lab/event-horizon" element={<EventHorizonPage />} />
+      <Route path="/sound-lab/fo-2" element={<EventHorizonPage />} />
       <Route path="/sound-lab/signal-flow" element={<SignalFlowPage />} />
       <Route path="/sound-lab/pedalboard" element={<SignalFlowPage />} />
       <Route path="/sound-lab/toolkit" element={<SoundToolkitPage />} />

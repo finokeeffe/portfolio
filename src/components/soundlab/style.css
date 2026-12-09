@@ -1406,7 +1406,7 @@
 }
 
 /* ==========================================================================
-   Sound Lab Umbrella Sub-Navigation & Hub Cards
+   Sound Lab Sub-Navigation & Hub Cards
    ========================================================================== */
 .soundlab_subnav_key {
     display: inline-flex;
@@ -1476,7 +1476,7 @@
     box-shadow: 0 0 7px #00ffa3;
 }
 
-/* Umbrella Hub Module Cards */
+/* Sound Lab Hub Module Cards */
 .soundlab_hub_card {
     background: linear-gradient(180deg, #14171b 0%, #0c0e11 100%);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1496,6 +1496,14 @@
 
 .hub_card_flux:hover {
     border-color: rgba(0, 255, 163, 0.45);
+}
+
+.hub_card_horizon {
+    border-top: 3px solid #ff5a1f;
+}
+
+.hub_card_horizon:hover {
+    border-color: rgba(255, 90, 31, 0.5);
 }
 
 .hub_card_rig {
@@ -1522,6 +1530,10 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #00ffa3;
+}
+
+.hub_card_horizon .hub_module_code {
+    color: #ff5a1f;
 }
 
 .hub_card_rig .hub_module_code {
@@ -1576,6 +1588,17 @@
     color: #ffffff;
 }
 
+.hub_launch_btn.btn_orange {
+    border-color: rgba(255, 90, 31, 0.6);
+    color: #ff6b2b;
+}
+
+.hub_launch_btn.btn_orange:hover {
+    border-color: #ff5a1f;
+    background: linear-gradient(180deg, #381e14 0%, #24120c 100%);
+    color: #ffffff;
+}
+
 .hub_launch_btn.btn_pink {
     border-color: rgba(255, 42, 133, 0.5);
     color: #ff2a85;
@@ -1623,6 +1646,15 @@
     color: #00ffa3;
 }
 
+.hub_preset_chip.chip_orange:hover {
+    border-color: #ff5a1f;
+    color: #ff6b2b;
+}
+
+.hub_preset_chip.chip_orange .chip_mem {
+    color: #ff5a1f;
+}
+
 .hub_spec_box {
     background: rgba(6, 8, 10, 0.75);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1667,6 +1699,10 @@
     font-weight: 600;
 }
 
+.spec_list.spec_list_orange li strong {
+    color: #ff6b2b;
+}
+
 .hub_media_strip {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1699,4 +1735,937 @@
     background: rgba(0, 229, 255, 0.08);
     border: 1px solid rgba(0, 229, 255, 0.25);
     color: rgba(255, 255, 255, 0.88);
+}
+
+/* ==========================================================================
+   EVENT HORIZON FO-2 — Roland JUPITER-X Synth & 32-Bar Piano Roll Sequencer
+   ========================================================================== */
+.jx_emblem .jx_emblem_orbit {
+    fill: none;
+    stroke: rgba(255, 90, 31, 0.65);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 2;
+}
+
+.jx_emblem .jx_emblem_ring {
+    fill: rgba(56, 189, 248, 0.08);
+    stroke: #38bdf8;
+    stroke-width: 1.4;
+}
+
+.jx_emblem .jx_emblem_wave {
+    fill: none;
+    stroke: #00ffa3;
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(0, 255, 163, 0.6));
+}
+
+.jx_emblem .jx_emblem_core {
+    fill: #ff5a1f;
+    filter: drop-shadow(0 0 6px #ff5a1f);
+}
+
+/* Jupiter-X Chassis with Brushed Aluminum Side End-Cheeks */
+.jx_chassis_panel {
+    background: linear-gradient(180deg, #181a1f 0%, #0e1014 100%);
+    border-top: 3px solid #ff5a1f;
+    border-left: 10px solid #b5bac2;
+    border-right: 10px solid #b5bac2;
+    box-shadow:
+        inset 2px 0 0 rgba(255, 255, 255, 0.35),
+        inset -2px 0 0 rgba(255, 255, 255, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.65);
+    padding: 1.5rem 1.75rem 1.75rem;
+}
+
+/* Top Recessed Heat Ventilation Grille */
+.jx_vent_grille {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 6px 12px;
+    background: #090a0d;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 1.1rem;
+}
+
+.jx_vent_slot {
+    flex: 1;
+    height: 10px;
+    background: #030405;
+    border-radius: 1px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+}
+
+.jx_brand_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(255, 90, 31, 0.16);
+    border: 1px solid rgba(255, 90, 31, 0.5);
+    color: #ff6b2b;
+}
+
+.jx_poly_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+}
+
+.jx_model_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #f3f5f8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* BPM Stepper Box */
+.jx_bpm_box {
+    background: #090b0e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    padding: 5px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.jx_bpm_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.jx_bpm_readout {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #ff6b2b;
+    min-width: 62px;
+    text-align: center;
+}
+
+.jx_bpm_step_btn {
+    background: #1c2026;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border-radius: 4px;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.jx_bpm_step_btn:hover {
+    border-color: #ff5a1f;
+    color: #ff6b2b;
+}
+
+/* Jupiter-X Orange-Capped Synthesizer Control Surface Grid (2-Row Spacious Rack Layout) */
+.jx_synth_surface {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.jx_module {
+    grid-column: span 2;
+    background: linear-gradient(180deg, #15181d 0%, #0d0f13 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Row 2: Wide ADSR Envelope Bank & 3-Pot Effects Bank each span 50% width (3 cols) */
+.jx_module.jx_module_env,
+.jx_module.jx_module_fx {
+    grid-column: span 3;
+}
+
+@media (max-width: 991px) {
+    .jx_synth_surface {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .jx_module,
+    .jx_module.jx_module_env {
+        grid-column: span 1;
+    }
+
+    .jx_module.jx_module_fx {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 575px) {
+    .jx_synth_surface {
+        grid-template-columns: 1fr;
+    }
+
+    .jx_module,
+    .jx_module.jx_module_env,
+    .jx_module.jx_module_fx {
+        grid-column: span 1;
+    }
+}
+
+.jx_orange_bar {
+    background: linear-gradient(90deg, #ff5317 0%, #ff6b2b 100%);
+    color: #090a0c;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-align: center;
+    padding: 5px 8px;
+    border-radius: 5px 5px 0 0;
+    text-transform: uppercase;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.jx_module_body {
+    padding: 12px;
+    flex: 1;
+}
+
+/* Graphic Blue/Cyan OLED Patch & Waveform Screen */
+.jx_oled_screen {
+    background: radial-gradient(circle at 50% 30%, #071929 0%, #030911 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 5px;
+    padding: 7px 9px;
+    box-shadow:
+        inset 0 0 14px rgba(56, 189, 248, 0.16),
+        0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.oled_patch_code,
+.oled_bar_counter {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #38bdf8;
+}
+
+.oled_chord_name {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.05rem;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+}
+
+.oled_genre_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    color: #00ffa3;
+    letter-spacing: 0.08em;
+}
+
+.jx_oled_canvas {
+    width: 100%;
+    height: 46px;
+    display: block;
+    margin-top: 4px;
+}
+
+/* Silver Central Cutoff Knob & Mini Red LED Switches */
+.jx_knob_unit {
+    min-width: 0;
+    width: 100%;
+    padding: 0.45rem 0.35rem;
+}
+
+.jx_knob_unit .roland_knob_dial_wrap {
+    width: 78px;
+    height: 78px;
+}
+
+.jx_knob_unit .roland_knob_cap {
+    width: 48px;
+    height: 48px;
+}
+
+.jx_knob_unit .roland_knob_inner_cap {
+    width: 35px;
+    height: 35px;
+}
+
+.jx_knob_unit .knob_arc_active {
+    stroke: #ff5a1f;
+}
+
+.jx_knob_unit .knob_tick.lit {
+    stroke: #ff6b2b;
+}
+
+.jx_knob_unit .roland_knob_val {
+    color: #ff783d;
+    border-color: rgba(255, 90, 31, 0.35);
+    background: rgba(255, 90, 31, 0.1);
+}
+
+.jx_silver_cap {
+    background: radial-gradient(circle at 35% 30%, #e4e8ee 0%, #8f96a2 100%) !important;
+    border-color: #ffffff !important;
+}
+
+.jx_osc_select_row,
+.jx_filter_slope_row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.jx_mini_led_pill,
+.jx_slope_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: #090b0e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+}
+
+.jx_slope_btn.active,
+.jx_mini_led_pill.active {
+    border-color: rgba(255, 59, 48, 0.6);
+    color: #ffffff;
+}
+
+.jx_red_dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.jx_slope_btn.active .jx_red_dot,
+.jx_mini_led_pill.active .jx_red_dot {
+    background: #ff3b30;
+    box-shadow: 0 0 6px #ff3b30;
+}
+
+/* Vertical ADSR Hardware Faders */
+.jx_fader_bank {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    height: 150px;
+    align-items: stretch;
+}
+
+.jx_fader_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.jx_fader_track_wrap {
+    position: relative;
+    width: 28px;
+    height: 102px;
+    background: #07080b;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.jx_fader_ticks {
+    position: absolute;
+    inset: 6px 3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.jx_fader_tick {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.jx_fader_fill {
+    width: 6px;
+    background: linear-gradient(180deg, #ff6b2b 0%, rgba(255, 90, 31, 0.25) 100%);
+    border-radius: 2px;
+    pointer-events: none;
+    box-shadow: 0 0 8px rgba(255, 90, 31, 0.6);
+}
+
+.jx_vertical_range {
+    position: absolute;
+    width: 96px;
+    height: 28px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    opacity: 0;
+    cursor: ns-resize;
+    z-index: 2;
+}
+
+.jx_fader_val {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #ff783d;
+}
+
+.jx_fader_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.jx_fx_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* Center Performance Strip: Purple/Green Mode Buttons + Red 7-Segment LED + 16 RGB Pads */
+.jx_performance_strip {
+    background: #0a0c10;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.jx_mode_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.jx_lit_btn {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: #171a21;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.jx_lit_btn.btn_purple.active {
+    background: linear-gradient(180deg, #5b42f3 0%, #37249c 100%);
+    border-color: #a390ff;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(111, 82, 255, 0.65);
+}
+
+.jx_lit_btn.btn_green.active {
+    background: linear-gradient(180deg, #00c472 0%, #007a46 100%);
+    border-color: #5effb8;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.55);
+}
+
+/* Iconic Red 7-Segment LED Patch Display (01--01) */
+.jx_red_led_bezel {
+    background: #040203;
+    border: 2px solid #261618;
+    border-radius: 5px;
+    padding: 4px 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+.jx_led_digits {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #ff2a2a;
+    text-shadow: 0 0 10px rgba(255, 42, 42, 0.85);
+}
+
+.jx_led_caption {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #ff7b7b;
+}
+
+/* 16 Translucent Illuminated Step Pads */
+.jx_rgb_step_row {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(24px, 1fr));
+    gap: 4px;
+    flex: 1;
+    min-width: 320px;
+}
+
+.jx_step_pad {
+    height: 34px;
+    border-radius: 4px;
+    background: #181b20;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 2px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.15s ease;
+}
+
+.jx_step_pad .pad_num {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.jx_step_pad .pad_lamp {
+    width: 12px;
+    height: 6px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.jx_step_pad.pad_red.has_notes .pad_lamp {
+    background: #ff3b30;
+    box-shadow: 0 0 6px #ff3b30;
+}
+
+.jx_step_pad.pad_blue.has_notes .pad_lamp {
+    background: #38bdf8;
+    box-shadow: 0 0 6px #38bdf8;
+}
+
+.jx_step_pad.pad_yellow.has_notes .pad_lamp {
+    background: #a3e635;
+    box-shadow: 0 0 6px #a3e635;
+}
+
+.jx_step_pad.pad_orange.has_notes .pad_lamp {
+    background: #ff9500;
+    box-shadow: 0 0 6px #ff9500;
+}
+
+.jx_step_pad.is_playing_step {
+    border-color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+}
+
+/* ==========================================================================
+   32-Bar Piano Roll Chord Sequencer (4 x 8-Bar Sections)
+   ========================================================================== */
+.jx_pianoroll_container {
+    background: #0b0d11;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 14px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.jx_pianoroll_container.grid_painted_flash {
+    border-color: #00ffa3;
+    box-shadow: 0 0 22px rgba(0, 255, 163, 0.28);
+}
+
+.seq_toolbar_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.jx_section_tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    background: #06080b;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.jx_section_tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #20242b 0%, #15181d 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.78);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.jx_section_tab:hover {
+    border-color: rgba(255, 90, 31, 0.6);
+    color: #ffffff;
+}
+
+.jx_section_tab.active {
+    background: linear-gradient(180deg, #331c14 0%, #1f110c 100%);
+    border-color: #ff5a1f;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 90, 31, 0.35);
+}
+
+.jx_section_tab .sec_led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.jx_section_tab.active .sec_led {
+    background: #ff5a1f;
+    box-shadow: 0 0 6px #ff5a1f;
+}
+
+.jx_section_tab.playing_here .sec_led {
+    background: #00ffa3;
+    box-shadow: 0 0 8px #00ffa3;
+}
+
+/* Segmented Toggle for Lush 1 / Lush 2 / Lush 3 + Obvious Paint Chords Button */
+.jx_preset_toggle_well {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #06080b;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.jx_preset_toggle_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: #171a20;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.72);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.jx_preset_toggle_btn:hover {
+    border-color: rgba(0, 255, 163, 0.55);
+    color: #ffffff;
+}
+
+.jx_preset_toggle_btn.active {
+    background: linear-gradient(180deg, #1b2f27 0%, #111e19 100%);
+    border-color: #00ffa3;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.28);
+}
+
+.jx_preset_toggle_btn .preset_led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.jx_preset_toggle_btn.active .preset_led {
+    background: #00ffa3;
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.jx_paint_action_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #00ffa3 0%, #00c47c 100%);
+    border: 1px solid #80ffd1;
+    color: #05140e;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(0, 255, 163, 0.38);
+    transition: transform 0.08s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.jx_paint_action_btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 24px rgba(0, 255, 163, 0.6);
+}
+
+.jx_paint_action_btn:active {
+    transform: translateY(1px);
+}
+
+.jx_paint_action_btn.is_painted {
+    background: linear-gradient(180deg, #ff783d 0%, #ff5a1f 100%);
+    border-color: #ffd1bd;
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(255, 90, 31, 0.6);
+}
+
+/* Paint Brush Voicing Bar */
+.jx_paint_brush_bar {
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.jx_brush_pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #161920;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.72);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.jx_brush_pill.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.jx_clear_btn {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(255, 42, 133, 0.12);
+    border: 1px solid rgba(255, 42, 133, 0.45);
+    color: #ff7ab3;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jx_clear_btn:hover {
+    background: rgba(255, 42, 133, 0.28);
+    color: #ffffff;
+}
+
+/* Piano Roll Matrix Grid */
+.jx_pianoroll_scroll_wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background: #07090c;
+}
+
+.jx_pianoroll_grid {
+    min-width: 780px;
+    user-select: none;
+}
+
+.pr_header_row {
+    display: grid;
+    grid-template-columns: 74px repeat(8, 1fr);
+    background: #12151b;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.pr_key_header_cell {
+    padding: 6px 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.pr_bar_header_cell {
+    padding: 5px 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.15s ease;
+}
+
+.pr_bar_header_cell.active_bar {
+    background: rgba(255, 90, 31, 0.22);
+}
+
+.pr_bar_num {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.pr_bar_chord {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.1);
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+/* Piano Roll Note Rows */
+.pr_note_row {
+    display: grid;
+    grid-template-columns: 74px repeat(16, 1fr);
+    height: 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pr_note_row.row_black_key {
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.pr_note_row.row_white_key {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.pr_note_row.row_octave_c {
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.pr_piano_key {
+    border: none;
+    border-right: 2px solid #050608;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: pointer;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+}
+
+.pr_piano_key.key_white {
+    background: linear-gradient(90deg, #cfd5de 0%, #eef1f6 100%);
+    color: #14171d;
+}
+
+.pr_piano_key.key_black {
+    background: linear-gradient(90deg, #181b22 0%, #2a2f3a 100%);
+    color: #cbd5e1;
+}
+
+.pr_piano_key:hover {
+    filter: brightness(1.12);
+}
+
+/* Individual Piano Roll Step Cell */
+.pr_cell {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding-left: 4px;
+    transition: background-color 0.08s ease;
+}
+
+.pr_cell.cell_bar_start {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pr_cell.cell_bar_half {
+    border-left: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.pr_cell:hover {
+    background: rgba(255, 90, 31, 0.18);
+}
+
+.pr_cell.cell_playhead {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.pr_cell.cell_painted {
+    background: linear-gradient(180deg, #00ffa3 0%, #00b876 100%);
+    border-top: 1px solid #80ffd1;
+    border-bottom: 1px solid #007a4e;
+    border-radius: 4px;
+    margin: 2px 1px;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.35);
+}
+
+.pr_cell.cell_painted.cell_tie_left {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: 0;
+    border-left: none;
+}
+
+.pr_cell.cell_painted.cell_tie_right {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    margin-right: 0;
+}
+
+.pr_cell.cell_painted.cell_playhead {
+    background: linear-gradient(180deg, #ff783d 0%, #ff5a1f 100%);
+    border-color: #ffd1bd;
+    box-shadow: 0 0 12px rgba(255, 90, 31, 0.75);
+}
+
+.pr_note_pill_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: #06130e;
+    pointer-events: none;
+    white-space: nowrap;
 }

@@ -4,7 +4,7 @@ import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { dataportfolio, meta } from "../../content_option";
-import { FluxOscEmblem } from "../../components/soundlab";
+import { FluxOscEmblem, EventHorizonEmblem } from "../../components/soundlab";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -99,6 +99,11 @@ export const Portfolio = () => {
                         {item.placeholderType === "fluxosc" && (
                           <div className="d-flex justify-content-center mb-2">
                             <FluxOscEmblem size={52} />
+                          </div>
+                        )}
+                        {item.placeholderType === "eventhorizon" && (
+                          <div className="d-flex justify-content-center mb-2">
+                            <EventHorizonEmblem size={52} />
                           </div>
                         )}
                         <span className="placeholder_code">
