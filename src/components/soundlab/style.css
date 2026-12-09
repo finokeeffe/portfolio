@@ -2321,17 +2321,24 @@
     }
 }
 
-/* Center Performance Strip: Purple/Green Mode Buttons + Red 7-Segment LED + 16 RGB Pads */
+/* Center Performance Strip: Top Bar (Mode Buttons + Red LED + Target Reset) + Full-Width 16 RGB Step Pads */
 .jx_performance_strip {
     background: #0a0c10;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 7px;
     padding: 10px 12px;
     display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.jx_perf_top_bar {
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    width: 100%;
 }
 
 .jx_mode_buttons {
@@ -2396,17 +2403,23 @@
     color: #ff7b7b;
 }
 
-/* 16 Translucent Illuminated Step Pads (with Assigned Chord Readout) */
+/* Full-Width 16 Translucent Illuminated Step Pads (Never Overflows Frame) */
 .jx_rgb_step_row {
     display: grid;
-    grid-template-columns: repeat(16, minmax(36px, 1fr));
-    gap: 4px;
-    flex: 1;
-    min-width: 320px;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+}
+
+@media (max-width: 640px) {
+    .jx_rgb_step_row {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
 }
 
 .jx_step_pad {
     height: 44px;
+    min-width: 0;
     border-radius: 4px;
     background: #181b20;
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -2422,6 +2435,12 @@
 
 .jx_step_pad:hover {
     border-color: #00ffa3;
+}
+
+.jx_step_pad.is_target_step {
+    border-color: #00ffa3;
+    background: linear-gradient(180deg, #1a2d26 0%, #121e19 100%);
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.35);
 }
 
 .jx_step_pad .pad_top_row {

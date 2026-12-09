@@ -588,7 +588,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [justPainted, setJustPainted] = useState(false);
   const [chordWorkflowMode, setChordWorkflowMode] = useState("preset"); // "preset" | "live-pads"
   const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(1); // Paint 1 bar or 2 bars per chord pad click
-  const [paintWhileStopped, setPaintWhileStopped] = useState(false);
+  const [paintWhileStopped, setPaintWhileStopped] = useState(true); // Write to target bar/step when stopped by default!
   const [stepWriteBar, setStepWriteBar] = useState(1); // 1..32 cursor when Step-Rec is active
   const [armedChord, setArmedChord] = useState(() => ({
     chordName: initialPreset.blocks[0].chordName,
@@ -1824,8 +1824,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         const sec = Math.floor(barIdx / 8);
         return sec === activeSection ? "—" : lbl;
       });
-      return { steps: nextSteps, barLabels: nextLabels };
+      const updated = { steps: nextSteps, barLabels: nextLabels };
+      gridRef.current = updated;
+      return updated;
     });
+    setCurrentStep(startStep);
+    setStepWriteBar(SECTIONS[activeSection].startBar);
     if (isPlaying) releaseAllVoices(false);
   };
 
@@ -2524,47 +2528,72 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       </div>
 
       {/* =====================================================================
-          JUPITER-X CENTER RED 7-SEGMENT LED DISPLAY & 16 RGB STEP PADS
+          JUPITER-X CENTER RED 7-SEGMENT LED DISPLAY & FULL-WIDTH 16 RGB STEP PADS
          ===================================================================== */}
       <div className="jx_performance_strip mt-3">
-        {/* Left Purple & Green Translucent Mode Buttons */}
-        <div className="jx_mode_buttons">
-          <button
-            type="button"
-            className={`jx_lit_btn btn_purple ${unisonMode ? "active" : ""}`}
-            onClick={() => setUnisonMode((v) => !v)}
-            title="Toggle Sub-Octave Unison Depth"
-          >
-            <span>UNISON SUB</span>
-          </button>
-          <button
-            type="button"
-            className={`jx_lit_btn btn_purple ${analogDrift ? "active" : ""}`}
-            onClick={() => setAnalogDrift((v) => !v)}
-            title="Toggle Vintage Analog Pitch Drift"
-          >
-            <span>VINTAGE DRIFT</span>
-          </button>
-          <button
-            type="button"
-            className={`jx_lit_btn btn_green ${followPlayhead ? "active" : ""}`}
-            onClick={() => setFollowPlayhead((v) => !v)}
-            title="Auto-switch 8-bar section view to follow playhead"
-          >
-            <span>FOLLOW BARS</span>
-          </button>
+        <div className="jx_perf_top_bar">
+          {/* Left Purple & Green Translucent Mode Buttons */}
+          <div className="jx_mode_buttons">
+            <button
+              type="button"
+              className={`jx_lit_btn btn_purple ${unisonMode ? "active" : ""}`}
+              onClick={() => setUnisonMode((v) => !v)}
+              title="Toggle Sub-Octave Unison Depth"
+            >
+              <span>UNISON SUB</span>
+            </button>
+            <button
+              type="button"
+              className={`jx_lit_btn btn_purple ${analogDrift ? "active" : ""}`}
+              onClick={() => setAnalogDrift((v) => !v)}
+              title="Toggle Vintage Analog Pitch Drift"
+            >
+              <span>VINTAGE DRIFT</span>
+            </button>
+            <button
+              type="button"
+              className={`jx_lit_btn btn_green ${
+                followPlayhead ? "active" : ""
+              }`}
+              onClick={() => setFollowPlayhead((v) => !v)}
+              title="Auto-switch 8-bar section view to follow playhead"
+            >
+              <span>FOLLOW BARS</span>
+            </button>
+          </div>
+
+          {/* Iconic Red 7-Segment LED Readout (01--01) */}
+          <div className="jx_red_led_bezel" aria-live="polite">
+            <span className="jx_led_digits">
+              {String(activeSection + 1).padStart(2, "0")}--
+              {String(
+                isPlaying ? activeBarNumber : stepWriteBar
+              ).padStart(2, "0")}
+            </span>
+            <span className="jx_led_caption">{currentChordName}</span>
+          </div>
+
+          {/* Right Target Step / Bar Reset Control */}
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <button
+              type="button"
+              className="jx_lit_btn btn_green active"
+              onClick={() => {
+                const startStep = activeSection * STEPS_PER_SECTION;
+                setCurrentStep(startStep);
+                setStepWriteBar(SECTIONS[activeSection].startBar);
+              }}
+              title="Jump target cursor back to Step 1 (first bar of current section)"
+            >
+              <span>
+                ⏮ TARGET: BAR {stepWriteBar} (STEP{" "}
+                {((stepWriteBar - 1) % 8) * 2 + 1})
+              </span>
+            </button>
+          </div>
         </div>
 
-        {/* Iconic Red 7-Segment LED Readout (01--01) */}
-        <div className="jx_red_led_bezel" aria-live="polite">
-          <span className="jx_led_digits">
-            {String(activeSection + 1).padStart(2, "0")}--
-            {String(activeBarNumber).padStart(2, "0")}
-          </span>
-          <span className="jx_led_caption">{currentChordName}</span>
-        </div>
-
-        {/* 16 Translucent Illuminated Step Pads — Click or Drag to Assign Armed Chord */}
+        {/* Full-Width 16 Translucent Illuminated Step Pads — Never Overflows Frame */}
         <div
           className="jx_rgb_step_row"
           role="group"
@@ -2572,10 +2601,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         >
           {Array.from({ length: 16 }).map((_, idx) => {
             const globalStep = sectionStartStep + idx;
+            const stepBarNum =
+              SECTIONS[activeSection].startBar + Math.floor(idx / 2);
             const stepNotes = gridData.steps[globalStep] || [];
             const hasNotes = stepNotes.length > 0;
             const stepChordLabel = hasNotes ? inferChordName(stepNotes) : "—";
             const isCurrent = isPlaying && currentStep === globalStep;
+            const isTargetWhenStopped =
+              !isPlaying &&
+              (currentStep === globalStep || stepWriteBar === stepBarNum);
             const colorClass =
               idx < 2
                 ? "pad_red"
@@ -2593,7 +2627,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 type="button"
                 className={`jx_step_pad ${colorClass} ${
                   hasNotes ? "has_notes" : ""
-                } ${isCurrent ? "is_playing_step" : ""}`}
+                } ${isCurrent ? "is_playing_step" : ""} ${
+                  isTargetWhenStopped ? "is_target_step" : ""
+                }`}
                 onPointerDown={(e) => {
                   e.preventDefault();
                   isStepDraggingRef.current = true;
@@ -2604,9 +2640,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     handleStepPadAssign(globalStep);
                   }
                 }}
-                title={`Step ${idx + 1} (Bar ${
-                  SECTIONS[activeSection].startBar + Math.floor(idx / 2)
-                }) • Click or drag to assign ${armedChord.chordName}`}
+                title={`Step ${idx + 1} (Bar ${stepBarNum}) • Click or drag to assign ${armedChord.chordName}`}
               >
                 <div className="pad_top_row">
                   <span className="pad_num">{idx + 1}</span>
@@ -2649,7 +2683,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   className={`jx_section_tab ${isSelected ? "active" : ""} ${
                     isPlayingInSec ? "playing_here" : ""
                   }`}
-                  onClick={() => setActiveSection(sec.id)}
+                  onClick={() => {
+                    setActiveSection(sec.id);
+                    if (!isPlaying) {
+                      setCurrentStep(sec.id * STEPS_PER_SECTION);
+                      setStepWriteBar(sec.startBar);
+                    }
+                  }}
                 >
                   <span className="sec_range">{sec.label}</span>
                   <span className="sec_led" />
