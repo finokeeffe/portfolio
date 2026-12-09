@@ -11,6 +11,11 @@ import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
 import pedalboardImg from "../../assets/images/pedalboard.jpg";
 import livenEvokeImg from "../../assets/images/liven-evoke.jpg";
+export {
+  EventHorizonSynth,
+  EventHorizonEmblem,
+  CHORD_PROGRESSION_PRESETS,
+} from "./EventHorizonSynth";
 
 export const SOUND_PRESETS = [
   {

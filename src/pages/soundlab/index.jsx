@@ -5,9 +5,12 @@ import { useSearchParams, Link, useLocation } from "react-router-dom";
 import { meta } from "../../content_option";
 import {
   SoundLab,
+  EventHorizonSynth,
   PedalboardSignalFlow,
   FluxOscEmblem,
+  EventHorizonEmblem,
   SOUND_PRESETS,
+  CHORD_PROGRESSION_PRESETS,
 } from "../../components/soundlab";
 import { ToolkitMatrix } from "../../components/toolkit";
 import pedalboardImg from "../../assets/images/pedalboard.jpg";
@@ -18,7 +21,7 @@ const SOUNDLAB_TABS = [
   {
     path: "/sound-lab",
     code: "HUB",
-    label: "Sound Lab Umbrella",
+    label: "Sound Lab",
     exact: true,
   },
   {
@@ -27,13 +30,18 @@ const SOUNDLAB_TABS = [
     label: "FLUX-OSC FO-1",
   },
   {
-    path: "/sound-lab/signal-flow",
+    path: "/sound-lab/event-horizon",
     code: "02",
+    label: "EVENT HORIZON FO-2",
+  },
+  {
+    path: "/sound-lab/signal-flow",
+    code: "03",
     label: "Pedalboard Signal Flow",
   },
   {
     path: "/sound-lab/toolkit",
-    code: "03",
+    code: "04",
     label: "Studio Rack & Toolkit",
   },
 ];
@@ -72,8 +80,8 @@ function SoundLabSubNav() {
 }
 
 /**
- * UMBRELLA PAGE: /sound-lab
- * Hub page introducing Fin's 3 Sound Lab pillars & linking to each dedicated page.
+ * SOUND LAB HUB PAGE: /sound-lab
+ * Overview page introducing Fin's Sound Lab instruments, hardware routing, and toolkit.
  */
 export const SoundLabPage = () => {
   return (
@@ -92,11 +100,12 @@ export const SoundLabPage = () => {
             </span>
             <h1 className="display-4 mb-2">Sound Lab</h1>
             <p className="portfolio_lead mb-0">
-              My dedicated audio and signal design umbrella—bringing together{" "}
+              My dedicated audio and signal design workspace—bringing together{" "}
               <strong>FLUX-OSC FO-1</strong> (a browser-based Sonic Sound Sculptor
-              and WAV recorder I built), the{" "}
-              <strong>CAD signal flow schematic</strong> for my custom guitar
-              &amp; synth pedalboard, and my{" "}
+              and WAV recorder), <strong>EVENT HORIZON FO-2</strong> (a
+              multi-voice polyphonic pad synthesizer and 32-bar Piano Roll chord
+              sequencer), the <strong>CAD signal flow schematic</strong> for my
+              custom guitar &amp; synth pedalboard, and my{" "}
               <strong>Studio Rack &amp; Technical Toolkit</strong>.
             </p>
           </Col>
@@ -185,7 +194,83 @@ export const SoundLabPage = () => {
             </div>
           </Col>
 
-          {/* MODULE 02: CUSTOM PEDALBOARD SIGNAL FLOW */}
+          {/* MODULE 02: EVENT HORIZON FO-2 (Full-Width Hero Product Card) */}
+          <Col lg="12">
+            <div className="soundlab_hub_card hub_card_horizon">
+              <Row className="align-items-center g-4">
+                <Col lg="8">
+                  <div className="d-flex align-items-center gap-3 mb-2">
+                    <EventHorizonEmblem size={54} />
+                    <div>
+                      <span className="hub_module_code">
+                        02 // POLYPHONIC PAD SYNTHESIZER &amp; 32-BAR CHORD SEQUENCER
+                      </span>
+                      <h2 className="hub_card_title mb-0">EVENT HORIZON FO-2</h2>
+                      <span className="flux_page_sub">
+                        Multi-Voice Polyphonic Synthesizer • Built by Fin O&apos;Keeffe
+                      </span>
+                    </div>
+                  </div>
+                  <p className="hub_card_desc mt-3 mb-3">
+                    A browser-based <strong>multi-voice polyphonic synthesizer</strong>{" "}
+                    and <strong>32-bar Piano Roll Chord Sequencer</strong>{" "}
+                    featuring Super-Saw &amp; Sub oscillators, a 24dB low-pass
+                    VCF, ADSR envelope faders, stereo chorus,{" "}
+                    <strong>4 × 8-bar sections</strong> (Bars 1–8 to 25–32),
+                    three built-in progressions (<strong>Lush 1–3</strong>), and
+                    live <strong>16-bit PCM .WAV</strong> recording.
+                  </p>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <Link
+                      to="/sound-lab/event-horizon"
+                      className="hub_launch_btn btn_orange"
+                    >
+                      Launch EVENT HORIZON FO-2 →
+                    </Link>
+                    {CHORD_PROGRESSION_PRESETS.map((preset, i) => (
+                      <Link
+                        key={preset.id}
+                        to={`/sound-lab/event-horizon?preset=${preset.id}`}
+                        className="hub_preset_chip chip_orange"
+                      >
+                        <span className="chip_mem">P{i + 1}</span>
+                        <span>{preset.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </Col>
+
+                <Col lg="4">
+                  <div className="hub_spec_box">
+                    <span className="spec_box_title">
+                      POLY-SYNTH &amp; SEQUENCER SPECS
+                    </span>
+                    <ul className="spec_list spec_list_orange mb-0">
+                      <li>
+                        <span>POLY ENGINE</span>
+                        <strong>Super-Saw + Sub + 24dB VCF</strong>
+                      </li>
+                      <li>
+                        <span>ENVELOPE &amp; FX</span>
+                        <strong>ADSR Faders + Stereo Chorus</strong>
+                      </li>
+                      <li>
+                        <span>PIANO ROLL</span>
+                        <strong>4 × 8-Bar Sections (32 Bars)</strong>
+                      </li>
+                      <li>
+                        <span>PRESETS &amp; WAV</span>
+                        <strong>Lush 1–3 + 16-Bit .WAV Rec</strong>
+                      </li>
+                    </ul>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          </Col>
+
+          {/* MODULE 03: CUSTOM PEDALBOARD SIGNAL FLOW */}
           <Col lg="6" className="d-flex">
             <div className="soundlab_hub_card hub_card_rig w-100 d-flex flex-column justify-content-between">
               <div>
@@ -202,7 +287,7 @@ export const SoundLabPage = () => {
                   />
                 </div>
                 <span className="hub_module_code">
-                  02 // CAD BLUEPRINT ARCHITECTURE (FO-RIG-REV.5)
+                  03 // CAD BLUEPRINT ARCHITECTURE (FO-RIG-REV.5)
                 </span>
                 <h3 className="hub_card_title mt-1 mb-2">
                   Custom Pedalboard Signal Flow
@@ -228,7 +313,7 @@ export const SoundLabPage = () => {
             </div>
           </Col>
 
-          {/* MODULE 03: STUDIO RACK & TECHNICAL TOOLKIT */}
+          {/* MODULE 04: STUDIO RACK & TECHNICAL TOOLKIT */}
           <Col lg="6" className="d-flex">
             <div className="soundlab_hub_card hub_card_toolkit w-100 d-flex flex-column justify-content-between">
               <div>
@@ -251,7 +336,7 @@ export const SoundLabPage = () => {
                   ))}
                 </div>
                 <span className="hub_module_code">
-                  03 // DAW, SYNTHS, SPATIAL FX &amp; LIVE CODING
+                  04 // DAW, SYNTHS, SPATIAL FX &amp; LIVE CODING
                 </span>
                 <h3 className="hub_card_title mt-1 mb-2">
                   Studio Rack &amp; Technical Toolkit
@@ -333,7 +418,62 @@ export const FluxOscPage = () => {
 };
 
 /**
- * DEDICATED PAGE 02: /sound-lab/signal-flow
+ * DEDICATED PAGE 02: /sound-lab/event-horizon
+ * Standalone product page for Fin's EVENT HORIZON FO-2 (Polyphonic Pad Synth & 32-Bar Chord Sequencer).
+ */
+export const EventHorizonPage = () => {
+  const [searchParams] = useSearchParams();
+  const presetParam = searchParams.get("preset");
+
+  return (
+    <HelmetProvider>
+      <Container className="About-header">
+        <Helmet>
+          <meta charSet="utf-8" />
+          <title>
+            {" "}
+            EVENT HORIZON FO-2 — Polyphonic Pad Synth &amp; Chord Sequencer |{" "}
+            {meta.title}{" "}
+          </title>
+          <meta name="description" content={meta.description} />
+        </Helmet>
+
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <div className="d-flex align-items-center gap-3 mb-2">
+              <EventHorizonEmblem size={56} />
+              <div>
+                <h1 className="display-5 mb-0">EVENT HORIZON FO-2</h1>
+                <span className="flux_page_sub">
+                  Polyphonic Pad Synthesizer &amp; 32-Bar Chord Sequencer • Built
+                  by Fin O&apos;Keeffe
+                </span>
+              </div>
+            </div>
+            <p className="portfolio_lead mb-0">
+              Multi-voice polyphonic pad synth with a{" "}
+              <strong>4 × 8-bar Piano Roll sequencer</strong>. Toggle between{" "}
+              <strong>Lush 1</strong>, <strong>Lush 2</strong>, and{" "}
+              <strong>Lush 3</strong> to paint 32-bar chord progressions—or stamp
+              custom voicings on the grid—and record live to a{" "}
+              <strong>.WAV</strong> file.
+            </p>
+          </Col>
+        </Row>
+
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav />
+
+        <div className="mb-5">
+          <EventHorizonSynth key={presetParam || "default"} initialPresetId={presetParam} />
+        </div>
+      </Container>
+    </HelmetProvider>
+  );
+};
+
+/**
+ * DEDICATED PAGE 03: /sound-lab/signal-flow
  * Standalone page for Fin's Custom Pedalboard & Hybrid Synth Signal Flow.
  */
 export const SignalFlowPage = () => {
@@ -349,7 +489,7 @@ export const SignalFlowPage = () => {
         <Row className="mb-3 mt-3 pt-md-3 align-items-end">
           <Col lg="9">
             <span className="soundlab_eyebrow">
-              02 // HARDWARE SIGNAL ROUTING &amp; TUBE AMP FX LOOP
+              03 // HARDWARE SIGNAL ROUTING &amp; TUBE AMP FX LOOP
             </span>
             <h1 className="display-5 mb-2">Custom Pedalboard Signal Flow</h1>
             <p className="portfolio_lead mb-0">
@@ -376,7 +516,7 @@ export const SignalFlowPage = () => {
 };
 
 /**
- * DEDICATED PAGE 03: /sound-lab/toolkit
+ * DEDICATED PAGE 04: /sound-lab/toolkit
  * Standalone page for Fin's Studio Rack & Technical Toolkit.
  */
 export const SoundToolkitPage = () => {
@@ -392,7 +532,7 @@ export const SoundToolkitPage = () => {
         <Row className="mb-3 mt-3 pt-md-3 align-items-end">
           <Col lg="9">
             <span className="soundlab_eyebrow">
-              03 // DAW, SYNTHESIZERS, SPATIAL FX PLUGINS &amp; LIVE CODING
+              04 // DAW, SYNTHESIZERS, SPATIAL FX PLUGINS &amp; LIVE CODING
             </span>
             <h1 className="display-5 mb-2">
               Studio Rack &amp; Technical Toolkit
