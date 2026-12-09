@@ -2396,41 +2396,64 @@
     color: #ff7b7b;
 }
 
-/* 16 Translucent Illuminated Step Pads */
+/* 16 Translucent Illuminated Step Pads (with Assigned Chord Readout) */
 .jx_rgb_step_row {
     display: grid;
-    grid-template-columns: repeat(16, minmax(24px, 1fr));
+    grid-template-columns: repeat(16, minmax(36px, 1fr));
     gap: 4px;
     flex: 1;
     min-width: 320px;
 }
 
 .jx_step_pad {
-    height: 34px;
+    height: 44px;
     border-radius: 4px;
     background: #181b20;
     border: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
-    padding: 3px 2px;
+    padding: 3px 4px;
     cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.15s ease;
+    user-select: none;
+    transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.jx_step_pad:hover {
+    border-color: #00ffa3;
+}
+
+.jx_step_pad .pad_top_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
 }
 
 .jx_step_pad .pad_num {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.5rem;
+    font-size: 0.48rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.65);
 }
 
 .jx_step_pad .pad_lamp {
-    width: 12px;
-    height: 6px;
+    width: 9px;
+    height: 5px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.jx_step_pad .pad_chord_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 800;
+    color: #00ffa3;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .jx_step_pad.pad_red.has_notes .pad_lamp {
@@ -2693,12 +2716,30 @@
     box-shadow: inset 0 0 18px rgba(255, 42, 133, 0.08);
 }
 
+.jx_armed_chord_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: rgba(0, 255, 163, 0.14);
+    border: 1px solid #00ffa3;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.jx_armed_chord_pill strong {
+    color: #00ffa3;
+    font-weight: 800;
+}
+
 .jx_live_status_badge {
     display: inline-block;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.6rem;
+    font-size: 0.58rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: #38bdf8;
 }
 
@@ -2761,10 +2802,23 @@
     background: linear-gradient(180deg, #2c1d18 0%, #1a110e 100%);
 }
 
+.jx_chord_name_pad.pad_erase {
+    border-color: rgba(255, 42, 133, 0.45);
+    background: linear-gradient(180deg, #2a1520 0%, #170b11 100%);
+}
+
+.jx_chord_name_pad.pad_erase .chord_pad_title {
+    color: #ff7ab3;
+}
+
 .jx_chord_name_pad.is_active_chord {
     border-color: #00ffa3;
     background: linear-gradient(180deg, #1b332a 0%, #101f19 100%);
     box-shadow: 0 0 12px rgba(0, 255, 163, 0.4);
+}
+
+.jx_chord_name_pad.is_active_chord .chord_pad_tag {
+    color: #00ffa3;
 }
 
 .chord_pad_tag {
@@ -2862,11 +2916,23 @@
 
 .pr_bar_header_cell {
     padding: 5px 8px;
+    background: transparent;
+    border: none;
     border-right: 1px solid rgba(255, 255, 255, 0.14);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: background-color 0.15s ease;
+    cursor: pointer;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pr_bar_header_cell:hover {
+    background: rgba(0, 255, 163, 0.14);
+}
+
+.pr_bar_header_cell.target_step_bar {
+    background: rgba(0, 255, 163, 0.22);
+    box-shadow: inset 0 -2px 0 #00ffa3;
 }
 
 .pr_bar_header_cell.active_bar {

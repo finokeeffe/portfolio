@@ -587,10 +587,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [activePresetId, setActivePresetId] = useState(initialPreset.id);
   const [justPainted, setJustPainted] = useState(false);
   const [chordWorkflowMode, setChordWorkflowMode] = useState("preset"); // "preset" | "live-pads"
-  const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(2); // Paint 1 bar or 2 bars per chord pad click
+  const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(1); // Paint 1 bar or 2 bars per chord pad click
   const [paintWhileStopped, setPaintWhileStopped] = useState(false);
-  const [stepWriteBar, setStepWriteBar] = useState(1); // 1..32 cursor when painting while stopped
-  const [lastTriggeredPad, setLastTriggeredPad] = useState("");
+  const [stepWriteBar, setStepWriteBar] = useState(1); // 1..32 cursor when Step-Rec is active
+  const [armedChord, setArmedChord] = useState(() => ({
+    chordName: initialPreset.blocks[0].chordName,
+    notes: initialPreset.blocks[0].notes,
+  }));
+  const isStepDraggingRef = useRef(false);
   const [activeSection, setActiveSection] = useState(0); // 0: Bars 1-8, 1: 9-16, 2: 17-24, 3: 25-32
   const [loopSectionOnly, setLoopSectionOnly] = useState(false);
   const [followPlayhead, setFollowPlayhead] = useState(true);
@@ -1517,6 +1521,30 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     document.body.removeChild(a);
   }, [activePresetId]);
 
+  // Paint a single chord into one specific half-bar step (0..63) when clicking/dragging the 16 Step Buttons
+  const paintChordAtSingleStep = useCallback(
+    (globalStepIdx, chordName, midiNotes) => {
+      setGridData((prev) => {
+        const nextSteps = prev.steps.map((col) => [...col]);
+        const nextBarLabels = [...prev.barLabels];
+        nextSteps[globalStepIdx] = [...midiNotes];
+        const barIdx = Math.floor(globalStepIdx / STEPS_PER_BAR);
+        nextBarLabels[barIdx] =
+          midiNotes.length > 0
+            ? chordName
+            : inferChordName(
+                nextSteps[barIdx * STEPS_PER_BAR]?.length
+                  ? nextSteps[barIdx * STEPS_PER_BAR]
+                  : nextSteps[barIdx * STEPS_PER_BAR + 1]
+              );
+        const updated = { steps: nextSteps, barLabels: nextBarLabels };
+        gridRef.current = updated;
+        return updated;
+      });
+    },
+    []
+  );
+
   // Paint a single chord (1-Bar or 2-Bar span) into the grid at a specific bar (0-indexed)
   const paintChordAtBar = useCallback(
     (startBarZeroIdx, chordName, midiNotes, spanBars = livePaintBarsSpan) => {
@@ -1526,7 +1554,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
         for (let b = 0; b < spanBars; b++) {
           const barIdx = (startBarZeroIdx + b) % TOTAL_BARS;
-          nextBarLabels[barIdx] = chordName;
+          nextBarLabels[barIdx] = midiNotes.length > 0 ? chordName : "—";
           const step0 = barIdx * STEPS_PER_BAR;
           const step1 = step0 + 1;
           nextSteps[step0] = [...midiNotes];
@@ -1543,13 +1571,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     [livePaintBarsSpan]
   );
 
-  // Trigger a Live Chord Pad: plays immediately and paints onto the grid in real time if PLAY is engaged (or if Step-Paint is on)
+  // Select/Arm a Chord Pad: arms it for 1-click Step/Bar assignment, plays it, and paints in real time if PLAY or STEP-REC is active
   const handleTriggerLiveChordPad = useCallback(
     (chordObj) => {
-      setLastTriggeredPad(chordObj.chordName);
+      setArmedChord({
+        chordName: chordObj.chordName,
+        notes: chordObj.notes,
+      });
 
       if (isPlaying) {
-        // Real-time painting at the current playhead bar!
         const currentBarZeroIdx = Math.floor(currentStep / STEPS_PER_BAR);
         paintChordAtBar(
           currentBarZeroIdx,
@@ -1557,15 +1587,17 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           chordObj.notes,
           livePaintBarsSpan
         );
-        // Immediately voice the new chord
         releaseAllVoices(false);
-        chordObj.notes.forEach((m) => triggerVoiceOn(m));
+        if (chordObj.notes.length > 0) {
+          chordObj.notes.forEach((m) => triggerVoiceOn(m));
+        }
       } else {
-        // Audition the chord while stopped
         releaseAllVoices(false);
-        auditionNotes(chordObj.notes, 950);
+        if (chordObj.notes.length > 0) {
+          auditionNotes(chordObj.notes, 900);
+        }
 
-        // If Step-Paint while stopped is enabled, paint at stepWriteBar and advance
+        // If Auto-Advance Step-Rec is enabled while stopped, stamp into stepWriteBar and advance cursor
         if (paintWhileStopped) {
           const targetBarZero = Math.max(
             0,
@@ -1594,6 +1626,40 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       stepWriteBar,
       triggerVoiceOn,
     ]
+  );
+
+  // Assign currently Armed Chord to a single step (1..16)
+  const handleStepPadAssign = useCallback(
+    (globalStep) => {
+      setCurrentStep(globalStep);
+      setStepWriteBar(Math.floor(globalStep / STEPS_PER_BAR) + 1);
+      paintChordAtSingleStep(globalStep, armedChord.chordName, armedChord.notes);
+      if (!isPlaying && armedChord.notes.length > 0) {
+        releaseAllVoices(false);
+        auditionNotes(armedChord.notes, 600);
+      }
+    },
+    [
+      armedChord,
+      auditionNotes,
+      isPlaying,
+      paintChordAtSingleStep,
+      releaseAllVoices,
+    ]
+  );
+
+  // Assign currently Armed Chord to an entire Bar Header (Bar 1..32)
+  const handleBarHeaderAssign = useCallback(
+    (barNumber) => {
+      const barZeroIdx = barNumber - 1;
+      setStepWriteBar(barNumber);
+      paintChordAtBar(barZeroIdx, armedChord.chordName, armedChord.notes, 1);
+      if (!isPlaying && armedChord.notes.length > 0) {
+        releaseAllVoices(false);
+        auditionNotes(armedChord.notes, 750);
+      }
+    },
+    [armedChord, auditionNotes, isPlaying, paintChordAtBar, releaseAllVoices]
   );
 
   // Load & Paint Progression Preset (Lush 1 / Lush 2 / Lush 3)
@@ -1741,6 +1807,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   useEffect(() => {
     const handleGlobalUp = () => {
       isPaintingRef.current.active = false;
+      isStepDraggingRef.current = false;
     };
     window.addEventListener("pointerup", handleGlobalUp);
     return () => window.removeEventListener("pointerup", handleGlobalUp);
@@ -2497,15 +2564,17 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           <span className="jx_led_caption">{currentChordName}</span>
         </div>
 
-        {/* 16 Translucent Illuminated Step Pads for the Active 8-Bar Section */}
+        {/* 16 Translucent Illuminated Step Pads — Click or Drag to Assign Armed Chord */}
         <div
           className="jx_rgb_step_row"
           role="group"
-          aria-label="16 Half-Bar Step Audition Pads"
+          aria-label="16 Half-Bar Step Chord Assignment Pads"
         >
           {Array.from({ length: 16 }).map((_, idx) => {
             const globalStep = sectionStartStep + idx;
-            const hasNotes = (gridData.steps[globalStep]?.length || 0) > 0;
+            const stepNotes = gridData.steps[globalStep] || [];
+            const hasNotes = stepNotes.length > 0;
+            const stepChordLabel = hasNotes ? inferChordName(stepNotes) : "—";
             const isCurrent = isPlaying && currentStep === globalStep;
             const colorClass =
               idx < 2
@@ -2525,18 +2594,25 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 className={`jx_step_pad ${colorClass} ${
                   hasNotes ? "has_notes" : ""
                 } ${isCurrent ? "is_playing_step" : ""}`}
-                onClick={() => {
-                  setCurrentStep(globalStep);
-                  if (gridData.steps[globalStep]?.length) {
-                    auditionNotes(gridData.steps[globalStep], 650);
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  isStepDraggingRef.current = true;
+                  handleStepPadAssign(globalStep);
+                }}
+                onPointerEnter={() => {
+                  if (isStepDraggingRef.current) {
+                    handleStepPadAssign(globalStep);
                   }
                 }}
                 title={`Step ${idx + 1} (Bar ${
                   SECTIONS[activeSection].startBar + Math.floor(idx / 2)
-                })`}
+                }) • Click or drag to assign ${armedChord.chordName}`}
               >
-                <span className="pad_num">{idx + 1}</span>
-                <span className="pad_lamp" />
+                <div className="pad_top_row">
+                  <span className="pad_num">{idx + 1}</span>
+                  <span className="pad_lamp" />
+                </div>
+                <span className="pad_chord_lbl">{stepChordLabel}</span>
               </button>
             );
           })}
@@ -2629,7 +2705,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     onClick={() => handleLoadProgressionPreset(preset, false)}
                     title={
                       chordWorkflowMode === "live-pads"
-                        ? `Select ${preset.name} palette & play ${preset.blocks[0].chordName}`
+                        ? `Select ${preset.name} palette & arm ${preset.blocks[0].chordName}`
                         : `Load & paint ${preset.name} (${preset.subtitle})`
                     }
                   >
@@ -2645,7 +2721,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               className={`jx_paint_action_btn ${
                 justPainted ? "is_painted" : ""
               }`}
-              onClick={() => handleLoadProgressionPreset( null, true )}
+              onClick={() => handleLoadProgressionPreset(null, true)}
               title="Paint the entire 32-bar Lush progression onto the grid"
             >
               <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32 BARS"}</span>
@@ -2653,95 +2729,111 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* LIVE CHORD PADS DECK (Visible when LIVE CHORD PADS mode is active) */}
-        {chordWorkflowMode === "live-pads" && (
-          <div className="jx_live_chord_deck mt-2">
-            <div className="jx_live_deck_top d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-              <div className="d-flex flex-wrap align-items-center gap-2">
-                <span
-                  className={`jx_live_status_badge ${
-                    isPlaying ? "is_rec_live" : ""
-                  }`}
-                >
-                  {isPlaying
-                    ? `● LIVE PAINTING TO BAR ${activeBarNumber} (CLICK ANY CHORD AS IT PLAYS)`
-                    : "▶ Q&A CHORD PADS — CLICK CHORDS TO PLAY (PRESS PLAY TO PAINT REALTIME)"}
-                </span>
-              </div>
-
-              <div className="d-flex flex-wrap align-items-center gap-2">
-                {!isPlaying && (
-                  <button
-                    type="button"
-                    className={`jx_step_paint_btn ${
-                      paintWhileStopped ? "active" : ""
-                    }`}
-                    onClick={() => setPaintWhileStopped((v) => !v)}
-                    title="When enabled, clicking a chord pad while stopped also stamps it into the grid bar-by-bar"
-                  >
-                    {paintWhileStopped
-                      ? `● STEP-PAINT ON (BAR ${stepWriteBar})`
-                      : "STEP-PAINT: OFF"}
-                  </button>
-                )}
-
-                <div
-                  className="jx_mini_mode_switch"
-                  role="group"
-                  aria-label="Chord Paint Span"
-                >
-                  {[
-                    { bars: 1, label: "1-BAR" },
-                    { bars: 2, label: "2-BARS" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.bars}
-                      type="button"
-                      className={`jx_mini_mode_btn ${
-                        livePaintBarsSpan === opt.bars ? "active" : ""
-                      }`}
-                      onClick={() => setLivePaintBarsSpan(opt.bars)}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        {/* ALWAYS-ACCESSIBLE CHORD NAME PAD DECK (Click a Chord -> Click/Drag Steps 1-16 or Bar Headers 1-8) */}
+        <div className="jx_live_chord_deck mt-2">
+          <div className="jx_live_deck_top d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <span className="jx_armed_chord_pill">
+                ARMED: <strong>{armedChord.chordName}</strong>
+              </span>
+              <span
+                className={`jx_live_status_badge ${
+                  isPlaying ? "is_rec_live" : ""
+                }`}
+              >
+                {isPlaying
+                  ? `● LIVE REC TO BAR ${activeBarNumber} — CLICK ANY CHORD BELOW OR CLICK STEPS 1–16`
+                  : "1. CLICK A CHORD PAD BELOW → 2. CLICK/DRAG STEPS (1–16) OR BAR HEADERS (BAR 1–8) TO ASSIGN"}
+              </span>
             </div>
 
-            <div
-              className="jx_live_pads_grid"
-              role="group"
-              aria-label="Interactive Lush Chord Pads"
-            >
-              {buildLiveChordPalette(activePresetId).map((chordObj) => {
-                const isCurrentChord =
-                  currentChordName === chordObj.chordName ||
-                  lastTriggeredPad === chordObj.chordName;
-                return (
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              {!isPlaying && (
+                <button
+                  type="button"
+                  className={`jx_step_paint_btn ${
+                    paintWhileStopped ? "active" : ""
+                  }`}
+                  onClick={() => setPaintWhileStopped((v) => !v)}
+                  title="Auto-Advance Step Record: clicking any chord pad stamps it into the target bar and advances to the next bar"
+                >
+                  {paintWhileStopped
+                    ? `● AUTO-STEP REC: BAR ${stepWriteBar}`
+                    : "AUTO-STEP REC: OFF"}
+                </button>
+              )}
+
+              <div
+                className="jx_mini_mode_switch"
+                role="group"
+                aria-label="Chord Paint Span"
+              >
+                {[
+                  { bars: 1, label: "1-BAR" },
+                  { bars: 2, label: "2-BARS" },
+                ].map((opt) => (
                   <button
-                    key={chordObj.id}
+                    key={opt.bars}
                     type="button"
-                    className={`jx_chord_name_pad ${
-                      chordObj.isLead ? "pad_lead_qa" : ""
-                    } ${isCurrentChord ? "is_active_chord" : ""}`}
-                    onClick={() => handleTriggerLiveChordPad(chordObj)}
+                    className={`jx_mini_mode_btn ${
+                      livePaintBarsSpan === opt.bars ? "active" : ""
+                    }`}
+                    onClick={() => setLivePaintBarsSpan(opt.bars)}
                   >
-                    <span className="chord_pad_tag">{chordObj.tag}</span>
-                    <strong className="chord_pad_title">
-                      {chordObj.chordName}
-                    </strong>
+                    {opt.label}
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
           </div>
-        )}
+
+          <div
+            className="jx_live_pads_grid"
+            role="group"
+            aria-label="Interactive Lush Chord Pads"
+          >
+            {buildLiveChordPalette(activePresetId).map((chordObj) => {
+              const isArmed = armedChord.chordName === chordObj.chordName;
+              return (
+                <button
+                  key={chordObj.id}
+                  type="button"
+                  className={`jx_chord_name_pad ${
+                    chordObj.isLead ? "pad_lead_qa" : ""
+                  } ${isArmed ? "is_active_chord" : ""}`}
+                  onClick={() => handleTriggerLiveChordPad(chordObj)}
+                  title={`Arm & play ${chordObj.chordName} — then click any Step (1–16) or Bar Header (BAR 1–8)`}
+                >
+                  <span className="chord_pad_tag">
+                    {isArmed ? "● ARMED" : chordObj.tag}
+                  </span>
+                  <strong className="chord_pad_title">
+                    {chordObj.chordName}
+                  </strong>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              className={`jx_chord_name_pad pad_erase ${
+                armedChord.notes.length === 0 ? "is_active_chord" : ""
+              }`}
+              onClick={() =>
+                setArmedChord({ chordName: "ERASE", notes: [] })
+              }
+              title="Arm Erase Brush to clear individual Steps (1–16) or Bars (BAR 1–8)"
+            >
+              <span className="chord_pad_tag">BRUSH</span>
+              <strong className="chord_pad_title">✕ ERASE</strong>
+            </button>
+          </div>
+        </div>
 
         {/* Concise Stamp & Clear Bar */}
         <div className="jx_paint_brush_bar d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
           <div className="d-flex flex-wrap align-items-center gap-1">
-            <span className="seq_toolbar_label me-1">STAMP:</span>
+            <span className="seq_toolbar_label me-1">NOTE STAMP:</span>
             {CHORD_STAMPS.map((stamp) => (
               <button
                 key={stamp.id}
@@ -2768,11 +2860,11 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         {/* THE PIANO ROLL MATRIX (24 Pitch Rows x 16 Half-Bar Steps for Active 8-Bar Section) */}
         <div className="jx_pianoroll_scroll_wrap mt-2">
           <div className="jx_pianoroll_grid">
-            {/* HEADER ROW: Piano Key Legend Corner + 8 Bar Columns (Each spanning 2 half-bar steps) */}
+            {/* HEADER ROW: Piano Key Legend Corner + 8 Interactive Bar Buttons */}
             <div className="pr_header_row">
               <div className="pr_key_header_cell">
                 <span>PITCH</span>
-                <span>{SECTIONS[activeSection].label.toUpperCase()}</span>
+                <span>CLICK BAR TO ASSIGN</span>
               </div>
 
               {Array.from({ length: 8 }).map((_, barOffset) => {
@@ -2782,20 +2874,25 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 const isBarActive =
                   isPlaying &&
                   (currentStep === stepA || currentStep === stepB);
+                const isTargetStepBar =
+                  !isPlaying && paintWhileStopped && stepWriteBar === barNum;
                 const chordLabel =
                   gridData.barLabels[barNum - 1] ||
                   inferChordName(gridData.steps[stepA]);
 
                 return (
-                  <div
+                  <button
                     key={barNum}
-                    className={`pr_bar_header_cell ${
+                    type="button"
+                    className={`pr_bar_header_cell pr_bar_assign_btn ${
                       isBarActive ? "active_bar" : ""
-                    }`}
+                    } ${isTargetStepBar ? "target_step_bar" : ""}`}
+                    onClick={() => handleBarHeaderAssign(barNum)}
+                    title={`Click to assign ${armedChord.chordName} to Bar ${barNum}`}
                   >
                     <span className="pr_bar_num">BAR {barNum}</span>
                     <span className="pr_bar_chord">{chordLabel}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
