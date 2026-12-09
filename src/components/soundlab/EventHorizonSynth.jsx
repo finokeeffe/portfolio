@@ -190,6 +190,7 @@ export const CHORD_PROGRESSION_PRESETS = [
   {
     id: "lush-1",
     name: "Lush 1",
+    code: "L1",
     subtitle: "Fm9 • Dbmaj9 • Abmaj9",
     bpm: 164,
     blocks: LUSH_1_BLOCKS,
@@ -197,6 +198,7 @@ export const CHORD_PROGRESSION_PRESETS = [
   {
     id: "lush-2",
     name: "Lush 2",
+    code: "L2",
     subtitle: "Dm9 • Bbmaj9 • Ebmaj9",
     bpm: 162,
     blocks: LUSH_2_BLOCKS,
@@ -204,11 +206,62 @@ export const CHORD_PROGRESSION_PRESETS = [
   {
     id: "lush-3",
     name: "Lush 3",
+    code: "L3",
     subtitle: "Cm9 • Abmaj9 • Dbmaj7#11",
     bpm: 166,
     blocks: LUSH_3_BLOCKS,
   },
 ];
+
+// Build interactive Chord Pad palette combining the 3 Q&A Lead Chords (L1 Fm9, L2 Dm9, L3 Cm9)
+// with all unique chords of the active Lush progression
+function buildLiveChordPalette(activePresetId) {
+  const leadChords = [
+    {
+      id: "lead-l1",
+      tag: "L1 LEAD",
+      chordName: LUSH_1_BLOCKS[0].chordName,
+      notes: LUSH_1_BLOCKS[0].notes,
+      isLead: true,
+    },
+    {
+      id: "lead-l2",
+      tag: "L2 LEAD",
+      chordName: LUSH_2_BLOCKS[0].chordName,
+      notes: LUSH_2_BLOCKS[0].notes,
+      isLead: true,
+    },
+    {
+      id: "lead-l3",
+      tag: "L3 LEAD",
+      chordName: LUSH_3_BLOCKS[0].chordName,
+      notes: LUSH_3_BLOCKS[0].notes,
+      isLead: true,
+    },
+  ];
+
+  const activePreset =
+    CHORD_PROGRESSION_PRESETS.find((p) => p.id === activePresetId) ||
+    CHORD_PROGRESSION_PRESETS[0];
+
+  const seen = new Set(leadChords.map((c) => c.chordName));
+  const progChords = [];
+
+  activePreset.blocks.forEach((b, idx) => {
+    if (!seen.has(b.chordName)) {
+      seen.add(b.chordName);
+      progChords.push({
+        id: `${activePreset.id}-${idx}`,
+        tag: activePreset.code,
+        chordName: b.chordName,
+        notes: b.notes,
+        isLead: false,
+      });
+    }
+  });
+
+  return [...leadChords, ...progChords];
+}
 
 function buildGridFromBlocks(blocks) {
   const steps = Array.from({ length: TOTAL_STEPS }, () => []);
@@ -533,6 +586,11 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   );
   const [activePresetId, setActivePresetId] = useState(initialPreset.id);
   const [justPainted, setJustPainted] = useState(false);
+  const [chordWorkflowMode, setChordWorkflowMode] = useState("preset"); // "preset" | "live-pads"
+  const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(2); // Paint 1 bar or 2 bars per chord pad click
+  const [paintWhileStopped, setPaintWhileStopped] = useState(false);
+  const [stepWriteBar, setStepWriteBar] = useState(1); // 1..32 cursor when painting while stopped
+  const [lastTriggeredPad, setLastTriggeredPad] = useState("");
   const [activeSection, setActiveSection] = useState(0); // 0: Bars 1-8, 1: 9-16, 2: 17-24, 3: 25-32
   const [loopSectionOnly, setLoopSectionOnly] = useState(false);
   const [followPlayhead, setFollowPlayhead] = useState(true);
@@ -1459,15 +1517,110 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     document.body.removeChild(a);
   }, [activePresetId]);
 
+  // Paint a single chord (1-Bar or 2-Bar span) into the grid at a specific bar (0-indexed)
+  const paintChordAtBar = useCallback(
+    (startBarZeroIdx, chordName, midiNotes, spanBars = livePaintBarsSpan) => {
+      setGridData((prev) => {
+        const nextSteps = prev.steps.map((col) => [...col]);
+        const nextBarLabels = [...prev.barLabels];
+
+        for (let b = 0; b < spanBars; b++) {
+          const barIdx = (startBarZeroIdx + b) % TOTAL_BARS;
+          nextBarLabels[barIdx] = chordName;
+          const step0 = barIdx * STEPS_PER_BAR;
+          const step1 = step0 + 1;
+          nextSteps[step0] = [...midiNotes];
+          nextSteps[step1] = [...midiNotes];
+        }
+
+        const updated = { steps: nextSteps, barLabels: nextBarLabels };
+        gridRef.current = updated;
+        return updated;
+      });
+      setJustPainted(true);
+      setTimeout(() => setJustPainted(false), 600);
+    },
+    [livePaintBarsSpan]
+  );
+
+  // Trigger a Live Chord Pad: plays immediately and paints onto the grid in real time if PLAY is engaged (or if Step-Paint is on)
+  const handleTriggerLiveChordPad = useCallback(
+    (chordObj) => {
+      setLastTriggeredPad(chordObj.chordName);
+
+      if (isPlaying) {
+        // Real-time painting at the current playhead bar!
+        const currentBarZeroIdx = Math.floor(currentStep / STEPS_PER_BAR);
+        paintChordAtBar(
+          currentBarZeroIdx,
+          chordObj.chordName,
+          chordObj.notes,
+          livePaintBarsSpan
+        );
+        // Immediately voice the new chord
+        releaseAllVoices(false);
+        chordObj.notes.forEach((m) => triggerVoiceOn(m));
+      } else {
+        // Audition the chord while stopped
+        releaseAllVoices(false);
+        auditionNotes(chordObj.notes, 950);
+
+        // If Step-Paint while stopped is enabled, paint at stepWriteBar and advance
+        if (paintWhileStopped) {
+          const targetBarZero = Math.max(
+            0,
+            Math.min(TOTAL_BARS - 1, stepWriteBar - 1)
+          );
+          paintChordAtBar(
+            targetBarZero,
+            chordObj.chordName,
+            chordObj.notes,
+            livePaintBarsSpan
+          );
+          const nextBar = ((targetBarZero + livePaintBarsSpan) % TOTAL_BARS) + 1;
+          setStepWriteBar(nextBar);
+          setActiveSection(Math.floor((nextBar - 1) / 8));
+        }
+      }
+    },
+    [
+      auditionNotes,
+      currentStep,
+      isPlaying,
+      livePaintBarsSpan,
+      paintChordAtBar,
+      paintWhileStopped,
+      releaseAllVoices,
+      stepWriteBar,
+      triggerVoiceOn,
+    ]
+  );
+
   // Load & Paint Progression Preset (Lush 1 / Lush 2 / Lush 3)
-  const handleLoadProgressionPreset = (preset) => {
+  const handleLoadProgressionPreset = (preset, forceFullPaint = false) => {
     const targetPreset =
       preset ||
       CHORD_PROGRESSION_PRESETS.find((p) => p.id === activePresetId) ||
       CHORD_PROGRESSION_PRESETS[0];
+
+    setActivePresetId(targetPreset.id);
+
+    // In LIVE CHORD PADS mode (unless clicking the explicit full-paint button),
+    // clicking Lush 1/2/3 switches the chord palette and plays/paints its lead chord!
+    if (chordWorkflowMode === "live-pads" && !forceFullPaint) {
+      const leadBlock = targetPreset.blocks[0];
+      if (leadBlock) {
+        handleTriggerLiveChordPad({
+          chordName: leadBlock.chordName,
+          notes: leadBlock.notes,
+        });
+      }
+      return;
+    }
+
     const built = buildGridFromBlocks(targetPreset.blocks);
     setGridData(built);
-    setActivePresetId(targetPreset.id);
+    gridRef.current = built;
     setBpm(targetPreset.bpm);
     setJustPainted(true);
     setTimeout(() => setJustPainted(false), 850);
@@ -1478,6 +1631,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     } else {
       const firstStep = activeSection * STEPS_PER_SECTION;
       if (built.steps[firstStep]?.length) {
+        releaseAllVoices(false);
         auditionNotes(built.steps[firstStep], 900);
       }
     }
@@ -2375,7 +2529,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           justPainted ? "grid_painted_flash" : ""
         }`}
       >
-        {/* Top Sequencer Control Bar: 4 x 8-Bar Section Toggles + Lush 1/2/3 Toggle & Paint Action */}
+        {/* Top Sequencer Control Bar: 4 x 8-Bar Section Toggles + Mode Switch + Lush 1/2/3 Toggle */}
         <div className="jx_pianoroll_toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
           {/* 4 x 8-Bar Section Selector Tabs */}
           <div
@@ -2406,8 +2560,36 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             })}
           </div>
 
-          {/* Preset Toggle (Lush 1 / Lush 2 / Lush 3) + Prominent PAINT CHORDS Button */}
+          {/* Workflow Mode Switch (32-Bar Preset vs. Live Chord Pads) + Lush 1/2/3 Toggle */}
           <div className="jx_preset_cluster d-flex flex-wrap align-items-center gap-2">
+            <div
+              className="jx_mode_toggle_well"
+              role="group"
+              aria-label="Chord Workflow Mode"
+            >
+              <button
+                type="button"
+                className={`jx_mode_switch_btn ${
+                  chordWorkflowMode === "preset" ? "active" : ""
+                }`}
+                onClick={() => setChordWorkflowMode("preset")}
+                title="Full Sequence Mode: Lush 1–3 buttons paint all 32 bars"
+              >
+                32-BAR SEQ
+              </button>
+              <button
+                type="button"
+                className={`jx_mode_switch_btn mode_live ${
+                  chordWorkflowMode === "live-pads" ? "active" : ""
+                }`}
+                onClick={() => setChordWorkflowMode("live-pads")}
+                title="Live Chord Pads Mode: Play individual chords and paint them in real time while playing"
+              >
+                <span className="live_dot" />
+                LIVE CHORD PADS
+              </button>
+            </div>
+
             <div
               className="jx_preset_toggle_well"
               role="group"
@@ -2422,8 +2604,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     className={`jx_preset_toggle_btn ${
                       isActive ? "active" : ""
                     }`}
-                    onClick={() => handleLoadProgressionPreset(preset)}
-                    title={`${preset.name}: ${preset.subtitle}`}
+                    onClick={() => handleLoadProgressionPreset(preset, false)}
+                    title={
+                      chordWorkflowMode === "live-pads"
+                        ? `Select ${preset.name} palette & play ${preset.blocks[0].chordName}`
+                        : `Load & paint ${preset.name} (${preset.subtitle})`
+                    }
                   >
                     <span className="preset_led" />
                     <span>{preset.name.toUpperCase()}</span>
@@ -2437,13 +2623,98 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               className={`jx_paint_action_btn ${
                 justPainted ? "is_painted" : ""
               }`}
-              onClick={() => handleLoadProgressionPreset()}
-              title="Paint the selected Lush progression onto all 32 bars"
+              onClick={() => handleLoadProgressionPreset( null, true )}
+              title="Paint the entire 32-bar Lush progression onto the grid"
             >
-              <span>{justPainted ? "✓ PAINTED" : "✦ PAINT CHORDS"}</span>
+              <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32 BARS"}</span>
             </button>
           </div>
         </div>
+
+        {/* LIVE CHORD PADS DECK (Visible when LIVE CHORD PADS mode is active) */}
+        {chordWorkflowMode === "live-pads" && (
+          <div className="jx_live_chord_deck mt-2">
+            <div className="jx_live_deck_top d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <span
+                  className={`jx_live_status_badge ${
+                    isPlaying ? "is_rec_live" : ""
+                  }`}
+                >
+                  {isPlaying
+                    ? `● LIVE PAINTING TO BAR ${activeBarNumber} (CLICK ANY CHORD AS IT PLAYS)`
+                    : "▶ Q&A CHORD PADS — CLICK CHORDS TO PLAY (PRESS PLAY TO PAINT REALTIME)"}
+                </span>
+              </div>
+
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                {!isPlaying && (
+                  <button
+                    type="button"
+                    className={`jx_step_paint_btn ${
+                      paintWhileStopped ? "active" : ""
+                    }`}
+                    onClick={() => setPaintWhileStopped((v) => !v)}
+                    title="When enabled, clicking a chord pad while stopped also stamps it into the grid bar-by-bar"
+                  >
+                    {paintWhileStopped
+                      ? `● STEP-PAINT ON (BAR ${stepWriteBar})`
+                      : "STEP-PAINT: OFF"}
+                  </button>
+                )}
+
+                <div
+                  className="jx_mini_mode_switch"
+                  role="group"
+                  aria-label="Chord Paint Span"
+                >
+                  {[
+                    { bars: 1, label: "1-BAR" },
+                    { bars: 2, label: "2-BARS" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.bars}
+                      type="button"
+                      className={`jx_mini_mode_btn ${
+                        livePaintBarsSpan === opt.bars ? "active" : ""
+                      }`}
+                      onClick={() => setLivePaintBarsSpan(opt.bars)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div
+              className="jx_live_pads_grid"
+              role="group"
+              aria-label="Interactive Lush Chord Pads"
+            >
+              {buildLiveChordPalette(activePresetId).map((chordObj) => {
+                const isCurrentChord =
+                  currentChordName === chordObj.chordName ||
+                  lastTriggeredPad === chordObj.chordName;
+                return (
+                  <button
+                    key={chordObj.id}
+                    type="button"
+                    className={`jx_chord_name_pad ${
+                      chordObj.isLead ? "pad_lead_qa" : ""
+                    } ${isCurrentChord ? "is_active_chord" : ""}`}
+                    onClick={() => handleTriggerLiveChordPad(chordObj)}
+                  >
+                    <span className="chord_pad_tag">{chordObj.tag}</span>
+                    <strong className="chord_pad_title">
+                      {chordObj.chordName}
+                    </strong>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Concise Stamp & Clear Bar */}
         <div className="jx_paint_brush_bar d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">

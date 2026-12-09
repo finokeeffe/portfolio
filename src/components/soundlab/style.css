@@ -2571,6 +2571,168 @@
     box-shadow: 0 0 20px rgba(255, 90, 31, 0.6);
 }
 
+/* Dual-Mode Workflow Toggle (32-BAR SEQ vs. LIVE CHORD PADS) */
+.jx_mode_toggle_well {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #06080b;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.jx_mode_switch_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 4px;
+    background: #14171d;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.68);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.jx_mode_switch_btn:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.jx_mode_switch_btn.active {
+    background: linear-gradient(180deg, #2b323d 0%, #1b2028 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+.jx_mode_switch_btn.mode_live.active {
+    background: linear-gradient(180deg, #381b28 0%, #241019 100%);
+    border-color: #ff2a85;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 42, 133, 0.45);
+}
+
+.jx_mode_switch_btn .live_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 42, 133, 0.55);
+}
+
+.jx_mode_switch_btn.mode_live.active .live_dot {
+    background: #ff2a85;
+    box-shadow: 0 0 6px #ff2a85;
+}
+
+/* Interactive Live Chord Pads Deck */
+.jx_live_chord_deck {
+    background: linear-gradient(180deg, #13161c 0%, #0b0d12 100%);
+    border: 1px solid rgba(255, 42, 133, 0.35);
+    border-radius: 6px;
+    padding: 10px 12px;
+    box-shadow: inset 0 0 18px rgba(255, 42, 133, 0.08);
+}
+
+.jx_live_status_badge {
+    display: inline-block;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+}
+
+.jx_live_status_badge.is_rec_live {
+    color: #ff2a85;
+    text-shadow: 0 0 8px rgba(255, 42, 133, 0.5);
+}
+
+.jx_step_paint_btn {
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: #171a21;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.72);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jx_step_paint_btn.active {
+    background: rgba(0, 255, 163, 0.16);
+    border-color: #00ffa3;
+    color: #00ffa3;
+}
+
+.jx_live_pads_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 6px;
+}
+
+.jx_chord_name_pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 6px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #21262e 0%, #15181e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 2px 0 #060709;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jx_chord_name_pad:hover {
+    border-color: #00ffa3;
+    transform: translateY(-1px);
+}
+
+.jx_chord_name_pad:active {
+    transform: translateY(1px);
+}
+
+.jx_chord_name_pad.pad_lead_qa {
+    border-color: rgba(255, 90, 31, 0.55);
+    background: linear-gradient(180deg, #2c1d18 0%, #1a110e 100%);
+}
+
+.jx_chord_name_pad.is_active_chord {
+    border-color: #00ffa3;
+    background: linear-gradient(180deg, #1b332a 0%, #101f19 100%);
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.4);
+}
+
+.chord_pad_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.jx_chord_name_pad.pad_lead_qa .chord_pad_tag {
+    color: #ff783d;
+}
+
+.chord_pad_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 1px;
+}
+
 /* Paint Brush Voicing Bar */
 .jx_paint_brush_bar {
     padding-top: 8px;
