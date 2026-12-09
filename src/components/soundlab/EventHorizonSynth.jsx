@@ -1850,10 +1850,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         ))}
       </div>
 
-      {/* Hardware Synth Header Bar with Brand Silkscreen & FO-1 Matching WAV Recorder */}
+      {/* Hardware Synth Title Bar */}
       <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div className="d-flex align-items-center gap-3">
-          <EventHorizonEmblem size={48} />
+          <EventHorizonEmblem size={46} />
           <div>
             <h3 className="soundlab_title jx_model_title mb-0">
               EVENT HORIZON FO-2
@@ -1863,63 +1863,62 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             </span>
           </div>
         </div>
+      </div>
 
-        {/* Master Volume, Tempo & Recessed Mechanical Transport / .WAV Recorder Cluster */}
-        <div className="d-flex flex-wrap align-items-center gap-2">
-          <div className="jx_bpm_box">
-            <span className="jx_bpm_label">MASTER VOL</span>
-            <div className="d-flex align-items-center gap-1">
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() =>
-                  setMasterVol((v) => Math.max(0, Number((v - 0.05).toFixed(2))))
-                }
-                aria-label="Decrease Master Volume"
-              >
-                −
-              </button>
-              <span className="jx_bpm_readout">
-                {Math.round(masterVol * 100)}%
-              </span>
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() =>
-                  setMasterVol((v) => Math.min(1, Number((v + 0.05).toFixed(2))))
-                }
-                aria-label="Increase Master Volume"
-              >
-                +
-              </button>
+      {lastExportUrl && !isRecording && (
+        <div className="soundlab_export_banner mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>
+            ✓ Saved Event Horizon FO-2 audition:{" "}
+            <strong>{lastExportName}</strong>
+          </span>
+          <a
+            href={lastExportUrl}
+            download={lastExportName}
+            className="export_dl_link"
+          >
+            Download {lastExportName} Again ↓
+          </a>
+        </div>
+      )}
+
+      {/* =====================================================================
+          ROLAND JUPITER-X SYNTHESIZER CONTROL SURFACE (ALIGNED 3-COLUMN GRID)
+         ===================================================================== */}
+      <div className="jx_synth_surface mt-3">
+        {/* TOP ROW COL 1: OLED WAVEFORM DISPLAY (Matches LFO MOD width below) */}
+        <div className="jx_top_deck_col">
+          <div className="jx_oled_screen jx_oled_header_screen">
+            <div className="jx_oled_meta_col">
+              <div className="d-flex justify-content-between align-items-center gap-2">
+                <span className="oled_patch_code">
+                  {(
+                    CHORD_PROGRESSION_PRESETS.find(
+                      (p) => p.id === activePresetId
+                    )?.name || "LUSH 1"
+                  ).toUpperCase()}
+                </span>
+                <span className="oled_bar_counter">
+                  BAR {String(activeBarNumber).padStart(2, "0")}/32
+                </span>
+              </div>
+              <div className="d-flex align-items-baseline justify-content-between gap-2 mt-1">
+                <strong className="oled_chord_name">{currentChordName}</strong>
+                <span className="oled_genre_tag">PAD</span>
+              </div>
             </div>
+            <canvas
+              ref={oledCanvasRef}
+              width={220}
+              height={46}
+              className="jx_oled_canvas"
+            />
           </div>
+        </div>
 
-          <div className="jx_bpm_box">
-            <span className="jx_bpm_label">TEMPO</span>
-            <div className="d-flex align-items-center gap-1">
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() => setBpm((b) => Math.max(80, b - 2))}
-                aria-label="Decrease BPM"
-              >
-                −
-              </button>
-              <span className="jx_bpm_readout">{bpm} BPM</span>
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() => setBpm((b) => Math.min(185, b + 2))}
-                aria-label="Increase BPM"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
+        {/* TOP ROW COL 2: TRANSPORT & REC .WAV KEYS (Matches OSC & MIXER width below) */}
+        <div className="jx_top_deck_col">
           <div
-            className="te_transport_well"
+            className="te_transport_well jx_transport_col"
             role="group"
             aria-label="Event Horizon FO-2 Transport Controls"
           >
@@ -1997,60 +1996,72 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             </button>
           </div>
         </div>
-      </div>
 
-      {lastExportUrl && !isRecording && (
-        <div className="soundlab_export_banner mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span>
-            ✓ Saved Event Horizon FO-2 audition:{" "}
-            <strong>{lastExportName}</strong>
-          </span>
-          <a
-            href={lastExportUrl}
-            download={lastExportName}
-            className="export_dl_link"
-          >
-            Download {lastExportName} Again ↓
-          </a>
-        </div>
-      )}
-
-      {/* =====================================================================
-          ROLAND JUPITER-X ORANGE-CAPPED SYNTHESIZER CONTROL MODULES
-         ===================================================================== */}
-      <div className="jx_synth_surface mt-3">
-        {/* LEFT COLUMN: GRAPHIC OLED PATCH SCREEN & LFO */}
-        <div className="jx_module jx_module_oled">
-          <div className="jx_orange_bar">
-            <span>SCENE / LFO MOD</span>
-          </div>
-          <div className="jx_module_body">
-            <div className="jx_oled_screen">
-              <div className="jx_oled_top d-flex justify-content-between align-items-center">
-                <span className="oled_patch_code">
-                  {(
-                    CHORD_PROGRESSION_PRESETS.find(
-                      (p) => p.id === activePresetId
-                    )?.name || "LUSH 1"
-                  ).toUpperCase()}
-                </span>
-                <span className="oled_bar_counter">
-                  BAR {String(activeBarNumber).padStart(2, "0")}/32
-                </span>
-              </div>
-              <div className="jx_oled_chord_row d-flex justify-content-between align-items-baseline">
-                <strong className="oled_chord_name">{currentChordName}</strong>
-                <span className="oled_genre_tag">HORIZON PAD</span>
-              </div>
-              <canvas
-                ref={oledCanvasRef}
-                width={240}
-                height={58}
-                className="jx_oled_canvas"
-              />
+        {/* TOP ROW COL 3: MASTER VOL & TEMPO (Matches FILTER width below) */}
+        <div className="jx_top_deck_col jx_vol_tempo_col">
+          <div className="jx_bpm_box">
+            <span className="jx_bpm_label">MASTER VOL</span>
+            <div className="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() =>
+                  setMasterVol((v) =>
+                    Math.max(0, Number((v - 0.05).toFixed(2)))
+                  )
+                }
+                aria-label="Decrease Master Volume"
+              >
+                −
+              </button>
+              <span className="jx_bpm_readout">
+                {Math.round(masterVol * 100)}%
+              </span>
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() =>
+                  setMasterVol((v) =>
+                    Math.min(1, Number((v + 0.05).toFixed(2)))
+                  )
+                }
+                aria-label="Increase Master Volume"
+              >
+                +
+              </button>
             </div>
+          </div>
 
-            <div className="pot_module_pair mt-2">
+          <div className="jx_bpm_box">
+            <span className="jx_bpm_label">TEMPO</span>
+            <div className="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() => setBpm((b) => Math.max(80, b - 2))}
+                aria-label="Decrease BPM"
+              >
+                −
+              </button>
+              <span className="jx_bpm_readout">{bpm} BPM</span>
+              <button
+                type="button"
+                className="jx_bpm_step_btn"
+                onClick={() => setBpm((b) => Math.min(185, b + 2))}
+                aria-label="Increase BPM"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+        {/* MODULE 1: LFO MODULATION (Matches height of OSC & FILTER) */}
+        <div className="jx_module jx_module_lfo">
+          <div className="jx_orange_bar">
+            <span>LFO MOD</span>
+          </div>
+          <div className="jx_module_body d-flex flex-column justify-content-between">
+            <div className="pot_module_pair">
               <JupiterKnob
                 label="LFO Rate"
                 subLabel="Sweep Speed"
@@ -2073,6 +2084,17 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 displayValue={`${Math.round((lfoDepth / 1800) * 100)}%`}
                 onChange={setLfoDepth}
               />
+            </div>
+
+            <div className="jx_osc_select_row mt-2">
+              <span className="jx_mini_led_pill active">
+                <span className="jx_red_dot" />
+                SINE LFO
+              </span>
+              <span className="jx_mini_led_pill active">
+                <span className="jx_red_dot" />
+                VCF SWEEP
+              </span>
             </div>
           </div>
         </div>
