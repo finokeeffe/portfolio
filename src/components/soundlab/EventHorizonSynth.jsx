@@ -47,6 +47,28 @@ export function EventHorizonEmblem({ size = 44 }) {
 }
 
 /**
+ * Reusable ATLANTIS + EVENT HORIZON FO-2 Aligned Wordmark
+ * Stretches "A T L A N T I S" in glowing cyan caps flush across the exact width of "EVENT HORIZON".
+ */
+export function EventHorizonBrandTitle({ className = "" }) {
+  return (
+    <span
+      className={`d-inline-flex align-items-end gap-2 ${className}`.trim()}
+    >
+      <span className="jx_eh_aligned_group">
+        <span className="jx_atlantis_justified" aria-label="ATLANTIS">
+          {"ATLANTIS".split("").map((ch, idx) => (
+            <span key={idx}>{ch}</span>
+          ))}
+        </span>
+        <span className="jx_eh_wordmark">EVENT HORIZON</span>
+      </span>
+      <span className="jx_fo2_badge">FO-2</span>
+    </span>
+  );
+}
+
+/**
  * 24-Note Piano Roll Pitch Register (C3 = MIDI 48 up to B4 = MIDI 71)
  * Ordered top-to-bottom (B4 down to C3) for standard DAW piano roll layout.
  */
@@ -351,18 +373,91 @@ function createNoiseBuffer(ctx, type = "pink") {
   return buffer;
 }
 
-// Create a lush 3.2-second stereo cloud reverb impulse response
+// Create a lush 3.6-second true-stereo cloud reverb impulse response (Unity-gain normalized, zero clipping)
 function createLushReverbImpulse(ctx) {
-  const duration = 3.2;
+  const duration = 3.6;
   const length = Math.floor(ctx.sampleRate * duration);
   const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
+    let lp1 = 0;
+    let lp2 = 0;
     for (let i = 0; i < length; i++) {
       const t = i / length;
-      // Smooth pre-delay fade-in + exponential decay tail
-      const env = Math.sin(Math.min(1, t * 18) * (Math.PI / 2)) * Math.pow(1 - t, 2.35);
-      data[i] = (Math.random() * 2 - 1) * env * 0.45;
+      // Smooth bloom fade-in + velvety exponential decay tail
+      const env =
+        Math.sin(Math.min(1, t * 14) * (Math.PI / 2)) * Math.pow(1 - t, 2.2);
+      const raw = (Math.random() * 2 - 1) * env;
+      lp1 = lp1 * 0.78 + raw * 0.22;
+      lp2 = lp2 * 0.78 + lp1 * 0.22;
+      // Normalized to ~0.048 peak so ConvolverNode never clips or distorts
+      data[i] = lp2 * 0.048;
+    }
+  }
+  return impulse;
+}
+
+// Create a whisper-soft EMT-140 style Studio Gold-Foil Plate Reverb impulse response (Unity-gain normalized)
+function createPlateReverbImpulse(ctx) {
+  const duration = 2.4;
+  const length = Math.floor(ctx.sampleRate * duration);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp1 = 0;
+    let lp2 = 0;
+    let lp3 = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      // Soft plate bloom + 3-pole velvet low-pass damping (zero static grain or distortion)
+      const env =
+        Math.sin(Math.min(1, t * 24) * (Math.PI / 2)) * Math.pow(1 - t, 2.0);
+      const raw = (Math.random() * 2 - 1) * env;
+      lp1 = lp1 * 0.82 + raw * 0.18;
+      lp2 = lp2 * 0.82 + lp1 * 0.18;
+      lp3 = lp3 * 0.76 + lp2 * 0.24;
+      data[i] = lp3 * 0.044;
+    }
+  }
+  return impulse;
+}
+
+// Create a soft, warm vintage Dual-Spring Tank impulse response (Unity-gain normalized)
+function createSpringReverbImpulse(ctx) {
+  const duration = 1.9;
+  const length = Math.floor(ctx.sampleRate * duration);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  const tapTimesSec = [0.036, 0.074, 0.115, 0.158, 0.204, 0.252];
+
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp1 = 0;
+    let lp2 = 0;
+    let lp3 = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      const timeSec = i / ctx.sampleRate;
+      const env = Math.sin(Math.min(1, t * 28) * (Math.PI / 2)) * Math.pow(1 - t, 2.3);
+
+      // Soft, rounded multi-tap spring coil reflections (no metallic ringing)
+      let springEcho = 1.0;
+      for (let k = 0; k < tapTimesSec.length; k++) {
+        const tapCenter = tapTimesSec[k] + (ch === 1 ? 0.005 : 0);
+        const dist = Math.abs(timeSec - tapCenter);
+        if (dist < 0.012) {
+          springEcho +=
+            Math.cos(((timeSec - tapCenter) / 0.012) * (Math.PI / 2)) *
+            0.65 *
+            Math.pow(0.78, k);
+        }
+      }
+
+      const raw = (Math.random() * 2 - 1) * env * springEcho;
+      // 3-pole warm spring tank low-pass smoothing
+      lp1 = lp1 * 0.86 + raw * 0.14;
+      lp2 = lp2 * 0.84 + lp1 * 0.16;
+      lp3 = lp3 * 0.80 + lp2 * 0.20;
+      data[i] = lp3 * 0.046;
     }
   }
   return impulse;
@@ -420,6 +515,8 @@ function JupiterKnob({
   displayValue,
   onChange,
   large = false,
+  rainbow = false,
+  blackWhite = false,
 }) {
   const dragRef = useRef({ active: false, startY: 0, startVal: value });
   const normalized = Math.min(1, Math.max(0, (value - min) / (max - min)));
@@ -469,7 +566,13 @@ function JupiterKnob({
   const activeArc = arcLength * normalized;
 
   return (
-    <div className={`roland_knob_unit jx_knob_unit ${large ? "jx_knob_large" : ""}`}>
+    <div
+      className={`roland_knob_unit jx_knob_unit ${
+        large ? "jx_knob_large" : ""
+      } ${rainbow ? "jx_knob_rainbow" : ""} ${
+        blackWhite ? "jx_knob_bw" : ""
+      }`}
+    >
       <div
         className="roland_knob_dial_wrap"
         role="slider"
@@ -487,6 +590,17 @@ function JupiterKnob({
         title="Drag up/down or scroll • Double-click to reset"
       >
         <svg className="roland_knob_svg" viewBox="0 0 88 88">
+          {rainbow && (
+            <defs>
+              <linearGradient id="cosmicRainbowArc" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ff3b30" />
+                <stop offset="25%" stopColor="#ff9500" />
+                <stop offset="50%" stopColor="#00ffa3" />
+                <stop offset="75%" stopColor="#38bdf8" />
+                <stop offset="100%" stopColor="#d946ef" />
+              </linearGradient>
+            </defs>
+          )}
           {Array.from({ length: 11 }).map((_, idx) => {
             const tickAngle = (-135 + idx * 27 - 90) * (Math.PI / 180);
             const x1 = 44 + Math.cos(tickAngle) * 39;
@@ -518,13 +632,16 @@ function JupiterKnob({
             cy="44"
             r={radius}
             className="knob_arc_active"
+            stroke={rainbow ? "url(#cosmicRainbowArc)" : undefined}
             strokeDasharray={`${activeArc} ${circumference}`}
             transform="rotate(135 44 44)"
           />
         </svg>
 
         <div
-          className={`roland_knob_cap ${large ? "jx_silver_cap" : ""}`}
+          className={`roland_knob_cap ${large ? "jx_silver_cap" : ""} ${
+            rainbow ? "jx_rainbow_cap" : ""
+          } ${blackWhite ? "jx_bw_cap" : ""}`}
           style={{ transform: `rotate(${angleDeg.toFixed(1)}deg)` }}
         >
           <div className="roland_knob_inner_cap">
@@ -586,7 +703,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   );
   const [activePresetId, setActivePresetId] = useState(initialPreset.id);
   const [justPainted, setJustPainted] = useState(false);
-  const [chordWorkflowMode, setChordWorkflowMode] = useState("preset"); // "preset" | "live-pads"
+  const [chordWorkflowMode, setChordWorkflowMode] = useState("live-pads"); // "live-pads" | "preset"
   const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(1); // Paint 1 bar or 2 bars per chord pad click
   const [paintWhileStopped, setPaintWhileStopped] = useState(true); // Write to target bar/step when stopped by default!
   const [stepWriteBar, setStepWriteBar] = useState(1); // 1..32 cursor when Step-Rec is active
@@ -601,7 +718,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [loopEnabled, setLoopEnabled] = useState(true);
   const [loopStartBar, setLoopStartBar] = useState(1); // 1..32
   const [loopEndBar, setLoopEndBar] = useState(32); // 1..32
-  const [followPlayhead, setFollowPlayhead] = useState(true);
+  const followPlayhead = true;
   const [chordStampId, setChordStampId] = useState("single");
 
   // Transport, Master Volume & Recorder State
@@ -645,13 +762,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [env2Sustain, setEnv2Sustain] = useState(0.68);
   const [env2Release, setEnv2Release] = useState(1.85);
 
-  // Effects & Hologram Microcosm / Shimmer Section
+  // Effects: Chorus, Tape Delay, Lush Reverb, Plate/Spring Tank & Cosmic Flux (Velvet Space Cloud)
   const [chorusMix, setChorusMix] = useState(0.65);
   const [delayMix, setDelayMix] = useState(0.42);
   const [reverbMix, setReverbMix] = useState(0.74);
-  const [shimmerMix, setShimmerMix] = useState(0.52);
-  const [microcosmMix, setMicrocosmMix] = useState(0.48);
-  const [microcosmMode, setMicrocosmMode] = useState("mosaic");
+  const [shimmerMix, setShimmerMix] = useState(0.54); // Plate / Spring Tank Reverb Mix
+  const [tankReverbType, setTankReverbType] = useState("plate"); // "plate" | "spring"
+  const [cosmicFluxActive, setCosmicFluxActive] = useState(true); // Special Rainbow Button toggle
+  const [microcosmMix, setMicrocosmMix] = useState(0.68); // Cosmic Flux Velvet Space Cloud intensity
+  const [microcosmMode, setMicrocosmMode] = useState("stardust"); // "stardust" | "nebula" | "aurora"
 
   // Performance Modes
   const [unisonMode, setUnisonMode] = useState(true);
@@ -672,6 +791,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const reverbWetRef = useRef(null);
   const shimmerBusRef = useRef(null);
   const shimmerWetRef = useRef(null);
+  const tankBuffersRef = useRef({});
+  const tankConvolverRef = useRef(null);
+  const tankFilterRef = useRef(null);
+  const tankPreDelayRef = useRef(null);
+  const cosmicDryRef = useRef(null);
+  const cosmicHarmonicBusRef = useRef(null);
   const microcosmWetRef = useRef(null);
   const microTapsRef = useRef(null);
   const analyserRef = useRef(null);
@@ -716,6 +841,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       delayMix,
       reverbMix,
       shimmerMix,
+      tankReverbType,
+      cosmicFluxActive,
       microcosmMix,
       microcosmMode,
       unisonMode,
@@ -750,6 +877,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     delayMix,
     reverbMix,
     shimmerMix,
+    tankReverbType,
+    cosmicFluxActive,
     microcosmMix,
     microcosmMode,
     unisonMode,
@@ -829,7 +958,215 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     noiseSrc.start();
     noiseSourceRef.current = noiseSrc;
 
-    // Stereo Ensemble Chorus
+    // =========================================================================
+    // STAGE 1: STUDIO PLATE & VINTAGE SPRING REVERB TANK (Selectable PLATE | SPRING)
+    // Zero series comb-filtering on the dry path; adds warm EMT-140 Plate or
+    // bouncy RE-201 Dual-Spring Tank spatial depth in parallel!
+    // =========================================================================
+    const postPhaserBus = ctx.createGain();
+    postPhaserBus.gain.value = 1.0;
+    filter2.connect(postPhaserBus);
+
+    const shimmerBus = ctx.createGain();
+    shimmerBus.gain.value = 1.0;
+    shimmerBusRef.current = shimmerBus;
+
+    tankBuffersRef.current = {
+      plate: createPlateReverbImpulse(ctx),
+      spring: createSpringReverbImpulse(ctx),
+    };
+
+    const tankPreDelay = ctx.createDelay(0.2);
+    tankPreDelay.delayTime.value = tankReverbType === "spring" ? 0.034 : 0.016;
+    tankPreDelayRef.current = tankPreDelay;
+
+    const tankConvolver = ctx.createConvolver();
+    tankConvolver.buffer =
+      tankBuffersRef.current[tankReverbType] || tankBuffersRef.current.plate;
+    tankConvolverRef.current = tankConvolver;
+
+    const tankFilter = ctx.createBiquadFilter();
+    tankFilter.type = "lowpass";
+    tankFilter.frequency.value = tankReverbType === "spring" ? 1150 : 1650;
+    tankFilter.Q.value = 0.5;
+    tankFilterRef.current = tankFilter;
+
+    const phaserWet = ctx.createGain();
+    phaserWet.gain.value = shimmerMix * 0.42;
+    shimmerWetRef.current = phaserWet;
+
+    filter2.connect(tankPreDelay);
+    shimmerBus.connect(tankPreDelay);
+    tankPreDelay.connect(tankConvolver);
+    tankConvolver.connect(tankFilter);
+    tankFilter.connect(phaserWet);
+    // Clean parallel studio send directly to Master (never double-convolved)
+    phaserWet.connect(masterGain);
+
+    // =========================================================================
+    // STAGE 2: COSMIC FLUX — VELVET SUB-SPACE DIMENSION & BINAURAL SILK CLOUD
+    // Ultra-soft, non-harsh ambient ear candy: gently tames upper-mid edge on
+    // the dry pad while blooming a warm 1.1kHz-filtered 3D binaural sine cloud!
+    // =========================================================================
+    const postCosmicBus = ctx.createGain();
+    postCosmicBus.gain.value = 1.0;
+
+    const effectiveCosmicMix = cosmicFluxActive ? microcosmMix : 0;
+
+    // Gentle high-shelf softener on the dry path so engaging Cosmic Flux immediately softens harsh highs
+    const cosmicDrySoftener = ctx.createBiquadFilter();
+    cosmicDrySoftener.type = "highshelf";
+    cosmicDrySoftener.frequency.value = 1550;
+    cosmicDrySoftener.gain.value = -8.0 * effectiveCosmicMix;
+
+    const cosmicDry = ctx.createGain();
+    cosmicDry.gain.value = 1.0 - effectiveCosmicMix * 0.38;
+    cosmicDryRef.current = cosmicDry;
+
+    const cosmicWet = ctx.createGain();
+    cosmicWet.gain.value = effectiveCosmicMix * 0.58;
+    microcosmWetRef.current = cosmicWet;
+
+    // Pure Fundamental Sine Silk Bus (fed by a pure sine wave per voice — zero sawtooth buzz)
+    const cosmicHarmonicBus = ctx.createGain();
+    cosmicHarmonicBus.gain.value = 0.75;
+    cosmicHarmonicBusRef.current = cosmicHarmonicBus;
+
+    // Warm Sub-Nebula Bass Pillow (+3dB warm low shelf at 100 Hz)
+    const cosmicSubPillow = ctx.createBiquadFilter();
+    cosmicSubPillow.type = "lowshelf";
+    cosmicSubPillow.frequency.value = 100;
+    cosmicSubPillow.gain.value = 2.8;
+
+    // Dual-Cascaded Butterworth Velvet Low-Pass Filter (Q = 0.5, zero resonant peak, rolls off all harshness > 1.2kHz)
+    const cosmicSilkFilter = ctx.createBiquadFilter();
+    cosmicSilkFilter.type = "lowpass";
+    cosmicSilkFilter.frequency.value = 1220;
+    cosmicSilkFilter.Q.value = 0.5;
+
+    const cosmicSilkFilter2 = ctx.createBiquadFilter();
+    cosmicSilkFilter2.type = "lowpass";
+    cosmicSilkFilter2.frequency.value = 1450;
+    cosmicSilkFilter2.Q.value = 0.5;
+
+    // Slow Breathing Velvet Cutoff Tide LFO
+    const cosmicEqLfo = ctx.createOscillator();
+    cosmicEqLfo.type = "sine";
+    cosmicEqLfo.frequency.value = 0.15;
+    const cosmicEqMod = ctx.createGain();
+    cosmicEqMod.gain.value = 260;
+    cosmicEqLfo.connect(cosmicEqMod);
+    cosmicEqMod.connect(cosmicSilkFilter.frequency);
+    cosmicEqLfo.start();
+
+    // 4-Tap Golden-Ratio Binaural Stereo Diffusion Cloud (attenuated per tap so sum never clips)
+    const microTap1 = ctx.createDelay(2.0);
+    const microTap2 = ctx.createDelay(2.0);
+    const microTap3 = ctx.createDelay(2.0);
+    const microTap4 = ctx.createDelay(2.0);
+    microTap1.delayTime.value = 0.165; // Left Near
+    microTap2.delayTime.value = 0.268; // Right Near
+    microTap3.delayTime.value = 0.433; // Left Wide
+    microTap4.delayTime.value = 0.585; // Right Wide
+
+    const createPanner = (panVal) => {
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = panVal;
+        return p;
+      }
+      return ctx.createGain();
+    };
+    const panLeftNear = createPanner(-0.86);
+    const panRightNear = createPanner(0.86);
+    const panLeftWide = createPanner(-0.58);
+    const panRightWide = createPanner(0.58);
+
+    const tapAtten = ctx.createGain();
+    tapAtten.gain.value = 0.32;
+
+    // Ultra-Smooth Quadrature Sine Dimension LFOs (Roland Dimension D / Lexicon style)
+    const microLfo1 = ctx.createOscillator();
+    microLfo1.type = "sine";
+    microLfo1.frequency.value = 0.22;
+    const microMod1 = ctx.createGain();
+    microMod1.gain.value = 0.0024;
+    microLfo1.connect(microMod1);
+    microMod1.connect(microTap1.delayTime);
+    microMod1.connect(microTap4.delayTime);
+    microLfo1.start();
+
+    const microLfo2 = ctx.createOscillator();
+    microLfo2.type = "sine";
+    microLfo2.frequency.value = 0.16;
+    const microMod2 = ctx.createGain();
+    microMod2.gain.value = 0.0031;
+    microLfo2.connect(microMod2);
+    microMod2.connect(microTap2.delayTime);
+    microMod2.connect(microTap3.delayTime);
+    microLfo2.start();
+
+    // Gentle Velvet Cross-Feedback Loop
+    const microFb = ctx.createGain();
+    microFb.gain.value = 0.42;
+
+    postPhaserBus.connect(cosmicDrySoftener);
+    cosmicDrySoftener.connect(cosmicDry);
+    cosmicDry.connect(postCosmicBus);
+
+    // Feed pad + pure fundamental sine silk layer through the dual Butterworth velvet low-pass filters
+    postPhaserBus.connect(cosmicSubPillow);
+    cosmicHarmonicBus.connect(cosmicSilkFilter);
+    cosmicSubPillow.connect(cosmicSilkFilter);
+    cosmicSilkFilter.connect(cosmicSilkFilter2);
+
+    // Warm direct velvet bed + 4 binaural stereo cloud taps
+    cosmicSilkFilter2.connect(tapAtten);
+    cosmicSilkFilter2.connect(microTap1);
+    cosmicSilkFilter2.connect(microTap2);
+    cosmicSilkFilter2.connect(microTap3);
+    cosmicSilkFilter2.connect(microTap4);
+
+    microTap1.connect(panLeftNear);
+    microTap2.connect(panRightNear);
+    microTap3.connect(panLeftWide);
+    microTap4.connect(panRightWide);
+
+    panLeftNear.connect(tapAtten);
+    panRightNear.connect(tapAtten);
+    panLeftWide.connect(tapAtten);
+    panRightWide.connect(tapAtten);
+
+    tapAtten.connect(cosmicWet);
+
+    // Smooth regenerating feedback through the dual velvet filter
+    microTap3.connect(microFb);
+    microFb.connect(cosmicSilkFilter);
+
+    cosmicWet.connect(postCosmicBus);
+
+    microTapsRef.current = {
+      cosmicDrySoftener,
+      cosmicHarmonicBus,
+      cosmicSubPillow,
+      cosmicSilkFilter,
+      cosmicSilkFilter2,
+      cosmicEqLfo,
+      cosmicEqMod,
+      microTap1,
+      microTap2,
+      microTap3,
+      microTap4,
+      microLfo1,
+      microLfo2,
+      microMod1,
+      microMod2,
+      microFb,
+    };
+
+    // =========================================================================
+    // STAGE 3: STEREO ENSEMBLE CHORUS, TAPE DELAY & LUSH 3.6s HORIZON REVERB
+    // =========================================================================
     const chorusDelay = ctx.createDelay(0.1);
     chorusDelay.delayTime.value = 0.018;
     const chorusLfo = ctx.createOscillator();
@@ -845,8 +1182,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     chorusWet.gain.value = chorusMix * 0.55;
     chorusWetRef.current = chorusWet;
 
-    filter2.connect(masterGain);
-    filter2.connect(chorusDelay);
+    postCosmicBus.connect(masterGain);
+    postCosmicBus.connect(chorusDelay);
     chorusDelay.connect(chorusWet);
     chorusWet.connect(masterGain);
 
@@ -860,110 +1197,24 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     delayFilter.type = "lowpass";
     delayFilter.frequency.value = 2600;
 
-    filter2.connect(delayNode);
+    postCosmicBus.connect(delayNode);
     delayNode.connect(delayFilter);
     delayFilter.connect(delayFb);
     delayFb.connect(delayNode);
     delayFilter.connect(masterGain);
 
-    // Lush 3.2s Cloud Convolver Reverb
+    // Lush 3.6s Cloud Convolver Reverb
     const convolver = ctx.createConvolver();
     convolver.buffer = createLushReverbImpulse(ctx);
     const reverbWet = ctx.createGain();
     reverbWet.gain.value = reverbMix * 0.85;
     reverbWetRef.current = reverbWet;
 
-    filter2.connect(convolver);
+    postCosmicBus.connect(convolver);
     delayFilter.connect(convolver);
+    cosmicWet.connect(convolver);
     convolver.connect(reverbWet);
     reverbWet.connect(masterGain);
-
-    // Octave Shimmer Halo Bus (+12st / +19st harmonics feeding into Pre-Delay + Convolver Reverb)
-    const shimmerBus = ctx.createGain();
-    shimmerBus.gain.value = 1.0;
-    shimmerBusRef.current = shimmerBus;
-
-    const shimmerFilter = ctx.createBiquadFilter();
-    shimmerFilter.type = "bandpass";
-    shimmerFilter.frequency.value = 2200;
-    shimmerFilter.Q.value = 0.7;
-
-    const shimmerPreDelay = ctx.createDelay(0.5);
-    shimmerPreDelay.delayTime.value = 0.095;
-
-    const shimmerWet = ctx.createGain();
-    shimmerWet.gain.value = shimmerMix * 0.65;
-    shimmerWetRef.current = shimmerWet;
-
-    shimmerBus.connect(shimmerFilter);
-    shimmerFilter.connect(shimmerPreDelay);
-    shimmerPreDelay.connect(shimmerWet);
-    shimmerWet.connect(convolver);
-    shimmerWet.connect(masterGain);
-
-    // Hologram Electronics Microcosm Inspired Multi-Tap Granular / Mosaic Cloud Network
-    const microTap1 = ctx.createDelay(1.5);
-    const microTap2 = ctx.createDelay(1.5);
-    const microTap3 = ctx.createDelay(1.5);
-    microTap1.delayTime.value = 0.14;
-    microTap2.delayTime.value = 0.29;
-    microTap3.delayTime.value = 0.46;
-
-    const microLfo1 = ctx.createOscillator();
-    microLfo1.type = "sine";
-    microLfo1.frequency.value = 2.1;
-    const microMod1 = ctx.createGain();
-    microMod1.gain.value = 0.0045;
-    microLfo1.connect(microMod1);
-    microMod1.connect(microTap1.delayTime);
-    microMod1.connect(microTap3.delayTime);
-    microLfo1.start();
-
-    const microLfo2 = ctx.createOscillator();
-    microLfo2.type = "triangle";
-    microLfo2.frequency.value = 0.48;
-    const microMod2 = ctx.createGain();
-    microMod2.gain.value = 0.008;
-    microLfo2.connect(microMod2);
-    microMod2.connect(microTap2.delayTime);
-    microLfo2.start();
-
-    const microFilter = ctx.createBiquadFilter();
-    microFilter.type = "bandpass";
-    microFilter.frequency.value = 1850;
-    microFilter.Q.value = 0.65;
-
-    const microFb = ctx.createGain();
-    microFb.gain.value = 0.46;
-
-    const microWet = ctx.createGain();
-    microWet.gain.value = microcosmMix * 0.75;
-    microcosmWetRef.current = microWet;
-
-    filter2.connect(microTap1);
-    shimmerBus.connect(microTap2);
-    filter2.connect(microTap3);
-
-    microTap1.connect(microFilter);
-    microTap2.connect(microFilter);
-    microTap3.connect(microFilter);
-
-    microFilter.connect(microFb);
-    microFb.connect(microTap2);
-
-    microFilter.connect(microWet);
-    microWet.connect(convolver);
-    microWet.connect(masterGain);
-
-    microTapsRef.current = {
-      microTap1,
-      microTap2,
-      microTap3,
-      microLfo1,
-      microMod1,
-      microMod2,
-      microFilter,
-    };
 
     masterGain.connect(analyser);
     analyser.connect(ctx.destination);
@@ -984,6 +1235,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     return ctx;
   }, [
     chorusMix,
+    cosmicFluxActive,
     cutoff,
     delayMix,
     lfoDepth,
@@ -994,9 +1246,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     resonance,
     reverbMix,
     shimmerMix,
+    tankReverbType,
   ]);
 
-  // Spawn a multi-waveform polyphonic pad voice with Dual Envelopes (ENV 1 Amp & ENV 2 Filter/Layer Swell)
+  // Spawn a multi-waveform polyphonic pad voice with Dual Envelopes + Celestial Harmonic Choir
   const triggerVoiceOn = useCallback(
     (midiNote) => {
       const ctx = ensureAudioGraph();
@@ -1052,7 +1305,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         Math.max(0.05, p.envDecay / 3)
       );
 
-      // ENV 2: Secondary Layer Swell Envelope (shapes Pulse & Harmonic Air layers)
+      // ENV 2: Secondary Layer Swell Envelope (shapes Pulse, Air & Celestial Harmonics)
       const swellEnvGain = ctx.createGain();
       swellEnvGain.gain.setValueAtTime(0.0001, now);
       swellEnvGain.gain.linearRampToValueAtTime(
@@ -1102,7 +1355,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       oscSub.connect(subGain);
       subGain.connect(voiceGain);
 
-      // WAVE 4: +12st Harmonic Air / Shimmer Source (routed through ENV 2 swell + Shimmer Bus)
+      // WAVE 4: +12st Harmonic Air Source
       const airGain = ctx.createGain();
       airGain.gain.value = p.oscWaves.air ? 0.36 : 0.0;
       const oscAir = ctx.createOscillator();
@@ -1116,6 +1369,36 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         airGain.connect(shimmerBusRef.current);
       }
 
+      // VELVET FUNDAMENTAL & SUB-OCTAVE SINE PILLOW FOR COSMIC FLUX (Zero harshness, pure warm sine waves)
+      const cosmicChoirGain = ctx.createGain();
+      cosmicChoirGain.gain.value = 0.0001;
+      cosmicChoirGain.gain.setValueAtTime(0.0001, now);
+      cosmicChoirGain.gain.linearRampToValueAtTime(
+        0.085,
+        now + Math.max(0.22, p.env2Attack * 0.9)
+      );
+      cosmicChoirGain.gain.setTargetAtTime(
+        0.06,
+        now + Math.max(0.22, p.env2Attack * 0.9),
+        Math.max(0.18, p.env2Decay / 2)
+      );
+
+      const oscCosmicFifth = ctx.createOscillator();
+      oscCosmicFifth.type = "sine";
+      oscCosmicFifth.frequency.value = freq; // Fundamental pure sine silk
+      oscCosmicFifth.detune.value = 9 - driftCents;
+
+      const oscCosmicOct = ctx.createOscillator();
+      oscCosmicOct.type = "sine";
+      oscCosmicOct.frequency.value = freq * 0.5; // Warm -12st sub-octave pure sine pillow
+      oscCosmicOct.detune.value = -9 + driftCents;
+
+      oscCosmicFifth.connect(cosmicChoirGain);
+      oscCosmicOct.connect(cosmicChoirGain);
+      if (cosmicHarmonicBusRef.current) {
+        cosmicChoirGain.connect(cosmicHarmonicBusRef.current);
+      }
+
       swellEnvGain.connect(voiceGain);
       voiceGain.connect(filterNodeRef.current);
 
@@ -1124,6 +1407,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       oscPulse.start(now);
       oscSub.start(now);
       oscAir.start(now);
+      oscCosmicFifth.start(now);
+      oscCosmicOct.start(now);
 
       activeVoicesRef.current.set(midiNote, {
         oscSaw1,
@@ -1131,10 +1416,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         oscPulse,
         oscSub,
         oscAir,
+        oscCosmicFifth,
+        oscCosmicOct,
         sawGain,
         pulseGain,
         subGain,
         airGain,
+        cosmicChoirGain,
         voiceGain,
         swellEnvGain,
       });
@@ -1171,12 +1459,27 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         now
       );
       voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
-      const stopTime = now + rel + 0.06;
+
+      if (voice.cosmicChoirGain) {
+        voice.cosmicChoirGain.gain.cancelScheduledValues(now);
+        voice.cosmicChoirGain.gain.setValueAtTime(
+          Math.max(0.0001, voice.cosmicChoirGain.gain.value),
+          now
+        );
+        voice.cosmicChoirGain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          now + rel * 1.15
+        );
+      }
+
+      const stopTime = now + rel * 1.15 + 0.08;
       voice.oscSaw1.stop(stopTime);
       voice.oscSaw2.stop(stopTime);
       voice.oscPulse.stop(stopTime);
       voice.oscSub.stop(stopTime);
       voice.oscAir.stop(stopTime);
+      if (voice.oscCosmicFifth) voice.oscCosmicFifth.stop(stopTime);
+      if (voice.oscCosmicOct) voice.oscCosmicOct.stop(stopTime);
     } catch {
       // ignore cleanup error
     }
@@ -1354,47 +1657,120 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
   useEffect(() => {
     if (shimmerWetRef.current && audioCtxRef.current) {
+      const now = audioCtxRef.current.currentTime;
       shimmerWetRef.current.gain.setTargetAtTime(
-        shimmerMix * 0.65,
-        audioCtxRef.current.currentTime,
+        shimmerMix * 0.42,
+        now,
         0.03
       );
     }
   }, [shimmerMix]);
 
   useEffect(() => {
-    if (microcosmWetRef.current && audioCtxRef.current) {
-      microcosmWetRef.current.gain.setTargetAtTime(
-        microcosmMix * 0.75,
-        audioCtxRef.current.currentTime,
-        0.03
+    if (
+      tankConvolverRef.current &&
+      tankFilterRef.current &&
+      tankPreDelayRef.current &&
+      tankBuffersRef.current[tankReverbType] &&
+      audioCtxRef.current
+    ) {
+      const now = audioCtxRef.current.currentTime;
+      tankConvolverRef.current.buffer = tankBuffersRef.current[tankReverbType];
+      tankFilterRef.current.frequency.setTargetAtTime(
+        tankReverbType === "spring" ? 1150 : 1650,
+        now,
+        0.04
+      );
+      tankPreDelayRef.current.delayTime.setTargetAtTime(
+        tankReverbType === "spring" ? 0.034 : 0.016,
+        now,
+        0.04
       );
     }
-  }, [microcosmMix]);
+  }, [tankReverbType]);
+
+  useEffect(() => {
+    if (
+      microcosmWetRef.current &&
+      cosmicDryRef.current &&
+      microTapsRef.current &&
+      audioCtxRef.current
+    ) {
+      const now = audioCtxRef.current.currentTime;
+      const effectiveMix = cosmicFluxActive ? microcosmMix : 0;
+      cosmicDryRef.current.gain.setTargetAtTime(
+        1.0 - effectiveMix * 0.38,
+        now,
+        0.04
+      );
+      microcosmWetRef.current.gain.setTargetAtTime(
+        effectiveMix * 0.58,
+        now,
+        0.04
+      );
+      if (microTapsRef.current.cosmicDrySoftener) {
+        microTapsRef.current.cosmicDrySoftener.gain.setTargetAtTime(
+          -8.0 * effectiveMix,
+          now,
+          0.04
+        );
+      }
+    }
+  }, [cosmicFluxActive, microcosmMix]);
 
   useEffect(() => {
     if (microTapsRef.current && audioCtxRef.current) {
       const now = audioCtxRef.current.currentTime;
       const t = microTapsRef.current;
-      if (microcosmMode === "mosaic") {
-        t.microTap1.delayTime.setTargetAtTime(0.14, now, 0.04);
-        t.microTap2.delayTime.setTargetAtTime(0.28, now, 0.04);
-        t.microTap3.delayTime.setTargetAtTime(0.42, now, 0.04);
-        t.microMod1.gain.setTargetAtTime(0.0045, now, 0.04);
-        t.microFilter.frequency.setTargetAtTime(2100, now, 0.04);
-      } else if (microcosmMode === "haze") {
-        t.microTap1.delayTime.setTargetAtTime(0.23, now, 0.04);
-        t.microTap2.delayTime.setTargetAtTime(0.39, now, 0.04);
-        t.microTap3.delayTime.setTargetAtTime(0.61, now, 0.04);
-        t.microMod1.gain.setTargetAtTime(0.0025, now, 0.04);
-        t.microFilter.frequency.setTargetAtTime(1350, now, 0.04);
+
+      if (microcosmMode === "stardust") {
+        // STARDUST: Soft Silk Sine Cloud & Gentle Stereo Ping-Pong Horizon Drift
+        t.cosmicHarmonicBus.gain.setTargetAtTime(0.85, now, 0.05);
+        t.cosmicSubPillow.gain.setTargetAtTime(2.6, now, 0.05);
+        t.cosmicSilkFilter.frequency.setTargetAtTime(1320, now, 0.05);
+        t.cosmicSilkFilter.Q.setTargetAtTime(0.5, now, 0.05);
+        t.cosmicSilkFilter2.frequency.setTargetAtTime(1550, now, 0.05);
+        t.cosmicEqLfo.frequency.setTargetAtTime(0.16, now, 0.05);
+        t.cosmicEqMod.gain.setTargetAtTime(240, now, 0.05);
+        t.microTap1.delayTime.setTargetAtTime(0.155, now, 0.05);
+        t.microTap2.delayTime.setTargetAtTime(0.250, now, 0.05);
+        t.microTap3.delayTime.setTargetAtTime(0.405, now, 0.05);
+        t.microTap4.delayTime.setTargetAtTime(0.545, now, 0.05);
+        t.microMod1.gain.setTargetAtTime(0.0022, now, 0.05);
+        t.microMod2.gain.setTargetAtTime(0.0028, now, 0.05);
+        t.microFb.gain.setTargetAtTime(0.42, now, 0.05);
+      } else if (microcosmMode === "nebula") {
+        // NEBULA: Deep Dark-Velvet 920Hz Underwater/Space Cushion & Sub-Octave Pillow
+        t.cosmicHarmonicBus.gain.setTargetAtTime(0.95, now, 0.05);
+        t.cosmicSubPillow.gain.setTargetAtTime(3.8, now, 0.05);
+        t.cosmicSilkFilter.frequency.setTargetAtTime(920, now, 0.05);
+        t.cosmicSilkFilter.Q.setTargetAtTime(0.5, now, 0.05);
+        t.cosmicSilkFilter2.frequency.setTargetAtTime(1120, now, 0.05);
+        t.cosmicEqLfo.frequency.setTargetAtTime(0.11, now, 0.05);
+        t.cosmicEqMod.gain.setTargetAtTime(180, now, 0.05);
+        t.microTap1.delayTime.setTargetAtTime(0.195, now, 0.05);
+        t.microTap2.delayTime.setTargetAtTime(0.315, now, 0.05);
+        t.microTap3.delayTime.setTargetAtTime(0.510, now, 0.05);
+        t.microTap4.delayTime.setTargetAtTime(0.660, now, 0.05);
+        t.microMod1.gain.setTargetAtTime(0.0032, now, 0.05);
+        t.microMod2.gain.setTargetAtTime(0.0038, now, 0.05);
+        t.microFb.gain.setTargetAtTime(0.48, now, 0.05);
       } else {
-        // glide
-        t.microTap1.delayTime.setTargetAtTime(0.18, now, 0.04);
-        t.microTap2.delayTime.setTargetAtTime(0.33, now, 0.04);
-        t.microTap3.delayTime.setTargetAtTime(0.52, now, 0.04);
-        t.microMod1.gain.setTargetAtTime(0.011, now, 0.04);
-        t.microFilter.frequency.setTargetAtTime(1650, now, 0.04);
+        // AURORA: Zero-Gravity Breathing Velvet Tide & Liquid Binaural Chorus
+        t.cosmicHarmonicBus.gain.setTargetAtTime(0.88, now, 0.05);
+        t.cosmicSubPillow.gain.setTargetAtTime(3.2, now, 0.05);
+        t.cosmicSilkFilter.frequency.setTargetAtTime(1080, now, 0.05);
+        t.cosmicSilkFilter.Q.setTargetAtTime(0.6, now, 0.05);
+        t.cosmicSilkFilter2.frequency.setTargetAtTime(1280, now, 0.05);
+        t.cosmicEqLfo.frequency.setTargetAtTime(0.22, now, 0.05);
+        t.cosmicEqMod.gain.setTargetAtTime(320, now, 0.05);
+        t.microTap1.delayTime.setTargetAtTime(0.175, now, 0.05);
+        t.microTap2.delayTime.setTargetAtTime(0.285, now, 0.05);
+        t.microTap3.delayTime.setTargetAtTime(0.460, now, 0.05);
+        t.microTap4.delayTime.setTargetAtTime(0.600, now, 0.05);
+        t.microMod1.gain.setTargetAtTime(0.0044, now, 0.05);
+        t.microMod2.gain.setTargetAtTime(0.0052, now, 0.05);
+        t.microFb.gain.setTargetAtTime(0.45, now, 0.05);
       }
     }
   }, [microcosmMode]);
@@ -1750,9 +2126,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     setChorusMix(0.65);
     setDelayMix(0.42);
     setReverbMix(0.74);
-    setShimmerMix(0.52);
-    setMicrocosmMix(0.48);
-    setMicrocosmMode("mosaic");
+    setShimmerMix(0.54);
+    setTankReverbType("plate");
+    setCosmicFluxActive(true);
+    setMicrocosmMix(0.68);
+    setMicrocosmMode("stardust");
+    setUnisonMode(true);
+    setAnalogDrift(true);
   };
 
   const toggleOscWave = (waveKey) => {
@@ -2014,18 +2394,50 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         ))}
       </div>
 
-      {/* Hardware Synth Title Bar */}
+      {/* Hardware Synth Title Bar + Black & White Master Vol / Tempo Pots */}
       <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div className="d-flex align-items-center gap-3">
           <EventHorizonEmblem size={46} />
           <div>
             <h3 className="soundlab_title jx_model_title mb-0">
-              EVENT HORIZON FO-2
+              <EventHorizonBrandTitle />
             </h3>
             <span className="flux_sub_title">
               Polyphonic Horizon Synthesizer &amp; 32-Bar Chord Sequencer
             </span>
           </div>
+        </div>
+
+        {/* Right Header Master Pots: Mounted Flush on Chassis with Crisp White Markings */}
+        <div
+          className="jx_header_pots_cluster"
+          role="group"
+          aria-label="Master Volume and Tempo Pots"
+        >
+          <JupiterKnob
+            label="Volume"
+            subLabel=""
+            value={masterVol}
+            min={0}
+            max={1}
+            step={0.01}
+            defaultValue={0.82}
+            displayValue={`${Math.round(masterVol * 100)}%`}
+            onChange={setMasterVol}
+            blackWhite
+          />
+          <JupiterKnob
+            label="Tempo"
+            subLabel=""
+            value={bpm}
+            min={80}
+            max={185}
+            step={1}
+            defaultValue={initialPreset.bpm}
+            displayValue={`${bpm} BPM`}
+            onChange={setBpm}
+            blackWhite
+          />
         </div>
       </div>
 
@@ -2049,8 +2461,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           ROLAND JUPITER-X SYNTHESIZER CONTROL SURFACE (ALIGNED 3-COLUMN GRID)
          ===================================================================== */}
       <div className="jx_synth_surface mt-3">
-        {/* TOP ROW COL 1: OLED WAVEFORM DISPLAY (Matches LFO MOD width below) */}
-        <div className="jx_top_deck_col">
+        {/* TOP ROW COLS 1–2 (SPAN 4): WIDE OLED WAVEFORM DISPLAY (Spans across LFO MOD + OSC & MIXER) */}
+        <div className="jx_top_deck_col jx_top_deck_wide">
           <div className="jx_oled_screen jx_oled_header_screen">
             <div className="jx_oled_meta_col">
               <div className="d-flex justify-content-between align-items-center gap-2">
@@ -2072,20 +2484,69 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             </div>
             <canvas
               ref={oledCanvasRef}
-              width={220}
+              width={520}
               height={46}
               className="jx_oled_canvas"
             />
           </div>
         </div>
 
-        {/* TOP ROW COL 2: TRANSPORT & REC .WAV KEYS (Matches OSC & MIXER width below) */}
+        {/* TOP ROW COL 3 (SPAN 2): VOICE CHARACTER & FLUX KEYS (Matches FILTER width below) */}
         <div className="jx_top_deck_col">
           <div
             className="te_transport_well jx_transport_col"
             role="group"
-            aria-label="Event Horizon FO-2 Transport Controls"
+            aria-label="Event Horizon FO-2 Voice & Character Controls"
           >
+            <button
+              type="button"
+              className={`te_key te_key_purple ${unisonMode ? "is_active" : ""}`}
+              onClick={() => setUnisonMode((v) => !v)}
+              title="Toggle Sub-Octave Unison Stack"
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">≡</span>
+                <span className="te_led led_purple" />
+              </span>
+              <span className="te_label">UNISON</span>
+            </button>
+
+            <button
+              type="button"
+              className={`te_key te_key_purple ${analogDrift ? "is_active" : ""}`}
+              onClick={() => setAnalogDrift((v) => !v)}
+              title="Toggle Vintage VCO Analog Pitch Drift"
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">≈</span>
+                <span className="te_led led_purple" />
+              </span>
+              <span className="te_label">DRIFT</span>
+            </button>
+
+            <button
+              type="button"
+              className={`te_key te_key_rainbow ${
+                cosmicFluxActive ? "is_active" : ""
+              }`}
+              onClick={() => {
+                setCosmicFluxActive((prev) => {
+                  const next = !prev;
+                  if (next && microcosmMix < 0.25) {
+                    setMicrocosmMix(0.68);
+                  }
+                  return next;
+                });
+              }}
+              title="Toggle Cosmic Flux: Velvet Sub-Space Dimension & Binaural Silk Cloud"
+            >
+              <span className="te_key_top">
+                <span className="te_symbol">✦</span>
+                <span className="te_led led_rainbow" />
+              </span>
+              <span className="te_label">FLUX</span>
+            </button>
+
             <button
               type="button"
               className="te_key"
@@ -2098,125 +2559,6 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               </span>
               <span className="te_label">RESET</span>
             </button>
-
-            <button
-              type="button"
-              className={`te_key ${loopEnabled ? "is_active" : ""}`}
-              onClick={() => setLoopEnabled((v) => !v)}
-              title="Toggle Loop Mode (drag handles on the 32-bar ruler to set loop range)"
-            >
-              <span className="te_key_top">
-                <span className="te_symbol">∞</span>
-                <span className="te_led led_mint" />
-              </span>
-              <span className="te_label">
-                {loopEnabled ? `LP ${loopStartBar}-${loopEndBar}` : "1-SHOT"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`te_key te_key_play ${isPlaying ? "is_active" : ""}`}
-              onClick={() => {
-                if (isPlaying) {
-                  if (isRecording) stopAndExportWav();
-                  stopSequencer();
-                } else {
-                  startSequencer(activeSection * STEPS_PER_SECTION);
-                }
-              }}
-              title={isPlaying ? "Stop sequencer" : "Play chord progression"}
-            >
-              <span className="te_key_top">
-                <span className="te_symbol">{isPlaying ? "■" : "▶"}</span>
-                <span className="te_led led_mint" />
-              </span>
-              <span className="te_label">{isPlaying ? "STOP" : "PLAY"}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`te_key te_key_rec ${
-                isRecording ? "is_recording" : ""
-              }`}
-              onClick={() =>
-                isRecording ? stopAndExportWav() : startRecording()
-              }
-              title={
-                isRecording
-                  ? "Stop recording and download .WAV file"
-                  : "Record live synth pad output to a 16-bit .WAV file"
-              }
-            >
-              <span className="te_key_top">
-                <span className="te_rec_circle" />
-                <span className="te_led led_pink" />
-              </span>
-              <span className="te_label">
-                {isRecording
-                  ? `00:${String(recordSeconds).padStart(2, "0")}`
-                  : "REC .WAV"}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* TOP ROW COL 3: MASTER VOL & TEMPO (Matches FILTER width below) */}
-        <div className="jx_top_deck_col jx_vol_tempo_col">
-          <div className="jx_bpm_box">
-            <span className="jx_bpm_label">MASTER VOL</span>
-            <div className="d-flex align-items-center gap-1">
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() =>
-                  setMasterVol((v) =>
-                    Math.max(0, Number((v - 0.05).toFixed(2)))
-                  )
-                }
-                aria-label="Decrease Master Volume"
-              >
-                −
-              </button>
-              <span className="jx_bpm_readout">
-                {Math.round(masterVol * 100)}%
-              </span>
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() =>
-                  setMasterVol((v) =>
-                    Math.min(1, Number((v + 0.05).toFixed(2)))
-                  )
-                }
-                aria-label="Increase Master Volume"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="jx_bpm_box">
-            <span className="jx_bpm_label">TEMPO</span>
-            <div className="d-flex align-items-center gap-1">
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() => setBpm((b) => Math.max(80, b - 2))}
-                aria-label="Decrease BPM"
-              >
-                −
-              </button>
-              <span className="jx_bpm_readout">{bpm} BPM</span>
-              <button
-                type="button"
-                className="jx_bpm_step_btn"
-                onClick={() => setBpm((b) => Math.min(185, b + 2))}
-                aria-label="Increase BPM"
-              >
-                +
-              </button>
-            </div>
           </div>
         </div>
         {/* MODULE 1: LFO MODULATION (Matches height of OSC & FILTER) */}
@@ -2529,10 +2871,31 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* MODULE 5: EFFECTS, SHIMMER & COSMIC FLUX ENGINE */}
+        {/* MODULE 5: EFFECTS, PLATE / SPRING TANK & COSMIC FLUX */}
         <div className="jx_module jx_module_fx">
-          <div className="jx_orange_bar">
-            <span>EFFECTS • SHIMMER &amp; COSMIC FLUX</span>
+          <div className="jx_orange_bar d-flex justify-content-between align-items-center px-2">
+            <span>EFFECTS • PLATE / SPRING &amp; COSMIC FLUX</span>
+            <button
+              type="button"
+              className={`jx_rainbow_fx_btn ${
+                cosmicFluxActive ? "active" : ""
+              }`}
+              onClick={() => {
+                setCosmicFluxActive((prev) => {
+                  const next = !prev;
+                  if (next && microcosmMix < 0.25) {
+                    setMicrocosmMix(0.68);
+                  }
+                  return next;
+                });
+              }}
+              title="Toggle Cosmic Flux: Velvet Sub-Space Dimension & Binaural Silk Cloud"
+            >
+              <span className="rainbow_fx_dot" />
+              <span>
+                ✦ COSMIC FLUX {cosmicFluxActive ? "ON" : "BYPASS"}
+              </span>
+            </button>
           </div>
           <div className="jx_module_body">
             <div className="jx_fx_grid_5">
@@ -2569,17 +2932,49 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 displayValue={`${Math.round(reverbMix * 100)}%`}
                 onChange={setReverbMix}
               />
-              <JupiterKnob
-                label="Shimmer"
-                subLabel="+12st Halo"
-                value={shimmerMix}
-                min={0}
-                max={1}
-                step={0.01}
-                defaultValue={0.52}
-                displayValue={`${Math.round(shimmerMix * 100)}%`}
-                onChange={setShimmerMix}
-              />
+              <div className="jx_noise_pot_col">
+                <JupiterKnob
+                  label="Plate / Spring"
+                  subLabel=""
+                  value={shimmerMix}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.54}
+                  displayValue={`${Math.round(shimmerMix * 100)}%`}
+                  onChange={setShimmerMix}
+                />
+                <div
+                  className="jx_mini_mode_switch"
+                  role="group"
+                  aria-label="Reverb Tank Type"
+                >
+                  {[
+                    {
+                      id: "plate",
+                      label: "PLATE",
+                      title: "Vintage Studio Gold-Foil Plate Reverb (EMT-140 Style)",
+                    },
+                    {
+                      id: "spring",
+                      label: "SPRING",
+                      title: "Warm Vintage Dual-Spring Tank Reverb (RE-201 Style)",
+                    },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`jx_mini_mode_btn ${
+                        tankReverbType === t.id ? "active" : ""
+                      }`}
+                      onClick={() => setTankReverbType(t.id)}
+                      title={t.title}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="jx_noise_pot_col">
                 <JupiterKnob
                   label="Cosmic Flux"
@@ -2588,19 +2983,44 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   min={0}
                   max={1}
                   step={0.01}
-                  defaultValue={0.48}
-                  displayValue={`${Math.round(microcosmMix * 100)}%`}
-                  onChange={setMicrocosmMix}
+                  defaultValue={0.68}
+                  displayValue={
+                    cosmicFluxActive
+                      ? `${Math.round(microcosmMix * 100)}%`
+                      : "BYP"
+                  }
+                  onChange={(val) => {
+                    setMicrocosmMix(val);
+                    if (val > 0.05 && !cosmicFluxActive) {
+                      setCosmicFluxActive(true);
+                    }
+                  }}
+                  rainbow
                 />
                 <div
-                  className="jx_mini_mode_switch"
+                  className="jx_mini_mode_switch jx_rainbow_mode_switch"
                   role="group"
-                  aria-label="Cosmic Flux Granular Mode"
+                  aria-label="Cosmic Flux Celestial Space Mode"
                 >
                   {[
-                    { id: "mosaic", label: "MOSAIC" },
-                    { id: "haze", label: "HAZE" },
-                    { id: "glide", label: "GLIDE" },
+                    {
+                      id: "stardust",
+                      label: "STARDUST",
+                      title:
+                        "Angelic +12st/+19st Fifths Shimmer Choir & Sparkling Stereo Ping-Pong Cascade",
+                    },
+                    {
+                      id: "nebula",
+                      label: "NEBULA",
+                      title:
+                        "Deep 3D Binaural Super-Dimension, Warm Sub-Pillow & Endless Velvet Cloud",
+                    },
+                    {
+                      id: "aurora",
+                      label: "AURORA",
+                      title:
+                        "Zero-Gravity Pitch-Gliding Ribbon & Silky Formant Vowel Morph",
+                    },
                   ].map((m) => (
                     <button
                       key={m.id}
@@ -2608,7 +3028,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                       className={`jx_mini_mode_btn ${
                         microcosmMode === m.id ? "active" : ""
                       }`}
-                      onClick={() => setMicrocosmMode(m.id)}
+                      onClick={() => {
+                        setMicrocosmMode(m.id);
+                        setCosmicFluxActive(true);
+                        if (microcosmMix < 0.25) setMicrocosmMix(0.68);
+                      }}
+                      title={m.title}
                     >
                       {m.label}
                     </button>
@@ -2628,63 +3053,88 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           justPainted ? "grid_painted_flash" : ""
         }`}
       >
-        {/* ROW 1: COMPACT PERFORMANCE & PRESET HEADER BAR */}
+        {/* ROW 1: SEQUENCER TRANSPORT, RED 7-SEGMENT LED & PRESET HEADER BAR */}
         <div className="jx_perf_top_bar">
-          {/* Left Mode & Target Controls */}
-          <div className="jx_mode_buttons">
+          {/* Left Sequencer Transport & WAV Recorder Controls */}
+          <div
+            className="jx_seq_transport_cluster"
+            role="group"
+            aria-label="Sequencer Transport and WAV Recorder"
+          >
             <button
               type="button"
-              className={`jx_lit_btn btn_purple ${unisonMode ? "active" : ""}`}
-              onClick={() => setUnisonMode((v) => !v)}
-              title="Toggle Sub-Octave Unison Depth"
-            >
-              <span>UNISON</span>
-            </button>
-            <button
-              type="button"
-              className={`jx_lit_btn btn_purple ${analogDrift ? "active" : ""}`}
-              onClick={() => setAnalogDrift((v) => !v)}
-              title="Toggle Vintage Analog Pitch Drift"
-            >
-              <span>DRIFT</span>
-            </button>
-            <button
-              type="button"
-              className={`jx_lit_btn btn_green ${
-                followPlayhead ? "active" : ""
+              className={`jx_seq_transport_btn btn_play ${
+                isPlaying ? "is_active" : ""
               }`}
-              onClick={() => setFollowPlayhead((v) => !v)}
-              title="Auto-switch 8-bar section view to follow playhead"
+              onClick={() => {
+                if (isPlaying) {
+                  if (isRecording) stopAndExportWav();
+                  stopSequencer();
+                } else {
+                  startSequencer(activeSection * STEPS_PER_SECTION);
+                }
+              }}
+              title={isPlaying ? "Stop sequencer" : "Play 32-bar chord sequence"}
             >
-              <span>FOLLOW</span>
+              <span className="seq_btn_led led_mint" />
+              <span className="seq_btn_icon">{isPlaying ? "■" : "▶"}</span>
+              <span>{isPlaying ? "STOP" : "PLAY"}</span>
             </button>
+
             <button
               type="button"
-              className="jx_lit_btn btn_green active"
-              onClick={() => {
-                const startStep = activeSection * STEPS_PER_SECTION;
-                setCurrentStep(startStep);
-                setStepWriteBar(SECTIONS[activeSection].startBar);
-              }}
-              title="Jump target cursor back to the first bar of the current section"
+              className={`jx_seq_transport_btn btn_rec ${
+                isRecording ? "is_recording" : ""
+              }`}
+              onClick={() =>
+                isRecording ? stopAndExportWav() : startRecording()
+              }
+              title={
+                isRecording
+                  ? "Stop recording and download .WAV file"
+                  : "Record live synth output to a 16-bit .WAV file"
+              }
             >
-              <span>⏮ BAR {stepWriteBar}</span>
+              <span className="seq_btn_led led_pink" />
+              <span className="seq_rec_dot" />
+              <span>
+                {isRecording
+                  ? `00:${String(recordSeconds).padStart(2, "0")}`
+                  : "REC .WAV"}
+              </span>
             </button>
+
+            <button
+              type="button"
+              className={`jx_seq_transport_btn btn_loop ${
+                loopEnabled ? "is_active" : ""
+              }`}
+              onClick={() => setLoopEnabled((v) => !v)}
+              title="Toggle Loop Mode (drag handles on the 32-bar ruler below to set loop start/end)"
+            >
+              <span className="seq_btn_led led_mint" />
+              <span className="seq_btn_icon">∞</span>
+              <span>
+                {loopEnabled
+                  ? `LOOP ${loopStartBar}–${loopEndBar}`
+                  : "1-SHOT"}
+              </span>
+            </button>
+
+            {/* Anchored Atlantis Blue & Amber Digital Step/Bar Readout (Never shifts when right buttons toggle) */}
+            <div className="jx_red_led_bezel" aria-live="polite">
+              <span className="jx_led_digits">
+                {String(activeSection + 1).padStart(2, "0")}--
+                {String(
+                  isPlaying ? activeBarNumber : stepWriteBar
+                ).padStart(2, "0")}
+              </span>
+              <span className="jx_led_caption">{currentChordName}</span>
+            </div>
           </div>
 
-          {/* Center Red 7-Segment LED Readout (01--01) */}
-          <div className="jx_red_led_bezel" aria-live="polite">
-            <span className="jx_led_digits">
-              {String(activeSection + 1).padStart(2, "0")}--
-              {String(
-                isPlaying ? activeBarNumber : stepWriteBar
-              ).padStart(2, "0")}
-            </span>
-            <span className="jx_led_caption">{currentChordName}</span>
-          </div>
-
-          {/* Right Preset Toggle (Lush 1 / 2 / 3) & Workflow Mode */}
-          <div className="jx_preset_cluster d-flex flex-wrap align-items-center gap-1">
+          {/* Right Workflow Mode (LIVE PADS first, then 32B SEQ which reveals LUSH 1–3 & PAINT 32B) */}
+          <div className="jx_preset_cluster">
             <div
               className="jx_mode_toggle_well"
               role="group"
@@ -2692,61 +3142,65 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             >
               <button
                 type="button"
-                className={`jx_mode_switch_btn ${
-                  chordWorkflowMode === "preset" ? "active" : ""
-                }`}
-                onClick={() => setChordWorkflowMode("preset")}
-                title="Full Sequence Mode: Lush 1–3 buttons paint all 32 bars"
-              >
-                32B SEQ
-              </button>
-              <button
-                type="button"
                 className={`jx_mode_switch_btn mode_live ${
                   chordWorkflowMode === "live-pads" ? "active" : ""
                 }`}
                 onClick={() => setChordWorkflowMode("live-pads")}
-                title="Live Chord Pads Mode: Lush 1–3 switch chord palettes without overwriting your grid"
+                title="Live Chord Pads Mode: Build custom progressions using the Live Chord Pads below"
               >
                 <span className="live_dot" />
                 LIVE PADS
               </button>
+              <button
+                type="button"
+                className={`jx_mode_switch_btn ${
+                  chordWorkflowMode === "preset" ? "active" : ""
+                }`}
+                onClick={() => setChordWorkflowMode("preset")}
+                title="32-Bar Sequence Mode: Reveal Lush 1–3 progression presets and Paint 32B"
+              >
+                32B SEQ
+              </button>
             </div>
 
-            <div
-              className="jx_preset_toggle_well"
-              role="group"
-              aria-label="Lush Chord Progression Presets"
-            >
-              {CHORD_PROGRESSION_PRESETS.map((preset) => {
-                const isActive = activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`jx_preset_toggle_btn ${
-                      isActive ? "active" : ""
-                    }`}
-                    onClick={() => handleLoadProgressionPreset(preset, false)}
-                    title={`${preset.name}: ${preset.subtitle}`}
-                  >
-                    <span className="preset_led" />
-                    <span>{preset.name.toUpperCase()}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {chordWorkflowMode === "preset" && (
+              <>
+                <div
+                  className="jx_preset_toggle_well"
+                  role="group"
+                  aria-label="Lush Chord Progression Presets"
+                >
+                  {CHORD_PROGRESSION_PRESETS.map((preset) => {
+                    const isActive = activePresetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`jx_preset_toggle_btn ${
+                          isActive ? "active" : ""
+                        }`}
+                        onClick={() => handleLoadProgressionPreset(preset, false)}
+                        title={`${preset.name}: ${preset.subtitle}`}
+                      >
+                        <span className="preset_led" />
+                        <span>{preset.name.toUpperCase()}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <button
-              type="button"
-              className={`jx_paint_action_btn ${
-                justPainted ? "is_painted" : ""
-              }`}
-              onClick={() => handleLoadProgressionPreset(null, true)}
-              title="Paint the selected Lush progression across all 32 bars"
-            >
-              <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32B"}</span>
-            </button>
+                <button
+                  type="button"
+                  className={`jx_paint_action_btn ${
+                    justPainted ? "is_painted" : ""
+                  }`}
+                  onClick={() => handleLoadProgressionPreset(null, true)}
+                  title="Paint the selected Lush progression across all 32 bars"
+                >
+                  <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32B"}</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -2809,87 +3263,89 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           })}
         </div>
 
-        {/* ROW 3: TIGHT LIVE CHORD PADS STRIP (Directly Beneath the 16 Steps!) */}
-        <div className="jx_compact_chord_strip">
-          <div className="jx_armed_meta_box">
-            <span className="jx_armed_chord_pill">
-              ARMED: <strong>{armedChord.chordName}</strong>
-            </span>
-            <div className="d-flex align-items-center gap-1">
-              <button
-                type="button"
-                className={`jx_mini_step_rec_btn ${
-                  paintWhileStopped ? "active" : ""
-                }`}
-                onClick={() => setPaintWhileStopped((v) => !v)}
-                title="When active, clicking any chord pad writes it to the target bar and advances"
-              >
-                {paintWhileStopped ? "STEP-WRITE ON" : "AUDITION ONLY"}
-              </button>
-              <div
-                className="jx_mini_mode_switch"
-                role="group"
-                aria-label="Chord Paint Span"
-              >
-                {[
-                  { bars: 1, label: "1B" },
-                  { bars: 2, label: "2B" },
-                ].map((opt) => (
-                  <button
-                    key={opt.bars}
-                    type="button"
-                    className={`jx_mini_mode_btn ${
-                      livePaintBarsSpan === opt.bars ? "active" : ""
-                    }`}
-                    onClick={() => setLivePaintBarsSpan(opt.bars)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+        {/* ROW 3: TIGHT LIVE CHORD PADS STRIP (Only shown when LIVE PADS mode is active!) */}
+        {chordWorkflowMode === "live-pads" && (
+          <div className="jx_compact_chord_strip">
+            <div className="jx_armed_meta_box">
+              <span className="jx_armed_chord_pill">
+                ARMED: <strong>{armedChord.chordName}</strong>
+              </span>
+              <div className="d-flex align-items-center gap-1">
+                <button
+                  type="button"
+                  className={`jx_mini_step_rec_btn ${
+                    paintWhileStopped ? "active" : ""
+                  }`}
+                  onClick={() => setPaintWhileStopped((v) => !v)}
+                  title="When active, clicking any chord pad writes it to the target bar and advances"
+                >
+                  {paintWhileStopped ? "STEP-WRITE ON" : "AUDITION ONLY"}
+                </button>
+                <div
+                  className="jx_mini_mode_switch"
+                  role="group"
+                  aria-label="Chord Paint Span"
+                >
+                  {[
+                    { bars: 1, label: "1B" },
+                    { bars: 2, label: "2B" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.bars}
+                      type="button"
+                      className={`jx_mini_mode_btn ${
+                        livePaintBarsSpan === opt.bars ? "active" : ""
+                      }`}
+                      onClick={() => setLivePaintBarsSpan(opt.bars)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div
-            className="jx_live_pads_grid"
-            role="group"
-            aria-label="Interactive Lush Chord Pads"
-          >
-            {buildLiveChordPalette(activePresetId).map((chordObj) => {
-              const isArmed = armedChord.chordName === chordObj.chordName;
-              return (
-                <button
-                  key={chordObj.id}
-                  type="button"
-                  className={`jx_chord_name_pad ${
-                    chordObj.isLead ? "pad_lead_qa" : ""
-                  } ${isArmed ? "is_active_chord" : ""}`}
-                  onClick={() => handleTriggerLiveChordPad(chordObj)}
-                  title={`Click to play & assign ${chordObj.chordName}`}
-                >
-                  <span className="chord_pad_tag">
-                    {isArmed ? "● ARMED" : chordObj.tag}
-                  </span>
-                  <strong className="chord_pad_title">
-                    {chordObj.chordName}
-                  </strong>
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              className={`jx_chord_name_pad pad_erase ${
-                armedChord.notes.length === 0 ? "is_active_chord" : ""
-              }`}
-              onClick={() => setArmedChord({ chordName: "ERASE", notes: [] })}
-              title="Arm Erase Brush to clear individual Steps or Bars"
+            <div
+              className="jx_live_pads_grid"
+              role="group"
+              aria-label="Interactive Lush Chord Pads"
             >
-              <span className="chord_pad_tag">BRUSH</span>
-              <strong className="chord_pad_title">✕ ERASE</strong>
-            </button>
+              {buildLiveChordPalette(activePresetId).map((chordObj) => {
+                const isArmed = armedChord.chordName === chordObj.chordName;
+                return (
+                  <button
+                    key={chordObj.id}
+                    type="button"
+                    className={`jx_chord_name_pad ${
+                      chordObj.isLead ? "pad_lead_qa" : ""
+                    } ${isArmed ? "is_active_chord" : ""}`}
+                    onClick={() => handleTriggerLiveChordPad(chordObj)}
+                    title={`Click to play & assign ${chordObj.chordName}`}
+                  >
+                    <span className="chord_pad_tag">
+                      {isArmed ? "● ARMED" : chordObj.tag}
+                    </span>
+                    <strong className="chord_pad_title">
+                      {chordObj.chordName}
+                    </strong>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                className={`jx_chord_name_pad pad_erase ${
+                  armedChord.notes.length === 0 ? "is_active_chord" : ""
+                }`}
+                onClick={() => setArmedChord({ chordName: "ERASE", notes: [] })}
+                title="Arm Erase Brush to clear individual Steps or Bars"
+              >
+                <span className="chord_pad_tag">BRUSH</span>
+                <strong className="chord_pad_title">✕ ERASE</strong>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ROW 4: INTERACTIVE 32-BAR LOOP RULER + MINIMAL SECTION PILLS (Directly Above Piano Roll) */}
         <div className="jx_loop_ruler_bar">

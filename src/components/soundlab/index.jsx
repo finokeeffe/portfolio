@@ -14,6 +14,7 @@ import livenEvokeImg from "../../assets/images/liven-evoke.jpg";
 export {
   EventHorizonSynth,
   EventHorizonEmblem,
+  EventHorizonBrandTitle,
   CHORD_PROGRESSION_PRESETS,
 } from "./EventHorizonSynth";
 
