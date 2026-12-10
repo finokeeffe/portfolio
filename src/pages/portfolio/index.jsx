@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { dataportfolio, meta } from "../../content_option";
 import {
   FluxOscEmblem,
+  FluxOscBrandTitle,
   EventHorizonEmblem,
   EventHorizonBrandTitle,
 } from "../../components/soundlab";
@@ -102,12 +103,12 @@ export const Portfolio = () => {
                       <div className="placeholder_inner">
                         {item.placeholderType === "fluxosc" && (
                           <div className="d-flex justify-content-center mb-2">
-                            <FluxOscEmblem size={52} />
+                            <FluxOscEmblem size={58} />
                           </div>
                         )}
                         {item.placeholderType === "eventhorizon" && (
                           <div className="d-flex justify-content-center mb-2">
-                            <EventHorizonEmblem size={52} />
+                            <EventHorizonEmblem size={58} />
                           </div>
                         )}
                         <span className="placeholder_code">
@@ -116,6 +117,8 @@ export const Portfolio = () => {
                         <span className="placeholder_icon">
                           {item.placeholderType === "eventhorizon" ? (
                             <EventHorizonBrandTitle />
+                          ) : item.placeholderType === "fluxosc" ? (
+                            <FluxOscBrandTitle />
                           ) : (
                             item.title
                           )}
@@ -138,6 +141,8 @@ export const Portfolio = () => {
                     <h3 className="showcase_title mb-0">
                       {item.placeholderType === "eventhorizon" ? (
                         <EventHorizonBrandTitle />
+                      ) : item.placeholderType === "fluxosc" ? (
+                        <FluxOscBrandTitle />
                       ) : (
                         item.title
                       )}
@@ -156,7 +161,7 @@ export const Portfolio = () => {
                           to={`/sound-lab/flux-osc?preset=${item.soundPresetId}`}
                           className="showcase_sound_btn"
                         >
-                          FLUX-OSC FO-1 ↗
+                          FLUX CENTAURI FO-1 ↗
                         </Link>
                       )}
                       {item.docLink && (
