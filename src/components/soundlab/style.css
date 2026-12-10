@@ -1823,6 +1823,43 @@
     color: #38bdf8;
 }
 
+.jx_eh_aligned_group {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    line-height: 1;
+}
+
+.jx_atlantis_justified {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: clamp(0.56rem, 0.42em, 0.82rem);
+    font-weight: 800;
+    color: #38bdf8;
+    text-shadow:
+        0 0 8px rgba(56, 189, 248, 0.7),
+        0 0 18px rgba(56, 189, 248, 0.35);
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.42);
+    letter-spacing: 0;
+}
+
+.jx_eh_wordmark {
+    line-height: 1;
+    letter-spacing: 0.08em;
+}
+
+.jx_fo2_badge {
+    font-size: 0.85em;
+    color: #ff6b2b;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
 .jx_model_title {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-weight: 800;
@@ -1879,6 +1916,82 @@
     color: #ff6b2b;
 }
 
+/* Header Master Vol & Tempo Flush Chassis Rotary Pots Cluster */
+.jx_header_pots_cluster {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.jx_header_pots_cluster .jx_knob_unit {
+    width: 78px !important;
+    min-width: 78px !important;
+    max-width: 78px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+.jx_header_pots_cluster .jx_knob_unit .roland_knob_dial_wrap {
+    width: 56px;
+    height: 56px;
+}
+
+.jx_header_pots_cluster .jx_knob_unit .roland_knob_cap {
+    width: 36px;
+    height: 36px;
+}
+
+.jx_header_pots_cluster .jx_knob_unit .roland_knob_inner_cap {
+    width: 25px;
+    height: 25px;
+}
+
+.jx_header_pots_cluster .jx_knob_unit .roland_knob_val {
+    width: 62px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.jx_header_pots_cluster .jx_knob_unit .roland_knob_label {
+    white-space: nowrap;
+}
+
+/* Gunmetal Grey/Black Anodized Knob with Crisp White Markings (Matches Chassis) */
+.jx_bw_cap {
+    background: radial-gradient(circle at 35% 30%, #2c313b 0%, #161920 100%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+    box-shadow:
+        0 3px 7px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+.jx_bw_cap .roland_knob_inner_cap {
+    background: #1c2028 !important;
+    border-color: rgba(255, 255, 255, 0.32) !important;
+}
+
+.jx_bw_cap .roland_knob_pointer {
+    background: #ffffff !important;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.9) !important;
+}
+
+.jx_knob_bw .knob_arc_active {
+    stroke: #f8fafc !important;
+}
+
+.jx_knob_bw .knob_tick.lit {
+    stroke: #ffffff !important;
+}
+
+.jx_knob_bw .roland_knob_val {
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    background: transparent !important;
+}
+
 /* Jupiter-X Orange-Capped Synthesizer Control Surface Grid (Aligned 3-Column Hardware Deck) */
 .jx_synth_surface {
     display: grid;
@@ -1891,6 +2004,10 @@
     min-width: 0;
     display: flex;
     align-items: stretch;
+}
+
+.jx_top_deck_col.jx_top_deck_wide {
+    grid-column: span 4;
 }
 
 .jx_transport_col {
@@ -1939,6 +2056,7 @@
     }
 
     .jx_top_deck_col,
+    .jx_top_deck_col.jx_top_deck_wide,
     .jx_module,
     .jx_module.jx_module_env {
         grid-column: span 1;
@@ -1955,6 +2073,7 @@
     }
 
     .jx_top_deck_col,
+    .jx_top_deck_col.jx_top_deck_wide,
     .jx_module,
     .jx_module.jx_module_env,
     .jx_module.jx_module_fx {
@@ -2082,6 +2201,120 @@
 .jx_silver_cap {
     background: radial-gradient(circle at 35% 30%, #e4e8ee 0%, #8f96a2 100%) !important;
     border-color: #ffffff !important;
+}
+
+/* Prismatic Rainbow Cosmic Flux Knob & Hardware Button Styling */
+.jx_rainbow_cap {
+    background: radial-gradient(circle at 35% 30%, #262134 0%, #100d18 100%) !important;
+    border: 2px solid transparent !important;
+    background-image:
+        radial-gradient(circle at 35% 30%, #262134 0%, #100d18 100%),
+        linear-gradient(135deg, #ff3b30 0%, #ff9500 25%, #00ffa3 50%, #38bdf8 75%, #d946ef 100%) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
+    box-shadow: 0 0 12px rgba(217, 70, 239, 0.35);
+}
+
+.jx_knob_rainbow .knob_tick.lit {
+    stroke: #00ffa3;
+}
+
+.jx_knob_rainbow .roland_knob_val {
+    color: #f5d0fe;
+    border-color: rgba(217, 70, 239, 0.5);
+    background: linear-gradient(90deg, rgba(255, 59, 48, 0.14), rgba(0, 255, 163, 0.14), rgba(217, 70, 239, 0.2));
+}
+
+.te_key_purple.is_active {
+    border-color: #a390ff;
+    background: linear-gradient(180deg, #271f47 0%, #161229 100%);
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+}
+
+.te_key_purple.is_active .te_led.led_purple {
+    background: #a855f7;
+    box-shadow: 0 0 8px #a855f7;
+}
+
+.te_key_rainbow {
+    position: relative;
+    border: 1.5px solid transparent !important;
+    background-image:
+        linear-gradient(180deg, #1a1625 0%, #0f0d16 100%),
+        linear-gradient(120deg, #ff3b30, #ff9500, #00ffa3, #38bdf8, #d946ef) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
+}
+
+.te_key_rainbow.is_active {
+    background-image:
+        linear-gradient(180deg, #271a38 0%, #141022 100%),
+        linear-gradient(120deg, #ff3b30, #ff9500, #ffe600, #00ffa3, #38bdf8, #d946ef) !important;
+    box-shadow:
+        0 0 14px rgba(0, 255, 163, 0.3),
+        0 0 22px rgba(217, 70, 239, 0.35);
+}
+
+.te_key_rainbow .te_label {
+    background: linear-gradient(90deg, #ff9500, #00ffa3, #38bdf8, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+}
+
+.te_key_rainbow .te_led.led_rainbow {
+    background: linear-gradient(90deg, #ff3b30, #ffe600, #00ffa3, #38bdf8, #d946ef);
+    opacity: 0.45;
+}
+
+.te_key_rainbow.is_active .te_led.led_rainbow {
+    opacity: 1;
+    box-shadow:
+        0 0 8px #00ffa3,
+        0 0 14px #d946ef;
+}
+
+.jx_rainbow_fx_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    background-image:
+        linear-gradient(#0b0910, #0b0910),
+        linear-gradient(90deg, #ff3b30, #ff9500, #ffe600, #00ffa3, #38bdf8, #d946ef);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.jx_rainbow_fx_btn.active {
+    color: #ffffff;
+    box-shadow:
+        0 0 10px rgba(0, 255, 163, 0.4),
+        0 0 16px rgba(217, 70, 239, 0.4);
+}
+
+.rainbow_fx_dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff3b30, #ffe600, #00ffa3, #38bdf8, #d946ef);
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.jx_rainbow_mode_switch .jx_mini_mode_btn.active {
+    background: linear-gradient(90deg, #ff5a1f 0%, #00ffa3 50%, #38bdf8 100%);
+    color: #050709;
+    font-weight: 800;
 }
 
 .jx_osc_pots_grid {
@@ -2334,17 +2567,104 @@
 
 .jx_perf_top_bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
 }
 
-.jx_mode_buttons {
+.jx_mode_buttons,
+.jx_seq_transport_cluster,
+.jx_preset_cluster {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 6px;
+}
+
+@media (max-width: 991px) {
+    .jx_perf_top_bar,
+    .jx_seq_transport_cluster,
+    .jx_preset_cluster {
+        flex-wrap: wrap;
+    }
+}
+
+.jx_seq_transport_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #1d2129 0%, #12151b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 2px 5px rgba(0, 0, 0, 0.5);
+    transition: all 0.14s ease;
+}
+
+.jx_seq_transport_btn:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+}
+
+.jx_seq_transport_btn .seq_btn_led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.jx_seq_transport_btn.btn_play.is_active {
+    background: linear-gradient(180deg, #0d3b2a 0%, #072218 100%);
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.35);
+}
+
+.jx_seq_transport_btn.btn_play.is_active .seq_btn_led.led_mint {
+    background: #00ffa3;
+    box-shadow: 0 0 8px #00ffa3;
+}
+
+.jx_seq_transport_btn.btn_loop.is_active {
+    background: linear-gradient(180deg, #102a3b 0%, #091824 100%);
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+}
+
+.jx_seq_transport_btn.btn_loop.is_active .seq_btn_led.led_mint {
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+}
+
+.jx_seq_transport_btn .seq_rec_dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff3b30;
+}
+
+.jx_seq_transport_btn.btn_rec.is_recording {
+    background: linear-gradient(180deg, #47121b 0%, #26090e 100%);
+    border-color: #ff3b30;
+    color: #ff8a84;
+    box-shadow: 0 0 14px rgba(255, 59, 48, 0.45);
+}
+
+.jx_seq_transport_btn.btn_rec.is_recording .seq_btn_led.led_pink {
+    background: #ff3b30;
+    box-shadow: 0 0 8px #ff3b30;
 }
 
 .jx_lit_btn {
@@ -2375,32 +2695,45 @@
     box-shadow: 0 0 12px rgba(0, 255, 163, 0.55);
 }
 
-/* Iconic Red 7-Segment LED Patch Display (01--01) */
+/* Anchored Atlantis Cyan-Blue & Warm Amber Digital Step/Bar Display (01--01) */
 .jx_red_led_bezel {
-    background: #040203;
-    border: 2px solid #261618;
+    background: radial-gradient(circle at 50% 35%, #071929 0%, #030911 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
     border-radius: 5px;
-    padding: 4px 14px;
+    padding: 3px 10px;
+    width: 156px;
+    min-width: 156px;
+    max-width: 156px;
+    flex-shrink: 0;
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow:
+        inset 0 0 10px rgba(56, 189, 248, 0.16),
+        inset 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .jx_led_digits {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 1.15rem;
+    font-size: 0.96rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
-    color: #ff2a2a;
-    text-shadow: 0 0 10px rgba(255, 42, 42, 0.85);
+    letter-spacing: 0.1em;
+    color: #38bdf8;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    white-space: nowrap;
 }
 
 .jx_led_caption {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #ff7b7b;
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #fbbf24;
+    text-shadow: 0 0 7px rgba(251, 191, 36, 0.65);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
 }
 
 /* Full-Width 16 Translucent Illuminated Step Pads (Never Overflows Frame) */
@@ -2584,26 +2917,28 @@
 .jx_preset_toggle_well {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     background: #06080b;
-    padding: 4px;
-    border-radius: 6px;
+    padding: 3px;
+    border-radius: 5px;
     border: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
 }
 
 .jx_preset_toggle_btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 5px;
+    padding: 4px 8px;
     border-radius: 4px;
     background: #171a20;
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.72);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.65rem;
+    font-size: 0.58rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -2636,18 +2971,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 6px;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 5px;
     background: linear-gradient(180deg, #00ffa3 0%, #00c47c 100%);
     border: 1px solid #80ffd1;
     color: #05140e;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.68rem;
+    font-size: 0.6rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
-    box-shadow: 0 0 16px rgba(0, 255, 163, 0.38);
+    box-shadow: 0 0 14px rgba(0, 255, 163, 0.38);
     transition: transform 0.08s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -2667,30 +3004,32 @@
     box-shadow: 0 0 20px rgba(255, 90, 31, 0.6);
 }
 
-/* Dual-Mode Workflow Toggle (32-BAR SEQ vs. LIVE CHORD PADS) */
+/* Dual-Mode Workflow Toggle (LIVE PADS vs. 32B SEQ) */
 .jx_mode_toggle_well {
     display: inline-flex;
     align-items: center;
     gap: 3px;
     background: #06080b;
-    padding: 4px;
-    border-radius: 6px;
+    padding: 3px;
+    border-radius: 5px;
     border: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
 }
 
 .jx_mode_switch_btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 11px;
+    gap: 5px;
+    padding: 4px 9px;
     border-radius: 4px;
     background: #14171d;
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.68);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
     cursor: pointer;
     transition: all 0.15s ease;
 }

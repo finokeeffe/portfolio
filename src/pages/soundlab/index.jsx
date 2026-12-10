@@ -9,6 +9,7 @@ import {
   PedalboardSignalFlow,
   FluxOscEmblem,
   EventHorizonEmblem,
+  EventHorizonBrandTitle,
   SOUND_PRESETS,
   CHORD_PROGRESSION_PRESETS,
 } from "../../components/soundlab";
@@ -205,7 +206,9 @@ export const SoundLabPage = () => {
                       <span className="hub_module_code">
                         02 // POLYPHONIC PAD SYNTHESIZER &amp; 32-BAR CHORD SEQUENCER
                       </span>
-                      <h2 className="hub_card_title mb-0">EVENT HORIZON FO-2</h2>
+                      <h2 className="hub_card_title mb-0 mt-1">
+                        <EventHorizonBrandTitle />
+                      </h2>
                       <span className="flux_page_sub">
                         Multi-Voice Polyphonic Synthesizer • Built by Fin O&apos;Keeffe
                       </span>
@@ -443,7 +446,9 @@ export const EventHorizonPage = () => {
             <div className="d-flex align-items-center gap-3 mb-2">
               <EventHorizonEmblem size={56} />
               <div>
-                <h1 className="display-5 mb-0">EVENT HORIZON FO-2</h1>
+                <h1 className="display-5 mb-0">
+                  <EventHorizonBrandTitle />
+                </h1>
                 <span className="flux_page_sub">
                   Polyphonic Pad Synthesizer &amp; 32-Bar Chord Sequencer • Built
                   by Fin O&apos;Keeffe

@@ -4,7 +4,11 @@ import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { dataportfolio, meta } from "../../content_option";
-import { FluxOscEmblem, EventHorizonEmblem } from "../../components/soundlab";
+import {
+  FluxOscEmblem,
+  EventHorizonEmblem,
+  EventHorizonBrandTitle,
+} from "../../components/soundlab";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -109,7 +113,13 @@ export const Portfolio = () => {
                         <span className="placeholder_code">
                           {item.codeLabel || "GAME & 3D LAB"}
                         </span>
-                        <span className="placeholder_icon">{item.title}</span>
+                        <span className="placeholder_icon">
+                          {item.placeholderType === "eventhorizon" ? (
+                            <EventHorizonBrandTitle />
+                          ) : (
+                            item.title
+                          )}
+                        </span>
                         <p className="placeholder_sub">
                           {item.placeholderSub ||
                             "Gameplay & Blender viewport screenshots coming soon"}
@@ -125,7 +135,13 @@ export const Portfolio = () => {
 
                 <div className="showcase_body d-flex flex-column flex-grow-1">
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-2 flex-wrap">
-                    <h3 className="showcase_title mb-0">{item.title}</h3>
+                    <h3 className="showcase_title mb-0">
+                      {item.placeholderType === "eventhorizon" ? (
+                        <EventHorizonBrandTitle />
+                      ) : (
+                        item.title
+                      )}
+                    </h3>
                     <div className="d-flex align-items-center flex-wrap gap-2">
                       {item.internalLink && (
                         <Link
