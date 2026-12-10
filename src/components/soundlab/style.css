@@ -1828,6 +1828,8 @@
     flex-direction: column;
     align-items: stretch;
     line-height: 1;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
 }
 
 .jx_atlantis_justified {
@@ -1836,27 +1838,37 @@
     align-items: center;
     width: 100%;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: clamp(0.56rem, 0.42em, 0.82rem);
+    font-size: 0.42em;
     font-weight: 800;
     color: #38bdf8;
     text-shadow:
         0 0 8px rgba(56, 189, 248, 0.7),
         0 0 18px rgba(56, 189, 248, 0.35);
-    padding-bottom: 4px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.42);
+    padding-bottom: 0.25em;
+    margin-bottom: 0.25em;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.45);
     letter-spacing: 0;
 }
 
 .jx_eh_wordmark {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
     line-height: 1;
     letter-spacing: 0.08em;
+    color: #f3f5f8;
 }
 
 .jx_fo2_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
     font-size: 0.85em;
     color: #ff6b2b;
     letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+.jx_page_hero_title {
+    font-size: 1.95rem;
     line-height: 1;
 }
 
@@ -2569,7 +2581,7 @@
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 8px;
     width: 100%;
 }
@@ -2594,6 +2606,7 @@
 .jx_seq_transport_btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     padding: 5px 9px;
     border-radius: 5px;
@@ -2602,6 +2615,7 @@
     font-weight: 800;
     letter-spacing: 0.06em;
     white-space: nowrap;
+    flex-shrink: 0;
     background: linear-gradient(180deg, #1d2129 0%, #12151b 100%);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: rgba(255, 255, 255, 0.85);
@@ -2610,6 +2624,18 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
         0 2px 5px rgba(0, 0, 0, 0.5);
     transition: all 0.14s ease;
+}
+
+.jx_seq_transport_btn.btn_play {
+    min-width: 72px;
+}
+
+.jx_seq_transport_btn.btn_rec {
+    min-width: 90px;
+}
+
+.jx_seq_transport_btn.btn_loop {
+    min-width: 102px;
 }
 
 .jx_seq_transport_btn:hover {

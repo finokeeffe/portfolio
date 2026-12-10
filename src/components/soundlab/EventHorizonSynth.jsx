@@ -8,7 +8,7 @@ import React, {
 /**
  * Custom Wireframe Event Horizon FO-2 Emblem SVG (Roland Jupiter-X Inspired)
  */
-export function EventHorizonEmblem({ size = 44 }) {
+export function EventHorizonEmblem({ size = 58 }) {
   return (
     <svg
       viewBox="0 0 56 56"
@@ -18,10 +18,10 @@ export function EventHorizonEmblem({ size = 44 }) {
       aria-hidden="true"
     >
       {/* Brushed aluminum & dark chassis frame */}
-      <rect x="4" y="4" width="48" height="48" rx="8" className="emblem_frame" />
+      <rect x="2" y="2" width="52" height="52" rx="8" className="emblem_frame" />
       {/* Jupiter Orange top header bar accent */}
       <path
-        d="M 8 10 H 48"
+        d="M 7 8.5 H 49"
         stroke="#ff5a1f"
         strokeWidth="3"
         strokeLinecap="round"
@@ -30,18 +30,18 @@ export function EventHorizonEmblem({ size = 44 }) {
       <ellipse
         cx="28"
         cy="30"
-        rx="17"
-        ry="10"
+        rx="18.5"
+        ry="11"
         className="jx_emblem_orbit"
       />
-      <circle cx="28" cy="30" r="11" className="jx_emblem_ring" />
+      <circle cx="28" cy="30" r="12" className="jx_emblem_ring" />
       {/* Horizon Pad Wave */}
       <path
-        d="M 11 30 C 17 20, 23 20, 28 30 C 33 40, 39 40, 45 30"
+        d="M 10 30 C 16 19, 22.5 19, 28 30 C 33.5 41, 40 41, 46 30"
         className="jx_emblem_wave"
       />
       {/* Core Singularity Node */}
-      <circle cx="28" cy="30" r="3" className="jx_emblem_core" />
+      <circle cx="28" cy="30" r="3.2" className="jx_emblem_core" />
     </svg>
   );
 }
@@ -2397,7 +2397,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       {/* Hardware Synth Title Bar + Black & White Master Vol / Tempo Pots */}
       <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div className="d-flex align-items-center gap-3">
-          <EventHorizonEmblem size={46} />
+          <EventHorizonEmblem size={58} />
           <div>
             <h3 className="soundlab_title jx_model_title mb-0">
               <EventHorizonBrandTitle />

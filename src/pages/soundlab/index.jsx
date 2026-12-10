@@ -47,8 +47,22 @@ const SOUNDLAB_TABS = [
   },
 ];
 
-function SoundLabSubNav() {
+function SoundLabSubNav({ backOnly = false }) {
   const location = useLocation();
+
+  if (backOnly) {
+    return (
+      <nav className="soundlab_subnav mb-4" aria-label="Sound Lab Breadcrumb">
+        <div className="d-flex align-items-center">
+          <Link to="/sound-lab" className="soundlab_subnav_key">
+            <span className="subnav_key_code">←</span>
+            <span className="subnav_key_label">Back to Sound Lab</span>
+            <span className="subnav_key_led" />
+          </Link>
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <nav className="soundlab_subnav mb-4" aria-label="Sound Lab Sections">
@@ -201,12 +215,12 @@ export const SoundLabPage = () => {
               <Row className="align-items-center g-4">
                 <Col lg="8">
                   <div className="d-flex align-items-center gap-3 mb-2">
-                    <EventHorizonEmblem size={54} />
+                    <EventHorizonEmblem size={64} />
                     <div>
                       <span className="hub_module_code">
                         02 // POLYPHONIC PAD SYNTHESIZER &amp; 32-BAR CHORD SEQUENCER
                       </span>
-                      <h2 className="hub_card_title mb-0 mt-1">
+                      <h2 className="hub_card_title jx_model_title mb-0 mt-1">
                         <EventHorizonBrandTitle />
                       </h2>
                       <span className="flux_page_sub">
@@ -410,7 +424,7 @@ export const FluxOscPage = () => {
         </Row>
 
         <hr className="t_border my-3 ml-0 text-left" />
-        <SoundLabSubNav />
+        <SoundLabSubNav backOnly />
 
         <div className="mb-5">
           <SoundLab initialPresetId={presetParam} />
@@ -444,9 +458,9 @@ export const EventHorizonPage = () => {
         <Row className="mb-3 mt-3 pt-md-3 align-items-end">
           <Col lg="9">
             <div className="d-flex align-items-center gap-3 mb-2">
-              <EventHorizonEmblem size={56} />
+              <EventHorizonEmblem size={74} />
               <div>
-                <h1 className="display-5 mb-0">
+                <h1 className="jx_model_title jx_page_hero_title mb-0">
                   <EventHorizonBrandTitle />
                 </h1>
                 <span className="flux_page_sub">
@@ -467,7 +481,7 @@ export const EventHorizonPage = () => {
         </Row>
 
         <hr className="t_border my-3 ml-0 text-left" />
-        <SoundLabSubNav />
+        <SoundLabSubNav backOnly />
 
         <div className="mb-5">
           <EventHorizonSynth key={presetParam || "default"} initialPresetId={presetParam} />
