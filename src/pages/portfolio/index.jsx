@@ -7,9 +7,11 @@ import { dataportfolio, meta } from "../../content_option";
 import {
   FluxOscEmblem,
   FluxOscBrandTitle,
+} from "../../components/fluxCentauri";
+import {
   EventHorizonEmblem,
   EventHorizonBrandTitle,
-} from "../../components/soundlab";
+} from "../../components/eventHorizon";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -158,7 +160,7 @@ export const Portfolio = () => {
                       )}
                       {item.soundPresetId && (
                         <Link
-                          to={`/sound-lab/flux-osc?preset=${item.soundPresetId}`}
+                          to={`/sound-lab/flux-centauri?preset=${item.soundPresetId}`}
                           className="showcase_sound_btn"
                         >
                           FLUX CENTAURI FO-1 ↗

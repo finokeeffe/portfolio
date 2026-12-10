@@ -1,0 +1,820 @@
+/* ==========================================================================
+   FLUX CENTAURI FO-1 — Sonic Sound Sculptor Component Styles
+   ========================================================================== */
+
+.soundlab_panel {
+    background: linear-gradient(180deg, #141619 0%, #0d0f12 100%);
+    border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
+    border-top: 3px solid var(--accent-color);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.soundlab_eyebrow {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.soundlab_title {
+    font-family: "Marcellus", serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+}
+
+.flux_sub_title,
+.flux_page_sub {
+    display: block;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.58);
+    margin-top: 3px;
+}
+
+/* ATLANTIS + FLUX CENTAURI FO-1 Aligned Wordmark */
+.jx_eh_aligned_group {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    line-height: 1;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+}
+
+.jx_atlantis_justified {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.42em;
+    font-weight: 800;
+    color: #38bdf8;
+    text-shadow:
+        0 0 8px rgba(56, 189, 248, 0.7),
+        0 0 18px rgba(56, 189, 248, 0.35);
+    padding-bottom: 0.25em;
+    margin-bottom: 0.25em;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+    letter-spacing: 0;
+}
+
+.jx_eh_wordmark {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: #f3f5f8;
+}
+
+.jx_fo1_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    font-size: 0.85em;
+    color: #00ffa3;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+.jx_model_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #f3f5f8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Custom Wireframe Flux-Oscillator Emblem SVG */
+.flux_osc_emblem {
+    flex-shrink: 0;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+
+.flux_osc_emblem .emblem_frame {
+    fill: rgba(10, 12, 15, 0.9);
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 1.5;
+}
+
+.flux_osc_emblem .emblem_ring {
+    fill: rgba(0, 153, 102, 0.06);
+    stroke: rgba(0, 229, 255, 0.35);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 2;
+}
+
+.flux_osc_emblem .emblem_grid {
+    stroke: rgba(255, 255, 255, 0.12);
+    stroke-width: 1;
+}
+
+.flux_osc_emblem .emblem_wave_mint {
+    fill: none;
+    stroke: #00ffa3;
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(0, 255, 163, 0.55));
+}
+
+.flux_osc_emblem .emblem_wave_pink {
+    fill: none;
+    stroke: #ff2a85;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 4px rgba(255, 42, 133, 0.5));
+}
+
+.flux_osc_emblem .emblem_core {
+    fill: #00e5ff;
+    filter: drop-shadow(0 0 5px #00e5ff);
+}
+
+/* Teenage Engineering OP-1 Field / TP-7 Recessed Mechanical Transport Keys */
+.te_transport_well {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #08090b;
+    padding: 5px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.te_key {
+    position: relative;
+    width: 66px;
+    height: 52px;
+    background: linear-gradient(180deg, #24282e 0%, #191c20 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 2px 0 #07080a,
+        0 4px 8px rgba(0, 0, 0, 0.65);
+    color: rgba(255, 255, 255, 0.85);
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.te_key:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: linear-gradient(180deg, #2a2f36 0%, #1d2025 100%);
+}
+
+.te_key:active {
+    transform: translateY(1.5px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0.5px 0 #07080a,
+        0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.te_key.is_active {
+    border-color: rgba(0, 255, 163, 0.55);
+}
+
+.te_key.te_key_rec.is_recording {
+    border-color: #ff2a85;
+    background: linear-gradient(180deg, #381828 0%, #24101a 100%);
+}
+
+.te_key_top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.te_symbol {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.te_rec_circle {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff2a85;
+    box-shadow: 0 0 6px rgba(255, 42, 133, 0.7);
+}
+
+.te_led {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.te_key.is_active .te_led.led_mint {
+    background: #00ffa3;
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.te_key.is_recording .te_led.led_pink {
+    background: #ff2a85;
+    box-shadow: 0 0 8px #ff2a85;
+    animation: recBlink 0.65s ease-in-out infinite alternate;
+}
+
+.te_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: left;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+}
+
+.te_key.is_active .te_label {
+    color: #00ffa3;
+}
+
+.te_key.is_recording .te_label {
+    color: #ff2a85;
+}
+
+.soundlab_loop_btn,
+.soundlab_play_btn {
+    background: linear-gradient(180deg, #24282e 0%, #191c20 100%);
+    color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 5px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 2px 0 #07080a;
+    padding: 7px 13px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+@keyframes recBlink {
+    0% {
+        opacity: 0.25;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.soundlab_export_banner {
+    background: rgba(0, 255, 163, 0.08);
+    border: 1px solid rgba(0, 255, 163, 0.35);
+    border-radius: var(--radius-md);
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: #00ffa3;
+}
+
+.export_dl_link {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #ffffff !important;
+    background: linear-gradient(180deg, #24282e 0%, #191c20 100%);
+    border: 1px solid #00ffa3;
+    padding: 5px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+/* Primary Hero Drag & Drop Audio Sculptor Deck */
+.soundlab_primary_dropzone {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 2px dashed rgba(255, 42, 133, 0.58);
+    background: radial-gradient(
+        circle at 15% 50%,
+        rgba(255, 42, 133, 0.14) 0%,
+        rgba(0, 255, 163, 0.05) 55%,
+        rgba(0, 0, 0, 0.45) 100%
+    );
+    cursor: pointer;
+    transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.soundlab_primary_dropzone:hover,
+.soundlab_primary_dropzone.drag_over {
+    border-color: #ff2a85;
+    box-shadow: 0 0 28px rgba(255, 42, 133, 0.28);
+    transform: translateY(-1px);
+}
+
+.soundlab_primary_dropzone.has_custom_active {
+    border-style: solid;
+    border-color: #00ffa3;
+    background: radial-gradient(
+        circle at 15% 50%,
+        rgba(0, 255, 163, 0.16) 0%,
+        rgba(0, 0, 0, 0.45) 100%
+    );
+    box-shadow: 0 0 24px rgba(0, 255, 163, 0.22);
+}
+
+@media (max-width: 767px) {
+    .soundlab_primary_dropzone {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.dropzone_icon_wrap {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+}
+
+.dropzone_svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.drop_ring {
+    fill: rgba(255, 42, 133, 0.1);
+    stroke: #ff2a85;
+    stroke-width: 1.6;
+    stroke-dasharray: 4 3;
+}
+
+.has_custom_active .drop_ring {
+    fill: rgba(0, 255, 163, 0.12);
+    stroke: #00ffa3;
+    stroke-dasharray: none;
+}
+
+.drop_arrow,
+.drop_base {
+    fill: none;
+    stroke: #00ffa3;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dropzone_badge {
+    display: inline-block;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #ff2a85;
+    margin-bottom: 3px;
+}
+
+.has_custom_active .dropzone_badge {
+    color: #00ffa3;
+}
+
+.dropzone_headline {
+    font-family: "Marcellus", serif;
+    font-size: 1.2rem;
+    color: #ffffff;
+}
+
+.dropzone_sub {
+    font-size: 0.8rem;
+    opacity: 0.78;
+}
+
+.dropzone_browse_btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid #ff2a85;
+    background: rgba(255, 42, 133, 0.16);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.soundlab_primary_dropzone:hover .dropzone_browse_btn {
+    background: #ff2a85;
+}
+
+/* Secondary Compact Demo Samples Bar */
+.demo_samples_strip {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+}
+
+.demo_strip_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    opacity: 0.65;
+}
+
+.demo_sample_pill {
+    background: linear-gradient(180deg, #22262c 0%, #171a1e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 2px 0 #07080a;
+    color: var(--text-color);
+    padding: 6px 11px;
+    font-size: 0.68rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.demo_sample_pill:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+}
+
+.demo_sample_pill:active {
+    transform: translateY(1.5px);
+}
+
+.demo_sample_pill.active {
+    border-color: rgba(0, 255, 163, 0.55);
+    background: linear-gradient(180deg, #1b2a26 0%, #121c1a 100%);
+}
+
+.te_mem_index {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.48);
+    padding-right: 4px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.demo_sample_pill.active .te_mem_index {
+    color: #00ffa3;
+}
+
+.pill_file {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+    font-size: 0.64rem;
+}
+
+.pill_game {
+    font-size: 0.6rem;
+    opacity: 0.52;
+}
+
+.te_pill_led {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.demo_sample_pill.active .te_pill_led {
+    background: #00ffa3;
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.soundlab_scope_wrap {
+    position: relative;
+    background: radial-gradient(circle at 50% 50%, #071310 0%, #040807 100%);
+    border: 1px solid rgba(0, 255, 163, 0.24);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+}
+
+.soundlab_canvas {
+    width: 100%;
+    height: 104px;
+    display: block;
+}
+
+.scope_status {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: rgba(0, 255, 163, 0.62);
+}
+
+/* Roland Hardware Rotary Potentiometer Bank */
+.roland_knob_bank {
+    --knob-pink: #ff2a85;
+    background: #0b0d10;
+    border: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+}
+
+.knob_bank_hint {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    opacity: 0.55;
+}
+
+.chassis_signature_bar {
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    padding-top: 10px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* 4-Module Teenage Engineering Style Color-Coded Rotary Pot Matrix */
+.roland_modules_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+}
+
+@media (max-width: 767px) {
+    .roland_modules_grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pot_module {
+    --knob-pink: #00ffa3;
+    --knob-glow: rgba(0, 255, 163, 0.55);
+    --pot-tint: rgba(0, 255, 163, 0.05);
+    --pot-border: rgba(0, 255, 163, 0.24);
+    background: radial-gradient(
+        circle at 50% 0%,
+        var(--pot-tint) 0%,
+        rgba(255, 255, 255, 0.012) 80%
+    );
+    border: 1px solid var(--pot-border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.85rem;
+}
+
+.pot_module.module_cyan {
+    --knob-pink: #00e5ff;
+    --knob-glow: rgba(0, 229, 255, 0.6);
+    --pot-tint: rgba(0, 229, 255, 0.06);
+    --pot-border: rgba(0, 229, 255, 0.25);
+}
+
+.pot_module.module_mint {
+    --knob-pink: #00ffa3;
+    --knob-glow: rgba(0, 255, 163, 0.6);
+    --pot-tint: rgba(0, 255, 163, 0.06);
+    --pot-border: rgba(0, 255, 163, 0.25);
+}
+
+.pot_module.module_amber {
+    --knob-pink: #ffb800;
+    --knob-glow: rgba(255, 184, 0, 0.6);
+    --pot-tint: rgba(255, 184, 0, 0.06);
+    --pot-border: rgba(255, 184, 0, 0.25);
+}
+
+.pot_module.module_pink {
+    --knob-pink: #ff2a85;
+    --knob-glow: rgba(255, 42, 133, 0.6);
+    --pot-tint: rgba(255, 42, 133, 0.06);
+    --pot-border: rgba(255, 42, 133, 0.28);
+}
+
+.pot_module_header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--knob-pink);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.module_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--knob-pink);
+    box-shadow: 0 0 6px var(--knob-pink);
+}
+
+.pot_module_pair {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+}
+
+.noise_pot_wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.noise_pot_wrapper .roland_knob_unit {
+    flex-grow: 1;
+    padding-bottom: 1.8rem;
+}
+
+.noise_color_switch {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    gap: 3px;
+    background: #060709;
+    padding: 2px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 229, 255, 0.28);
+}
+
+.noise_mode_btn {
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.52);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.noise_mode_btn:hover {
+    color: #ffffff;
+}
+
+.noise_mode_btn.active {
+    background: #00e5ff;
+    color: #050a0c;
+}
+
+.roland_knob_unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    user-select: none;
+    padding: 0.5rem 0.25rem;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-md);
+    transition: border-color 0.25s ease;
+}
+
+.roland_knob_unit:hover {
+    border-color: var(--knob-pink);
+}
+
+.roland_knob_dial_wrap {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ns-resize;
+    touch-action: none;
+    outline: none;
+}
+
+.roland_knob_dial_wrap:focus-visible .roland_knob_cap {
+    box-shadow: 0 0 0 2px var(--knob-pink), 0 6px 14px rgba(0, 0, 0, 0.75);
+}
+
+.roland_knob_svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.knob_tick {
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+}
+
+.knob_tick.lit {
+    stroke: var(--knob-pink);
+}
+
+.knob_arc_bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.knob_arc_active {
+    fill: none;
+    stroke: var(--knob-pink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px var(--knob-glow, rgba(255, 42, 133, 0.55)));
+}
+
+/* Tactile ribbed Roland synthesizer cap */
+.roland_knob_cap {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 0deg,
+        #262a30 0deg 6deg,
+        #181b20 6deg 12deg
+    );
+    border: 1px solid #3a3f47;
+    box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.roland_knob_inner_cap {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2e333b 0%, #17191d 75%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    position: relative;
+}
+
+.roland_knob_pointer {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2.5px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--knob-pink);
+    box-shadow: 0 0 8px var(--knob-glow, rgba(255, 42, 133, 0.9));
+}
+
+.roland_knob_val {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--knob-pink);
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.roland_knob_label {
+    font-family: "Marcellus", serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+.roland_knob_sub {
+    font-size: 0.62rem;
+    opacity: 0.55;
+    letter-spacing: 0.04em;
+}

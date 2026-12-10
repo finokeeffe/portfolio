@@ -25,7 +25,9 @@ function RouteView({ pathname }) {
       <Route path="/design-lab" element={<ThingsPage />} />
       <Route path="/things" element={<ThingsPage />} />
       <Route path="/sound-lab" element={<SoundLabPage />} />
+      <Route path="/sound-lab/flux-centauri" element={<FluxOscPage />} />
       <Route path="/sound-lab/flux-osc" element={<FluxOscPage />} />
+      <Route path="/sound-lab/fo-1" element={<FluxOscPage />} />
       <Route path="/sound-lab/event-horizon" element={<EventHorizonPage />} />
       <Route path="/sound-lab/fo-2" element={<EventHorizonPage />} />
       <Route path="/sound-lab/signal-flow" element={<SignalFlowPage />} />

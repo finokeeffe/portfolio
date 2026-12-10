@@ -4,16 +4,18 @@ import { Container, Row, Col } from "react-bootstrap";
 import { useSearchParams, Link, useLocation } from "react-router-dom";
 import { meta } from "../../content_option";
 import {
-  SoundLab,
-  EventHorizonSynth,
-  PedalboardSignalFlow,
+  FluxCentauriSynth,
   FluxOscEmblem,
   FluxOscBrandTitle,
+  SOUND_PRESETS,
+} from "../../components/fluxCentauri";
+import {
+  EventHorizonSynth,
   EventHorizonEmblem,
   EventHorizonBrandTitle,
-  SOUND_PRESETS,
   CHORD_PROGRESSION_PRESETS,
-} from "../../components/soundlab";
+} from "../../components/eventHorizon";
+import { PedalboardSignalFlow } from "../../components/soundlab";
 import { ToolkitMatrix } from "../../components/toolkit";
 import pedalboardImg from "../../assets/images/pedalboard.jpg";
 import livenEvokeImg from "../../assets/images/liven-evoke.jpg";
@@ -27,7 +29,7 @@ const SOUNDLAB_TABS = [
     exact: true,
   },
   {
-    path: "/sound-lab/flux-osc",
+    path: "/sound-lab/flux-centauri",
     code: "01",
     label: "FLUX CENTAURI FO-1",
   },
@@ -165,7 +167,7 @@ export const SoundLabPage = () => {
 
                   <div className="d-flex flex-wrap align-items-center gap-2">
                     <Link
-                      to="/sound-lab/flux-osc"
+                      to="/sound-lab/flux-centauri"
                       className="hub_launch_btn btn_mint"
                     >
                       Launch FLUX CENTAURI FO-1 →
@@ -173,7 +175,7 @@ export const SoundLabPage = () => {
                     {SOUND_PRESETS.map((preset, i) => (
                       <Link
                         key={preset.id}
-                        to={`/sound-lab/flux-osc?preset=${preset.id}`}
+                        to={`/sound-lab/flux-centauri?preset=${preset.id}`}
                         className="hub_preset_chip"
                       >
                         <span className="chip_mem">M{i + 1}</span>
@@ -389,8 +391,8 @@ export const SoundLabPage = () => {
 };
 
 /**
- * DEDICATED PAGE 01: /sound-lab/flux-osc
- * Standalone product page for Fin's FLUX-OSC FO-1 Sonic Sound Sculptor.
+ * DEDICATED PAGE 01: /sound-lab/flux-centauri
+ * Standalone product page for Fin's FLUX CENTAURI FO-1 Sonic Sound Sculptor.
  */
 export const FluxOscPage = () => {
   const [searchParams] = useSearchParams();
@@ -433,7 +435,7 @@ export const FluxOscPage = () => {
         <SoundLabSubNav backOnly />
 
         <div className="mb-5">
-          <SoundLab initialPresetId={presetParam} />
+          <FluxCentauriSynth initialPresetId={presetParam} />
         </div>
       </Container>
     </HelmetProvider>
