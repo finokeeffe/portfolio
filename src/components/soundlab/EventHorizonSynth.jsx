@@ -595,8 +595,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     notes: initialPreset.blocks[0].notes,
   }));
   const isStepDraggingRef = useRef(false);
+  const rulerTrackRef = useRef(null);
+  const loopDragRef = useRef({ active: false, type: null, anchorBar: 1 });
   const [activeSection, setActiveSection] = useState(0); // 0: Bars 1-8, 1: 9-16, 2: 17-24, 3: 25-32
-  const [loopSectionOnly, setLoopSectionOnly] = useState(false);
+  const [loopEnabled, setLoopEnabled] = useState(true);
+  const [loopStartBar, setLoopStartBar] = useState(1); // 1..32
+  const [loopEndBar, setLoopEndBar] = useState(32); // 1..32
   const [followPlayhead, setFollowPlayhead] = useState(true);
   const [chordStampId, setChordStampId] = useState("single");
 
@@ -717,7 +721,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       unisonMode,
       analogDrift,
       bpm,
-      loopSectionOnly,
+      loopEnabled,
+      loopStartBar,
+      loopEndBar,
       activeSection,
       followPlayhead,
     };
@@ -749,7 +755,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     unisonMode,
     analogDrift,
     bpm,
-    loopSectionOnly,
+    loopEnabled,
+    loopStartBar,
+    loopEndBar,
     activeSection,
     followPlayhead,
   ]);
@@ -1415,12 +1423,20 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       ensureAudioGraph();
       if (stepTimerRef.current) clearInterval(stepTimerRef.current);
 
+      const minLoopStep = (loopStartBar - 1) * STEPS_PER_BAR;
+      const maxLoopStep = loopEndBar * STEPS_PER_BAR - 1;
+      const secStep = activeSection * STEPS_PER_SECTION;
+
+      const defaultStart =
+        loopEnabled && (secStep < minLoopStep || secStep > maxLoopStep)
+          ? minLoopStep
+          : secStep;
+
       const initialStep =
-        startFromStep !== undefined
-          ? startFromStep
-          : activeSection * STEPS_PER_SECTION;
+        startFromStep !== undefined ? startFromStep : defaultStart;
 
       setCurrentStep(initialStep);
+      setActiveSection(Math.floor(initialStep / STEPS_PER_SECTION));
       playStepNotes(initialStep);
       setIsPlaying(true);
 
@@ -1431,22 +1447,21 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         const p = paramsRef.current;
         let next = stepRef.current + 1;
 
-        if (p.loopSectionOnly) {
-          const secStart = p.activeSection * STEPS_PER_SECTION;
-          const secEnd = secStart + STEPS_PER_SECTION;
-          if (next >= secEnd || next < secStart) {
-            next = secStart;
+        if (p.loopEnabled) {
+          const minStep = (p.loopStartBar - 1) * STEPS_PER_BAR;
+          const maxStep = p.loopEndBar * STEPS_PER_BAR - 1;
+          if (next > maxStep || next < minStep) {
+            next = minStep;
             releaseAllVoices(false);
           }
-        } else {
-          if (next >= TOTAL_STEPS) {
-            next = 0;
-            releaseAllVoices(false);
-          }
-          if (p.followPlayhead) {
-            const nextSec = Math.floor(next / STEPS_PER_SECTION);
-            setActiveSection(nextSec);
-          }
+        } else if (next >= TOTAL_STEPS) {
+          next = 0;
+          releaseAllVoices(false);
+        }
+
+        if (p.followPlayhead) {
+          const nextSec = Math.floor(next / STEPS_PER_SECTION);
+          setActiveSection(nextSec);
         }
 
         stepRef.current = next;
@@ -1454,7 +1469,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         playStepNotes(next);
       }, stepDurationMs);
     },
-    [activeSection, bpm, ensureAudioGraph, playStepNotes, releaseAllVoices]
+    [
+      activeSection,
+      bpm,
+      ensureAudioGraph,
+      loopEnabled,
+      loopEndBar,
+      loopStartBar,
+      playStepNotes,
+      releaseAllVoices,
+    ]
   );
 
   // Dynamically update clock interval if BPM changes while playing
@@ -1804,14 +1828,83 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     applyPaintAtCell(globalStepIndex, midiNote, isPaintingRef.current.mode);
   };
 
+  const getBarFromClientX = useCallback((clientX) => {
+    const el = rulerTrackRef.current;
+    if (!el) return 1;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
+    return Math.floor(ratio * TOTAL_BARS) + 1;
+  }, []);
+
+  const handleRulerPointerDown = (e, handleType = "range") => {
+    e.preventDefault();
+    e.stopPropagation();
+    const clickedBar = getBarFromClientX(e.clientX);
+    loopDragRef.current = {
+      active: true,
+      type: handleType,
+      anchorBar: clickedBar,
+    };
+
+    if (handleType === "start") {
+      const nextStart = Math.min(clickedBar, loopEndBar);
+      setLoopStartBar(nextStart);
+      setLoopEnabled(true);
+    } else if (handleType === "end") {
+      const nextEnd = Math.max(clickedBar, loopStartBar);
+      setLoopEndBar(nextEnd);
+      setLoopEnabled(true);
+    } else {
+      // Clicking on the 32-bar ruler switches the 8-bar section view to that bar;
+      // dragging across bars sweeps out a custom [start..end] loop range!
+      const targetSec = Math.floor((clickedBar - 1) / 8);
+      setActiveSection(targetSec);
+      if (!isPlaying) {
+        setStepWriteBar(clickedBar);
+        setCurrentStep((clickedBar - 1) * STEPS_PER_BAR);
+      }
+    }
+  };
+
   useEffect(() => {
+    const handleGlobalMove = (e) => {
+      if (!loopDragRef.current.active) return;
+      const bar = getBarFromClientX(e.clientX);
+      const { type, anchorBar } = loopDragRef.current;
+
+      if (type === "start") {
+        setLoopStartBar(() => {
+          const maxAllowed = paramsRef.current.loopEndBar || 32;
+          return Math.min(bar, maxAllowed);
+        });
+      } else if (type === "end") {
+        setLoopEndBar(() => {
+          const minAllowed = paramsRef.current.loopStartBar || 1;
+          return Math.max(bar, minAllowed);
+        });
+      } else if (type === "range" && bar !== anchorBar) {
+        const s = Math.min(anchorBar, bar);
+        const end = Math.max(anchorBar, bar);
+        setLoopStartBar(s);
+        setLoopEndBar(end);
+        setLoopEnabled(true);
+        setActiveSection(Math.floor((bar - 1) / 8));
+      }
+    };
+
     const handleGlobalUp = () => {
       isPaintingRef.current.active = false;
       isStepDraggingRef.current = false;
+      loopDragRef.current.active = false;
     };
+
+    window.addEventListener("pointermove", handleGlobalMove);
     window.addEventListener("pointerup", handleGlobalUp);
-    return () => window.removeEventListener("pointerup", handleGlobalUp);
-  }, []);
+    return () => {
+      window.removeEventListener("pointermove", handleGlobalMove);
+      window.removeEventListener("pointerup", handleGlobalUp);
+    };
+  }, [getBarFromClientX]);
 
   const clearCurrentSection = () => {
     const startStep = activeSection * STEPS_PER_SECTION;
@@ -2008,16 +2101,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
             <button
               type="button"
-              className={`te_key ${!loopSectionOnly ? "is_active" : ""}`}
-              onClick={() => setLoopSectionOnly((v) => !v)}
-              title="Toggle between looping all 32 Bars vs. current 8-Bar Section"
+              className={`te_key ${loopEnabled ? "is_active" : ""}`}
+              onClick={() => setLoopEnabled((v) => !v)}
+              title="Toggle Loop Mode (drag handles on the 32-bar ruler to set loop range)"
             >
               <span className="te_key_top">
                 <span className="te_symbol">∞</span>
                 <span className="te_led led_mint" />
               </span>
               <span className="te_label">
-                {loopSectionOnly ? "8-BAR" : "32-BAR"}
+                {loopEnabled ? `LP ${loopStartBar}-${loopEndBar}` : "1-SHOT"}
               </span>
             </button>
 
@@ -2528,11 +2621,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       </div>
 
       {/* =====================================================================
-          JUPITER-X CENTER RED 7-SEGMENT LED DISPLAY & FULL-WIDTH 16 RGB STEP PADS
+          UNIFIED SEQUENCER CONSOLE: STEPS + LIVE CHORD PADS + 32-BAR LOOP RULER + PIANO ROLL
          ===================================================================== */}
-      <div className="jx_performance_strip mt-3">
+      <div
+        className={`jx_pianoroll_container jx_unified_seq_console mt-3 ${
+          justPainted ? "grid_painted_flash" : ""
+        }`}
+      >
+        {/* ROW 1: COMPACT PERFORMANCE & PRESET HEADER BAR */}
         <div className="jx_perf_top_bar">
-          {/* Left Purple & Green Translucent Mode Buttons */}
+          {/* Left Mode & Target Controls */}
           <div className="jx_mode_buttons">
             <button
               type="button"
@@ -2540,7 +2638,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               onClick={() => setUnisonMode((v) => !v)}
               title="Toggle Sub-Octave Unison Depth"
             >
-              <span>UNISON SUB</span>
+              <span>UNISON</span>
             </button>
             <button
               type="button"
@@ -2548,7 +2646,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               onClick={() => setAnalogDrift((v) => !v)}
               title="Toggle Vintage Analog Pitch Drift"
             >
-              <span>VINTAGE DRIFT</span>
+              <span>DRIFT</span>
             </button>
             <button
               type="button"
@@ -2558,11 +2656,23 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               onClick={() => setFollowPlayhead((v) => !v)}
               title="Auto-switch 8-bar section view to follow playhead"
             >
-              <span>FOLLOW BARS</span>
+              <span>FOLLOW</span>
+            </button>
+            <button
+              type="button"
+              className="jx_lit_btn btn_green active"
+              onClick={() => {
+                const startStep = activeSection * STEPS_PER_SECTION;
+                setCurrentStep(startStep);
+                setStepWriteBar(SECTIONS[activeSection].startBar);
+              }}
+              title="Jump target cursor back to the first bar of the current section"
+            >
+              <span>⏮ BAR {stepWriteBar}</span>
             </button>
           </div>
 
-          {/* Iconic Red 7-Segment LED Readout (01--01) */}
+          {/* Center Red 7-Segment LED Readout (01--01) */}
           <div className="jx_red_led_bezel" aria-live="polite">
             <span className="jx_led_digits">
               {String(activeSection + 1).padStart(2, "0")}--
@@ -2573,27 +2683,74 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             <span className="jx_led_caption">{currentChordName}</span>
           </div>
 
-          {/* Right Target Step / Bar Reset Control */}
-          <div className="d-flex flex-wrap align-items-center gap-2">
+          {/* Right Preset Toggle (Lush 1 / 2 / 3) & Workflow Mode */}
+          <div className="jx_preset_cluster d-flex flex-wrap align-items-center gap-1">
+            <div
+              className="jx_mode_toggle_well"
+              role="group"
+              aria-label="Chord Workflow Mode"
+            >
+              <button
+                type="button"
+                className={`jx_mode_switch_btn ${
+                  chordWorkflowMode === "preset" ? "active" : ""
+                }`}
+                onClick={() => setChordWorkflowMode("preset")}
+                title="Full Sequence Mode: Lush 1–3 buttons paint all 32 bars"
+              >
+                32B SEQ
+              </button>
+              <button
+                type="button"
+                className={`jx_mode_switch_btn mode_live ${
+                  chordWorkflowMode === "live-pads" ? "active" : ""
+                }`}
+                onClick={() => setChordWorkflowMode("live-pads")}
+                title="Live Chord Pads Mode: Lush 1–3 switch chord palettes without overwriting your grid"
+              >
+                <span className="live_dot" />
+                LIVE PADS
+              </button>
+            </div>
+
+            <div
+              className="jx_preset_toggle_well"
+              role="group"
+              aria-label="Lush Chord Progression Presets"
+            >
+              {CHORD_PROGRESSION_PRESETS.map((preset) => {
+                const isActive = activePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`jx_preset_toggle_btn ${
+                      isActive ? "active" : ""
+                    }`}
+                    onClick={() => handleLoadProgressionPreset(preset, false)}
+                    title={`${preset.name}: ${preset.subtitle}`}
+                  >
+                    <span className="preset_led" />
+                    <span>{preset.name.toUpperCase()}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <button
               type="button"
-              className="jx_lit_btn btn_green active"
-              onClick={() => {
-                const startStep = activeSection * STEPS_PER_SECTION;
-                setCurrentStep(startStep);
-                setStepWriteBar(SECTIONS[activeSection].startBar);
-              }}
-              title="Jump target cursor back to Step 1 (first bar of current section)"
+              className={`jx_paint_action_btn ${
+                justPainted ? "is_painted" : ""
+              }`}
+              onClick={() => handleLoadProgressionPreset(null, true)}
+              title="Paint the selected Lush progression across all 32 bars"
             >
-              <span>
-                ⏮ TARGET: BAR {stepWriteBar} (STEP{" "}
-                {((stepWriteBar - 1) % 8) * 2 + 1})
-              </span>
+              <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32B"}</span>
             </button>
           </div>
         </div>
 
-        {/* Full-Width 16 Translucent Illuminated Step Pads — Never Overflows Frame */}
+        {/* ROW 2: FULL-WIDTH 16 RGB STEP PADS */}
         <div
           className="jx_rgb_step_row"
           role="group"
@@ -2651,166 +2808,32 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             );
           })}
         </div>
-      </div>
 
-      {/* =====================================================================
-          32-BAR PIANO ROLL CHORD SEQUENCER (4 x 8-BAR SECTIONS)
-         ===================================================================== */}
-      <div
-        className={`jx_pianoroll_container mt-3 ${
-          justPainted ? "grid_painted_flash" : ""
-        }`}
-      >
-        {/* Top Sequencer Control Bar: 4 x 8-Bar Section Toggles + Mode Switch + Lush 1/2/3 Toggle */}
-        <div className="jx_pianoroll_toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
-          {/* 4 x 8-Bar Section Selector Tabs */}
-          <div
-            className="jx_section_tabs"
-            role="tablist"
-            aria-label="8-Bar Sequencer Sections"
-          >
-            {SECTIONS.map((sec) => {
-              const isSelected = activeSection === sec.id;
-              const isPlayingInSec =
-                isPlaying &&
-                Math.floor(currentStep / STEPS_PER_SECTION) === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`jx_section_tab ${isSelected ? "active" : ""} ${
-                    isPlayingInSec ? "playing_here" : ""
-                  }`}
-                  onClick={() => {
-                    setActiveSection(sec.id);
-                    if (!isPlaying) {
-                      setCurrentStep(sec.id * STEPS_PER_SECTION);
-                      setStepWriteBar(sec.startBar);
-                    }
-                  }}
-                >
-                  <span className="sec_range">{sec.label}</span>
-                  <span className="sec_led" />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Workflow Mode Switch (32-Bar Preset vs. Live Chord Pads) + Lush 1/2/3 Toggle */}
-          <div className="jx_preset_cluster d-flex flex-wrap align-items-center gap-2">
-            <div
-              className="jx_mode_toggle_well"
-              role="group"
-              aria-label="Chord Workflow Mode"
-            >
+        {/* ROW 3: TIGHT LIVE CHORD PADS STRIP (Directly Beneath the 16 Steps!) */}
+        <div className="jx_compact_chord_strip">
+          <div className="jx_armed_meta_box">
+            <span className="jx_armed_chord_pill">
+              ARMED: <strong>{armedChord.chordName}</strong>
+            </span>
+            <div className="d-flex align-items-center gap-1">
               <button
                 type="button"
-                className={`jx_mode_switch_btn ${
-                  chordWorkflowMode === "preset" ? "active" : ""
+                className={`jx_mini_step_rec_btn ${
+                  paintWhileStopped ? "active" : ""
                 }`}
-                onClick={() => setChordWorkflowMode("preset")}
-                title="Full Sequence Mode: Lush 1–3 buttons paint all 32 bars"
+                onClick={() => setPaintWhileStopped((v) => !v)}
+                title="When active, clicking any chord pad writes it to the target bar and advances"
               >
-                32-BAR SEQ
+                {paintWhileStopped ? "STEP-WRITE ON" : "AUDITION ONLY"}
               </button>
-              <button
-                type="button"
-                className={`jx_mode_switch_btn mode_live ${
-                  chordWorkflowMode === "live-pads" ? "active" : ""
-                }`}
-                onClick={() => setChordWorkflowMode("live-pads")}
-                title="Live Chord Pads Mode: Play individual chords and paint them in real time while playing"
-              >
-                <span className="live_dot" />
-                LIVE CHORD PADS
-              </button>
-            </div>
-
-            <div
-              className="jx_preset_toggle_well"
-              role="group"
-              aria-label="Lush Chord Progression Presets"
-            >
-              {CHORD_PROGRESSION_PRESETS.map((preset) => {
-                const isActive = activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`jx_preset_toggle_btn ${
-                      isActive ? "active" : ""
-                    }`}
-                    onClick={() => handleLoadProgressionPreset(preset, false)}
-                    title={
-                      chordWorkflowMode === "live-pads"
-                        ? `Select ${preset.name} palette & arm ${preset.blocks[0].chordName}`
-                        : `Load & paint ${preset.name} (${preset.subtitle})`
-                    }
-                  >
-                    <span className="preset_led" />
-                    <span>{preset.name.toUpperCase()}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              className={`jx_paint_action_btn ${
-                justPainted ? "is_painted" : ""
-              }`}
-              onClick={() => handleLoadProgressionPreset(null, true)}
-              title="Paint the entire 32-bar Lush progression onto the grid"
-            >
-              <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32 BARS"}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* ALWAYS-ACCESSIBLE CHORD NAME PAD DECK (Click a Chord -> Click/Drag Steps 1-16 or Bar Headers 1-8) */}
-        <div className="jx_live_chord_deck mt-2">
-          <div className="jx_live_deck_top d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <span className="jx_armed_chord_pill">
-                ARMED: <strong>{armedChord.chordName}</strong>
-              </span>
-              <span
-                className={`jx_live_status_badge ${
-                  isPlaying ? "is_rec_live" : ""
-                }`}
-              >
-                {isPlaying
-                  ? `● LIVE REC TO BAR ${activeBarNumber} — CLICK ANY CHORD BELOW OR CLICK STEPS 1–16`
-                  : "1. CLICK A CHORD PAD BELOW → 2. CLICK/DRAG STEPS (1–16) OR BAR HEADERS (BAR 1–8) TO ASSIGN"}
-              </span>
-            </div>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              {!isPlaying && (
-                <button
-                  type="button"
-                  className={`jx_step_paint_btn ${
-                    paintWhileStopped ? "active" : ""
-                  }`}
-                  onClick={() => setPaintWhileStopped((v) => !v)}
-                  title="Auto-Advance Step Record: clicking any chord pad stamps it into the target bar and advances to the next bar"
-                >
-                  {paintWhileStopped
-                    ? `● AUTO-STEP REC: BAR ${stepWriteBar}`
-                    : "AUTO-STEP REC: OFF"}
-                </button>
-              )}
-
               <div
                 className="jx_mini_mode_switch"
                 role="group"
                 aria-label="Chord Paint Span"
               >
                 {[
-                  { bars: 1, label: "1-BAR" },
-                  { bars: 2, label: "2-BARS" },
+                  { bars: 1, label: "1B" },
+                  { bars: 2, label: "2B" },
                 ].map((opt) => (
                   <button
                     key={opt.bars}
@@ -2842,7 +2865,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     chordObj.isLead ? "pad_lead_qa" : ""
                   } ${isArmed ? "is_active_chord" : ""}`}
                   onClick={() => handleTriggerLiveChordPad(chordObj)}
-                  title={`Arm & play ${chordObj.chordName} — then click any Step (1–16) or Bar Header (BAR 1–8)`}
+                  title={`Click to play & assign ${chordObj.chordName}`}
                 >
                   <span className="chord_pad_tag">
                     {isArmed ? "● ARMED" : chordObj.tag}
@@ -2859,10 +2882,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               className={`jx_chord_name_pad pad_erase ${
                 armedChord.notes.length === 0 ? "is_active_chord" : ""
               }`}
-              onClick={() =>
-                setArmedChord({ chordName: "ERASE", notes: [] })
-              }
-              title="Arm Erase Brush to clear individual Steps (1–16) or Bars (BAR 1–8)"
+              onClick={() => setArmedChord({ chordName: "ERASE", notes: [] })}
+              title="Arm Erase Brush to clear individual Steps or Bars"
             >
               <span className="chord_pad_tag">BRUSH</span>
               <strong className="chord_pad_title">✕ ERASE</strong>
@@ -2870,41 +2891,186 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* Concise Stamp & Clear Bar */}
-        <div className="jx_paint_brush_bar d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-          <div className="d-flex flex-wrap align-items-center gap-1">
-            <span className="seq_toolbar_label me-1">NOTE STAMP:</span>
+        {/* ROW 4: INTERACTIVE 32-BAR LOOP RULER + MINIMAL SECTION PILLS (Directly Above Piano Roll) */}
+        <div className="jx_loop_ruler_bar">
+          {/* Minimal 8-Bar Section Selector Pills + Loop Range Readout */}
+          <div className="jx_minimal_sec_group">
+            <button
+              type="button"
+              className={`jx_loop_badge_btn ${loopEnabled ? "active" : ""}`}
+              onClick={() => {
+                // Quick toggle between looping current 8-bar section vs full 32 bars
+                const sec = SECTIONS[activeSection];
+                if (
+                  loopStartBar === sec.startBar &&
+                  loopEndBar === sec.endBar
+                ) {
+                  setLoopStartBar(1);
+                  setLoopEndBar(32);
+                } else {
+                  setLoopStartBar(sec.startBar);
+                  setLoopEndBar(sec.endBar);
+                  setLoopEnabled(true);
+                }
+              }}
+              title="Click to toggle loop between current 8-bar section and all 32 bars (or drag handles on ruler)"
+            >
+              <span>∞ LOOP {loopStartBar}–{loopEndBar}</span>
+            </button>
+
+            <div
+              className="jx_mini_sec_pills"
+              role="tablist"
+              aria-label="8-Bar Viewport Sections"
+            >
+              {SECTIONS.map((sec) => {
+                const isSelected = activeSection === sec.id;
+                const isPlayingInSec =
+                  isPlaying &&
+                  Math.floor(currentStep / STEPS_PER_SECTION) === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`jx_mini_sec_pill ${
+                      isSelected ? "active" : ""
+                    } ${isPlayingInSec ? "playing_here" : ""}`}
+                    onClick={() => {
+                      setActiveSection(sec.id);
+                      if (!isPlaying) {
+                        setCurrentStep(sec.id * STEPS_PER_SECTION);
+                        setStepWriteBar(sec.startBar);
+                      }
+                    }}
+                    onDoubleClick={() => {
+                      setLoopStartBar(sec.startBar);
+                      setLoopEndBar(sec.endBar);
+                      setLoopEnabled(true);
+                    }}
+                    title={`View Bars ${sec.startBar}–${sec.endBar} • Double-click to loop Bars ${sec.startBar}–${sec.endBar}`}
+                  >
+                    {sec.startBar}–{sec.endBar}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Interactive 32-Bar Ruler Track with Draggable Loop Start (L) & End (R) Handles */}
+          <div
+            ref={rulerTrackRef}
+            className={`jx_ruler_track ${loopEnabled ? "loop_on" : "loop_off"}`}
+            onPointerDown={(e) => handleRulerPointerDown(e, "range")}
+            title="Drag across ruler or drag L/R handles to set custom loop range (1–32 bars) • Click any bar to jump view"
+          >
+            {/* 32 Individual Bar Ticks */}
+            <div className="jx_ruler_bars_grid" aria-hidden="true">
+              {Array.from({ length: TOTAL_BARS }).map((_, idx) => {
+                const barNum = idx + 1;
+                const inActiveView =
+                  barNum >= SECTIONS[activeSection].startBar &&
+                  barNum <= SECTIONS[activeSection].endBar;
+                const hasNotes =
+                  (gridData.steps[idx * STEPS_PER_BAR]?.length || 0) > 0;
+                return (
+                  <div
+                    key={barNum}
+                    className={`jx_ruler_bar_cell ${
+                      barNum % 8 === 1 ? "sec_divider" : ""
+                    } ${inActiveView ? "in_active_view" : ""} ${
+                      hasNotes ? "has_notes" : ""
+                    }`}
+                  >
+                    {(barNum === 1 ||
+                      barNum === 8 ||
+                      barNum === 9 ||
+                      barNum === 16 ||
+                      barNum === 17 ||
+                      barNum === 24 ||
+                      barNum === 25 ||
+                      barNum === 32) && (
+                      <span className="ruler_bar_num">{barNum}</span>
+                    )}
+                    <span className="ruler_note_dot" />
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Highlighted Loop Bracket Overlay with Draggable Start (L) & End (R) Handles */}
+            <div
+              className="jx_loop_bracket"
+              style={{
+                left: `${((loopStartBar - 1) / TOTAL_BARS) * 100}%`,
+                width: `${
+                  ((loopEndBar - loopStartBar + 1) / TOTAL_BARS) * 100
+                }%`,
+              }}
+            >
+              <div
+                className="jx_loop_handle handle_start"
+                onPointerDown={(e) => handleRulerPointerDown(e, "start")}
+                title={`Drag Loop Start (Bar ${loopStartBar})`}
+              >
+                <span>L</span>
+              </div>
+              <span className="jx_loop_bracket_label">
+                BARS {loopStartBar}–{loopEndBar}
+              </span>
+              <div
+                className="jx_loop_handle handle_end"
+                onPointerDown={(e) => handleRulerPointerDown(e, "end")}
+                title={`Drag Loop End (Bar ${loopEndBar})`}
+              >
+                <span>R</span>
+              </div>
+            </div>
+
+            {/* Live Playhead Marker on the 32-Bar Ruler */}
+            <div
+              className="jx_ruler_playhead"
+              style={{
+                left: `${((currentStep + 0.5) / TOTAL_STEPS) * 100}%`,
+              }}
+            />
+          </div>
+
+          {/* Compact Right-Side Note Stamp & Clear Controls */}
+          <div className="jx_compact_stamp_group">
             {CHORD_STAMPS.map((stamp) => (
               <button
                 key={stamp.id}
                 type="button"
-                className={`jx_brush_pill ${
+                className={`jx_mini_stamp_btn ${
                   chordStampId === stamp.id ? "active" : ""
                 }`}
                 onClick={() => setChordStampId(stamp.id)}
+                title={`Piano Roll Note Stamp: ${stamp.label}`}
               >
-                {stamp.label}
+                {stamp.label === "1-Note" ? "1n" : stamp.label}
               </button>
             ))}
+            <button
+              type="button"
+              className="jx_clear_btn"
+              onClick={clearCurrentSection}
+              title={`Clear Bars ${SECTIONS[activeSection].startBar}–${SECTIONS[activeSection].endBar}`}
+            >
+              CLEAR
+            </button>
           </div>
-
-          <button
-            type="button"
-            className="jx_clear_btn"
-            onClick={clearCurrentSection}
-          >
-            CLEAR {SECTIONS[activeSection].label.toUpperCase()}
-          </button>
         </div>
 
-        {/* THE PIANO ROLL MATRIX (24 Pitch Rows x 16 Half-Bar Steps for Active 8-Bar Section) */}
-        <div className="jx_pianoroll_scroll_wrap mt-2">
+        {/* ROW 5: THE PIANO ROLL MATRIX (Flush Below the 32-Bar Loop Ruler) */}
+        <div className="jx_pianoroll_scroll_wrap mt-1">
           <div className="jx_pianoroll_grid">
             {/* HEADER ROW: Piano Key Legend Corner + 8 Interactive Bar Buttons */}
             <div className="pr_header_row">
               <div className="pr_key_header_cell">
                 <span>PITCH</span>
-                <span>CLICK BAR TO ASSIGN</span>
+                <span>BARS {SECTIONS[activeSection].startBar}–{SECTIONS[activeSection].endBar}</span>
               </div>
 
               {Array.from({ length: 8 }).map((_, barOffset) => {
@@ -2916,6 +3082,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   (currentStep === stepA || currentStep === stepB);
                 const isTargetStepBar =
                   !isPlaying && paintWhileStopped && stepWriteBar === barNum;
+                const isInsideLoop =
+                  !loopEnabled ||
+                  (barNum >= loopStartBar && barNum <= loopEndBar);
                 const chordLabel =
                   gridData.barLabels[barNum - 1] ||
                   inferChordName(gridData.steps[stepA]);
@@ -2926,7 +3095,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     type="button"
                     className={`pr_bar_header_cell pr_bar_assign_btn ${
                       isBarActive ? "active_bar" : ""
-                    } ${isTargetStepBar ? "target_step_bar" : ""}`}
+                    } ${isTargetStepBar ? "target_step_bar" : ""} ${
+                      !isInsideLoop ? "outside_loop_bar" : ""
+                    }`}
                     onClick={() => handleBarHeaderAssign(barNum)}
                     title={`Click to assign ${armedChord.chordName} to Bar ${barNum}`}
                   >

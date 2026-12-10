@@ -2726,25 +2726,69 @@
     box-shadow: 0 0 6px #ff2a85;
 }
 
-/* Interactive Live Chord Pads Deck */
-.jx_live_chord_deck {
-    background: linear-gradient(180deg, #13161c 0%, #0b0d12 100%);
-    border: 1px solid rgba(255, 42, 133, 0.35);
-    border-radius: 6px;
+/* Unified Sequencer Console (Tight Vertical Stack: Header -> 16 Steps -> Live Chord Pads -> 32-Bar Loop Ruler -> Piano Roll) */
+.jx_unified_seq_console {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     padding: 10px 12px;
-    box-shadow: inset 0 0 18px rgba(255, 42, 133, 0.08);
+}
+
+/* Compact Live Chord Strip Directly Under the 16 Steps */
+.jx_compact_chord_strip {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    background: #0d1015;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 6px;
+    padding: 6px 8px;
+}
+
+@media (max-width: 767px) {
+    .jx_compact_chord_strip {
+        flex-direction: column;
+    }
+}
+
+.jx_armed_meta_box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+
+.jx_mini_step_rec_btn {
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #171a21;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.65);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jx_mini_step_rec_btn.active {
+    background: rgba(0, 255, 163, 0.16);
+    border-color: #00ffa3;
+    color: #00ffa3;
 }
 
 .jx_armed_chord_pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 9px;
+    padding: 2px 8px;
     border-radius: 4px;
     background: rgba(0, 255, 163, 0.14);
     border: 1px solid #00ffa3;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.6rem;
+    font-size: 0.56rem;
     color: rgba(255, 255, 255, 0.85);
 }
 
@@ -2753,42 +2797,11 @@
     font-weight: 800;
 }
 
-.jx_live_status_badge {
-    display: inline-block;
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #38bdf8;
-}
-
-.jx_live_status_badge.is_rec_live {
-    color: #ff2a85;
-    text-shadow: 0 0 8px rgba(255, 42, 133, 0.5);
-}
-
-.jx_step_paint_btn {
-    padding: 3px 9px;
-    border-radius: 4px;
-    background: #171a21;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: rgba(255, 255, 255, 0.72);
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.56rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.jx_step_paint_btn.active {
-    background: rgba(0, 255, 163, 0.16);
-    border-color: #00ffa3;
-    color: #00ffa3;
-}
-
 .jx_live_pads_grid {
+    flex: 1;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+    gap: 5px;
 }
 
 .jx_chord_name_pad {
@@ -2796,8 +2809,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 7px 6px;
-    border-radius: 5px;
+    padding: 4px 4px;
+    border-radius: 4px;
     background: linear-gradient(180deg, #21262e 0%, #15181e 100%);
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
@@ -2833,7 +2846,7 @@
 .jx_chord_name_pad.is_active_chord {
     border-color: #00ffa3;
     background: linear-gradient(180deg, #1b332a 0%, #101f19 100%);
-    box-shadow: 0 0 12px rgba(0, 255, 163, 0.4);
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.4);
 }
 
 .jx_chord_name_pad.is_active_chord .chord_pad_tag {
@@ -2842,10 +2855,10 @@
 
 .chord_pad_tag {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.48rem;
+    font-size: 0.44rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.52);
 }
 
 .jx_chord_name_pad.pad_lead_qa .chord_pad_tag {
@@ -2854,50 +2867,251 @@
 
 .chord_pad_title {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 800;
     color: #ffffff;
-    margin-top: 1px;
+    line-height: 1.15;
 }
 
-/* Paint Brush Voicing Bar */
-.jx_paint_brush_bar {
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+/* ==========================================================================
+   Interactive 32-Bar Loop Range Ruler & Minimal Section Switcher
+   ========================================================================== */
+.jx_loop_ruler_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: #080a0e;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    padding: 5px 8px;
 }
 
-.jx_brush_pill {
-    padding: 4px 10px;
+.jx_minimal_sec_group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.jx_loop_badge_btn {
+    padding: 4px 8px;
     border-radius: 4px;
-    background: #161920;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.72);
+    background: #14181f;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.7);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.6rem;
-    font-weight: 600;
+    font-size: 0.54rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
     cursor: pointer;
 }
 
-.jx_brush_pill.active {
-    background: rgba(56, 189, 248, 0.18);
+.jx_loop_badge_btn.active {
+    background: rgba(0, 255, 163, 0.14);
+    border-color: #00ffa3;
+    color: #00ffa3;
+}
+
+.jx_mini_sec_pills {
+    display: inline-flex;
+    gap: 2px;
+    background: #040507;
+    padding: 2px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.jx_mini_sec_pill {
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, 0.58);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.jx_mini_sec_pill:hover {
+    color: #ffffff;
+}
+
+.jx_mini_sec_pill.active {
+    background: #2b1812;
+    border-color: #ff5a1f;
+    color: #ffffff;
+}
+
+.jx_mini_sec_pill.playing_here {
+    box-shadow: inset 0 -2px 0 #00ffa3;
+}
+
+/* 32-Bar Interactive Ruler Track */
+.jx_ruler_track {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+    height: 28px;
+    background: #040608;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+    overflow: hidden;
+}
+
+.jx_ruler_bars_grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+}
+
+.jx_ruler_bar_cell {
+    position: relative;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+}
+
+.jx_ruler_bar_cell.sec_divider {
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.jx_ruler_bar_cell.in_active_view {
+    background: rgba(255, 90, 31, 0.12);
+}
+
+.ruler_bar_num {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1;
+}
+
+.ruler_note_dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.jx_ruler_bar_cell.has_notes .ruler_note_dot {
+    background: rgba(56, 189, 248, 0.65);
+}
+
+/* Draggable Loop Bracket & Start/End Handles */
+.jx_loop_bracket {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(0, 255, 163, 0.18);
+    border-top: 2px solid #00ffa3;
+    border-bottom: 2px solid #00ffa3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.jx_ruler_track.loop_off .jx_loop_bracket {
+    opacity: 0.3;
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.jx_loop_bracket_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    color: #00ffa3;
+    letter-spacing: 0.06em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 0 4px;
+}
+
+.jx_loop_handle {
+    width: 12px;
+    height: 100%;
+    background: #00ffa3;
+    color: #04120c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.46rem;
+    font-weight: 900;
+    cursor: ew-resize;
+    pointer-events: auto;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.6);
+}
+
+.jx_loop_handle:hover {
+    background: #ffffff;
+}
+
+.jx_ruler_playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ff5a1f;
+    box-shadow: 0 0 8px #ff5a1f;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* Compact Stamp & Clear Group on Right of Ruler */
+.jx_compact_stamp_group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.jx_mini_stamp_btn {
+    padding: 3px 6px;
+    border-radius: 3px;
+    background: #14171e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.68);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jx_mini_stamp_btn.active {
+    background: rgba(56, 189, 248, 0.2);
     border-color: #38bdf8;
     color: #ffffff;
 }
 
 .jx_clear_btn {
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: rgba(255, 42, 133, 0.12);
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: rgba(255, 42, 133, 0.14);
     border: 1px solid rgba(255, 42, 133, 0.45);
     color: #ff7ab3;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.6rem;
+    font-size: 0.52rem;
     font-weight: 700;
     cursor: pointer;
 }
 
 .jx_clear_btn:hover {
-    background: rgba(255, 42, 133, 0.28);
+    background: rgba(255, 42, 133, 0.3);
     color: #ffffff;
 }
 
@@ -2956,6 +3170,10 @@
 
 .pr_bar_header_cell.active_bar {
     background: rgba(255, 90, 31, 0.22);
+}
+
+.pr_bar_header_cell.outside_loop_bar {
+    opacity: 0.42;
 }
 
 .pr_bar_num {
