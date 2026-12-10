@@ -4,6 +4,7 @@ import React, {
   useRef,
   useCallback,
 } from "react";
+import "./style.css";
 
 /**
  * Custom Wireframe Event Horizon FO-2 Emblem SVG (Roland Jupiter-X Inspired)

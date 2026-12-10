@@ -176,7 +176,7 @@ const dataportfolio = [
         codeLabel: "PRODUCT // FLUX CENTAURI FO-1 — WEB AUDIO DSP",
         placeholderSub:
             "Interactive Browser Synthesizer • 8 Rotary Pots • White/Pink/Brown Noise Gen • 16-Bit PCM WAV Recorder",
-        internalLink: "/sound-lab/flux-osc",
+        internalLink: "/sound-lab/flux-centauri",
         internalLabel: "Launch FLUX CENTAURI FO-1 →",
         description:
             "A browser-based sonic sound sculptor and interactive synthesizer I designed and built using the Web Audio API—inspired by the Sonicware Liven Evoke's Acoustronic Flux Oscillator and my custom guitar pedalboard. Features drag-and-drop audio sculpting, White/Pink/Brown noise generation, a resonant low-pass VCF filter, Boss BD-2 waveshaping overdrive, dTape wow/flutter modulation, Strymon/Empress delay & reverb stages, and live 16-bit PCM .WAV recording and export.",
