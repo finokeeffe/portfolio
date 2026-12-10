@@ -169,7 +169,7 @@ const SIGNAL_NODES = {
 /**
  * Custom Wireframe Flux-Oscillator Emblem SVG (matches Signal Flow Blueprint Glyphs)
  */
-export function FluxOscEmblem({ size = 44 }) {
+export function FluxOscEmblem({ size = 58 }) {
   return (
     <svg
       viewBox="0 0 56 56"
@@ -179,24 +179,46 @@ export function FluxOscEmblem({ size = 44 }) {
       aria-hidden="true"
     >
       {/* Outer precision chassis frame & corner ticks */}
-      <rect x="4" y="4" width="48" height="48" rx="8" className="emblem_frame" />
+      <rect x="2" y="2" width="52" height="52" rx="8" className="emblem_frame" />
       {/* Inner oscillator dial ring */}
-      <circle cx="28" cy="28" r="17" className="emblem_ring" />
-      <line x1="11" y1="28" x2="45" y2="28" className="emblem_grid" />
-      <line x1="28" y1="11" x2="28" y2="45" className="emblem_grid" />
+      <circle cx="28" cy="28" r="18.5" className="emblem_ring" />
+      <line x1="9.5" y1="28" x2="46.5" y2="28" className="emblem_grid" />
+      <line x1="28" y1="9.5" x2="28" y2="46.5" className="emblem_grid" />
       {/* Primary Mint Sine / Flux Wave */}
       <path
-        d="M 12 28 C 17 14, 23 14, 28 28 C 33 42, 39 42, 44 28"
+        d="M 11 28 C 16.5 13, 22.5 13, 28 28 C 33.5 43, 39.5 43, 45 28"
         className="emblem_wave_mint"
       />
       {/* Secondary Pink Harmonic Flux Wave */}
       <path
-        d="M 12 28 C 16 37, 20 19, 28 28 C 36 37, 40 19, 44 28"
+        d="M 11 28 C 15.5 38, 20 18, 28 28 C 36 38, 40.5 18, 45 28"
         className="emblem_wave_pink"
       />
       {/* Center oscillator node */}
-      <circle cx="28" cy="28" r="2.6" className="emblem_core" />
+      <circle cx="28" cy="28" r="2.8" className="emblem_core" />
     </svg>
+  );
+}
+
+/**
+ * Reusable ATLANTIS + FLUX CENTAURI FO-1 Aligned Wordmark
+ * Stretches "A T L A N T I S" in glowing cyan caps flush across the exact width of "FLUX CENTAURI".
+ */
+export function FluxOscBrandTitle({ className = "" }) {
+  return (
+    <span
+      className={`d-inline-flex align-items-end gap-2 ${className}`.trim()}
+    >
+      <span className="jx_eh_aligned_group">
+        <span className="jx_atlantis_justified" aria-label="ATLANTIS">
+          {"ATLANTIS".split("").map((ch, idx) => (
+            <span key={idx}>{ch}</span>
+          ))}
+        </span>
+        <span className="jx_eh_wordmark">FLUX CENTAURI</span>
+      </span>
+      <span className="jx_fo1_badge">FO-1</span>
+    </span>
   );
 }
 
@@ -1322,7 +1344,7 @@ export const SoundLab = ({ ref, initialPresetId }) => {
       .replace(/\.[^/.]+$/, "")
       .replace(/\s+/g, "-")
       .toLowerCase();
-    const exportFileName = `sculpted-${baseName}.wav`;
+    const exportFileName = `flux-centauri-fo1-${baseName}.wav`;
 
     setLastExportUrl((prevUrl) => {
       if (prevUrl) URL.revokeObjectURL(prevUrl);
@@ -1432,12 +1454,11 @@ export const SoundLab = ({ ref, initialPresetId }) => {
 
         {/* Hardware Synth Faceplate Bar with Teenage Engineering Style Transport Keys */}
         <div className="soundlab_header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <FluxOscEmblem size={46} />
-            <div>
-              <h3 className="soundlab_title mb-0">FLUX-OSC FO-1</h3>
-              <span className="flux_sub_title">Sonic Sound Sculptor</span>
-            </div>
+          <div>
+            <h3 className="soundlab_title jx_model_title mb-0">
+              <FluxOscBrandTitle />
+            </h3>
+            <span className="flux_sub_title">Sonic Sound Sculptor</span>
           </div>
 
           {/* Teenage Engineering Style Recessed Mechanical Key Cluster */}
@@ -1799,7 +1820,7 @@ export const SoundLab = ({ ref, initialPresetId }) => {
           {/* Discreet Hardware Chassis Silkscreen Signature */}
           <div className="chassis_signature_bar mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span>
-              FLUX-OSC FO-1 — SONIC SOUND SCULPTOR • DESIGNED &amp; BUILT BY FIN O&apos;KEEFFE
+              FLUX CENTAURI FO-1 — SONIC SOUND SCULPTOR • DESIGNED &amp; BUILT BY FIN O&apos;KEEFFE
             </span>
             <span>
               WEB AUDIO API • RESONANT VCF • BD-2 WAVESHAPER • dTAPE LFO • 16-BIT PCM WAV EXPORT

@@ -1867,6 +1867,15 @@
     line-height: 1;
 }
 
+.jx_fo1_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    font-size: 0.85em;
+    color: #00ffa3;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
 .jx_page_hero_title {
     font-size: 1.95rem;
     line-height: 1;

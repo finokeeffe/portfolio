@@ -8,6 +8,7 @@ import {
   EventHorizonSynth,
   PedalboardSignalFlow,
   FluxOscEmblem,
+  FluxOscBrandTitle,
   EventHorizonEmblem,
   EventHorizonBrandTitle,
   SOUND_PRESETS,
@@ -28,7 +29,7 @@ const SOUNDLAB_TABS = [
   {
     path: "/sound-lab/flux-osc",
     code: "01",
-    label: "FLUX-OSC FO-1",
+    label: "FLUX CENTAURI FO-1",
   },
   {
     path: "/sound-lab/event-horizon",
@@ -116,7 +117,7 @@ export const SoundLabPage = () => {
             <h1 className="display-4 mb-2">Sound Lab</h1>
             <p className="portfolio_lead mb-0">
               My dedicated audio and signal design workspace—bringing together{" "}
-              <strong>FLUX-OSC FO-1</strong> (a browser-based Sonic Sound Sculptor
+              <strong>FLUX CENTAURI FO-1</strong> (a browser-based Sonic Sound Sculptor
               and WAV recorder), <strong>EVENT HORIZON FO-2</strong> (a
               multi-voice polyphonic pad synthesizer and 32-bar Piano Roll chord
               sequencer), the <strong>CAD signal flow schematic</strong> for my
@@ -130,19 +131,21 @@ export const SoundLabPage = () => {
         <SoundLabSubNav />
 
         <Row className="g-4 mb-5">
-          {/* MODULE 01: FLUX-OSC FO-1 (Full-Width Hero Product Card) */}
+          {/* MODULE 01: FLUX CENTAURI FO-1 (Full-Width Hero Product Card) */}
           <Col lg="12">
             <div className="soundlab_hub_card hub_card_flux">
               <Row className="align-items-center g-4">
                 <Col lg="8">
+                  <span className="hub_module_code d-block mb-2">
+                    01 // CUSTOM WEB AUDIO DSP PRODUCT
+                  </span>
                   <div className="d-flex align-items-center gap-3 mb-2">
-                    <FluxOscEmblem size={54} />
+                    <FluxOscEmblem size={58} />
                     <div>
-                      <span className="hub_module_code">
-                        01 // CUSTOM WEB AUDIO DSP PRODUCT
-                      </span>
-                      <h2 className="hub_card_title mb-0">FLUX-OSC FO-1</h2>
-                      <span className="flux_page_sub">
+                      <h2 className="soundlab_title jx_model_title mb-0">
+                        <FluxOscBrandTitle />
+                      </h2>
+                      <span className="flux_sub_title">
                         Sonic Sound Sculptor • Built by Fin O&apos;Keeffe
                       </span>
                     </div>
@@ -165,7 +168,7 @@ export const SoundLabPage = () => {
                       to="/sound-lab/flux-osc"
                       className="hub_launch_btn btn_mint"
                     >
-                      Launch FLUX-OSC FO-1 →
+                      Launch FLUX CENTAURI FO-1 →
                     </Link>
                     {SOUND_PRESETS.map((preset, i) => (
                       <Link
@@ -214,17 +217,18 @@ export const SoundLabPage = () => {
             <div className="soundlab_hub_card hub_card_horizon">
               <Row className="align-items-center g-4">
                 <Col lg="8">
+                  <span className="hub_module_code d-block mb-2">
+                    02 // POLYPHONIC PAD SYNTHESIZER &amp; 32-BAR CHORD SEQUENCER
+                  </span>
                   <div className="d-flex align-items-center gap-3 mb-2">
-                    <EventHorizonEmblem size={64} />
+                    <EventHorizonEmblem size={58} />
                     <div>
-                      <span className="hub_module_code">
-                        02 // POLYPHONIC PAD SYNTHESIZER &amp; 32-BAR CHORD SEQUENCER
-                      </span>
-                      <h2 className="hub_card_title jx_model_title mb-0 mt-1">
+                      <h2 className="soundlab_title jx_model_title mb-0">
                         <EventHorizonBrandTitle />
                       </h2>
-                      <span className="flux_page_sub">
-                        Multi-Voice Polyphonic Synthesizer • Built by Fin O&apos;Keeffe
+                      <span className="flux_sub_title">
+                        Polyphonic Synthesizer &amp; Sequencer • Built by Fin
+                        O&apos;Keeffe
                       </span>
                     </div>
                   </div>
@@ -397,17 +401,19 @@ export const FluxOscPage = () => {
       <Container className="About-header">
         <Helmet>
           <meta charSet="utf-8" />
-          <title> FLUX-OSC FO-1 — Sonic Sound Sculptor | {meta.title} </title>
+          <title> FLUX CENTAURI FO-1 — Sonic Sound Sculptor | {meta.title} </title>
           <meta name="description" content={meta.description} />
         </Helmet>
 
         <Row className="mb-3 mt-3 pt-md-3 align-items-end">
           <Col lg="9">
             <div className="d-flex align-items-center gap-3 mb-2">
-              <FluxOscEmblem size={56} />
+              <FluxOscEmblem size={58} />
               <div>
-                <h1 className="display-5 mb-0">FLUX-OSC FO-1</h1>
-                <span className="flux_page_sub">
+                <h1 className="soundlab_title jx_model_title mb-0">
+                  <FluxOscBrandTitle />
+                </h1>
+                <span className="flux_sub_title">
                   Sonic Sound Sculptor • Built by Fin O&apos;Keeffe
                 </span>
               </div>
@@ -458,14 +464,14 @@ export const EventHorizonPage = () => {
         <Row className="mb-3 mt-3 pt-md-3 align-items-end">
           <Col lg="9">
             <div className="d-flex align-items-center gap-3 mb-2">
-              <EventHorizonEmblem size={74} />
+              <EventHorizonEmblem size={58} />
               <div>
-                <h1 className="jx_model_title jx_page_hero_title mb-0">
+                <h1 className="soundlab_title jx_model_title mb-0">
                   <EventHorizonBrandTitle />
                 </h1>
-                <span className="flux_page_sub">
-                  Polyphonic Pad Synthesizer &amp; 32-Bar Chord Sequencer • Built
-                  by Fin O&apos;Keeffe
+                <span className="flux_sub_title">
+                  Polyphonic Synthesizer &amp; Sequencer • Built by Fin
+                  O&apos;Keeffe
                 </span>
               </div>
             </div>

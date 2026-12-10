@@ -2396,16 +2396,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
       {/* Hardware Synth Title Bar + Black & White Master Vol / Tempo Pots */}
       <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div className="d-flex align-items-center gap-3">
-          <EventHorizonEmblem size={58} />
-          <div>
-            <h3 className="soundlab_title jx_model_title mb-0">
-              <EventHorizonBrandTitle />
-            </h3>
-            <span className="flux_sub_title">
-              Polyphonic Horizon Synthesizer &amp; 32-Bar Chord Sequencer
-            </span>
-          </div>
+        <div>
+          <h3 className="soundlab_title jx_model_title mb-0">
+            <EventHorizonBrandTitle />
+          </h3>
+          <span className="flux_sub_title">
+            Polyphonic Synthesizer &amp; Sequencer
+          </span>
         </div>
 
         {/* Right Header Master Pots: Mounted Flush on Chassis with Crisp White Markings */}
