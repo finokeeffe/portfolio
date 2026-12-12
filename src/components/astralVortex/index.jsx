@@ -678,6 +678,179 @@ function VortexMiniKnob({
 }
 
 /**
+ * OP-1 Style Animated Dual Reel-to-Reel Tape Deck Display for the Top Transport Bar
+ */
+function VortexTapeReelsDisplay({
+  isPlaying,
+  isOverdubbing,
+  tapeSpeed,
+  globalReverse,
+  selectedTrackId,
+  elapsedLoopSec,
+  loopLengthSec,
+}) {
+  const leftReelRef = useRef(null);
+  const rightReelRef = useRef(null);
+  const angleRef = useRef(0);
+
+  useEffect(() => {
+    let animId;
+    const animate = () => {
+      if (isPlaying) {
+        const dir = globalReverse ? -1 : 1;
+        angleRef.current = (angleRef.current + dir * 1.45 * tapeSpeed) % 360;
+        if (leftReelRef.current) {
+          leftReelRef.current.setAttribute(
+            "transform",
+            `rotate(${angleRef.current.toFixed(1)} 40 26)`
+          );
+        }
+        if (rightReelRef.current) {
+          rightReelRef.current.setAttribute(
+            "transform",
+            `rotate(${(angleRef.current * 0.92).toFixed(1)} 118 26)`
+          );
+        }
+      }
+      animId = requestAnimationFrame(animate);
+    };
+    animate();
+    return () => {
+      if (animId) cancelAnimationFrame(animId);
+    };
+  }, [globalReverse, isPlaying, tapeSpeed]);
+
+  return (
+    <div
+      className={`av_op1_reel_window ${isOverdubbing ? "is_overdubbing" : ""}`}
+      aria-label="OP-1 Style Reel-to-Reel Tape Deck"
+    >
+      <svg viewBox="0 0 158 56" className="av_op1_reel_svg" aria-hidden="true">
+        {/* Magnetic Tape Path Connecting Supply Reel -> Guides -> Read/Write Head -> Take-Up Reel */}
+        <path
+          d="M 24 36 L 34 49 L 124 49 L 134 36"
+          fill="none"
+          stroke={isOverdubbing ? "#ff2a85" : isPlaying ? "#00ffa3" : "#38bdf8"}
+          strokeWidth="1.6"
+          strokeOpacity={isPlaying ? "0.9" : "0.45"}
+        />
+        {/* Left & Right Tape Guide Rollers */}
+        <circle cx="34" cy="48" r="2.6" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.2" />
+        <circle cx="124" cy="48" r="2.6" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.2" />
+
+        {/* Central Magnetic Read / Write Tape Head Block */}
+        <rect
+          x="70"
+          y="42"
+          width="18"
+          height="10"
+          rx="2"
+          fill="#0f172a"
+          stroke={isOverdubbing ? "#ff2a85" : "#38bdf8"}
+          strokeWidth="1.4"
+        />
+        <circle
+          cx="79"
+          cy="47"
+          r="2.4"
+          fill={isOverdubbing ? "#ff2a85" : isPlaying ? "#00ffa3" : "#475569"}
+        />
+
+        {/* LEFT SUPPLY REEL */}
+        <g ref={leftReelRef}>
+          <circle
+            cx="40"
+            cy="26"
+            r="21"
+            fill="rgba(15, 23, 42, 0.9)"
+            stroke="#38bdf8"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="40"
+            cy="26"
+            r="15"
+            fill="none"
+            stroke="rgba(168, 85, 247, 0.35)"
+            strokeWidth="4"
+          />
+          {/* 3 OP-1 Style Reel Spokes */}
+          {[0, 120, 240].map((deg) => (
+            <line
+              key={deg}
+              x1="40"
+              y1="19"
+              x2="40"
+              y2="8"
+              stroke="#e2e8f0"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              transform={`rotate(${deg} 40 26)`}
+            />
+          ))}
+          <circle cx="40" cy="26" r="5.5" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.5" />
+          <circle cx="40" cy="26" r="2" fill="#f8fafc" />
+        </g>
+
+        {/* RIGHT TAKE-UP REEL */}
+        <g ref={rightReelRef}>
+          <circle
+            cx="118"
+            cy="26"
+            r="21"
+            fill="rgba(15, 23, 42, 0.9)"
+            stroke="#c084fc"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="118"
+            cy="26"
+            r="14"
+            fill="none"
+            stroke="rgba(56, 189, 248, 0.35)"
+            strokeWidth="4"
+          />
+          {[0, 120, 240].map((deg) => (
+            <line
+              key={deg}
+              x1="118"
+              y1="19"
+              x2="118"
+              y2="8"
+              stroke="#e2e8f0"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              transform={`rotate(${deg} 118 26)`}
+            />
+          ))}
+          <circle cx="118" cy="26" r="5.5" fill="#1e293b" stroke="#c084fc" strokeWidth="1.5" />
+          <circle cx="118" cy="26" r="2" fill="#f8fafc" />
+        </g>
+      </svg>
+
+      <div className="av_op1_reel_meta">
+        <span className={`av_op1_status_tag ${isOverdubbing ? "rec_active" : ""}`}>
+          <span className="av_op1_head_dot" />
+          <span>
+            {isOverdubbing
+              ? `OVERDUB → TRK ${selectedTrackId}`
+              : isPlaying
+              ? `TAPE ROLLING (${tapeSpeed.toFixed(2)}x)`
+              : `READY → TRK ${selectedTrackId}`}
+          </span>
+        </span>
+        <span className="av_op1_tape_title">
+          {elapsedLoopSec.toFixed(1).padStart(4, "0")}s / {loopLengthSec}s
+        </span>
+        <span className="av_op1_tape_sub">
+          {globalReverse ? "◀ REV REEL" : "▶ 4-TRK REEL"} • HOLD KEYS
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Per-Track Interactive Waveform Canvas (Synth Waveform, Swell Envelope, Dropped WAV or Mic Recording)
  */
 function TrackWaveformCanvas({
@@ -1003,11 +1176,42 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const micChunksRef = useRef([]);
   const tracksRef = useRef(tracks);
   const activeKeyRecRef = useRef({});
-  const triggeredSegIdsRef = useRef(new Set());
+  const tapeReelsRef = useRef({});
+  const tapeHeadPosRef = useRef({ 1: 0, 2: 0, 3: 0, 4: 0 });
+  const isPlayingRef = useRef(isPlaying);
+  const loopLengthRef = useRef(loopLengthSec);
+  const tapeSpeedRef = useRef(tapeSpeed);
+  const globalReverseRef = useRef(globalReverse);
 
   useEffect(() => {
     tracksRef.current = tracks;
   }, [tracks]);
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  useEffect(() => {
+    loopLengthRef.current = loopLengthSec;
+  }, [loopLengthSec]);
+
+  useEffect(() => {
+    tapeSpeedRef.current = tapeSpeed;
+  }, [tapeSpeed]);
+
+  useEffect(() => {
+    globalReverseRef.current = globalReverse;
+  }, [globalReverse]);
+
+  // Select a track and automatically arm its REC / OVERDUB head so holding keys records onto it
+  const selectAndArmTrack = useCallback((trackId) => {
+    setSelectedTrackId(trackId);
+    setTracks((prev) =>
+      prev.map((t) =>
+        t.id === trackId ? { ...t, recArmed: true } : t
+      )
+    );
+  }, []);
 
   // Initialize Web Audio Context, 4 Track Strips & Master Bus
   const ensureAudioEngine = useCallback(() => {
@@ -1066,7 +1270,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     recorder.connect(silent);
     silent.connect(ctx.destination);
 
-    // Create per-track channel strip nodes (Input -> HP -> LP -> Panner -> Track Volume -> Master HP)
+    // Create per-track channel strip nodes with True Sample-by-Sample Reel-to-Reel Tape Read/Write Head
+    const maxTapeSamples = ctx.sampleRate * 32;
     [1, 2, 3, 4].forEach((tid) => {
       const trk = tracksRef.current.find((t) => t.id === tid) || {
         volume: 0.8,
@@ -1074,8 +1279,58 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         lp: 5000,
         pan: 0,
       };
+      if (!tapeReelsRef.current[tid]) {
+        tapeReelsRef.current[tid] = new Float32Array(maxTapeSamples);
+      }
+
       const inputGain = ctx.createGain();
       inputGain.gain.value = 1.0;
+
+      // Per-Track Reel-to-Reel Read/Write Tape Head (2048-sample precision)
+      const tapeHead = ctx.createScriptProcessor(2048, 1, 1);
+      tapeHead.onaudioprocess = (e) => {
+        const inChan = e.inputBuffer.getChannelData(0);
+        const outChan = e.outputBuffer.getChannelData(0);
+        const reel = tapeReelsRef.current[tid];
+
+        if (!isPlayingRef.current || !reel) {
+          for (let i = 0; i < inChan.length; i++) {
+            outChan[i] = inChan[i];
+          }
+          return;
+        }
+
+        const currentTrk = tracksRef.current.find((t) => t.id === tid);
+        const isArmed = Boolean(currentTrk?.recArmed);
+        const effectiveRev =
+          Boolean(currentTrk?.reverse) !== Boolean(globalReverseRef.current);
+        const loopSamples = Math.min(
+          reel.length,
+          Math.max(1, Math.floor(loopLengthRef.current * ctx.sampleRate))
+        );
+        const step = effectiveRev
+          ? -tapeSpeedRef.current
+          : tapeSpeedRef.current;
+        let headPos = tapeHeadPosRef.current[tid] || 0;
+
+        for (let i = 0; i < inChan.length; i++) {
+          headPos = ((headPos + step) % loopSamples + loopSamples) % loopSamples;
+          const idx = Math.floor(headPos);
+          const recordedSample = reel[idx] || 0;
+          const liveSample = inChan[i] || 0;
+
+          if (isArmed && Math.abs(liveSample) > 0.00001) {
+            // Sound-on-sound magnetic tape overdub with warm soft saturation
+            const overdubbed = Math.tanh(recordedSample + liveSample * 0.95);
+            reel[idx] = overdubbed;
+            outChan[i] = overdubbed;
+          } else {
+            outChan[i] = recordedSample + liveSample;
+          }
+        }
+
+        tapeHeadPosRef.current[tid] = headPos;
+      };
 
       const hpFilter = ctx.createBiquadFilter();
       hpFilter.type = "highpass";
@@ -1093,7 +1348,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const volGain = ctx.createGain();
       volGain.gain.value = trk.volume;
 
-      inputGain.connect(hpFilter);
+      // Signal Chain: Synth/Mic Input -> Reel-to-Reel Tape Head -> HP -> LP -> Pan -> Volume -> Master
+      inputGain.connect(tapeHead);
+      tapeHead.connect(hpFilter);
       hpFilter.connect(lpFilter);
       lpFilter.connect(panner);
       panner.connect(volGain);
@@ -1101,6 +1358,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
       trackNodesRef.current[tid] = {
         inputGain,
+        tapeHead,
         hpFilter,
         lpFilter,
         panner,
@@ -1217,27 +1475,40 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const rel = track.swellEnabled ? profile.releaseSec : 0.4;
 
       const voiceEnv = ctx.createGain();
-      voiceEnv.gain.setValueAtTime(0.0001, now);
 
       if (effectiveReverse && durationSec) {
-        // Reverse envelope swell: slow build to peak right before end, then quick cutoff
+        voiceEnv.gain.setValueAtTime(0.0001, now);
         const buildEnd = now + Math.max(0.2, durationSec - 0.18);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.32, buildEnd);
+        voiceEnv.gain.exponentialRampToValueAtTime(0.34, buildEnd);
         voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-      } else {
-        voiceEnv.gain.linearRampToValueAtTime(0.28, now + atk);
+      } else if (durationSec) {
+        // Scheduled loop voice: clamp attack & decay so they never exceed durationSec
+        const effectiveAtk = Math.min(atk, durationSec * 0.55);
+        const effectiveDec = Math.min(dec, durationSec * 0.25);
+        const releaseStart = Math.max(
+          now + effectiveAtk + effectiveDec + 0.05,
+          now + durationSec - Math.min(rel * 0.4, durationSec * 0.2)
+        );
+        voiceEnv.gain.setValueAtTime(0.02, now);
+        voiceEnv.gain.linearRampToValueAtTime(0.32, now + effectiveAtk);
         voiceEnv.gain.linearRampToValueAtTime(
-          0.28 * sus,
+          0.32 * sus,
+          now + effectiveAtk + effectiveDec
+        );
+        voiceEnv.gain.setValueAtTime(0.32 * sus, releaseStart);
+        voiceEnv.gain.exponentialRampToValueAtTime(
+          0.0001,
+          now + durationSec + 0.05
+        );
+      } else {
+        // Live Keyboard Hold Voice: starts at an immediately audible warm floor (0.08) and swells up to 0.36
+        const startFloor = track.swellEnabled ? 0.08 : 0.32;
+        voiceEnv.gain.setValueAtTime(startFloor, now);
+        voiceEnv.gain.linearRampToValueAtTime(0.36, now + atk);
+        voiceEnv.gain.linearRampToValueAtTime(
+          0.36 * sus,
           now + atk + dec
         );
-        if (durationSec) {
-          const releaseStart = Math.max(now + 0.1, now + durationSec - rel * 0.5);
-          voiceEnv.gain.setValueAtTime(0.28 * sus, releaseStart);
-          voiceEnv.gain.exponentialRampToValueAtTime(
-            0.0001,
-            now + durationSec + 0.05
-          );
-        }
       }
 
       voiceEnv.connect(nodes.inputGain);
@@ -1337,7 +1608,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   // Trigger a full tape loop cycle across all 4 tracks
   const triggerTapeCycle = useCallback(() => {
     stopAllLoopVoices();
-    triggeredSegIdsRef.current = new Set();
     const cycleDuration = loopLengthSec;
     tracksRef.current.forEach((trk) => {
       if (
@@ -1353,32 +1623,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           cycleDuration
         );
       }
-
-      // Also trigger any recorded keyboard segments that start right at the beginning of the loop (0s)
-      const segs = trk.recordedSegments || [];
-      if (segs.length > 0) {
-        const effectiveReverse =
-          Boolean(trk.reverse) !== Boolean(globalReverse);
-        segs.forEach((seg) => {
-          if (seg.isActiveRec) return;
-          const segStart = effectiveReverse
-            ? Math.max(0, loopLengthSec - seg.endSec)
-            : seg.startSec;
-          const segDur = Math.max(0.25, seg.endSec - seg.startSec);
-          if (segStart <= 0.15) {
-            triggeredSegIdsRef.current.add(seg.id);
-            const spawned = triggerTrackVoice(trk, seg.notes, segDur);
-            activeLoopSourcesRef.current[trk.id] = [
-              ...(activeLoopSourcesRef.current[trk.id] || []),
-              ...spawned,
-            ];
-          }
-        });
-      }
     });
-  }, [globalReverse, loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
+  }, [loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
 
-  // Transport Play / Stop Loop Engine + Recorded Keyboard Segment Scheduler
+  // Transport Play / Stop Loop Engine (Tape Read/Write Head handles audio playback of recorded keys!)
   useEffect(() => {
     if (!isPlaying) {
       stopAllLoopVoices();
@@ -1394,7 +1642,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const rawSec = (nowMs - loopStartTimestampRef.current) / 1000;
       if (rawSec >= loopLengthSec) {
         if (loopEnabled) {
-          // If user is still holding a key across loop wrap, finalize current pass & start new segment at 0s
           const activeRecIds = Object.keys(activeKeyRecRef.current);
           if (activeRecIds.length > 0) {
             setTracks((prev) =>
@@ -1431,6 +1678,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           loopStartTimestampRef.current = nowMs;
           elapsedRef.current = 0;
           setElapsedLoopSec(0);
+          if (audioCtxRef.current) {
+            const sr = audioCtxRef.current.sampleRate;
+            const rev = globalReverseRef.current;
+            const maxS = Math.floor(loopLengthSec * sr);
+            tapeHeadPosRef.current = {
+              1: rev ? maxS - 1 : 0,
+              2: rev ? maxS - 1 : 0,
+              3: rev ? maxS - 1 : 0,
+              4: rev ? maxS - 1 : 0,
+            };
+          }
           triggerTapeCycle();
         } else {
           setIsPlaying(false);
@@ -1442,7 +1700,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         elapsedRef.current = rawSec;
         setElapsedLoopSec(rawSec);
 
-        // 1. Extend any currently-held keyboard recording segments in real time
+        // Extend any currently-held keyboard recording segments visually on the track oscilloscope
         const activeRecIds = Object.keys(activeKeyRecRef.current);
         if (activeRecIds.length > 0) {
           setTracks((prev) =>
@@ -1460,32 +1718,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             })
           );
         }
-
-        // 2. Trigger any previously-recorded keyboard segments whose start time the playhead has reached
-        tracksRef.current.forEach((trk) => {
-          const segs = trk.recordedSegments || [];
-          if (segs.length === 0) return;
-          const effectiveReverse =
-            Boolean(trk.reverse) !== Boolean(globalReverse);
-
-          segs.forEach((seg) => {
-            if (seg.isActiveRec) return;
-            if (triggeredSegIdsRef.current.has(seg.id)) return;
-            const segStart = effectiveReverse
-              ? Math.max(0, loopLengthSec - seg.endSec)
-              : seg.startSec;
-            const segDur = Math.max(0.25, seg.endSec - seg.startSec);
-
-            if (rawSec >= segStart && rawSec <= segStart + 0.25) {
-              triggeredSegIdsRef.current.add(seg.id);
-              const spawned = triggerTrackVoice(trk, seg.notes, segDur);
-              activeLoopSourcesRef.current[trk.id] = [
-                ...(activeLoopSourcesRef.current[trk.id] || []),
-                ...spawned,
-              ];
-            }
-          });
-        });
       }
     }, 50);
 
@@ -1493,13 +1725,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       clearInterval(interval);
     };
   }, [
-    globalReverse,
     isPlaying,
     loopEnabled,
     loopLengthSec,
     stopAllLoopVoices,
     triggerTapeCycle,
-    triggerTrackVoice,
   ]);
 
   // Handle Drag & Drop or File Input .WAV Loading onto a Specific Track
@@ -1662,6 +1892,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const handleClearTrack = useCallback((trackId) => {
     delete trackBuffersRef.current[trackId];
     delete activeKeyRecRef.current[trackId];
+    if (tapeReelsRef.current[trackId]) {
+      tapeReelsRef.current[trackId].fill(0);
+    }
     if (activeLoopSourcesRef.current[trackId]) {
       activeLoopSourcesRef.current[trackId].forEach((v) => {
         try {
@@ -1702,20 +1935,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     [activeChordType, dimCheatMode]
   );
 
-  // Release currently held keyboard voices & finalize any active tape recording segments
+  // Release currently held keyboard voices (allowing lush release tail to print onto tape!)
   const releaseKeyboardVoices = useCallback(() => {
     const ctx = audioCtxRef.current;
     heldVoicesRef.current.forEach((v) => {
       try {
         if (ctx) {
           const now = ctx.currentTime;
+          const relTime = Math.min(1.6, Math.max(0.5, v.rel || 1.1));
           v.voiceEnv.gain.cancelScheduledValues(now);
           v.voiceEnv.gain.setValueAtTime(
             Math.max(0.0001, v.voiceEnv.gain.value),
             now
           );
-          v.voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
-          v.sources.forEach((s) => s.stop(now + 0.7));
+          v.voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + relTime);
+          v.sources.forEach((s) => s.stop(now + relTime + 0.05));
         }
       } catch {
         // ignore
@@ -1739,7 +1973,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     ...s,
                     endSec: Math.min(
                       loopLengthSec,
-                      Math.max(s.startSec + 0.35, endPos)
+                      Math.max(s.startSec + 0.45, endPos + 0.35)
                     ),
                     isActiveRec: false,
                   }
@@ -1896,6 +2130,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     (preset) => {
       stopAllLoopVoices();
       releaseKeyboardVoices();
+      Object.values(tapeReelsRef.current).forEach((reel) => reel.fill(0));
+      tapeHeadPosRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
       setActivePresetId(preset.id);
       setLoopLengthSec(preset.loopLengthSec);
       setTapeSpeed(preset.tapeSpeed);
@@ -2130,6 +2366,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             </button>
           </div>
 
+          {/* OP-1 INSPIRED ANIMATED REEL-TO-REEL TAPE DISPLAY */}
+          <VortexTapeReelsDisplay
+            isPlaying={isPlaying}
+            isOverdubbing={
+              isPlaying &&
+              activeKeyMidis.length > 0 &&
+              tracks.some((t) => t.recArmed)
+            }
+            tapeSpeed={tapeSpeed}
+            globalReverse={globalReverse}
+            selectedTrackId={selectedTrackId}
+            elapsedLoopSec={elapsedLoopSec}
+            loopLengthSec={loopLengthSec}
+          />
+
           {/* SPEED ROTARY POT (0.25x – 2.00x) */}
           <div className="av_speed_cell">
             <VortexMiniKnob
@@ -2314,7 +2565,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   ? "is_recording_track"
                   : ""
               } ${dragOverTrackId === track.id ? "is_drag_over" : ""}`}
-              onClick={() => setSelectedTrackId(track.id)}
+              onClick={() => selectAndArmTrack(track.id)}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragOverTrackId(track.id);
@@ -2332,8 +2583,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 <button
                   type="button"
                   className="av_track_select_btn"
-                  onClick={() => setSelectedTrackId(track.id)}
-                  title={`Select TRACK ${track.id} as target for the keyboard`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    selectAndArmTrack(track.id);
+                  }}
+                  title={`Select & arm TRACK ${track.id} for keyboard recording`}
                 >
                   <span className="av_track_led" />
                   <div>
@@ -2757,7 +3011,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   className={`av_target_pill ${
                     selectedTrackId === tid ? "active" : ""
                   }`}
-                  onClick={() => setSelectedTrackId(tid)}
+                  onClick={() => selectAndArmTrack(tid)}
+                  title={`Select & arm TRACK ${tid} for keyboard overdubbing`}
                 >
                   → TRK {tid}
                 </button>
