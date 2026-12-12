@@ -155,6 +155,77 @@ const DIM_CHEAT_INTERVALS = [0, 3, 6, 9, 12];
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const BLACK_SEMITONES = new Set([1, 3, 6, 8, 10]);
 
+export const BLANK_TAPE_PRESET = {
+  id: "blank-tape",
+  name: "Blank Tape",
+  code: "INIT",
+  loopLengthSec: 16,
+  tapeSpeed: 1.0,
+  reverbMix: 0.68,
+  tracks: [
+    {
+      id: 1,
+      waveform: "supersaw",
+      swellProfileId: "drone",
+      attackSec: 5.0,
+      swellEnabled: true,
+      volume: 0.82,
+      hp: 55,
+      lp: 4200,
+      pan: -0.2,
+      reverse: false,
+      recArmed: true,
+      droneNotes: [],
+      recordedSegments: [],
+    },
+    {
+      id: 2,
+      waveform: "triangle",
+      swellProfileId: "rising",
+      attackSec: 7.5,
+      swellEnabled: true,
+      volume: 0.78,
+      hp: 80,
+      lp: 3800,
+      pan: 0.22,
+      reverse: false,
+      recArmed: false,
+      droneNotes: [],
+      recordedSegments: [],
+    },
+    {
+      id: 3,
+      waveform: "noise",
+      swellProfileId: "texture",
+      attackSec: 2.0,
+      swellEnabled: true,
+      volume: 0.48,
+      hp: 300,
+      lp: 3000,
+      pan: -0.15,
+      reverse: false,
+      recArmed: false,
+      droneNotes: [],
+      recordedSegments: [],
+    },
+    {
+      id: 4,
+      waveform: "square",
+      swellProfileId: "melodic",
+      attackSec: 1.1,
+      swellEnabled: true,
+      volume: 0.68,
+      hp: 150,
+      lp: 4200,
+      pan: 0.18,
+      reverse: false,
+      recArmed: false,
+      droneNotes: [],
+      recordedSegments: [],
+    },
+  ],
+};
+
 export const VORTEX_PRESETS = [
   {
     id: "vortex-1",
@@ -612,6 +683,7 @@ function VortexMiniKnob({
 function TrackWaveformCanvas({
   track,
   isPlaying,
+   isAuditioning,
   loopProgress,
   tapeLoopSec,
   globalReverse,
@@ -628,6 +700,13 @@ function TrackWaveformCanvas({
     const profile =
       SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
     const effectiveReverse = Boolean(track.reverse) !== Boolean(globalReverse);
+    const segments = track.recordedSegments || [];
+    const hasFullDrone = track.droneNotes && track.droneNotes.length > 0;
+    const hasWavOrMic =
+      (track.waveform === "wav" || track.waveform === "mic") &&
+      track.samplePeaks &&
+      track.samplePeaks.length > 0;
+    const hasRecordedSynth = hasFullDrone || segments.length > 0;
 
     const render = () => {
       const w = canvas.width;
@@ -648,42 +727,13 @@ function TrackWaveformCanvas({
       c.lineTo(w, h / 2);
       c.stroke();
 
-      // Draw Swell Envelope contour shaded background if swellEnabled
-      if (track.swellEnabled) {
-        const atkRatio = Math.min(0.68, track.attackSec / tapeLoopSec);
-        const decRatio = Math.min(0.25, profile.decaySec / tapeLoopSec);
-        const sus = profile.sustainLevel;
-
-        c.beginPath();
-        if (!effectiveReverse) {
-          c.moveTo(0, h);
-          c.lineTo(w * atkRatio, h * 0.12);
-          c.lineTo(w * (atkRatio + decRatio), h * (1 - sus * 0.78));
-          c.lineTo(w * 0.92, h * (1 - sus * 0.72));
-          c.lineTo(w, h);
-        } else {
-          c.moveTo(0, h);
-          c.lineTo(w * 0.08, h * (1 - sus * 0.72));
-          c.lineTo(w * (1 - atkRatio - decRatio), h * (1 - sus * 0.78));
-          c.lineTo(w * (1 - atkRatio), h * 0.12);
-          c.lineTo(w, h);
-        }
-        c.closePath();
-        c.fillStyle = "rgba(168, 85, 247, 0.14)";
-        c.fill();
-      }
-
-      if (isPlaying && !track.muted) {
+      if ((isPlaying || isAuditioning) && !track.muted) {
         phaseRef.current += effectiveReverse ? -0.09 : 0.09;
       }
 
-      // Draw either WAV/Mic Sample peaks OR Synth Waveform
-      const peaks = track.samplePeaks;
-      if (
-        (track.waveform === "wav" || track.waveform === "mic") &&
-        peaks &&
-        peaks.length > 0
-      ) {
+      // 1. WAV or Live Mic Sample Peaks
+      if (hasWavOrMic) {
+        const peaks = track.samplePeaks;
         const barW = w / peaks.length;
         c.fillStyle = track.waveform === "mic" ? "#ff2a85" : "#00ffa3";
         for (let i = 0; i < peaks.length; i++) {
@@ -692,7 +742,56 @@ function TrackWaveformCanvas({
           const x = i * barW;
           c.fillRect(x, h / 2 - amp, Math.max(1.5, barW - 1), amp * 2);
         }
-      } else {
+      } else if (hasRecordedSynth || isAuditioning) {
+        // 2. Determine which horizontal spans [startRatio, endRatio] have recorded audio
+        const activeSpans =
+          hasFullDrone || (isAuditioning && segments.length === 0)
+            ? [{ startRatio: 0, endRatio: 1, isLive: isAuditioning }]
+            : segments.map((seg) => {
+                const s0 = Math.max(0, Math.min(1, seg.startSec / tapeLoopSec));
+                const s1 = Math.max(
+                  s0 + 0.015,
+                  Math.min(1, seg.endSec / tapeLoopSec)
+                );
+                return effectiveReverse
+                  ? { startRatio: 1 - s1, endRatio: 1 - s0, isLive: seg.isActiveRec }
+                  : { startRatio: s0, endRatio: s1, isLive: seg.isActiveRec };
+              });
+
+        // Draw shaded Swell Envelope inside each recorded span
+        if (track.swellEnabled) {
+          activeSpans.forEach((sp) => {
+            const spanW = Math.max(4, (sp.endRatio - sp.startRatio) * w);
+            const x0 = sp.startRatio * w;
+            const x1 = sp.endRatio * w;
+            const spanSec = Math.max(0.4, (sp.endRatio - sp.startRatio) * tapeLoopSec);
+            const atkRatio = Math.min(0.68, track.attackSec / spanSec);
+            const decRatio = Math.min(0.25, profile.decaySec / spanSec);
+            const sus = profile.sustainLevel;
+
+            c.beginPath();
+            if (!effectiveReverse) {
+              c.moveTo(x0, h);
+              c.lineTo(x0 + spanW * atkRatio, h * 0.14);
+              c.lineTo(x0 + spanW * (atkRatio + decRatio), h * (1 - sus * 0.78));
+              c.lineTo(x1, h * (1 - sus * 0.72));
+              c.lineTo(x1, h);
+            } else {
+              c.moveTo(x0, h);
+              c.lineTo(x0, h * (1 - sus * 0.72));
+              c.lineTo(x1 - spanW * (atkRatio + decRatio), h * (1 - sus * 0.78));
+              c.lineTo(x1 - spanW * atkRatio, h * 0.14);
+              c.lineTo(x1, h);
+            }
+            c.closePath();
+            c.fillStyle = sp.isLive
+              ? "rgba(255, 42, 133, 0.22)"
+              : "rgba(168, 85, 247, 0.16)";
+            c.fill();
+          });
+        }
+
+        // Draw Synth Waveform (flat outside recorded spans, oscillating inside recorded spans)
         c.beginPath();
         c.lineWidth = 1.8;
         c.strokeStyle = track.muted
@@ -709,18 +808,34 @@ function TrackWaveformCanvas({
 
         for (let x = 0; x < w; x++) {
           const normX = x / w;
-          // Apply swell amplitude shaping across waveform preview
+          const matchingSpan = activeSpans.find(
+            (sp) => normX >= sp.startRatio && normX <= sp.endRatio
+          );
+
+          if (!matchingSpan) {
+            const y = h / 2;
+            if (x === 0) c.moveTo(x, y);
+            else c.lineTo(x, y);
+            continue;
+          }
+
+          const spanLen = Math.max(
+            0.02,
+            matchingSpan.endRatio - matchingSpan.startRatio
+          );
+          const localPos = (normX - matchingSpan.startRatio) / spanLen;
+          const pos = effectiveReverse ? 1 - localPos : localPos;
+          const spanSec = Math.max(0.5, spanLen * tapeLoopSec);
+
           let envGain = 0.85;
           if (track.swellEnabled) {
-            const pos = effectiveReverse ? 1 - normX : normX;
-            const atkFrac = Math.min(0.65, track.attackSec / tapeLoopSec);
+            const atkFrac = Math.min(0.68, track.attackSec / spanSec);
             if (pos < atkFrac) {
-              envGain = 0.15 + 0.85 * (pos / Math.max(0.05, atkFrac));
+              envGain = 0.12 + 0.88 * (pos / Math.max(0.04, atkFrac));
             } else {
               envGain =
                 profile.sustainLevel +
-                (1 - profile.sustainLevel) *
-                  Math.exp(-(pos - atkFrac) * 4);
+                (1 - profile.sustainLevel) * Math.exp(-(pos - atkFrac) * 4);
             }
           }
 
@@ -754,15 +869,18 @@ function TrackWaveformCanvas({
           else c.lineTo(x, y);
         }
         c.stroke();
-      }
-
-      // Draw any overdubbed note markers on the track
-      if (track.overdubEvents && track.overdubEvents.length > 0) {
-        track.overdubEvents.forEach((ev) => {
-          const evX = ((ev.timeSec % tapeLoopSec) / tapeLoopSec) * w;
-          c.fillStyle = "rgba(0, 255, 163, 0.85)";
-          c.fillRect(evX - 1.5, 3, 3, h - 6);
-        });
+      } else {
+        // 3. Blank Tape State: Flat dashed magnetic tape line
+        c.strokeStyle = track.recArmed
+          ? "rgba(255, 42, 133, 0.55)"
+          : "rgba(56, 189, 248, 0.28)";
+        c.lineWidth = 1.5;
+        c.setLineDash([6, 4]);
+        c.beginPath();
+        c.moveTo(0, h / 2);
+        c.lineTo(w, h / 2);
+        c.stroke();
+        c.setLineDash([]);
       }
 
       // Playhead line
@@ -786,12 +904,15 @@ function TrackWaveformCanvas({
     };
   }, [
     globalReverse,
+    isAuditioning,
     isPlaying,
     loopProgress,
     tapeLoopSec,
     track.attackSec,
+    track.droneNotes,
     track.muted,
-    track.overdubEvents,
+    track.recArmed,
+    track.recordedSegments,
     track.reverse,
     track.samplePeaks,
     track.swellEnabled,
@@ -811,7 +932,7 @@ function TrackWaveformCanvas({
 
 export const AstralVortexSynth = ({ initialPresetId }) => {
   const initialPreset =
-    VORTEX_PRESETS.find((p) => p.id === initialPresetId) || VORTEX_PRESETS[0];
+    VORTEX_PRESETS.find((p) => p.id === initialPresetId) || BLANK_TAPE_PRESET;
 
   // Top Transport & Tape Loop State
   const [activePresetId, setActivePresetId] = useState(initialPreset.id);
@@ -824,16 +945,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   );
   const [elapsedLoopSec, setElapsedLoopSec] = useState(0);
 
-  // 4-Track State
+  // 4-Track State (Starts with Blank Tape by default!)
   const [tracks, setTracks] = useState(() =>
     initialPreset.tracks.map((t) => ({
       ...t,
       muted: false,
       soloed: false,
-      recArmed: false,
+      recArmed: Boolean(t.recArmed),
       isMicRecording: false,
       sampleName: t.builtInName || "",
       samplePeaks: null,
+      recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
       overdubEvents: [],
     }))
   );
@@ -880,6 +1002,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const micProcessorRef = useRef(null);
   const micChunksRef = useRef([]);
   const tracksRef = useRef(tracks);
+  const activeKeyRecRef = useRef({});
+  const triggeredSegIdsRef = useRef(new Set());
 
   useEffect(() => {
     tracksRef.current = tracks;
@@ -1213,6 +1337,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   // Trigger a full tape loop cycle across all 4 tracks
   const triggerTapeCycle = useCallback(() => {
     stopAllLoopVoices();
+    triggeredSegIdsRef.current = new Set();
     const cycleDuration = loopLengthSec;
     tracksRef.current.forEach((trk) => {
       if (
@@ -1228,10 +1353,32 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           cycleDuration
         );
       }
-    });
-  }, [loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
 
-  // Transport Play / Stop Loop Engine
+      // Also trigger any recorded keyboard segments that start right at the beginning of the loop (0s)
+      const segs = trk.recordedSegments || [];
+      if (segs.length > 0) {
+        const effectiveReverse =
+          Boolean(trk.reverse) !== Boolean(globalReverse);
+        segs.forEach((seg) => {
+          if (seg.isActiveRec) return;
+          const segStart = effectiveReverse
+            ? Math.max(0, loopLengthSec - seg.endSec)
+            : seg.startSec;
+          const segDur = Math.max(0.25, seg.endSec - seg.startSec);
+          if (segStart <= 0.15) {
+            triggeredSegIdsRef.current.add(seg.id);
+            const spawned = triggerTrackVoice(trk, seg.notes, segDur);
+            activeLoopSourcesRef.current[trk.id] = [
+              ...(activeLoopSourcesRef.current[trk.id] || []),
+              ...spawned,
+            ];
+          }
+        });
+      }
+    });
+  }, [globalReverse, loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
+
+  // Transport Play / Stop Loop Engine + Recorded Keyboard Segment Scheduler
   useEffect(() => {
     if (!isPlaying) {
       stopAllLoopVoices();
@@ -1239,13 +1386,48 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
 
     triggerTapeCycle();
-    loopStartTimestampRef.current = performance.now() - elapsedRef.current * 1000;
+    loopStartTimestampRef.current =
+      performance.now() - elapsedRef.current * 1000;
 
     const interval = setInterval(() => {
       const nowMs = performance.now();
       const rawSec = (nowMs - loopStartTimestampRef.current) / 1000;
       if (rawSec >= loopLengthSec) {
         if (loopEnabled) {
+          // If user is still holding a key across loop wrap, finalize current pass & start new segment at 0s
+          const activeRecIds = Object.keys(activeKeyRecRef.current);
+          if (activeRecIds.length > 0) {
+            setTracks((prev) =>
+              prev.map((t) => {
+                const rec = activeKeyRecRef.current[t.id];
+                if (!rec) return t;
+                const newSegId = `seg-${Date.now()}-${t.id}`;
+                activeKeyRecRef.current[t.id] = {
+                  ...rec,
+                  segId: newSegId,
+                  startSec: 0,
+                };
+                return {
+                  ...t,
+                  recordedSegments: [
+                    ...(t.recordedSegments || []).map((s) =>
+                      s.id === rec.segId
+                        ? { ...s, endSec: loopLengthSec, isActiveRec: false }
+                        : s
+                    ),
+                    {
+                      id: newSegId,
+                      startSec: 0,
+                      endSec: 0.1,
+                      notes: rec.notes,
+                      isActiveRec: true,
+                    },
+                  ],
+                };
+              })
+            );
+          }
+
           loopStartTimestampRef.current = nowMs;
           elapsedRef.current = 0;
           setElapsedLoopSec(0);
@@ -1259,13 +1441,66 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       } else {
         elapsedRef.current = rawSec;
         setElapsedLoopSec(rawSec);
+
+        // 1. Extend any currently-held keyboard recording segments in real time
+        const activeRecIds = Object.keys(activeKeyRecRef.current);
+        if (activeRecIds.length > 0) {
+          setTracks((prev) =>
+            prev.map((t) => {
+              const rec = activeKeyRecRef.current[t.id];
+              if (!rec) return t;
+              return {
+                ...t,
+                recordedSegments: (t.recordedSegments || []).map((s) =>
+                  s.id === rec.segId
+                    ? { ...s, endSec: Math.max(s.startSec + 0.08, rawSec) }
+                    : s
+                ),
+              };
+            })
+          );
+        }
+
+        // 2. Trigger any previously-recorded keyboard segments whose start time the playhead has reached
+        tracksRef.current.forEach((trk) => {
+          const segs = trk.recordedSegments || [];
+          if (segs.length === 0) return;
+          const effectiveReverse =
+            Boolean(trk.reverse) !== Boolean(globalReverse);
+
+          segs.forEach((seg) => {
+            if (seg.isActiveRec) return;
+            if (triggeredSegIdsRef.current.has(seg.id)) return;
+            const segStart = effectiveReverse
+              ? Math.max(0, loopLengthSec - seg.endSec)
+              : seg.startSec;
+            const segDur = Math.max(0.25, seg.endSec - seg.startSec);
+
+            if (rawSec >= segStart && rawSec <= segStart + 0.25) {
+              triggeredSegIdsRef.current.add(seg.id);
+              const spawned = triggerTrackVoice(trk, seg.notes, segDur);
+              activeLoopSourcesRef.current[trk.id] = [
+                ...(activeLoopSourcesRef.current[trk.id] || []),
+                ...spawned,
+              ];
+            }
+          });
+        });
       }
     }, 50);
 
     return () => {
       clearInterval(interval);
     };
-  }, [isPlaying, loopEnabled, loopLengthSec, stopAllLoopVoices, triggerTapeCycle]);
+  }, [
+    globalReverse,
+    isPlaying,
+    loopEnabled,
+    loopLengthSec,
+    stopAllLoopVoices,
+    triggerTapeCycle,
+    triggerTrackVoice,
+  ]);
 
   // Handle Drag & Drop or File Input .WAV Loading onto a Specific Track
   const handleTrackFileLoad = useCallback(
@@ -1426,6 +1661,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   // Clear a Track's Tape Loop / Overdubs / Sample
   const handleClearTrack = useCallback((trackId) => {
     delete trackBuffersRef.current[trackId];
+    delete activeKeyRecRef.current[trackId];
     if (activeLoopSourcesRef.current[trackId]) {
       activeLoopSourcesRef.current[trackId].forEach((v) => {
         try {
@@ -1445,8 +1681,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               sampleName: "",
               samplePeaks: null,
               droneNotes: [],
+              recordedSegments: [],
               overdubEvents: [],
-              recArmed: false,
             }
           : t
       )
@@ -1466,7 +1702,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     [activeChordType, dimCheatMode]
   );
 
-  // Release currently held keyboard voices
+  // Release currently held keyboard voices & finalize any active tape recording segments
   const releaseKeyboardVoices = useCallback(() => {
     const ctx = audioCtxRef.current;
     heldVoicesRef.current.forEach((v) => {
@@ -1487,7 +1723,34 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
     heldVoicesRef.current = [];
     setActiveKeyMidis([]);
-  }, []);
+
+    const activeRecIds = Object.keys(activeKeyRecRef.current);
+    if (activeRecIds.length > 0) {
+      const endPos = elapsedRef.current;
+      setTracks((prev) =>
+        prev.map((t) => {
+          const rec = activeKeyRecRef.current[t.id];
+          if (!rec) return t;
+          return {
+            ...t,
+            recordedSegments: (t.recordedSegments || []).map((s) =>
+              s.id === rec.segId
+                ? {
+                    ...s,
+                    endSec: Math.min(
+                      loopLengthSec,
+                      Math.max(s.startSec + 0.35, endPos)
+                    ),
+                    isActiveRec: false,
+                  }
+                : s
+            ),
+          };
+        })
+      );
+      activeKeyRecRef.current = {};
+    }
+  }, [loopLengthSec]);
 
   // Trigger Keyboard Note / Chord onto Selected Track (and any REC/OVERDUB Armed Tracks)
   const handleKeyDownNote = useCallback(
@@ -1502,22 +1765,47 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           ? armedTracks
           : tracksRef.current.filter((t) => t.id === selectedTrackId);
 
+      // If any target track has REC / OVERDUB armed (or Drone Hold is on) and transport is stopped, auto-start tape loop!
+      const shouldRecordToTape = targetTracks.some(
+        (t) => t.recArmed || droneHold
+      );
+      if (shouldRecordToTape && !isPlaying) {
+        ensureAudioEngine();
+        setIsPlaying(true);
+      }
+
+      const startPos = elapsedRef.current;
       const spawned = [];
       targetTracks.forEach((trk) => {
         const voices = triggerTrackVoice(trk, midiNotes, null);
         spawned.push(...voices);
 
-        // If REC / OVERDUB is active (or Drone Hold is latched), commit notes to the track's tape loop!
         if (trk.recArmed || droneHold) {
+          const segId = `seg-${Date.now()}-${trk.id}-${Math.random()
+            .toString(36)
+            .slice(2, 6)}`;
+          activeKeyRecRef.current[trk.id] = {
+            segId,
+            startSec: startPos,
+            notes: midiNotes,
+          };
           setTracks((prev) =>
             prev.map((t) =>
               t.id === trk.id
                 ? {
                     ...t,
-                    droneNotes: midiNotes,
-                    overdubEvents: [
-                      ...(t.overdubEvents || []).slice(-15),
-                      { timeSec: elapsedRef.current, notes: midiNotes },
+                    recordedSegments: [
+                      ...(t.recordedSegments || []),
+                      {
+                        id: segId,
+                        startSec: startPos,
+                        endSec: Math.min(
+                          loopLengthSec,
+                          droneHold ? loopLengthSec : startPos + 0.2
+                        ),
+                        notes: midiNotes,
+                        isActiveRec: !droneHold,
+                      },
                     ],
                   }
                 : t
@@ -1530,7 +1818,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     },
     [
       droneHold,
+      ensureAudioEngine,
       getVoicedNotes,
+      isPlaying,
+      loopLengthSec,
       releaseKeyboardVoices,
       selectedTrackId,
       triggerTrackVoice,
@@ -1603,6 +1894,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   // Load Preset
   const handleSelectPreset = useCallback(
     (preset) => {
+      stopAllLoopVoices();
+      releaseKeyboardVoices();
       setActivePresetId(preset.id);
       setLoopLengthSec(preset.loopLengthSec);
       setTapeSpeed(preset.tapeSpeed);
@@ -1612,10 +1905,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           ...t,
           muted: false,
           soloed: false,
-          recArmed: false,
+          recArmed: Boolean(t.recArmed),
           isMicRecording: false,
           sampleName: t.builtInName || "",
           samplePeaks: null,
+          recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
           overdubEvents: [],
         }))
       );
@@ -1630,7 +1924,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         setTimeout(() => triggerTapeCycle(), 50);
       }
     },
-    [isPlaying, loadBuiltInWavForTrack, triggerTapeCycle]
+    [
+      isPlaying,
+      loadBuiltInWavForTrack,
+      releaseKeyboardVoices,
+      stopAllLoopVoices,
+      triggerTapeCycle,
+    ]
   );
 
   // Cleanup on unmount
@@ -1696,7 +1996,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         </div>
 
         <div className="av_preset_bar" role="group" aria-label="Tape Loop Presets">
-          {VORTEX_PRESETS.map((p) => (
+          {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => (
             <button
               key={p.id}
               type="button"
@@ -2148,6 +2448,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   <TrackWaveformCanvas
                     track={track}
                     isPlaying={isPlaying}
+                    isAuditioning={
+                      activeKeyMidis.length > 0 &&
+                      (track.recArmed ||
+                        (!tracks.some((t) => t.recArmed) &&
+                          selectedTrackId === track.id))
+                    }
                     loopProgress={loopProgress}
                     tapeLoopSec={loopLengthSec}
                     globalReverse={globalReverse}
@@ -2157,7 +2463,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       ? "● RECORDING LIVE MICROPHONE..."
                       : track.sampleName
                       ? `SAMPLE: ${track.sampleName}`
-                      : "DRAG .WAV HERE OR CLICK TO AUDITION"}
+                      : (track.recordedSegments &&
+                          track.recordedSegments.length > 0) ||
+                        (track.droneNotes && track.droneNotes.length > 0)
+                      ? `RECORDED TAPE (${
+                          track.recordedSegments?.length || 1
+                        } LAYER${
+                          (track.recordedSegments?.length || 1) > 1 ? "S" : ""
+                        }) • HOLD KEYS TO OVERDUB`
+                      : track.recArmed
+                      ? "BLANK TAPE (ARMED) — HOLD KEYS BELOW TO RECORD"
+                      : "BLANK TAPE — ARM REC/OVERDUB & HOLD KEYS, OR DROP .WAV"}
                   </span>
                 </div>
               </div>
