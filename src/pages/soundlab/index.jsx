@@ -15,6 +15,12 @@ import {
   EventHorizonBrandTitle,
   CHORD_PROGRESSION_PRESETS,
 } from "../../components/eventHorizon";
+import {
+  AstralVortexSynth,
+  AstralVortexEmblem,
+  AstralVortexBrandTitle,
+  VORTEX_PRESETS,
+} from "../../components/astralVortex";
 import { PedalboardSignalFlow } from "../../components/soundlab";
 import { ToolkitMatrix } from "../../components/toolkit";
 import pedalboardImg from "../../assets/images/pedalboard.jpg";
@@ -39,13 +45,18 @@ const SOUNDLAB_TABS = [
     label: "EVENT HORIZON FO-2",
   },
   {
-    path: "/sound-lab/signal-flow",
+    path: "/sound-lab/astral-vortex",
     code: "03",
+    label: "ASTRAL VORTEX FO-3",
+  },
+  {
+    path: "/sound-lab/signal-flow",
+    code: "04",
     label: "Pedalboard Signal Flow",
   },
   {
     path: "/sound-lab/toolkit",
-    code: "04",
+    code: "05",
     label: "Studio Rack & Toolkit",
   },
 ];
@@ -122,8 +133,10 @@ export const SoundLabPage = () => {
               <strong>FLUX CENTAURI FO-1</strong> (a browser-based Sonic Sound Sculptor
               and WAV recorder), <strong>EVENT HORIZON FO-2</strong> (a
               multi-voice polyphonic pad synthesizer and 32-bar Piano Roll chord
-              sequencer), the <strong>CAD signal flow schematic</strong> for my
-              custom guitar &amp; synth pedalboard, and my{" "}
+              sequencer), <strong>ASTRAL VORTEX FO-3</strong> (a 4-track ambient
+              tape looper, swell synthesizer, and WAV/microphone sampler), the{" "}
+              <strong>CAD signal flow schematic</strong> for my custom guitar
+              &amp; synth pedalboard, and my{" "}
               <strong>Studio Rack &amp; Technical Toolkit</strong>.
             </p>
           </Col>
@@ -293,7 +306,87 @@ export const SoundLabPage = () => {
             </div>
           </Col>
 
-          {/* MODULE 03: CUSTOM PEDALBOARD SIGNAL FLOW */}
+          {/* MODULE 03: ASTRAL VORTEX FO-3 (Full-Width Hero Product Card) */}
+          <Col lg="12">
+            <div className="soundlab_hub_card hub_card_vortex">
+              <Row className="align-items-center g-4">
+                <Col lg="8">
+                  <span className="hub_module_code d-block mb-2">
+                    03 // 4-TRACK AMBIENT TAPE LOOPER, SWELL SYNTH &amp; WAV/MIC SAMPLER
+                  </span>
+                  <div className="d-flex align-items-center gap-3 mb-2">
+                    <AstralVortexEmblem size={58} />
+                    <div>
+                      <h2 className="soundlab_title jx_model_title mb-0">
+                        <AstralVortexBrandTitle />
+                      </h2>
+                      <span className="flux_sub_title">
+                        4-Track Ambient Tape Looper &amp; Swell Synthesizer • Built
+                        by Fin O&apos;Keeffe
+                      </span>
+                    </div>
+                  </div>
+                  <p className="hub_card_desc mt-3 mb-3">
+                    A 4-track ambient tape looper, swell synthesizer, and sampler
+                    with an adjustable <strong>8s–30s Tape Loop Ruler</strong>,
+                    per-track <strong>Swell Envelope Toggles</strong> (Soft Pad
+                    Drone 3–8s, Rising Swell 4–12s, Texture Noise 1–3s, and
+                    Melodic Element 0.5–2s), <strong>drag-and-drop .WAV</strong>{" "}
+                    loading, <strong>live microphone recording</strong> into any
+                    track, a 2-octave keyboard with <strong>Dim (cheat mode)</strong>{" "}
+                    chord voicings, and <strong>16-bit .WAV Bounce</strong>.
+                  </p>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <Link
+                      to="/sound-lab/astral-vortex"
+                      className="hub_launch_btn btn_purple"
+                    >
+                      Launch ASTRAL VORTEX FO-3 →
+                    </Link>
+                    {VORTEX_PRESETS.map((preset) => (
+                      <Link
+                        key={preset.id}
+                        to={`/sound-lab/astral-vortex?preset=${preset.id}`}
+                        className="hub_preset_chip chip_purple"
+                      >
+                        <span className="chip_mem">{preset.code}</span>
+                        <span>{preset.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </Col>
+
+                <Col lg="4">
+                  <div className="hub_spec_box">
+                    <span className="spec_box_title">
+                      TAPE LOOPER &amp; SWELL SPECS
+                    </span>
+                    <ul className="spec_list spec_list_purple mb-0">
+                      <li>
+                        <span>4 SWELL MODES</span>
+                        <strong>3–8s • 4–12s • 1–3s • 0.5–2s</strong>
+                      </li>
+                      <li>
+                        <span>TAPE RULER</span>
+                        <strong>8s to 30s Loop + Varispeed</strong>
+                      </li>
+                      <li>
+                        <span>TRACK SOURCES</span>
+                        <strong>Synth Wave • Disk .WAV • Live Mic</strong>
+                      </li>
+                      <li>
+                        <span>CHORDS &amp; BOUNCE</span>
+                        <strong>Dim Cheat Mode + .WAV Bounce</strong>
+                      </li>
+                    </ul>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          </Col>
+
+          {/* MODULE 04: CUSTOM PEDALBOARD SIGNAL FLOW */}
           <Col lg="6" className="d-flex">
             <div className="soundlab_hub_card hub_card_rig w-100 d-flex flex-column justify-content-between">
               <div>
@@ -493,6 +586,67 @@ export const EventHorizonPage = () => {
 
         <div className="mb-5">
           <EventHorizonSynth key={presetParam || "default"} initialPresetId={presetParam} />
+        </div>
+      </Container>
+    </HelmetProvider>
+  );
+};
+
+/**
+ * DEDICATED PAGE 03: /sound-lab/astral-vortex
+ * Standalone product page for Fin's ASTRAL VORTEX FO-3 (4-Track Ambient Tape Looper, Swell Synth & Sampler).
+ */
+export const AstralVortexPage = () => {
+  const [searchParams] = useSearchParams();
+  const presetParam = searchParams.get("preset");
+
+  return (
+    <HelmetProvider>
+      <Container className="About-header">
+        <Helmet>
+          <meta charSet="utf-8" />
+          <title>
+            {" "}
+            ASTRAL VORTEX FO-3 — 4-Track Ambient Tape Looper &amp; Swell
+            Synthesizer | {meta.title}{" "}
+          </title>
+          <meta name="description" content={meta.description} />
+        </Helmet>
+
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <div className="d-flex align-items-center gap-3 mb-2">
+              <AstralVortexEmblem size={58} />
+              <div>
+                <h1 className="soundlab_title jx_model_title mb-0">
+                  <AstralVortexBrandTitle />
+                </h1>
+                <span className="flux_sub_title">
+                  4-Track Ambient Tape Looper &amp; Swell Synthesizer • Built by
+                  Fin O&apos;Keeffe
+                </span>
+              </div>
+            </div>
+            <p className="portfolio_lead mb-0">
+              Four-track ambient tape looper and swell synthesizer with an{" "}
+              <strong>8s–30s Tape Loop Ruler</strong>, per-track{" "}
+              <strong>Swell Envelope Toggles</strong> (Soft Pad Drone 3–8s,
+              Rising Swell 4–12s, Texture Noise 1–3s, Melodic Element 0.5–2s),{" "}
+              <strong>drag-and-drop .WAV</strong> audio loading,{" "}
+              <strong>live computer microphone recording</strong> into any track,
+              and <strong>16-bit PCM .WAV Bounce</strong>.
+            </p>
+          </Col>
+        </Row>
+
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav backOnly />
+
+        <div className="mb-5">
+          <AstralVortexSynth
+            key={presetParam || "default"}
+            initialPresetId={presetParam}
+          />
         </div>
       </Container>
     </HelmetProvider>

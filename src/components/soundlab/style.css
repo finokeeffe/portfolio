@@ -705,6 +705,14 @@
     border-color: rgba(255, 90, 31, 0.5);
 }
 
+.hub_card_vortex {
+    border-top: 3px solid #a855f7;
+}
+
+.hub_card_vortex:hover {
+    border-color: rgba(168, 85, 247, 0.5);
+}
+
 .hub_card_rig {
     border-top: 3px solid #ff2a85;
 }
@@ -733,6 +741,10 @@
 
 .hub_card_horizon .hub_module_code {
     color: #ff5a1f;
+}
+
+.hub_card_vortex .hub_module_code {
+    color: #c084fc;
 }
 
 .hub_card_rig .hub_module_code {
@@ -798,6 +810,17 @@
     color: #ffffff;
 }
 
+.hub_launch_btn.btn_purple {
+    border-color: rgba(168, 85, 247, 0.6);
+    color: #c084fc;
+}
+
+.hub_launch_btn.btn_purple:hover {
+    border-color: #a855f7;
+    background: linear-gradient(180deg, #2d1b42 0%, #1c1029 100%);
+    color: #ffffff;
+}
+
 .hub_launch_btn.btn_pink {
     border-color: rgba(255, 42, 133, 0.5);
     color: #ff2a85;
@@ -854,6 +877,15 @@
     color: #ff5a1f;
 }
 
+.hub_preset_chip.chip_purple:hover {
+    border-color: #a855f7;
+    color: #d8b4fe;
+}
+
+.hub_preset_chip.chip_purple .chip_mem {
+    color: #c084fc;
+}
+
 .hub_spec_box {
     background: rgba(6, 8, 10, 0.75);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -900,6 +932,10 @@
 
 .spec_list.spec_list_orange li strong {
     color: #ff6b2b;
+}
+
+.spec_list.spec_list_purple li strong {
+    color: #c084fc;
 }
 
 .hub_media_strip {

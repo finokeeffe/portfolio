@@ -12,6 +12,10 @@ import {
   EventHorizonEmblem,
   EventHorizonBrandTitle,
 } from "../../components/eventHorizon";
+import {
+  AstralVortexEmblem,
+  AstralVortexBrandTitle,
+} from "../../components/astralVortex";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -113,12 +117,19 @@ export const Portfolio = () => {
                             <EventHorizonEmblem size={58} />
                           </div>
                         )}
+                        {item.placeholderType === "astralvortex" && (
+                          <div className="d-flex justify-content-center mb-2">
+                            <AstralVortexEmblem size={58} />
+                          </div>
+                        )}
                         <span className="placeholder_code">
                           {item.codeLabel || "GAME & 3D LAB"}
                         </span>
                         <span className="placeholder_icon">
                           {item.placeholderType === "eventhorizon" ? (
                             <EventHorizonBrandTitle />
+                          ) : item.placeholderType === "astralvortex" ? (
+                            <AstralVortexBrandTitle />
                           ) : item.placeholderType === "fluxosc" ? (
                             <FluxOscBrandTitle />
                           ) : (
@@ -143,6 +154,8 @@ export const Portfolio = () => {
                     <h3 className="showcase_title mb-0">
                       {item.placeholderType === "eventhorizon" ? (
                         <EventHorizonBrandTitle />
+                      ) : item.placeholderType === "astralvortex" ? (
+                        <AstralVortexBrandTitle />
                       ) : item.placeholderType === "fluxosc" ? (
                         <FluxOscBrandTitle />
                       ) : (
