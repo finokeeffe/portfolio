@@ -1,0 +1,1493 @@
+/* ==========================================================================
+   ASTRAL VORTEX FO-3 — 4-Track Ambient Tape Looper, Swell Synth & Sampler
+   ========================================================================== */
+
+.av_chassis_panel {
+    background: linear-gradient(180deg, #161820 0%, #0d0f15 100%);
+    border-top: 3px solid #a855f7;
+    border-left: 10px solid #b5bac2;
+    border-right: 10px solid #b5bac2;
+    box-shadow:
+        inset 2px 0 0 rgba(255, 255, 255, 0.35),
+        inset -2px 0 0 rgba(255, 255, 255, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.68);
+    padding: 1.5rem 1.75rem 1.75rem;
+    border-radius: var(--radius-lg);
+    position: relative;
+}
+
+/* Custom Wireframe Astral Vortex FO-3 Emblem SVG */
+.av_emblem .av_emblem_orbit {
+    fill: none;
+    stroke: rgba(168, 85, 247, 0.7);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 2;
+}
+
+.av_emblem .av_emblem_ring {
+    fill: rgba(56, 189, 248, 0.08);
+    stroke: #38bdf8;
+    stroke-width: 1.4;
+}
+
+.av_emblem .av_emblem_reel {
+    fill: rgba(168, 85, 247, 0.14);
+    stroke: #c084fc;
+    stroke-width: 1.4;
+}
+
+.av_emblem .av_emblem_wave {
+    fill: none;
+    stroke: #00ffa3;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(0, 255, 163, 0.6));
+}
+
+.av_emblem .av_emblem_core {
+    fill: #a855f7;
+    filter: drop-shadow(0 0 6px #a855f7);
+}
+
+.jx_fo3_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    font-size: 0.85em;
+    color: #c084fc;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+}
+
+/* Preset Pills in Header */
+.av_preset_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.av_preset_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(180deg, #232730 0%, #161920 100%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.av_preset_pill:hover {
+    border-color: rgba(192, 132, 252, 0.6);
+    color: #ffffff;
+}
+
+.av_preset_pill.active {
+    border-color: #a855f7;
+    background: linear-gradient(180deg, #2d1f3d 0%, #1c1326 100%);
+    color: #f3e8ff;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+}
+
+.av_preset_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.av_preset_pill.active .av_preset_dot {
+    background: #c084fc;
+    box-shadow: 0 0 6px #c084fc;
+}
+
+/* ==========================================================================
+   TOP TRANSPORT, SPEED, LOOP, REVERSE & 8s–30s TAPE LOOP RULER BAR
+   ========================================================================== */
+.av_top_transport_deck {
+    background: linear-gradient(180deg, #13161c 0%, #0b0d11 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.av_transport_main_row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+}
+
+@media (max-width: 991px) {
+    .av_transport_main_row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 575px) {
+    .av_transport_main_row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.av_transport_btns_group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.av_big_transport_btn {
+    min-width: 78px;
+    height: 62px;
+    background: linear-gradient(180deg, #252932 0%, #171a20 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 7px;
+    color: rgba(255, 255, 255, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 3px 0 #060709,
+        0 5px 12px rgba(0, 0, 0, 0.6);
+    transition: all 0.12s ease;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.av_big_transport_btn:hover {
+    border-color: rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+}
+
+.av_big_transport_btn:active {
+    transform: translateY(2px);
+}
+
+.av_big_transport_btn.is_playing {
+    border-color: #00ffa3;
+    background: linear-gradient(180deg, #163028 0%, #0f1f1a 100%);
+    color: #00ffa3;
+    box-shadow: 0 0 16px rgba(0, 255, 163, 0.25);
+}
+
+.av_big_transport_btn.is_recording {
+    border-color: #ff2a85;
+    background: linear-gradient(180deg, #3b1728 0%, #240e18 100%);
+    color: #ff2a85;
+    box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+}
+
+.av_transport_icon_svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+/* Speed, Loop & Reverse Cells */
+.av_speed_cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-right: 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.av_loop_cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding-right: 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.av_reverse_cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.av_cell_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.65);
+    text-transform: uppercase;
+}
+
+.av_pill_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #080a0e;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 6px 14px;
+    color: rgba(255, 255, 255, 0.78);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.av_pill_toggle:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.av_pill_toggle.active {
+    border-color: #00ffa3;
+    background: rgba(0, 255, 163, 0.12);
+    color: #00ffa3;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.2);
+}
+
+.av_circle_reverse_btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #252932 0%, #15181e 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.av_circle_reverse_btn:hover {
+    border-color: #c084fc;
+    color: #ffffff;
+}
+
+.av_circle_reverse_btn.active {
+    border-color: #ff9500;
+    background: rgba(255, 149, 0, 0.16);
+    color: #ffb800;
+    box-shadow: 0 0 14px rgba(255, 149, 0, 0.35);
+}
+
+/* ==========================================================================
+   TAPE LOOP LENGTH RULER & TOGGLE BAR (8 SECONDS UP TO 30 SECONDS)
+   ========================================================================== */
+.av_tape_ruler_section {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.av_ruler_header_row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.av_ruler_title_group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.av_ruler_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    color: #d8b4fe;
+}
+
+.av_timecode_readout {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    background: #06080c;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.av_loop_length_toggles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.av_len_toggle_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.55);
+    margin-right: 4px;
+}
+
+.av_len_toggle_btn {
+    background: #141820;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_len_toggle_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.av_len_toggle_btn.active {
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+/* Calibrated 8s–30s Interactive Tape Ruler Track */
+.av_ruler_track_wrap {
+    position: relative;
+    height: 34px;
+    background: #07090d;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+}
+
+.av_ruler_active_zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(56, 189, 248, 0.14) 0%,
+        rgba(168, 85, 247, 0.2) 100%
+    );
+    border-right: 2.5px solid #c084fc;
+    pointer-events: none;
+}
+
+.av_ruler_min_bound {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-right: 1px dashed rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+}
+
+.av_ruler_ticks_row {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+.av_ruler_sec_cell {
+    flex: 1;
+    height: 100%;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding: 3px 0 0 3px;
+}
+
+.av_ruler_sec_cell.major_sec {
+    border-left-color: rgba(255, 255, 255, 0.24);
+}
+
+.av_ruler_sec_cell.in_loop_range .av_sec_num {
+    color: #e0f2fe;
+}
+
+.av_sec_num {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.35);
+    line-height: 1;
+}
+
+.av_ruler_end_handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ew-resize;
+    z-index: 4;
+}
+
+.av_ruler_end_pill {
+    background: #a855f7;
+    color: #ffffff;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.8);
+    white-space: nowrap;
+}
+
+.av_ruler_playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #00ffa3;
+    box-shadow: 0 0 8px #00ffa3;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* ==========================================================================
+   4 TRACK STRIPS (TRACK 1 – TRACK 4)
+   ========================================================================== */
+.av_tracks_stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.av_track_row {
+    background: linear-gradient(180deg, #151821 0%, #0d1016 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 10px 11px;
+    display: grid;
+    grid-template-columns: 74px minmax(165px, 1.55fr) minmax(145px, 1fr) 44px 150px 50px 94px 50px;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+}
+
+.av_track_row > * {
+    min-width: 0;
+}
+
+.av_track_row:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+}
+
+.av_track_row.is_selected_track {
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: inset 3px 0 0 #38bdf8, 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.av_track_row.is_recording_track {
+    border-color: #ff2a85;
+    box-shadow: inset 3px 0 0 #ff2a85, 0 0 18px rgba(255, 42, 133, 0.2);
+}
+
+.av_track_row.is_drag_over {
+    border-color: #00ffa3;
+    border-style: dashed;
+    background: rgba(0, 255, 163, 0.06);
+}
+
+@media (max-width: 991px) {
+    .av_track_row {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .av_track_id_col {
+        grid-column: span 2;
+    }
+    .av_track_wave_col {
+        grid-column: span 6;
+    }
+    .av_track_swell_col {
+        grid-column: span 4;
+    }
+    .av_track_vol_col {
+        grid-column: span 2;
+    }
+    .av_track_pots_group {
+        grid-column: span 4;
+    }
+    .av_track_rev_col {
+        grid-column: span 2;
+    }
+    .av_track_rec_col {
+        grid-column: span 2;
+    }
+    .av_track_row > :last-child {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 575px) {
+    .av_track_row {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .av_track_id_col {
+        grid-column: span 2;
+    }
+    .av_track_wave_col {
+        grid-column: span 4;
+    }
+    .av_track_swell_col {
+        grid-column: span 6;
+    }
+    .av_track_vol_col {
+        grid-column: span 1;
+    }
+    .av_track_pots_group {
+        grid-column: span 5;
+    }
+    .av_track_rev_col {
+        grid-column: span 2;
+    }
+    .av_track_rec_col {
+        grid-column: span 2;
+    }
+    .av_track_row > :last-child {
+        grid-column: span 2;
+    }
+}
+
+/* Col 1: Track Title + M / S Buttons */
+.av_track_id_col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.av_track_select_btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.av_track_led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+}
+
+.av_track_row.is_selected_track .av_track_led {
+    background: #38bdf8;
+    box-shadow: 0 0 7px #38bdf8;
+}
+
+.av_track_name {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #f8fafc;
+}
+
+.av_track_role_sub {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.5);
+    display: block;
+}
+
+.av_ms_row {
+    display: flex;
+    gap: 4px;
+}
+
+.av_ms_btn {
+    width: 31px;
+    height: 28px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #232730 0%, #161920 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.82);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_ms_btn:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.av_ms_btn.mute_active {
+    background: rgba(255, 59, 48, 0.22);
+    border-color: #ff3b30;
+    color: #ff6b6b;
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+}
+
+.av_ms_btn.solo_active {
+    background: rgba(255, 184, 0, 0.22);
+    border-color: #ffb800;
+    color: #ffd166;
+    box-shadow: 0 0 10px rgba(255, 184, 0, 0.3);
+}
+
+/* Col 2: Source Selector Dropdown + Waveform Box / WAV Dropzone / Mic Input */
+.av_track_wave_col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.av_wave_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.av_wave_select {
+    background: #090b10;
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    border-radius: 5px;
+    color: #f8fafc;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+    min-width: 132px;
+}
+
+.av_wave_select:focus {
+    outline: none;
+    border-color: #38bdf8;
+}
+
+.av_source_action_btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.av_mini_src_btn {
+    background: linear-gradient(180deg, #222630 0%, #15181f 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.82);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.av_mini_src_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.av_mini_src_btn.active_wav {
+    border-color: #00ffa3;
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.1);
+}
+
+.av_mini_src_btn.active_mic {
+    border-color: #ff2a85;
+    color: #ff2a85;
+    background: rgba(255, 42, 133, 0.16);
+    animation: recBlink 0.7s ease-in-out infinite alternate;
+}
+
+.av_waveform_box {
+    position: relative;
+    height: 54px;
+    background: radial-gradient(circle at 50% 50%, #07141e 0%, #04080d 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+}
+
+.av_waveform_box:hover {
+    border-color: rgba(56, 189, 248, 0.65);
+}
+
+.av_waveform_canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.av_waveform_overlay_tag {
+    position: absolute;
+    bottom: 3px;
+    right: 6px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+    background: rgba(0, 0, 0, 0.65);
+    padding: 1px 5px;
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+/* Col 3: Swell Toggle & 4 Envelope Profiles Box */
+.av_track_swell_col {
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.av_swell_top_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.av_swell_toggle_btn {
+    background: #090b10;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+}
+
+.av_swell_toggle_btn.active {
+    border-color: #c084fc;
+    background: rgba(168, 85, 247, 0.2);
+    color: #f3e8ff;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.35);
+}
+
+.av_swell_dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.av_swell_toggle_btn.active .av_swell_dot {
+    background: #00ffa3;
+    box-shadow: 0 0 5px #00ffa3;
+}
+
+.av_swell_decay_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    color: #38bdf8;
+    letter-spacing: 0.06em;
+}
+
+.av_swell_profile_select {
+    background: #080a0e;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    color: #e2e8f0;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 2px 5px;
+    width: 100%;
+    cursor: pointer;
+}
+
+.av_swell_atk_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.av_swell_atk_slider {
+    flex: 1;
+    accent-color: #a855f7;
+    height: 4px;
+    cursor: pointer;
+}
+
+.av_swell_atk_val {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 800;
+    color: #c084fc;
+    white-space: nowrap;
+}
+
+/* Col 4: Vertical Track Volume Fader */
+.av_track_vol_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.av_vol_fader_wrap {
+    position: relative;
+    width: 34px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.av_vol_ticks {
+    position: absolute;
+    inset: 2px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.av_vol_tick {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.av_vol_vertical_input {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 24px;
+    height: 52px;
+    accent-color: #38bdf8;
+    cursor: ns-resize;
+    position: relative;
+    z-index: 2;
+}
+
+.av_col_mini_label {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.65);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.av_col_mini_val {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-top: 2px;
+}
+
+/* Col 5: HP, LP, PAN Mini Knobs Group */
+.av_track_pots_group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    align-items: center;
+}
+
+.av_mini_knob_unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+}
+
+.av_mini_knob_dial {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.av_mini_knob_svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.av_mini_knob_cap {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2d323c 0%, #15181e 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
+    position: relative;
+}
+
+.av_mini_knob_pointer {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 9px;
+    border-radius: 1px;
+    background: #38bdf8;
+    box-shadow: 0 0 5px #38bdf8;
+}
+
+/* Col 6: Track REV Switch */
+.av_track_rev_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    padding-left: 6px;
+}
+
+.av_switch_pill {
+    width: 46px;
+    height: 24px;
+    border-radius: 999px;
+    background: #080a0e;
+    border: 1.5px solid rgba(255, 255, 255, 0.26);
+    padding: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: all 0.15s ease;
+}
+
+.av_switch_pill.active {
+    border-color: #ff9500;
+    background: rgba(255, 149, 0, 0.2);
+}
+
+.av_switch_thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.av_switch_pill.active .av_switch_thumb {
+    transform: translateX(22px);
+    background: #ffb800;
+    box-shadow: 0 0 6px #ffb800;
+}
+
+/* Col 7: REC / OVERDUB Button */
+.av_track_rec_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.av_rec_overdub_btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #252932 0%, #171a20 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    text-align: left;
+    padding: 4px 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+}
+
+.av_rec_overdub_btn:hover {
+    border-color: #ff2a85;
+}
+
+.av_rec_overdub_btn.active {
+    border-color: #ff2a85;
+    background: linear-gradient(180deg, #3d1628 0%, #240c17 100%);
+    color: #ff85b3;
+    box-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
+}
+
+.av_rec_circle_icon {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #ff2a85;
+    background: transparent;
+    flex-shrink: 0;
+}
+
+.av_rec_overdub_btn.active .av_rec_circle_icon {
+    background: #ff2a85;
+    box-shadow: 0 0 8px #ff2a85;
+}
+
+/* Col 8: CLEAR Trash Button */
+.av_clear_track_btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #232730 0%, #15181e 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.78);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+}
+
+.av_clear_track_btn:hover {
+    border-color: #ff3b30;
+    color: #ff6b6b;
+    background: rgba(255, 59, 48, 0.12);
+}
+
+/* ==========================================================================
+   BOTTOM DECK: POLYPHONIC KEYBOARD + CHORD CHEAT MODE (LEFT) & MASTER/BOUNCE (RIGHT)
+   ========================================================================== */
+.av_bottom_deck {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+@media (max-width: 1199px) {
+    .av_bottom_deck {
+        grid-template-columns: 1fr;
+    }
+}
+
+.av_keyboard_console {
+    background: linear-gradient(180deg, #14171f 0%, #0b0d12 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+     justify-content: space-between;
+    gap: 10px;
+}
+
+.av_chord_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.av_chord_btns_wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.av_chord_btn {
+    background: linear-gradient(180deg, #242832 0%, #171a21 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_chord_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.av_chord_btn.active {
+    border-color: #38bdf8;
+    background: linear-gradient(180deg, #12354a 0%, #0b2230 100%);
+    color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+}
+
+.av_dim_cheat_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, #262235 0%, #171421 100%);
+    border: 1.5px solid rgba(192, 132, 252, 0.4);
+    border-radius: 5px;
+    color: #e9d5ff;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_dim_cheat_btn.active {
+    border-color: #00ffa3;
+    background: rgba(0, 255, 163, 0.15);
+    color: #00ffa3;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.25);
+}
+
+.av_cheat_checkbox {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    border: 1.5px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.55rem;
+    line-height: 1;
+}
+
+.av_kbd_target_strip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.av_target_pill {
+    background: #090b10;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.65);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 800;
+    padding: 3px 7px;
+    cursor: pointer;
+}
+
+.av_target_pill.active {
+    border-color: #38bdf8;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+}
+
+.av_target_pill.hold_active {
+    border-color: #00ffa3;
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.14);
+}
+
+/* Keybed Row with Left & Right Octave Up/Down Buttons */
+.av_keybed_assembly {
+    display: grid;
+    grid-template-columns: 74px 1fr 74px;
+    align-items: stretch;
+    gap: 10px;
+}
+
+@media (max-width: 767px) {
+    .av_keybed_assembly {
+        grid-template-columns: 1fr;
+    }
+    .av_octave_col_left,
+    .av_octave_col_right {
+        flex-direction: row !important;
+    }
+}
+
+.av_octave_col_left,
+.av_octave_col_right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.av_octave_btn {
+    flex: 1;
+    background: linear-gradient(180deg, #252932 0%, #171a20 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    padding: 6px 4px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_octave_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.av_octave_btn:active {
+    transform: translateY(1.5px);
+}
+
+.av_octave_arrow {
+    font-size: 0.85rem;
+    color: #38bdf8;
+    line-height: 1;
+}
+
+/* 2-Octave Piano Keybed */
+.av_piano_keys_stage {
+    position: relative;
+    height: 148px;
+    background: #06070a;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 4px;
+    display: flex;
+    user-select: none;
+    touch-action: none;
+}
+
+.av_white_keys_row {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    gap: 2px;
+}
+
+.av_white_key {
+    flex: 1;
+    height: 100%;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 88%, #cbd5e1 100%);
+    border: 1px solid #475569;
+    border-radius: 0 0 5px 5px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 6px;
+    cursor: pointer;
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+    transition: background 0.06s ease, transform 0.06s ease;
+}
+
+.av_white_key:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+}
+
+.av_white_key.is_active_key {
+    background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+    border-color: #0284c7;
+    transform: translateY(1.5px);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+.av_key_note_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: #334155;
+    pointer-events: none;
+}
+
+.av_white_key.is_active_key .av_key_note_lbl {
+    color: #082f49;
+}
+
+.av_black_key {
+    position: absolute;
+    top: 4px;
+    width: 4.6%;
+    height: 60%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #272b34 0%, #0f1217 90%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    z-index: 3;
+    cursor: pointer;
+    box-shadow:
+        inset 0 -3px 0 rgba(255, 255, 255, 0.1),
+        0 4px 6px rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+    transition: background 0.06s ease, transform 0.06s ease;
+}
+
+.av_black_key:hover {
+    background: linear-gradient(180deg, #353b47 0%, #181c24 100%);
+}
+
+.av_black_key.is_active_key {
+    background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+    border-color: #f3e8ff;
+    transform: translateX(-50%) translateY(1.5px);
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.8);
+}
+
+/* ==========================================================================
+   BOTTOM RIGHT: MASTER VOLUME, MASTER HP/LP, REVERB & BOUNCE PANEL
+   ========================================================================== */
+.av_master_console {
+    background: linear-gradient(180deg, #14171f 0%, #0b0d12 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.av_master_pots_diamond {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.av_master_mid_row {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 8px;
+}
+
+.av_bounce_btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #252932 0%, #161920 100%);
+    border: 1.5px solid #00ffa3;
+    color: #00ffa3;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(0, 255, 163, 0.18);
+    transition: all 0.15s ease;
+}
+
+.av_bounce_btn:hover {
+    background: linear-gradient(180deg, #163329 0%, #0f211b 100%);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(0, 255, 163, 0.38);
+}
+
+.av_bounce_btn.is_bouncing {
+    border-color: #ff2a85;
+    color: #ff2a85;
+    background: rgba(255, 42, 133, 0.15);
+}

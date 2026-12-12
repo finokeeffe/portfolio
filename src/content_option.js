@@ -210,6 +210,27 @@ const dataportfolio = [
         ],
     },
     {
+        title: "ASTRAL VORTEX FO-3 — 4-Track Tape Looper & Swell Synth",
+        category: "Sound Design & Web Audio Product",
+        status: "4-Track Tape Looper, Swell Synth & WAV/Mic Sampler",
+        img: null,
+        placeholderType: "astralvortex",
+        codeLabel: "PRODUCT // ASTRAL VORTEX FO-3 — 4-TRACK TAPE LOOPER",
+        placeholderSub:
+            "4-Track Tape Looper • 4 Swell Profiles (3–8s to 0.5–2s) • 8s–30s Ruler • WAV Drop & Live Mic Rec",
+        internalLink: "/sound-lab/astral-vortex",
+        internalLabel: "Launch ASTRAL VORTEX FO-3 →",
+        description:
+            "A browser-based 4-track ambient tape looper, swell synthesizer, and sampler featuring an adjustable 8s–30s Tape Loop Ruler, 4 per-track Swell Envelope profiles (Soft Pad Drone 3–8s, Rising Swell 4–12s, Texture Noise 1–3s, Melodic Element 0.5–2s), drag-and-drop .WAV loading, live computer microphone recording into any track, a 2-octave keyboard with Dim (cheat mode) chord voicings, and 16-bit PCM .WAV Bounce.",
+        tags: [
+            "4-Track Ambient Tape Looper",
+            "4 Swell Envelope Profiles",
+            "8s–30s Tape Loop Ruler",
+            "WAV Drag-Drop & Live Mic Rec",
+            "16-Bit PCM WAV Bounce",
+        ],
+    },
+    {
         title: "Custom Hybrid Guitar, Synth & Tube Amp Pedalboard",
         category: "Sound Design & Signal Engineering",
         status: "Hardware Build",

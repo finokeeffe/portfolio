@@ -15,6 +15,12 @@ export {
   EventHorizonBrandTitle,
   CHORD_PROGRESSION_PRESETS,
 } from "../eventHorizon";
+export {
+  AstralVortexSynth,
+  AstralVortexEmblem,
+  AstralVortexBrandTitle,
+  VORTEX_PRESETS,
+} from "../astralVortex";
 
 const SIGNAL_NODES = {
   guitar: {

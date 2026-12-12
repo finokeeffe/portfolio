@@ -1,0 +1,2665 @@
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
+import "../eventHorizon/style.css";
+import "./style.css";
+import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
+import spaceShipWav from "../../assets/sounds/Space Ship.wav";
+import droidWav from "../../assets/sounds/Droid.wav";
+
+/**
+ * Custom Wireframe Astral Vortex FO-3 Emblem SVG (Dual Tape Reels + Cosmic Vortex)
+ */
+export function AstralVortexEmblem({ size = 58 }) {
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      width={size}
+      height={size}
+      className="flux_osc_emblem av_emblem"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="52" height="52" rx="8" className="emblem_frame" />
+      <path
+        d="M 7 8.5 H 49"
+        stroke="#a855f7"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <ellipse cx="28" cy="30" rx="20" ry="12" className="av_emblem_orbit" />
+      <circle cx="19" cy="29" r="7.5" className="av_emblem_reel" />
+      <circle cx="37" cy="29" r="7.5" className="av_emblem_reel" />
+      <circle cx="19" cy="29" r="2.2" className="av_emblem_ring" />
+      <circle cx="37" cy="29" r="2.2" className="av_emblem_ring" />
+      <path
+        d="M 10 38 C 17 20, 24 40, 28 29 C 32 18, 39 38, 46 22"
+        className="av_emblem_wave"
+      />
+      <circle cx="28" cy="29" r="2.8" className="av_emblem_core" />
+    </svg>
+  );
+}
+
+/**
+ * Reusable ATLANTIS + ASTRAL VORTEX FO-3 Aligned Wordmark
+ */
+export function AstralVortexBrandTitle({ className = "" }) {
+  return (
+    <span
+      className={`d-inline-flex align-items-end gap-2 ${className}`.trim()}
+    >
+      <span className="jx_eh_aligned_group">
+        <span className="jx_atlantis_justified" aria-label="ATLANTIS">
+          {"ATLANTIS".split("").map((ch, idx) => (
+            <span key={idx}>{ch}</span>
+          ))}
+        </span>
+        <span className="jx_eh_wordmark">ASTRAL VORTEX</span>
+      </span>
+      <span className="jx_fo3_badge">FO-3</span>
+    </span>
+  );
+}
+
+/**
+ * 4 Swell Envelope Profiles Specified for Astral Vortex FO-3:
+ * 1. Soft Pad Drone: 3–8 seconds attack and Short Decay
+ * 2. Rising Swell: 4–12 seconds attack with Medium Decay
+ * 3. Texture Noise: 1–3 seconds attack with Short Decay
+ * 4. Melodic Element: 0.5–2 seconds attack with Medium Decay
+ */
+export const SWELL_PROFILES = {
+  drone: {
+    id: "drone",
+    code: "1. SOFT PAD DRONE",
+    shortLabel: "1. Soft Pad Drone",
+    minAttack: 3.0,
+    maxAttack: 8.0,
+    defaultAttack: 5.0,
+    decaySec: 0.65,
+    decayLabel: "SHORT DEC (0.65s)",
+    sustainLevel: 0.86,
+    releaseSec: 2.4,
+    description: "3–8s Attack • Short Decay",
+  },
+  rising: {
+    id: "rising",
+    code: "2. RISING SWELL",
+    shortLabel: "2. Rising Swell",
+    minAttack: 4.0,
+    maxAttack: 12.0,
+    defaultAttack: 7.5,
+    decaySec: 1.85,
+    decayLabel: "MED DEC (1.85s)",
+    sustainLevel: 0.72,
+    releaseSec: 2.8,
+    description: "4–12s Attack • Medium Decay",
+  },
+  texture: {
+    id: "texture",
+    code: "3. TEXTURE NOISE",
+    shortLabel: "3. Texture Noise",
+    minAttack: 1.0,
+    maxAttack: 3.0,
+    defaultAttack: 2.0,
+    decaySec: 0.55,
+    decayLabel: "SHORT DEC (0.55s)",
+    sustainLevel: 0.68,
+    releaseSec: 1.6,
+    description: "1–3s Attack • Short Decay",
+  },
+  melodic: {
+    id: "melodic",
+    code: "4. MELODIC ELEMENT",
+    shortLabel: "4. Melodic Element",
+    minAttack: 0.5,
+    maxAttack: 2.0,
+    defaultAttack: 1.1,
+    decaySec: 1.65,
+    decayLabel: "MED DEC (1.65s)",
+    sustainLevel: 0.62,
+    releaseSec: 1.9,
+    description: "0.5–2s Attack • Medium Decay",
+  },
+};
+
+export const WAVEFORM_OPTIONS = [
+  { id: "supersaw", label: "Super Saw" },
+  { id: "sawtooth", label: "Saw" },
+  { id: "square", label: "Square" },
+  { id: "triangle", label: "Triangle" },
+  { id: "sine", label: "Sine / Sub" },
+  { id: "noise", label: "Texture Noise" },
+  { id: "wav", label: "WAV Sample (Disk)" },
+  { id: "mic", label: "Live Mic Recording" },
+];
+
+export const TAPE_LENGTH_OPTIONS = [8, 12, 16, 20, 24, 30];
+
+export const CHORD_TYPES = [
+  { id: "single", label: "1-Note", intervals: [0] },
+  { id: "maj", label: "Maj", intervals: [0, 4, 7, 12] },
+  { id: "min", label: "Min", intervals: [0, 3, 7, 12] },
+  { id: "maj7", label: "Maj7", intervals: [0, 4, 7, 11] },
+  { id: "min7", label: "Min7", intervals: [0, 3, 7, 10] },
+  { id: "sus2", label: "Sus2", intervals: [0, 2, 7, 12] },
+  { id: "sus4", label: "Sus4", intervals: [0, 5, 7, 12] },
+  { id: "add9", label: "Add9", intervals: [0, 4, 7, 14] },
+];
+
+const DIM_CHEAT_INTERVALS = [0, 3, 6, 9, 12];
+
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const BLACK_SEMITONES = new Set([1, 3, 6, 8, 10]);
+
+export const VORTEX_PRESETS = [
+  {
+    id: "vortex-1",
+    name: "Astral Drift",
+    code: "V1",
+    loopLengthSec: 16,
+    tapeSpeed: 1.0,
+    reverbMix: 0.68,
+    tracks: [
+      {
+        id: 1,
+        waveform: "supersaw",
+        swellProfileId: "drone",
+        attackSec: 5.0,
+        swellEnabled: true,
+        volume: 0.82,
+        hp: 55,
+        lp: 4200,
+        pan: -0.25,
+        reverse: false,
+        droneNotes: [50, 57, 62, 65], // Dm7
+      },
+      {
+        id: 2,
+        waveform: "triangle",
+        swellProfileId: "rising",
+        attackSec: 7.5,
+        swellEnabled: true,
+        volume: 0.76,
+        hp: 90,
+        lp: 3600,
+        pan: 0.28,
+        reverse: false,
+        droneNotes: [58, 62, 65, 69], // Bbmaj7
+      },
+      {
+        id: 3,
+        waveform: "noise",
+        swellProfileId: "texture",
+        attackSec: 2.0,
+        swellEnabled: true,
+        volume: 0.42,
+        hp: 320,
+        lp: 2800,
+        pan: -0.15,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "square",
+        swellProfileId: "melodic",
+        attackSec: 1.1,
+        swellEnabled: true,
+        volume: 0.64,
+        hp: 160,
+        lp: 3900,
+        pan: 0.2,
+        reverse: false,
+        droneNotes: [69, 74, 76], // A4 D5 E5 motif
+      },
+    ],
+  },
+  {
+    id: "vortex-2",
+    name: "Sub-Zero Tape",
+    code: "V2",
+    loopLengthSec: 24,
+    tapeSpeed: 0.85,
+    reverbMix: 0.78,
+    tracks: [
+      {
+        id: 1,
+        waveform: "supersaw",
+        swellProfileId: "drone",
+        attackSec: 6.5,
+        swellEnabled: true,
+        volume: 0.84,
+        hp: 45,
+        lp: 3200,
+        pan: -0.3,
+        reverse: false,
+        droneNotes: [48, 55, 58, 63], // Cm7
+      },
+      {
+        id: 2,
+        waveform: "sawtooth",
+        swellProfileId: "rising",
+        attackSec: 9.0,
+        swellEnabled: true,
+        volume: 0.74,
+        hp: 80,
+        lp: 2900,
+        pan: 0.32,
+        reverse: true,
+        droneNotes: [56, 60, 63, 67], // Abmaj7
+      },
+      {
+        id: 3,
+        waveform: "noise",
+        swellProfileId: "texture",
+        attackSec: 2.4,
+        swellEnabled: true,
+        volume: 0.48,
+        hp: 400,
+        lp: 2400,
+        pan: 0.1,
+        reverse: false,
+        droneNotes: [60],
+      },
+      {
+        id: 4,
+        waveform: "sine",
+        swellProfileId: "melodic",
+        attackSec: 1.4,
+        swellEnabled: true,
+        volume: 0.68,
+        hp: 120,
+        lp: 4800,
+        pan: -0.2,
+        reverse: false,
+        droneNotes: [67, 70, 74],
+      },
+    ],
+  },
+  {
+    id: "vortex-3",
+    name: "Studio Stems WAV",
+    code: "V3",
+    loopLengthSec: 12,
+    tapeSpeed: 1.0,
+    reverbMix: 0.64,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "wav",
+        builtInUrl: jv1080Wav,
+        builtInName: "JV1080 Pad (D Min).wav",
+        swellProfileId: "drone",
+        attackSec: 4.5,
+        swellEnabled: true,
+        volume: 0.85,
+        hp: 50,
+        lp: 6200,
+        pan: -0.2,
+        reverse: false,
+        droneNotes: [50, 57, 62],
+      },
+      {
+        id: 2,
+        waveform: "supersaw",
+        swellProfileId: "rising",
+        attackSec: 6.5,
+        swellEnabled: true,
+        volume: 0.72,
+        hp: 80,
+        lp: 4100,
+        pan: 0.25,
+        reverse: false,
+        droneNotes: [53, 57, 60, 64], // Fmaj7
+      },
+      {
+        id: 3,
+        waveform: "wav",
+        builtInUrl: spaceShipWav,
+        builtInName: "Space Ship FX.wav",
+        swellProfileId: "texture",
+        attackSec: 1.8,
+        swellEnabled: true,
+        volume: 0.56,
+        hp: 180,
+        lp: 4500,
+        pan: -0.3,
+        reverse: true,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "wav",
+        builtInUrl: droidWav,
+        builtInName: "Droid Telemetry.wav",
+        swellProfileId: "melodic",
+        attackSec: 0.9,
+        swellEnabled: true,
+        volume: 0.52,
+        hp: 240,
+        lp: 5200,
+        pan: 0.3,
+        reverse: false,
+        droneNotes: [69, 72],
+      },
+    ],
+  },
+];
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function createPinkNoiseBuffer(ctx, durationSec = 6) {
+  const length = Math.floor(ctx.sampleRate * durationSec);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const out = buffer.getChannelData(0);
+  let b0 = 0,
+    b1 = 0,
+    b2 = 0,
+    b3 = 0,
+    b4 = 0,
+    b5 = 0,
+    b6 = 0;
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + white * 0.0555179;
+    b1 = 0.99332 * b1 + white * 0.0750759;
+    b2 = 0.969 * b2 + white * 0.153852;
+    b3 = 0.8665 * b3 + white * 0.3104856;
+    b4 = 0.55 * b4 + white * 0.5329522;
+    b5 = -0.7616 * b5 - white * 0.016898;
+    out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.075;
+    b6 = white * 0.115926;
+  }
+  return buffer;
+}
+
+function createVortexReverbImpulse(ctx) {
+  const duration = 3.8;
+  const length = Math.floor(ctx.sampleRate * duration);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp1 = 0;
+    let lp2 = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      const env =
+        Math.sin(Math.min(1, t * 14) * (Math.PI / 2)) * Math.pow(1 - t, 2.2);
+      const raw = (Math.random() * 2 - 1) * env;
+      lp1 = lp1 * 0.8 + raw * 0.2;
+      lp2 = lp2 * 0.8 + lp1 * 0.2;
+      data[i] = lp2 * 0.05;
+    }
+  }
+  return impulse;
+}
+
+function cloneAndReverseBuffer(ctx, srcBuffer) {
+  if (!srcBuffer) return null;
+  const rev = ctx.createBuffer(
+    srcBuffer.numberOfChannels,
+    srcBuffer.length,
+    srcBuffer.sampleRate
+  );
+  for (let ch = 0; ch < srcBuffer.numberOfChannels; ch++) {
+    const src = srcBuffer.getChannelData(ch);
+    const dst = rev.getChannelData(ch);
+    for (let i = 0, len = src.length; i < len; i++) {
+      dst[i] = src[len - 1 - i];
+    }
+  }
+  return rev;
+}
+
+function extractWaveformPeaks(audioBuffer, numBins = 120) {
+  if (!audioBuffer) return null;
+  const data = audioBuffer.getChannelData(0);
+  const step = Math.max(1, Math.floor(data.length / numBins));
+  const peaks = [];
+  for (let i = 0; i < numBins; i++) {
+    let max = 0;
+    const start = i * step;
+    for (let j = 0; j < step && start + j < data.length; j++) {
+      const v = Math.abs(data[start + j]);
+      if (v > max) max = v;
+    }
+    peaks.push(Math.min(1, max));
+  }
+  return peaks;
+}
+
+function encodeFloat32ChunksToWavBlob(chunks, sampleRate = 44100) {
+  const totalSamples = chunks.reduce((acc, c) => acc + c.length, 0);
+  const buffer = new ArrayBuffer(44 + totalSamples * 2);
+  const view = new DataView(buffer);
+  const writeString = (offset, str) => {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  };
+  writeString(0, "RIFF");
+  view.setUint32(4, 36 + totalSamples * 2, true);
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, "data");
+  view.setUint32(40, totalSamples * 2, true);
+
+  let offset = 44;
+  for (const chunk of chunks) {
+    for (let i = 0; i < chunk.length; i++) {
+      const s = Math.max(-1, Math.min(1, chunk[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+  }
+  return new Blob([buffer], { type: "audio/wav" });
+}
+
+/**
+ * Compact Rotary Potentiometer for Track Channel Strip & Master Section
+ */
+function VortexMiniKnob({
+  label,
+  subLabel,
+  value,
+  min,
+  max,
+  step = 1,
+  defaultValue,
+  displayValue,
+  onChange,
+  accentColor = "#38bdf8",
+  size = 46,
+}) {
+  const dragRef = useRef({ active: false, startY: 0, startVal: value });
+  const normalized = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const angleDeg = -135 + normalized * 270;
+
+  const clampAndStep = useCallback(
+    (raw) => {
+      const clamped = Math.min(max, Math.max(min, raw));
+      const stepped = Math.round(clamped / step) * step;
+      return Number(stepped.toFixed(4));
+    },
+    [max, min, step]
+  );
+
+  const handlePointerDown = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { active: true, startY: e.clientY, startVal: value };
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return;
+    const deltaY = dragRef.current.startY - e.clientY;
+    const deltaVal = (deltaY / 120) * (max - min);
+    onChange(clampAndStep(dragRef.current.startVal + deltaVal));
+  };
+
+  const handlePointerUp = (e) => {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    const dir = e.deltaY < 0 ? 1 : -1;
+    onChange(clampAndStep(value + ((max - min) / 36) * dir));
+  };
+
+  const radius = 18;
+  const circumference = 2 * Math.PI * radius;
+  const arcLength = circumference * 0.75;
+  const activeArc = arcLength * normalized;
+  const capSize = Math.round(size * 0.65);
+
+  return (
+    <div className="av_mini_knob_unit">
+      {label && <span className="av_col_mini_label">{label}</span>}
+      <div
+        className="av_mini_knob_dial"
+        style={{ width: size, height: size }}
+        role="slider"
+        tabIndex={0}
+        aria-label={label || subLabel}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)}
+        title="Drag up/down or scroll • Double-click to reset"
+      >
+        <svg className="av_mini_knob_svg" viewBox="0 0 46 46">
+          <circle
+            cx="23"
+            cy="23"
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.12)"
+            strokeWidth="2.4"
+            strokeDasharray={`${arcLength} ${circumference}`}
+            transform="rotate(135 23 23)"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="23"
+            cy="23"
+            r={radius}
+            fill="none"
+            stroke={accentColor}
+            strokeWidth="2.4"
+            strokeDasharray={`${activeArc} ${circumference}`}
+            transform="rotate(135 23 23)"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div
+          className="av_mini_knob_cap"
+          style={{
+            width: capSize,
+            height: capSize,
+            transform: `rotate(${angleDeg.toFixed(1)}deg)`,
+          }}
+        >
+          <span
+            className="av_mini_knob_pointer"
+            style={{ background: accentColor, boxShadow: `0 0 5px ${accentColor}` }}
+          />
+        </div>
+      </div>
+      <span className="av_col_mini_val" style={{ color: accentColor }}>
+        {displayValue}
+      </span>
+      {subLabel && (
+        <span
+          className="av_col_mini_label"
+          style={{ fontSize: "0.48rem", opacity: 0.55 }}
+        >
+          {subLabel}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Per-Track Interactive Waveform Canvas (Synth Waveform, Swell Envelope, Dropped WAV or Mic Recording)
+ */
+function TrackWaveformCanvas({
+  track,
+  isPlaying,
+  loopProgress,
+  tapeLoopSec,
+  globalReverse,
+}) {
+  const canvasRef = useRef(null);
+  const phaseRef = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const c = canvas.getContext("2d");
+    let animId;
+
+    const profile =
+      SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
+    const effectiveReverse = Boolean(track.reverse) !== Boolean(globalReverse);
+
+    const render = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      c.clearRect(0, 0, w, h);
+
+      // Subtle CRT grid
+      c.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      c.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) {
+        c.beginPath();
+        c.moveTo(x, 0);
+        c.lineTo(x, h);
+        c.stroke();
+      }
+      c.beginPath();
+      c.moveTo(0, h / 2);
+      c.lineTo(w, h / 2);
+      c.stroke();
+
+      // Draw Swell Envelope contour shaded background if swellEnabled
+      if (track.swellEnabled) {
+        const atkRatio = Math.min(0.68, track.attackSec / tapeLoopSec);
+        const decRatio = Math.min(0.25, profile.decaySec / tapeLoopSec);
+        const sus = profile.sustainLevel;
+
+        c.beginPath();
+        if (!effectiveReverse) {
+          c.moveTo(0, h);
+          c.lineTo(w * atkRatio, h * 0.12);
+          c.lineTo(w * (atkRatio + decRatio), h * (1 - sus * 0.78));
+          c.lineTo(w * 0.92, h * (1 - sus * 0.72));
+          c.lineTo(w, h);
+        } else {
+          c.moveTo(0, h);
+          c.lineTo(w * 0.08, h * (1 - sus * 0.72));
+          c.lineTo(w * (1 - atkRatio - decRatio), h * (1 - sus * 0.78));
+          c.lineTo(w * (1 - atkRatio), h * 0.12);
+          c.lineTo(w, h);
+        }
+        c.closePath();
+        c.fillStyle = "rgba(168, 85, 247, 0.14)";
+        c.fill();
+      }
+
+      if (isPlaying && !track.muted) {
+        phaseRef.current += effectiveReverse ? -0.09 : 0.09;
+      }
+
+      // Draw either WAV/Mic Sample peaks OR Synth Waveform
+      const peaks = track.samplePeaks;
+      if (
+        (track.waveform === "wav" || track.waveform === "mic") &&
+        peaks &&
+        peaks.length > 0
+      ) {
+        const barW = w / peaks.length;
+        c.fillStyle = track.waveform === "mic" ? "#ff2a85" : "#00ffa3";
+        for (let i = 0; i < peaks.length; i++) {
+          const idx = effectiveReverse ? peaks.length - 1 - i : i;
+          const amp = peaks[idx] * (h * 0.42);
+          const x = i * barW;
+          c.fillRect(x, h / 2 - amp, Math.max(1.5, barW - 1), amp * 2);
+        }
+      } else {
+        c.beginPath();
+        c.lineWidth = 1.8;
+        c.strokeStyle = track.muted
+          ? "rgba(255,255,255,0.25)"
+          : track.waveform === "supersaw"
+          ? "#38bdf8"
+          : track.waveform === "sawtooth"
+          ? "#00ffa3"
+          : track.waveform === "square"
+          ? "#c084fc"
+          : track.waveform === "noise"
+          ? "#ff9500"
+          : "#38bdf8";
+
+        for (let x = 0; x < w; x++) {
+          const normX = x / w;
+          // Apply swell amplitude shaping across waveform preview
+          let envGain = 0.85;
+          if (track.swellEnabled) {
+            const pos = effectiveReverse ? 1 - normX : normX;
+            const atkFrac = Math.min(0.65, track.attackSec / tapeLoopSec);
+            if (pos < atkFrac) {
+              envGain = 0.15 + 0.85 * (pos / Math.max(0.05, atkFrac));
+            } else {
+              envGain =
+                profile.sustainLevel +
+                (1 - profile.sustainLevel) *
+                  Math.exp(-(pos - atkFrac) * 4);
+            }
+          }
+
+          const t = x * 0.09 + phaseRef.current;
+          let sample;
+          if (track.waveform === "supersaw") {
+            sample =
+              (Math.sin(t) +
+                0.65 * Math.sin(t * 1.98 + 0.5) +
+                0.45 * Math.cos(t * 3.03)) /
+              2.1;
+          } else if (track.waveform === "sawtooth") {
+            const p = ((t / (2 * Math.PI)) % 1 + 1) % 1;
+            sample = 2 * p - 1;
+          } else if (track.waveform === "square") {
+            sample = Math.sin(t * 0.65) >= 0 ? 0.78 : -0.78;
+          } else if (track.waveform === "triangle") {
+            const p = ((t / (2 * Math.PI)) % 1 + 1) % 1;
+            sample = 1 - 4 * Math.abs(Math.round(p - 0.25) - (p - 0.25));
+          } else if (track.waveform === "noise") {
+            sample =
+              Math.sin(t * 3.7) *
+              Math.cos(t * 7.3 + phaseRef.current * 1.7) *
+              0.85;
+          } else {
+            sample = Math.sin(t);
+          }
+
+          const y = h / 2 - sample * (h * 0.36) * envGain;
+          if (x === 0) c.moveTo(x, y);
+          else c.lineTo(x, y);
+        }
+        c.stroke();
+      }
+
+      // Draw any overdubbed note markers on the track
+      if (track.overdubEvents && track.overdubEvents.length > 0) {
+        track.overdubEvents.forEach((ev) => {
+          const evX = ((ev.timeSec % tapeLoopSec) / tapeLoopSec) * w;
+          c.fillStyle = "rgba(0, 255, 163, 0.85)";
+          c.fillRect(evX - 1.5, 3, 3, h - 6);
+        });
+      }
+
+      // Playhead line
+      if (isPlaying) {
+        const playheadX =
+          (effectiveReverse ? 1 - loopProgress : loopProgress) * w;
+        c.strokeStyle = "#00ffa3";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(playheadX, 0);
+        c.lineTo(playheadX, h);
+        c.stroke();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => {
+      if (animId) cancelAnimationFrame(animId);
+    };
+  }, [
+    globalReverse,
+    isPlaying,
+    loopProgress,
+    tapeLoopSec,
+    track.attackSec,
+    track.muted,
+    track.overdubEvents,
+    track.reverse,
+    track.samplePeaks,
+    track.swellEnabled,
+    track.swellProfileId,
+    track.waveform,
+  ]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={360}
+      height={54}
+      className="av_waveform_canvas"
+    />
+  );
+}
+
+export const AstralVortexSynth = ({ initialPresetId }) => {
+  const initialPreset =
+    VORTEX_PRESETS.find((p) => p.id === initialPresetId) || VORTEX_PRESETS[0];
+
+  // Top Transport & Tape Loop State
+  const [activePresetId, setActivePresetId] = useState(initialPreset.id);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [tapeSpeed, setTapeSpeed] = useState(initialPreset.tapeSpeed || 1.0);
+  const [loopEnabled, setLoopEnabled] = useState(true);
+  const [globalReverse, setGlobalReverse] = useState(false);
+  const [loopLengthSec, setLoopLengthSec] = useState(
+    initialPreset.loopLengthSec || 16
+  );
+  const [elapsedLoopSec, setElapsedLoopSec] = useState(0);
+
+  // 4-Track State
+  const [tracks, setTracks] = useState(() =>
+    initialPreset.tracks.map((t) => ({
+      ...t,
+      muted: false,
+      soloed: false,
+      recArmed: false,
+      isMicRecording: false,
+      sampleName: t.builtInName || "",
+      samplePeaks: null,
+      overdubEvents: [],
+    }))
+  );
+  const [selectedTrackId, setSelectedTrackId] = useState(1);
+  const [dragOverTrackId, setDragOverTrackId] = useState(null);
+
+  // Polyphonic Keyboard & Chord Cheat Mode State
+  const [baseOctave, setBaseOctave] = useState(3); // C3–B4 default
+  const [activeChordType, setActiveChordType] = useState("min7");
+  const [dimCheatMode, setDimCheatMode] = useState(false);
+  const [droneHold, setDroneHold] = useState(false);
+  const [activeKeyMidis, setActiveKeyMidis] = useState([]);
+
+  // Master Console & Bounce State
+  const [masterVol, setMasterVol] = useState(0.84);
+  const [masterHp, setMasterHp] = useState(30);
+  const [masterLp, setMasterLp] = useState(14500);
+  const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix || 0.68);
+  const [isRecordingMaster, setIsRecordingMaster] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [lastExportUrl, setLastExportUrl] = useState(null);
+  const [lastExportName, setLastExportName] = useState("");
+  const [micStatusMsg, setMicStatusMsg] = useState("");
+
+  // Web Audio Graph Refs
+  const audioCtxRef = useRef(null);
+  const masterGainRef = useRef(null);
+  const masterHpRef = useRef(null);
+  const masterLpRef = useRef(null);
+  const reverbWetRef = useRef(null);
+  const noiseBufferRef = useRef(null);
+  const trackNodesRef = useRef({});
+  const trackBuffersRef = useRef({});
+  const activeLoopSourcesRef = useRef({});
+  const heldVoicesRef = useRef([]);
+  const isRecordingRef = useRef(false);
+  const recordedChunksRef = useRef([]);
+  const recordTimerRef = useRef(null);
+  const loopStartTimestampRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const rulerRef = useRef(null);
+  const fileInputsRef = useRef({});
+  const micStreamRef = useRef(null);
+  const micProcessorRef = useRef(null);
+  const micChunksRef = useRef([]);
+  const tracksRef = useRef(tracks);
+
+  useEffect(() => {
+    tracksRef.current = tracks;
+  }, [tracks]);
+
+  // Initialize Web Audio Context, 4 Track Strips & Master Bus
+  const ensureAudioEngine = useCallback(() => {
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      if (audioCtxRef.current.state === "suspended") {
+        audioCtxRef.current.resume();
+      }
+      return audioCtxRef.current;
+    }
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    audioCtxRef.current = ctx;
+
+    noiseBufferRef.current = createPinkNoiseBuffer(ctx, 6);
+
+    const masterHpNode = ctx.createBiquadFilter();
+    masterHpNode.type = "highpass";
+    masterHpNode.frequency.value = masterHp;
+    masterHpRef.current = masterHpNode;
+
+    const masterLpNode = ctx.createBiquadFilter();
+    masterLpNode.type = "lowpass";
+    masterLpNode.frequency.value = masterLp;
+    masterLpRef.current = masterLpNode;
+
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createVortexReverbImpulse(ctx);
+
+    const reverbWet = ctx.createGain();
+    reverbWet.gain.value = reverbMix;
+    reverbWetRef.current = reverbWet;
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.value = masterVol;
+    masterGainRef.current = masterGain;
+
+    // Master Routing: Tracks -> Master HP -> Master LP -> Dry + Reverb Convolver -> Master Vol -> Destination
+    masterHpNode.connect(masterLpNode);
+    masterLpNode.connect(masterGain);
+    masterLpNode.connect(convolver);
+    convolver.connect(reverbWet);
+    reverbWet.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    // Master PCM WAV Recorder Tap
+    const recorder = ctx.createScriptProcessor(4096, 1, 1);
+    recorder.onaudioprocess = (e) => {
+      if (!isRecordingRef.current) return;
+      const input = e.inputBuffer.getChannelData(0);
+      recordedChunksRef.current.push(new Float32Array(input));
+    };
+    const silent = ctx.createGain();
+    silent.gain.value = 0;
+    masterGain.connect(recorder);
+    recorder.connect(silent);
+    silent.connect(ctx.destination);
+
+    // Create per-track channel strip nodes (Input -> HP -> LP -> Panner -> Track Volume -> Master HP)
+    [1, 2, 3, 4].forEach((tid) => {
+      const trk = tracksRef.current.find((t) => t.id === tid) || {
+        volume: 0.8,
+        hp: 50,
+        lp: 5000,
+        pan: 0,
+      };
+      const inputGain = ctx.createGain();
+      inputGain.gain.value = 1.0;
+
+      const hpFilter = ctx.createBiquadFilter();
+      hpFilter.type = "highpass";
+      hpFilter.frequency.value = trk.hp;
+
+      const lpFilter = ctx.createBiquadFilter();
+      lpFilter.type = "lowpass";
+      lpFilter.frequency.value = trk.lp;
+
+      const panner = ctx.createStereoPanner
+        ? ctx.createStereoPanner()
+        : ctx.createGain();
+      if (panner.pan) panner.pan.value = trk.pan;
+
+      const volGain = ctx.createGain();
+      volGain.gain.value = trk.volume;
+
+      inputGain.connect(hpFilter);
+      hpFilter.connect(lpFilter);
+      lpFilter.connect(panner);
+      panner.connect(volGain);
+      volGain.connect(masterHpNode);
+
+      trackNodesRef.current[tid] = {
+        inputGain,
+        hpFilter,
+        lpFilter,
+        panner,
+        volGain,
+      };
+    });
+
+    return ctx;
+  }, [masterHp, masterLp, masterVol, reverbMix]);
+
+  // Decode built-in WAV stems when needed
+  const loadBuiltInWavForTrack = useCallback(
+    async (trackId, url, fileName) => {
+      try {
+        const ctx = ensureAudioEngine();
+        const res = await fetch(url);
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr.slice(0));
+        trackBuffersRef.current[trackId] = {
+          forward: decoded,
+          reversed: cloneAndReverseBuffer(ctx, decoded),
+        };
+        const peaks = extractWaveformPeaks(decoded);
+        setTracks((prev) =>
+          prev.map((t) =>
+            t.id === trackId
+              ? {
+                  ...t,
+                  waveform: "wav",
+                  sampleName: fileName,
+                  samplePeaks: peaks,
+                }
+              : t
+          )
+        );
+      } catch (err) {
+        console.error("Failed to load built-in WAV stem:", err);
+      }
+    },
+    [ensureAudioEngine]
+  );
+
+  // Sync Per-Track Mute/Solo/Volume/HP/LP/Pan with Web Audio Nodes
+  useEffect(() => {
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    const anySolo = tracks.some((t) => t.soloed);
+    tracks.forEach((t) => {
+      const nodes = trackNodesRef.current[t.id];
+      if (!nodes) return;
+      const audible = anySolo ? t.soloed && !t.muted : !t.muted;
+      const targetVol = audible ? t.volume : 0;
+      nodes.volGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.03);
+      nodes.hpFilter.frequency.setTargetAtTime(t.hp, ctx.currentTime, 0.03);
+      nodes.lpFilter.frequency.setTargetAtTime(t.lp, ctx.currentTime, 0.03);
+      if (nodes.panner.pan) {
+        nodes.panner.pan.setTargetAtTime(t.pan, ctx.currentTime, 0.03);
+      }
+    });
+  }, [tracks]);
+
+  // Sync Master Controls
+  useEffect(() => {
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    if (masterGainRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(
+        masterVol,
+        ctx.currentTime,
+        0.03
+      );
+    }
+    if (masterHpRef.current) {
+      masterHpRef.current.frequency.setTargetAtTime(
+        masterHp,
+        ctx.currentTime,
+        0.03
+      );
+    }
+    if (masterLpRef.current) {
+      masterLpRef.current.frequency.setTargetAtTime(
+        masterLp,
+        ctx.currentTime,
+        0.03
+      );
+    }
+    if (reverbWetRef.current) {
+      reverbWetRef.current.gain.setTargetAtTime(
+        reverbMix,
+        ctx.currentTime,
+        0.03
+      );
+    }
+  }, [masterHp, masterLp, masterVol, reverbMix]);
+
+  // Trigger a Swell Synth Voice or Sample Voice on a Specific Track
+  const triggerTrackVoice = useCallback(
+    (track, midiNotes, durationSec = null) => {
+      const ctx = ensureAudioEngine();
+      const nodes = trackNodesRef.current[track.id];
+      if (!nodes) return [];
+
+      const profile =
+        SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
+      const effectiveReverse =
+        Boolean(track.reverse) !== Boolean(globalReverse);
+      const now = ctx.currentTime;
+
+      const atk = track.swellEnabled
+        ? Math.max(0.08, track.attackSec / Math.max(0.5, tapeSpeed))
+        : 0.04;
+      const dec = track.swellEnabled ? profile.decaySec : 0.2;
+      const sus = track.swellEnabled ? profile.sustainLevel : 0.85;
+      const rel = track.swellEnabled ? profile.releaseSec : 0.4;
+
+      const voiceEnv = ctx.createGain();
+      voiceEnv.gain.setValueAtTime(0.0001, now);
+
+      if (effectiveReverse && durationSec) {
+        // Reverse envelope swell: slow build to peak right before end, then quick cutoff
+        const buildEnd = now + Math.max(0.2, durationSec - 0.18);
+        voiceEnv.gain.exponentialRampToValueAtTime(0.32, buildEnd);
+        voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      } else {
+        voiceEnv.gain.linearRampToValueAtTime(0.28, now + atk);
+        voiceEnv.gain.linearRampToValueAtTime(
+          0.28 * sus,
+          now + atk + dec
+        );
+        if (durationSec) {
+          const releaseStart = Math.max(now + 0.1, now + durationSec - rel * 0.5);
+          voiceEnv.gain.setValueAtTime(0.28 * sus, releaseStart);
+          voiceEnv.gain.exponentialRampToValueAtTime(
+            0.0001,
+            now + durationSec + 0.05
+          );
+        }
+      }
+
+      voiceEnv.connect(nodes.inputGain);
+      const sources = [];
+
+      // If track is in WAV or Mic Sample mode and has a decoded buffer
+      const bufEntry = trackBuffersRef.current[track.id];
+      if (
+        (track.waveform === "wav" || track.waveform === "mic") &&
+        bufEntry &&
+        bufEntry.forward
+      ) {
+        const src = ctx.createBufferSource();
+        src.buffer = effectiveReverse ? bufEntry.reversed : bufEntry.forward;
+        const rootMidi = midiNotes[0] || 60;
+        const semitoneRatio = Math.pow(2, (rootMidi - 60) / 12);
+        src.playbackRate.value = tapeSpeed * semitoneRatio;
+        src.loop = true;
+        src.connect(voiceEnv);
+        src.start(now);
+        if (durationSec) {
+          src.stop(now + durationSec + 0.1);
+        }
+        sources.push(src);
+      } else if (track.waveform === "noise") {
+        // Texture Noise Generator Voice
+        const noiseSrc = ctx.createBufferSource();
+        noiseSrc.buffer = noiseBufferRef.current;
+        noiseSrc.loop = true;
+        noiseSrc.playbackRate.value = tapeSpeed;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = midiToFreq(midiNotes[0] || 62) * tapeSpeed;
+        bp.Q.value = 2.4;
+
+        noiseSrc.connect(bp);
+        bp.connect(voiceEnv);
+        noiseSrc.start(now);
+        if (durationSec) {
+          noiseSrc.stop(now + durationSec + 0.1);
+        }
+        sources.push(noiseSrc);
+      } else {
+        // Polyphonic Synth Waveform Voices (Super Saw, Saw, Square, Triangle, Sine)
+        midiNotes.forEach((midi) => {
+          const freq = midiToFreq(midi) * tapeSpeed;
+          if (track.waveform === "supersaw") {
+            [-14, 0, 14].forEach((detuneCents) => {
+              const osc = ctx.createOscillator();
+              osc.type = "sawtooth";
+              osc.frequency.value = freq;
+              osc.detune.value = detuneCents;
+              const g = ctx.createGain();
+              g.gain.value = 0.36 / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(voiceEnv);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            osc.type = track.waveform === "sine" ? "sine" : track.waveform;
+            osc.frequency.value = freq;
+            const g = ctx.createGain();
+            g.gain.value = 0.65 / Math.sqrt(midiNotes.length);
+            osc.connect(g);
+            g.connect(voiceEnv);
+            osc.start(now);
+            if (durationSec) osc.stop(now + durationSec + 0.1);
+            sources.push(osc);
+          }
+        });
+      }
+
+      return [{ voiceEnv, sources, rel }];
+    },
+    [ensureAudioEngine, globalReverse, tapeSpeed]
+  );
+
+  // Stop all active tape loop voices
+  const stopAllLoopVoices = useCallback(() => {
+    Object.values(activeLoopSourcesRef.current).forEach((voiceList) => {
+      voiceList.forEach((v) => {
+        try {
+          v.sources.forEach((s) => s.stop());
+          v.voiceEnv.disconnect();
+        } catch {
+          // ignore
+        }
+      });
+    });
+    activeLoopSourcesRef.current = {};
+  }, []);
+
+  // Trigger a full tape loop cycle across all 4 tracks
+  const triggerTapeCycle = useCallback(() => {
+    stopAllLoopVoices();
+    const cycleDuration = loopLengthSec;
+    tracksRef.current.forEach((trk) => {
+      if (
+        (trk.droneNotes && trk.droneNotes.length > 0) ||
+        trk.waveform === "wav" ||
+        trk.waveform === "mic"
+      ) {
+        const notes =
+          trk.droneNotes && trk.droneNotes.length > 0 ? trk.droneNotes : [60];
+        activeLoopSourcesRef.current[trk.id] = triggerTrackVoice(
+          trk,
+          notes,
+          cycleDuration
+        );
+      }
+    });
+  }, [loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
+
+  // Transport Play / Stop Loop Engine
+  useEffect(() => {
+    if (!isPlaying) {
+      stopAllLoopVoices();
+      return;
+    }
+
+    triggerTapeCycle();
+    loopStartTimestampRef.current = performance.now() - elapsedRef.current * 1000;
+
+    const interval = setInterval(() => {
+      const nowMs = performance.now();
+      const rawSec = (nowMs - loopStartTimestampRef.current) / 1000;
+      if (rawSec >= loopLengthSec) {
+        if (loopEnabled) {
+          loopStartTimestampRef.current = nowMs;
+          elapsedRef.current = 0;
+          setElapsedLoopSec(0);
+          triggerTapeCycle();
+        } else {
+          setIsPlaying(false);
+          elapsedRef.current = 0;
+          setElapsedLoopSec(0);
+          stopAllLoopVoices();
+        }
+      } else {
+        elapsedRef.current = rawSec;
+        setElapsedLoopSec(rawSec);
+      }
+    }, 50);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [isPlaying, loopEnabled, loopLengthSec, stopAllLoopVoices, triggerTapeCycle]);
+
+  // Handle Drag & Drop or File Input .WAV Loading onto a Specific Track
+  const handleTrackFileLoad = useCallback(
+    async (trackId, file) => {
+      if (!file) return;
+      try {
+        const ctx = ensureAudioEngine();
+        const arrayBuf = await file.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+        trackBuffersRef.current[trackId] = {
+          forward: decoded,
+          reversed: cloneAndReverseBuffer(ctx, decoded),
+        };
+        const peaks = extractWaveformPeaks(decoded);
+        setTracks((prev) =>
+          prev.map((t) =>
+            t.id === trackId
+              ? {
+                  ...t,
+                  waveform: "wav",
+                  sampleName: file.name,
+                  samplePeaks: peaks,
+                  droneNotes: t.droneNotes.length ? t.droneNotes : [60],
+                }
+              : t
+          )
+        );
+        if (isPlaying) {
+          setTimeout(() => triggerTapeCycle(), 40);
+        }
+      } catch (err) {
+        console.error("Error decoding audio file onto track:", err);
+      }
+    },
+    [ensureAudioEngine, isPlaying, triggerTapeCycle]
+  );
+
+  // Live Computer Microphone Recording into Any Track
+  const handleToggleMicRecordOnTrack = useCallback(
+    async (trackId) => {
+      const targetTrack = tracksRef.current.find((t) => t.id === trackId);
+      if (!targetTrack) return;
+
+      // If currently recording mic on this track, stop and commit buffer to track!
+      if (targetTrack.isMicRecording) {
+        if (micProcessorRef.current) {
+          try {
+            micProcessorRef.current.disconnect();
+          } catch {
+            // ignore
+          }
+          micProcessorRef.current = null;
+        }
+        if (micStreamRef.current) {
+          micStreamRef.current.getTracks().forEach((tr) => tr.stop());
+          micStreamRef.current = null;
+        }
+
+        const ctx = ensureAudioEngine();
+        const chunks = micChunksRef.current;
+        const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+        if (totalLen > 0) {
+          const audioBuf = ctx.createBuffer(1, totalLen, ctx.sampleRate);
+          const channel = audioBuf.getChannelData(0);
+          let offset = 0;
+          chunks.forEach((c) => {
+            channel.set(c, offset);
+            offset += c.length;
+          });
+          trackBuffersRef.current[trackId] = {
+            forward: audioBuf,
+            reversed: cloneAndReverseBuffer(ctx, audioBuf),
+          };
+          const peaks = extractWaveformPeaks(audioBuf);
+          const durationLabel = `${(totalLen / ctx.sampleRate).toFixed(1)}s`;
+          setTracks((prev) =>
+            prev.map((t) =>
+              t.id === trackId
+                ? {
+                    ...t,
+                    isMicRecording: false,
+                    waveform: "mic",
+                    sampleName: `Mic Take (${durationLabel})`,
+                    samplePeaks: peaks,
+                    droneNotes: [60],
+                  }
+                : t
+            )
+          );
+          setMicStatusMsg(
+            `Captured ${durationLabel} microphone recording into TRACK ${trackId}.`
+          );
+          if (isPlaying) {
+            setTimeout(() => triggerTapeCycle(), 40);
+          }
+        } else {
+          setTracks((prev) =>
+            prev.map((t) =>
+              t.id === trackId ? { ...t, isMicRecording: false } : t
+            )
+          );
+        }
+        return;
+      }
+
+      // Start Microphone Capture into Track
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setMicStatusMsg("Microphone API not available in this browser.");
+        return;
+      }
+
+      try {
+        const ctx = ensureAudioEngine();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micStreamRef.current = stream;
+        micChunksRef.current = [];
+
+        const micSource = ctx.createMediaStreamSource(stream);
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        proc.onaudioprocess = (e) => {
+          const input = e.inputBuffer.getChannelData(0);
+          micChunksRef.current.push(new Float32Array(input));
+        };
+        const silent = ctx.createGain();
+        silent.gain.value = 0;
+        micSource.connect(proc);
+        proc.connect(silent);
+        silent.connect(ctx.destination);
+        micProcessorRef.current = proc;
+
+        setTracks((prev) =>
+          prev.map((t) =>
+            t.id === trackId
+              ? { ...t, isMicRecording: true, waveform: "mic" }
+              : { ...t, isMicRecording: false }
+          )
+        );
+        setMicStatusMsg(
+          `Recording live microphone into TRACK ${trackId}... Click MIC again to finish.`
+        );
+      } catch (err) {
+        console.error("Microphone permission error:", err);
+        setMicStatusMsg(
+          "Microphone access was denied or unavailable. Check browser permissions."
+        );
+      }
+    },
+    [ensureAudioEngine, isPlaying, triggerTapeCycle]
+  );
+
+  // Update a single track property
+  const updateTrack = useCallback((trackId, patch) => {
+    setTracks((prev) =>
+      prev.map((t) => (t.id === trackId ? { ...t, ...patch } : t))
+    );
+  }, []);
+
+  // Clear a Track's Tape Loop / Overdubs / Sample
+  const handleClearTrack = useCallback((trackId) => {
+    delete trackBuffersRef.current[trackId];
+    if (activeLoopSourcesRef.current[trackId]) {
+      activeLoopSourcesRef.current[trackId].forEach((v) => {
+        try {
+          v.sources.forEach((s) => s.stop());
+          v.voiceEnv.disconnect();
+        } catch {
+          // ignore
+        }
+      });
+      delete activeLoopSourcesRef.current[trackId];
+    }
+    setTracks((prev) =>
+      prev.map((t) =>
+        t.id === trackId
+          ? {
+              ...t,
+              sampleName: "",
+              samplePeaks: null,
+              droneNotes: [],
+              overdubEvents: [],
+              recArmed: false,
+            }
+          : t
+      )
+    );
+  }, []);
+
+  // Build Chord MIDI Notes from Root Key + Selected Chord / Dim Cheat Mode
+  const getVoicedNotes = useCallback(
+    (rootMidi) => {
+      if (dimCheatMode) {
+        return DIM_CHEAT_INTERVALS.map((iv) => rootMidi + iv);
+      }
+      const chordObj =
+        CHORD_TYPES.find((c) => c.id === activeChordType) || CHORD_TYPES[0];
+      return chordObj.intervals.map((iv) => rootMidi + iv);
+    },
+    [activeChordType, dimCheatMode]
+  );
+
+  // Release currently held keyboard voices
+  const releaseKeyboardVoices = useCallback(() => {
+    const ctx = audioCtxRef.current;
+    heldVoicesRef.current.forEach((v) => {
+      try {
+        if (ctx) {
+          const now = ctx.currentTime;
+          v.voiceEnv.gain.cancelScheduledValues(now);
+          v.voiceEnv.gain.setValueAtTime(
+            Math.max(0.0001, v.voiceEnv.gain.value),
+            now
+          );
+          v.voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+          v.sources.forEach((s) => s.stop(now + 0.7));
+        }
+      } catch {
+        // ignore
+      }
+    });
+    heldVoicesRef.current = [];
+    setActiveKeyMidis([]);
+  }, []);
+
+  // Trigger Keyboard Note / Chord onto Selected Track (and any REC/OVERDUB Armed Tracks)
+  const handleKeyDownNote = useCallback(
+    (rootMidi) => {
+      releaseKeyboardVoices();
+      const midiNotes = getVoicedNotes(rootMidi);
+      setActiveKeyMidis(midiNotes);
+
+      const armedTracks = tracksRef.current.filter((t) => t.recArmed);
+      const targetTracks =
+        armedTracks.length > 0
+          ? armedTracks
+          : tracksRef.current.filter((t) => t.id === selectedTrackId);
+
+      const spawned = [];
+      targetTracks.forEach((trk) => {
+        const voices = triggerTrackVoice(trk, midiNotes, null);
+        spawned.push(...voices);
+
+        // If REC / OVERDUB is active (or Drone Hold is latched), commit notes to the track's tape loop!
+        if (trk.recArmed || droneHold) {
+          setTracks((prev) =>
+            prev.map((t) =>
+              t.id === trk.id
+                ? {
+                    ...t,
+                    droneNotes: midiNotes,
+                    overdubEvents: [
+                      ...(t.overdubEvents || []).slice(-15),
+                      { timeSec: elapsedRef.current, notes: midiNotes },
+                    ],
+                  }
+                : t
+            )
+          );
+        }
+      });
+
+      heldVoicesRef.current = spawned;
+    },
+    [
+      droneHold,
+      getVoicedNotes,
+      releaseKeyboardVoices,
+      selectedTrackId,
+      triggerTrackVoice,
+    ]
+  );
+
+  const handleKeyUpNote = useCallback(() => {
+    if (!droneHold) {
+      releaseKeyboardVoices();
+    }
+  }, [droneHold, releaseKeyboardVoices]);
+
+  // Interactive 8s–30s Tape Loop Ruler Dragging
+  const updateLoopLengthFromPointer = useCallback((clientX) => {
+    if (!rulerRef.current) return;
+    const rect = rulerRef.current.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const sec = Math.round(ratio * 30);
+    const clampedSec = Math.min(30, Math.max(8, sec));
+    setLoopLengthSec(clampedSec);
+  }, []);
+
+  // Master Live WAV Recording & Bounce Export
+  const startMasterWavRecord = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    recordedChunksRef.current = [];
+    isRecordingRef.current = true;
+    setIsRecordingMaster(true);
+    setRecordSeconds(0);
+    if (!isPlaying) {
+      setIsPlaying(true);
+    }
+    recordTimerRef.current = setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+    return ctx;
+  }, [ensureAudioEngine, isPlaying]);
+
+  const stopAndBounceWav = useCallback(() => {
+    isRecordingRef.current = false;
+    setIsRecordingMaster(false);
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    const sampleRate = audioCtxRef.current?.sampleRate || 44100;
+    if (recordedChunksRef.current.length === 0) {
+      // If user clicked BOUNCE without recording first, start recording a pass
+      startMasterWavRecord();
+      return;
+    }
+    const wavBlob = encodeFloat32ChunksToWavBlob(
+      recordedChunksRef.current,
+      sampleRate
+    );
+    if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
+    const url = URL.createObjectURL(wavBlob);
+    const fileName = `astral-vortex-fo3-${loopLengthSec}s-loop.wav`;
+    setLastExportUrl(url);
+    setLastExportName(fileName);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }, [lastExportUrl, loopLengthSec, startMasterWavRecord]);
+
+  // Load Preset
+  const handleSelectPreset = useCallback(
+    (preset) => {
+      setActivePresetId(preset.id);
+      setLoopLengthSec(preset.loopLengthSec);
+      setTapeSpeed(preset.tapeSpeed);
+      setReverbMix(preset.reverbMix);
+      setTracks(
+        preset.tracks.map((t) => ({
+          ...t,
+          muted: false,
+          soloed: false,
+          recArmed: false,
+          isMicRecording: false,
+          sampleName: t.builtInName || "",
+          samplePeaks: null,
+          overdubEvents: [],
+        }))
+      );
+      if (preset.useBuiltInStems) {
+        preset.tracks.forEach((t) => {
+          if (t.builtInUrl) {
+            loadBuiltInWavForTrack(t.id, t.builtInUrl, t.builtInName);
+          }
+        });
+      }
+      if (isPlaying) {
+        setTimeout(() => triggerTapeCycle(), 50);
+      }
+    },
+    [isPlaying, loadBuiltInWavForTrack, triggerTapeCycle]
+  );
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      if (micStreamRef.current) {
+        micStreamRef.current.getTracks().forEach((tr) => tr.stop());
+      }
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close();
+      }
+    };
+  }, []);
+
+  // Build 2-octave key list (24 keys starting from baseOctave)
+  const startMidi = (baseOctave + 1) * 12; // C3 = 48 when baseOctave = 3
+  const keys = Array.from({ length: 24 }, (_, idx) => {
+    const midi = startMidi + idx;
+    const semitone = midi % 12;
+    const oct = Math.floor(midi / 12) - 1;
+    const isBlack = BLACK_SEMITONES.has(semitone);
+    return {
+      midi,
+      name: `${NOTE_NAMES[semitone]}${oct}`,
+      isBlack,
+    };
+  });
+  const whiteKeys = keys.filter((k) => !k.isBlack);
+
+  // Calculate exact horizontal % positions for black keys across the 14 white keys
+  const blackKeyPositions = [];
+  let whiteIdx = 0;
+  keys.forEach((k) => {
+    if (!k.isBlack) {
+      whiteIdx++;
+    } else {
+      const leftPct = (whiteIdx / 14) * 100;
+      blackKeyPositions.push({ ...k, leftPct });
+    }
+  });
+
+  const loopProgress = Math.min(1, Math.max(0, elapsedLoopSec / loopLengthSec));
+
+  return (
+    <div className="soundlab_panel av_chassis_panel mb-4" id="astral-vortex-fo3">
+      {/* Top Recessed Hardware Ventilation Grille */}
+      <div className="jx_vent_grille" aria-hidden="true">
+        {Array.from({ length: 38 }).map((_, i) => (
+          <span key={i} className="jx_vent_slot" />
+        ))}
+      </div>
+
+      {/* Hardware Synth Title Bar + Ambient Tape Presets */}
+      <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h3 className="soundlab_title jx_model_title mb-0">
+            <AstralVortexBrandTitle />
+          </h3>
+          <span className="flux_sub_title">
+            4-Track Ambient Tape Looper, Swell Synthesizer &amp; WAV / Mic Sampler
+          </span>
+        </div>
+
+        <div className="av_preset_bar" role="group" aria-label="Tape Loop Presets">
+          {VORTEX_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`av_preset_pill ${
+                activePresetId === p.id ? "active" : ""
+              }`}
+              onClick={() => handleSelectPreset(p)}
+            >
+              <span className="av_preset_dot" />
+              <span>
+                {p.code} // {p.name} ({p.loopLengthSec}s)
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {lastExportUrl && !isRecordingMaster && (
+        <div className="soundlab_export_banner mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>
+            ✓ Bounced Astral Vortex FO-3 Master Tape:{" "}
+            <strong>{lastExportName}</strong>
+          </span>
+          <a
+            href={lastExportUrl}
+            download={lastExportName}
+            className="export_dl_link"
+          >
+            Download {lastExportName} Again ↓
+          </a>
+        </div>
+      )}
+
+      {micStatusMsg && (
+        <div className="soundlab_export_banner mb-3 d-flex justify-content-between align-items-center">
+          <span>🎙 {micStatusMsg}</span>
+          <button
+            type="button"
+            className="av_len_toggle_btn"
+            onClick={() => setMicStatusMsg("")}
+          >
+            DISMISS
+          </button>
+        </div>
+      )}
+
+      {/* =====================================================================
+          ROW 1: TOP TRANSPORT, SPEED, LOOP, REVERSE & 8s–30s TAPE LOOP RULER
+         ===================================================================== */}
+      <div className="av_top_transport_deck">
+        <div className="av_transport_main_row">
+          {/* PLAY / STOP / RECORD */}
+          <div
+            className="av_transport_btns_group"
+            role="group"
+            aria-label="Master Tape Transport"
+          >
+            <button
+              type="button"
+              className={`av_big_transport_btn ${isPlaying ? "is_playing" : ""}`}
+              onClick={() => {
+                ensureAudioEngine();
+                setIsPlaying(true);
+              }}
+              title="Start 4-Track Tape Loop Playback"
+            >
+              <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
+                <polygon
+                  points="6,4 20,12 6,20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>PLAY</span>
+            </button>
+
+            <button
+              type="button"
+              className="av_big_transport_btn"
+              onClick={() => {
+                setIsPlaying(false);
+                elapsedRef.current = 0;
+                setElapsedLoopSec(0);
+                stopAllLoopVoices();
+                releaseKeyboardVoices();
+                if (isRecordingMaster) stopAndBounceWav();
+              }}
+              title="Stop Tape Playback"
+            >
+              <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
+                <rect
+                  x="5"
+                  y="5"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+              </svg>
+              <span>STOP</span>
+            </button>
+
+            <button
+              type="button"
+              className={`av_big_transport_btn ${
+                isRecordingMaster ? "is_recording" : ""
+              }`}
+              onClick={() =>
+                isRecordingMaster ? stopAndBounceWav() : startMasterWavRecord()
+              }
+              title="Record Master Output to 16-bit PCM .WAV"
+            >
+              <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="7"
+                  fill={isRecordingMaster ? "#ff2a85" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+              </svg>
+              <span>
+                {isRecordingMaster
+                  ? `00:${String(recordSeconds).padStart(2, "0")}`
+                  : "RECORD"}
+              </span>
+            </button>
+          </div>
+
+          {/* SPEED ROTARY POT (0.25x – 2.00x) */}
+          <div className="av_speed_cell">
+            <VortexMiniKnob
+              label="SPEED"
+              subLabel="-   + "
+              value={tapeSpeed}
+              min={0.25}
+              max={2.0}
+              step={0.05}
+              defaultValue={1.0}
+              displayValue={`${tapeSpeed.toFixed(2)}x`}
+              onChange={setTapeSpeed}
+              accentColor="#00ffa3"
+              size={52}
+            />
+          </div>
+
+          {/* LOOP ON / OFF */}
+          <div className="av_loop_cell">
+            <span className="av_cell_title">LOOP</span>
+            <button
+              type="button"
+              className={`av_pill_toggle ${loopEnabled ? "active" : ""}`}
+              onClick={() => setLoopEnabled((v) => !v)}
+              title="Toggle Continuous Tape Loop"
+            >
+              <span>∞</span>
+              <span>{loopEnabled ? "ON" : "OFF"}</span>
+            </button>
+          </div>
+
+          {/* GLOBAL REVERSE */}
+          <div className="av_reverse_cell">
+            <span className="av_cell_title">REVERSE</span>
+            <button
+              type="button"
+              className={`av_circle_reverse_btn ${
+                globalReverse ? "active" : ""
+              }`}
+              onClick={() => {
+                setGlobalReverse((v) => !v);
+                if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+              }}
+              title="Reverse Global Tape Reel Direction"
+            >
+              ←
+            </button>
+          </div>
+        </div>
+
+        {/* 8s TO 30s TAPE LOOP LENGTH RULER & TOGGLE BAR */}
+        <div className="av_tape_ruler_section">
+          <div className="av_ruler_header_row">
+            <div className="av_ruler_title_group">
+              <span className="av_ruler_badge">
+                TAPE LOOP RULER (8s – 30s RANGE)
+              </span>
+              <span className="av_timecode_readout">
+                {elapsedLoopSec.toFixed(1).padStart(4, "0")}s /{" "}
+                {loopLengthSec.toFixed(1)}s{" "}
+                {globalReverse ? "◀ REV" : "▶ FWD"}
+              </span>
+            </div>
+
+            <div
+              className="av_loop_length_toggles"
+              role="group"
+              aria-label="Tape Loop Length Toggles"
+            >
+              <span className="av_len_toggle_lbl">TAPE LENGTH TOGGLE:</span>
+              {TAPE_LENGTH_OPTIONS.map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  className={`av_len_toggle_btn ${
+                    loopLengthSec === sec ? "active" : ""
+                  }`}
+                  onClick={() => setLoopLengthSec(sec)}
+                  title={`Set Tape Loop Length to ${sec} Seconds`}
+                >
+                  {sec}s
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive 0s–30s Ruler Track (Clamped 8s–30s Loop End Marker) */}
+          <div
+            ref={rulerRef}
+            className="av_ruler_track_wrap"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              updateLoopLengthFromPointer(e.clientX);
+            }}
+            onPointerMove={(e) => {
+              if (e.buttons === 1) {
+                updateLoopLengthFromPointer(e.clientX);
+              }
+            }}
+            title="Click or drag along the ruler to set tape loop length anywhere from 8s up to 30s"
+          >
+            {/* Active Loop Span Highlight */}
+            <div
+              className="av_ruler_active_zone"
+              style={{ width: `${(loopLengthSec / 30) * 100}%` }}
+            />
+
+            {/* 8s Minimum Marker Line */}
+            <div
+              className="av_ruler_min_bound"
+              style={{ width: `${(8 / 30) * 100}%` }}
+            />
+
+            {/* 30 Second Cells */}
+            <div className="av_ruler_ticks_row" aria-hidden="true">
+              {Array.from({ length: 30 }).map((_, idx) => {
+                const sec = idx + 1;
+                const isMajor =
+                  sec === 1 ||
+                  sec === 4 ||
+                  sec === 8 ||
+                  sec === 12 ||
+                  sec === 16 ||
+                  sec === 20 ||
+                  sec === 24 ||
+                  sec === 30;
+                const inLoop = sec <= loopLengthSec;
+                return (
+                  <div
+                    key={sec}
+                    className={`av_ruler_sec_cell ${
+                      isMajor ? "major_sec" : ""
+                    } ${inLoop ? "in_loop_range" : ""}`}
+                  >
+                    {isMajor && <span className="av_sec_num">{sec}s</span>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Loop End Handle */}
+            <div
+              className="av_ruler_end_handle"
+              style={{ left: `${(loopLengthSec / 30) * 100}%` }}
+            >
+              <span className="av_ruler_end_pill">{loopLengthSec}s</span>
+            </div>
+
+            {/* Live Tape Playhead */}
+            <div
+              className="av_ruler_playhead"
+              style={{
+                left: `${
+                  ((globalReverse
+                    ? loopLengthSec - elapsedLoopSec
+                    : elapsedLoopSec) /
+                    30) *
+                  100
+                }%`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          ROW 2: 4 INDEPENDENT TAPE TRACKS (WAVEFORM / WAV DROP / MIC + SWELL)
+         ===================================================================== */}
+      <div className="av_tracks_stack">
+        {tracks.map((track) => {
+          const isSelected = selectedTrackId === track.id;
+          const profile =
+            SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
+
+          return (
+            <div
+              key={track.id}
+              className={`av_track_row ${
+                isSelected ? "is_selected_track" : ""
+              } ${
+                track.recArmed || track.isMicRecording
+                  ? "is_recording_track"
+                  : ""
+              } ${dragOverTrackId === track.id ? "is_drag_over" : ""}`}
+              onClick={() => setSelectedTrackId(track.id)}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOverTrackId(track.id);
+              }}
+              onDragLeave={() => setDragOverTrackId(null)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOverTrackId(null);
+                const file = e.dataTransfer?.files?.[0];
+                if (file) handleTrackFileLoad(track.id, file);
+              }}
+            >
+              {/* 1. TRACK ID & MUTE / SOLO */}
+              <div className="av_track_id_col">
+                <button
+                  type="button"
+                  className="av_track_select_btn"
+                  onClick={() => setSelectedTrackId(track.id)}
+                  title={`Select TRACK ${track.id} as target for the keyboard`}
+                >
+                  <span className="av_track_led" />
+                  <div>
+                    <span className="av_track_name">TRACK {track.id}</span>
+                    <span className="av_track_role_sub">
+                      {profile.shortLabel.replace(/^\d\.\s*/, "")}
+                    </span>
+                  </div>
+                </button>
+
+                <div className="av_ms_row">
+                  <button
+                    type="button"
+                    className={`av_ms_btn ${track.muted ? "mute_active" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, { muted: !track.muted });
+                    }}
+                    title={`Mute Track ${track.id}`}
+                  >
+                    M
+                  </button>
+                  <button
+                    type="button"
+                    className={`av_ms_btn ${track.soloed ? "solo_active" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, { soloed: !track.soloed });
+                    }}
+                    title={`Solo Track ${track.id}`}
+                  >
+                    S
+                  </button>
+                </div>
+              </div>
+
+              {/* 2. WAVEFORM SELECTOR + DRAG & DROP .WAV + LIVE MIC RECORDING */}
+              <div className="av_track_wave_col">
+                <div className="av_wave_toolbar">
+                  <select
+                    className="av_wave_select"
+                    value={track.waveform}
+                    aria-label={`Track ${track.id} Waveform or Audio Source`}
+                    onChange={(e) => {
+                      const nextWave = e.target.value;
+                      updateTrack(track.id, { waveform: nextWave });
+                      if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                    }}
+                  >
+                    {WAVEFORM_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="av_source_action_btns">
+                    <input
+                      ref={(el) => {
+                        fileInputsRef.current[track.id] = el;
+                      }}
+                      type="file"
+                      accept="audio/*,.wav,.mp3,.ogg,.flac"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleTrackFileLoad(track.id, file);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className={`av_mini_src_btn ${
+                        track.waveform === "wav" ? "active_wav" : ""
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileInputsRef.current[track.id]?.click();
+                      }}
+                      title="Load a .WAV / audio file from hard disk onto this track (or drag & drop onto the waveform below)"
+                    >
+                      📁 .WAV
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`av_mini_src_btn ${
+                        track.isMicRecording ? "active_mic" : ""
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleMicRecordOnTrack(track.id);
+                      }}
+                      title="Record live audio from your computer's microphone directly into this track"
+                    >
+                      🎙 {track.isMicRecording ? "STOP MIC" : "MIC"}
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  className="av_waveform_box"
+                  onClick={() => {
+                    ensureAudioEngine();
+                    const notes =
+                      track.droneNotes && track.droneNotes.length > 0
+                        ? track.droneNotes
+                        : [60, 64, 67];
+                    triggerTrackVoice(track, notes, 3.5);
+                  }}
+                  title="Click waveform to audition track swell • Drag & drop any .WAV file here"
+                >
+                  <TrackWaveformCanvas
+                    track={track}
+                    isPlaying={isPlaying}
+                    loopProgress={loopProgress}
+                    tapeLoopSec={loopLengthSec}
+                    globalReverse={globalReverse}
+                  />
+                  <span className="av_waveform_overlay_tag">
+                    {track.isMicRecording
+                      ? "● RECORDING LIVE MICROPHONE..."
+                      : track.sampleName
+                      ? `SAMPLE: ${track.sampleName}`
+                      : "DRAG .WAV HERE OR CLICK TO AUDITION"}
+                  </span>
+                </div>
+              </div>
+
+              {/* 3. SWELL TOGGLE & 4 ENVELOPE PROFILES (SOFT PAD DRONE / RISING / TEXTURE / MELODIC) */}
+              <div className="av_track_swell_col">
+                <div className="av_swell_top_row">
+                  <button
+                    type="button"
+                    className={`av_swell_toggle_btn ${
+                      track.swellEnabled ? "active" : ""
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, {
+                        swellEnabled: !track.swellEnabled,
+                      });
+                    }}
+                    title="Toggle Envelope Swell for this track"
+                  >
+                    <span className="av_swell_dot" />
+                    <span>SWELL {track.swellEnabled ? "ON" : "OFF"}</span>
+                  </button>
+                  <span className="av_swell_decay_tag">
+                    {profile.decayLabel}
+                  </span>
+                </div>
+
+                <select
+                  className="av_swell_profile_select"
+                  value={track.swellProfileId}
+                  aria-label={`Track ${track.id} Swell Profile`}
+                  onChange={(e) => {
+                    const nextProfile =
+                      SWELL_PROFILES[e.target.value] || SWELL_PROFILES.drone;
+                    updateTrack(track.id, {
+                      swellProfileId: nextProfile.id,
+                      attackSec: nextProfile.defaultAttack,
+                      swellEnabled: true,
+                    });
+                  }}
+                >
+                  {Object.values(SWELL_PROFILES).map((sp) => (
+                    <option key={sp.id} value={sp.id}>
+                      {sp.shortLabel} ({sp.minAttack}–{sp.maxAttack}s)
+                    </option>
+                  ))}
+                </select>
+
+                <div className="av_swell_atk_row">
+                  <span className="av_swell_atk_val">
+                    ATK {track.attackSec.toFixed(1)}s
+                  </span>
+                  <input
+                    type="range"
+                    className="av_swell_atk_slider"
+                    min={profile.minAttack}
+                    max={profile.maxAttack}
+                    step={0.1}
+                    value={Math.min(
+                      profile.maxAttack,
+                      Math.max(profile.minAttack, track.attackSec)
+                    )}
+                    aria-label={`Track ${track.id} Swell Attack Time`}
+                    onChange={(e) =>
+                      updateTrack(track.id, {
+                        attackSec: parseFloat(e.target.value),
+                      })
+                    }
+                  />
+                  <span
+                    className="av_swell_atk_val"
+                    style={{ opacity: 0.65, fontSize: "0.48rem" }}
+                  >
+                    ({profile.minAttack}–{profile.maxAttack}s)
+                  </span>
+                </div>
+              </div>
+
+              {/* 4. VERTICAL TRACK VOLUME FADER */}
+              <div className="av_track_vol_col">
+                <span className="av_col_mini_label">VOLUME</span>
+                <div className="av_vol_fader_wrap">
+                  <div className="av_vol_ticks" aria-hidden="true">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <span key={i} className="av_vol_tick" />
+                    ))}
+                  </div>
+                  <input
+                    type="range"
+                    className="av_vol_vertical_input"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={track.volume}
+                    aria-label={`Track ${track.id} Volume`}
+                    onChange={(e) =>
+                      updateTrack(track.id, {
+                        volume: parseFloat(e.target.value),
+                      })
+                    }
+                  />
+                </div>
+                <span className="av_col_mini_val">
+                  {Math.round(track.volume * 100)}%
+                </span>
+              </div>
+
+              {/* 5. HP, LP & PAN ROTARY KNOBS */}
+              <div className="av_track_pots_group">
+                <VortexMiniKnob
+                  label="HP"
+                  subLabel="HIGH-PASS"
+                  value={track.hp}
+                  min={20}
+                  max={2000}
+                  step={10}
+                  defaultValue={50}
+                  displayValue={`${Math.round(track.hp)}Hz`}
+                  onChange={(val) => updateTrack(track.id, { hp: val })}
+                  accentColor="#38bdf8"
+                />
+                <VortexMiniKnob
+                  label="LP"
+                  subLabel="LOW-PASS"
+                  value={track.lp}
+                  min={200}
+                  max={16000}
+                  step={50}
+                  defaultValue={4500}
+                  displayValue={
+                    track.lp >= 1000
+                      ? `${(track.lp / 1000).toFixed(1)}k`
+                      : `${Math.round(track.lp)}Hz`
+                  }
+                  onChange={(val) => updateTrack(track.id, { lp: val })}
+                  accentColor="#00ffa3"
+                />
+                <VortexMiniKnob
+                  label="PAN"
+                  subLabel="L   R"
+                  value={track.pan}
+                  min={-1}
+                  max={1}
+                  step={0.05}
+                  defaultValue={0}
+                  displayValue={
+                    Math.abs(track.pan) < 0.04
+                      ? "C"
+                      : track.pan < 0
+                      ? `L${Math.round(Math.abs(track.pan) * 50)}`
+                      : `R${Math.round(track.pan * 50)}`
+                  }
+                  onChange={(val) => updateTrack(track.id, { pan: val })}
+                  accentColor="#c084fc"
+                />
+              </div>
+
+              {/* 6. TRACK REVERSE SWITCH */}
+              <div className="av_track_rev_col">
+                <span className="av_col_mini_label">REV</span>
+                <button
+                  type="button"
+                  className={`av_switch_pill ${track.reverse ? "active" : ""}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    updateTrack(track.id, { reverse: !track.reverse });
+                    if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                  }}
+                  title={`Reverse Track ${track.id} Playback`}
+                >
+                  <span className="av_switch_thumb" />
+                </button>
+                <span
+                  className="av_col_mini_label"
+                  style={{ fontSize: "0.48rem", opacity: 0.55 }}
+                >
+                  REVERSE
+                </span>
+              </div>
+
+              {/* 7. REC / OVERDUB BUTTON */}
+              <div className="av_track_rec_col">
+                <span className="av_col_mini_label">REC / OVERDUB</span>
+                <button
+                  type="button"
+                  className={`av_rec_overdub_btn ${
+                    track.recArmed ? "active" : ""
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTrackId(track.id);
+                    updateTrack(track.id, { recArmed: !track.recArmed });
+                  }}
+                  title="Arm Track for Keyboard Overdubbing onto the Tape Loop"
+                >
+                  <span className="av_rec_circle_icon" />
+                  <span>
+                    REC /
+                    <br />
+                    OVERDUB
+                  </span>
+                </button>
+              </div>
+
+              {/* 8. CLEAR TRACK BUTTON */}
+              <div className="d-flex justify-content-center">
+                <button
+                  type="button"
+                  className="av_clear_track_btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleClearTrack(track.id);
+                  }}
+                  title={`Clear Track ${track.id} Tape Loop & Sample`}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M3 6h18M8 6V4h8v2m-9 0v14h10V6M10 10v6m4-6v6"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>CLEAR</span>
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* =====================================================================
+          ROW 3: POLYPHONIC SYNTH KEYBOARD + CHORD CHEAT MODE (LEFT) & MASTER (RIGHT)
+         ===================================================================== */}
+      <div className="av_bottom_deck">
+        {/* LEFT: CHORD BAR + OCTAVE BUTTONS + 2-OCTAVE KEYBOARD */}
+        <div className="av_keyboard_console">
+          <div className="av_chord_bar">
+            <div
+              className="av_chord_btns_wrap"
+              role="group"
+              aria-label="Chord Voicing Selector"
+            >
+              {CHORD_TYPES.map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  className={`av_chord_btn ${
+                    !dimCheatMode && activeChordType === ch.id ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setDimCheatMode(false);
+                    setActiveChordType(ch.id);
+                  }}
+                >
+                  {ch.label}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                className={`av_dim_cheat_btn ${dimCheatMode ? "active" : ""}`}
+                onClick={() => setDimCheatMode((v) => !v)}
+                title="Toggle Diminished / Ambient Tension Chord Cheat Mode"
+              >
+                <span className="av_cheat_checkbox">
+                  {dimCheatMode ? "✓" : ""}
+                </span>
+                <span>Dim (cheat mode)</span>
+              </button>
+            </div>
+
+            {/* Target Track & Drone Hold Strip */}
+            <div className="av_kbd_target_strip">
+              {[1, 2, 3, 4].map((tid) => (
+                <button
+                  key={tid}
+                  type="button"
+                  className={`av_target_pill ${
+                    selectedTrackId === tid ? "active" : ""
+                  }`}
+                  onClick={() => setSelectedTrackId(tid)}
+                >
+                  → TRK {tid}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`av_target_pill ${droneHold ? "hold_active" : ""}`}
+                onClick={() => {
+                  if (droneHold) releaseKeyboardVoices();
+                  setDroneHold((v) => !v);
+                }}
+                title="Latch / Hold triggered keyboard swell hands-free"
+              >
+                {droneHold ? "● HOLD ON" : "HOLD"}
+              </button>
+            </div>
+          </div>
+
+          <div className="av_keybed_assembly">
+            {/* Left Octave Up / Octave Down */}
+            <div className="av_octave_col_left">
+              <button
+                type="button"
+                className="av_octave_btn"
+                onClick={() => setBaseOctave((o) => Math.min(5, o + 1))}
+              >
+                <span className="av_octave_arrow">^</span>
+                <span>OCTAVE</span>
+                <span>UP</span>
+              </button>
+              <button
+                type="button"
+                className="av_octave_btn"
+                onClick={() => setBaseOctave((o) => Math.max(1, o - 1))}
+              >
+                <span className="av_octave_arrow">v</span>
+                <span>OCTAVE</span>
+                <span>DOWN</span>
+              </button>
+            </div>
+
+            {/* 2-Octave (24-Key) Interactive Piano Keybed */}
+            <div
+              className="av_piano_keys_stage"
+              onPointerLeave={() => {
+                if (!droneHold) releaseKeyboardVoices();
+              }}
+            >
+              <div className="av_white_keys_row">
+                {whiteKeys.map((wk) => {
+                  const isActive = activeKeyMidis.includes(wk.midi);
+                  return (
+                    <button
+                      key={wk.midi}
+                      type="button"
+                      className={`av_white_key ${
+                        isActive ? "is_active_key" : ""
+                      }`}
+                      onPointerDown={(e) => {
+                        e.preventDefault();
+                        handleKeyDownNote(wk.midi);
+                      }}
+                      onPointerEnter={(e) => {
+                        if (e.buttons === 1) handleKeyDownNote(wk.midi);
+                      }}
+                      onPointerUp={handleKeyUpNote}
+                    >
+                      <span className="av_key_note_lbl">{wk.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {blackKeyPositions.map((bk) => {
+                const isActive = activeKeyMidis.includes(bk.midi);
+                return (
+                  <button
+                    key={bk.midi}
+                    type="button"
+                    className={`av_black_key ${
+                      isActive ? "is_active_key" : ""
+                    }`}
+                    style={{ left: `${bk.leftPct}%` }}
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleKeyDownNote(bk.midi);
+                    }}
+                    onPointerEnter={(e) => {
+                      if (e.buttons === 1) handleKeyDownNote(bk.midi);
+                    }}
+                    onPointerUp={handleKeyUpNote}
+                    aria-label={bk.name}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Right Octave Up Button (Matches Reference Diagram) */}
+            <div className="av_octave_col_right">
+              <button
+                type="button"
+                className="av_octave_btn"
+                onClick={() => setBaseOctave((o) => Math.min(5, o + 1))}
+              >
+                <span className="av_octave_arrow">^</span>
+                <span>OCTAVE</span>
+                <span>UP</span>
+                <span
+                  style={{
+                    fontSize: "0.5rem",
+                    color: "#c084fc",
+                    marginTop: "4px",
+                  }}
+                >
+                  C{baseOctave}–B{baseOctave + 1}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT: MASTER VOLUME, MASTER HP/LP, REVERB & BOUNCE */}
+        <div className="av_master_console">
+          <div className="av_master_pots_diamond">
+            <VortexMiniKnob
+              label="MASTER VOLUME"
+              subLabel="-   +"
+              value={masterVol}
+              min={0}
+              max={1}
+              step={0.01}
+              defaultValue={0.84}
+              displayValue={`${Math.round(masterVol * 100)}%`}
+              onChange={setMasterVol}
+              accentColor="#f8fafc"
+              size={50}
+            />
+
+            <div className="av_master_mid_row">
+              <VortexMiniKnob
+                label=""
+                subLabel="MASTER HP"
+                value={masterHp}
+                min={20}
+                max={1200}
+                step={10}
+                defaultValue={30}
+                displayValue={`${Math.round(masterHp)}Hz`}
+                onChange={setMasterHp}
+                accentColor="#38bdf8"
+                size={46}
+              />
+              <VortexMiniKnob
+                label=""
+                subLabel="MASTER LP"
+                value={masterLp}
+                min={400}
+                max={18000}
+                step={100}
+                defaultValue={14500}
+                displayValue={`${(masterLp / 1000).toFixed(1)}k`}
+                onChange={setMasterLp}
+                accentColor="#00ffa3"
+                size={46}
+              />
+            </div>
+
+            <VortexMiniKnob
+              label="REVERB"
+              subLabel="0%   100%"
+              value={reverbMix}
+              min={0}
+              max={1}
+              step={0.01}
+              defaultValue={0.68}
+              displayValue={`${Math.round(reverbMix * 100)}%`}
+              onChange={setReverbMix}
+              accentColor="#c084fc"
+              size={48}
+            />
+          </div>
+
+          <button
+            type="button"
+            className={`av_bounce_btn ${
+              isRecordingMaster ? "is_bouncing" : ""
+            }`}
+            onClick={() =>
+              isRecordingMaster ? stopAndBounceWav() : startMasterWavRecord()
+            }
+            title={
+              isRecordingMaster
+                ? "Click to finish bounce and download 16-bit .WAV file"
+                : "Start capturing multi-track master output to bounce a 16-bit .WAV file"
+            }
+          >
+            <span>⌜↗⌟</span>
+            <span>
+              {isRecordingMaster
+                ? `FINISH BOUNCE (${recordSeconds}s)`
+                : "BOUNCE .WAV"}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Hardware Silkscreen Signature Bar */}
+      <div className="chassis_signature_bar mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>
+          ASTRAL VORTEX FO-3 — 4-TRACK AMBIENT TAPE LOOPER, SWELL SYNTHESIZER
+          &amp; SAMPLER • BUILT BY FIN O&apos;KEEFFE
+        </span>
+        <span>
+          4 SWELL PROFILES (3–8s • 4–12s • 1–3s • 0.5–2s) • 8s–30s TAPE RULER •
+          WAV DRAG-DROP &amp; LIVE MIC REC
+        </span>
+      </div>
+    </div>
+  );
+};
