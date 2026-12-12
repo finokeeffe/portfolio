@@ -62,26 +62,27 @@
 /* Preset Pills in Header */
 .av_preset_bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
 }
 
 .av_preset_pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background: linear-gradient(180deg, #232730 0%, #161920 100%);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 5px;
-    padding: 5px 10px;
+    border-radius: 4px;
+    padding: 3px 7px;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
     color: rgba(255, 255, 255, 0.78);
     cursor: pointer;
     transition: all 0.15s ease;
+    white-space: nowrap;
 }
 
 .av_preset_pill:hover {
@@ -121,168 +122,343 @@
 
 .av_transport_main_row {
     display: grid;
-    grid-template-columns: auto 134px 1fr auto auto;
-    align-items: center;
-    gap: 12px;
+    grid-template-columns: 360px 1fr;
+    align-items: stretch;
+    gap: 16px;
 }
 
-@media (max-width: 1199px) {
-    .av_transport_main_row {
-        grid-template-columns: auto 134px 1fr;
-    }
-}
-
-@media (max-width: 767px) {
+@media (max-width: 991px) {
     .av_transport_main_row {
         grid-template-columns: 1fr;
     }
 }
 
-/* Compact OP-1 Inspired Dual Reel-to-Reel Tape Deck Display */
+/* Left-Side Unified 3-Tier Tape Deck Stack:
+   1. 360px × 76px OP-1 Reel Window
+   2. 360px × 24px Compact Tape Length Micro-Strip (LEN: 8s 12s 16s 20s 24s 30s)
+   3. 360px × 32px 5-Button Transport Strip (PLAY | STOP | REC | LOOP | REV) */
+.av_left_tape_deck_stack {
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 4px;
+}
+
+@media (max-width: 991px) {
+    .av_left_tape_deck_stack {
+        width: 100%;
+    }
+}
+
 .av_op1_reel_window {
-    background: radial-gradient(circle at 50% 45%, #0c1420 0%, #05080d 100%);
-    border: 1.5px solid rgba(56, 189, 248, 0.38);
-    border-radius: 8px;
-    padding: 4px 6px;
-    width: 134px;
-    height: 68px;
+    background: radial-gradient(circle at 50% 45%, #101928 0%, #060910 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 6px;
+    padding: 4px 12px 3px;
+    width: 360px;
+    height: 76px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     box-shadow:
-        inset 0 0 18px rgba(0, 0, 0, 0.9),
-        0 2px 8px rgba(0, 0, 0, 0.5);
+        inset 0 0 22px rgba(0, 0, 0, 0.88),
+        0 3px 10px rgba(0, 0, 0, 0.5);
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
 }
 
+@media (max-width: 991px) {
+    .av_op1_reel_window {
+        width: 100%;
+    }
+}
+
 .av_op1_reel_window.is_overdubbing {
-    border-color: rgba(255, 42, 133, 0.78);
+    border-color: rgba(255, 42, 133, 0.85);
     box-shadow:
-        inset 0 0 18px rgba(255, 42, 133, 0.2),
-        0 0 14px rgba(255, 42, 133, 0.28);
+        inset 0 0 22px rgba(255, 42, 133, 0.24),
+        0 0 16px rgba(255, 42, 133, 0.3);
 }
 
 .av_op1_reel_svg {
-    width: 120px;
-    height: 44px;
+    width: 268px;
+    height: 49px;
     flex-shrink: 0;
     display: block;
     overflow: visible;
 }
 
-.av_op1_compact_footer {
+/* Compact Flush Tape Length Strip Between Reel Window & Transport Buttons */
+.av_deck_length_strip {
+    width: 360px;
+    height: 24px;
+    display: grid;
+    grid-template-columns: auto repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 3px;
+    background: #080a0e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    padding: 2px 4px;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 991px) {
+    .av_deck_length_strip {
+        width: 100%;
+    }
+}
+
+.av_deck_len_tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.58);
+    padding: 0 5px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+}
+
+.av_deck_length_strip .av_len_toggle_btn {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+.av_op1_bottom_bar {
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.48rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: #38bdf8;
-    line-height: 1;
-    padding: 0 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 3px;
 }
 
-.av_op1_reel_window.is_overdubbing .av_op1_compact_footer {
+.av_op1_status_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.av_op1_status_tag.rec_active {
     color: #ff2a85;
 }
 
-/* Top Bar Speed + El Capistan Delay + 4-Mode Reverb Cluster */
-.av_top_fx_cluster {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 10px;
-    padding: 0 12px;
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-    border-right: 1px solid rgba(255, 255, 255, 0.12);
-    flex-wrap: wrap;
+.av_op1_head_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 5px #38bdf8;
+    flex-shrink: 0;
 }
 
-.av_fx_pot_with_modes {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
-    padding: 3px 7px;
+.av_op1_status_tag.rec_active .av_op1_head_dot {
+    background: #ff2a85;
+    box-shadow: 0 0 7px #ff2a85;
 }
 
-.av_fx_mode_stack {
+.av_op1_tape_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+
+/* Right-Side Structured 2-Tier Control Deck (Single-Line Presets/Length Bar + 5-Pot Bank) */
+.av_right_control_deck {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.av_right_top_bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    overflow-x: auto;
+}
+
+/* Symmetrical 5-Column Tape & Space Pot Bank (SPEED | TAPE AGE | FLUTTER | DELAY | REVERB) */
+.av_top_fx_cluster {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 6px;
+    padding: 2px 0;
+}
+
+@media (max-width: 767px) {
+    .av_top_fx_cluster {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.av_fx_pot_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0 3px;
+}
+
+.av_fx_pot_col:last-child {
+    border-right: none;
+}
+
+.av_fx_mode_row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 2px;
+    flex-wrap: nowrap;
 }
 
 .av_fx_mode_pill {
-    background: #0b0e14;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(180deg, #252932 0%, #171a20 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 3px;
-    color: rgba(255, 255, 255, 0.58);
+    color: rgba(255, 255, 255, 0.72);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.46rem;
+    font-size: 0.45rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
-    padding: 1.5px 5px;
+    letter-spacing: 0.04em;
+    padding: 2px 4.5px;
     cursor: pointer;
     text-align: center;
     transition: all 0.12s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
 }
 
 .av_fx_mode_pill:hover {
-    border-color: rgba(255, 255, 255, 0.4);
+    border-color: rgba(255, 255, 255, 0.45);
     color: #ffffff;
 }
 
+.av_fx_mode_pill.active_speed {
+    background: linear-gradient(180deg, #163028 0%, #0f1f1a 100%);
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.28);
+}
+
+.av_fx_mode_pill.active_age {
+    background: linear-gradient(180deg, #3b2314 0%, #24140a 100%);
+    border-color: #ff783d;
+    color: #ff9e6d;
+    box-shadow: 0 0 8px rgba(255, 120, 61, 0.32);
+}
+
+.av_fx_mode_pill.active_flutter {
+    background: linear-gradient(180deg, #142e3d 0%, #0b1c26 100%);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.32);
+}
+
 .av_fx_mode_pill.active_delay {
-    background: rgba(255, 184, 0, 0.2);
+    background: linear-gradient(180deg, #3b2d12 0%, #261c0a 100%);
     border-color: #ffb800;
     color: #ffd166;
-    box-shadow: 0 0 6px rgba(255, 184, 0, 0.35);
+    box-shadow: 0 0 8px rgba(255, 184, 0, 0.35);
 }
 
 .av_fx_mode_pill.active_reverb {
-    background: rgba(192, 132, 252, 0.22);
+    background: linear-gradient(180deg, #311f47 0%, #1e132c 100%);
     border-color: #c084fc;
     color: #f3e8ff;
-    box-shadow: 0 0 6px rgba(192, 132, 252, 0.35);
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.35);
 }
 
+/* 5-Button Flush Transport Row Underneath the OP-1 Reel Display (PLAY | STOP | REC | LOOP | REV) */
 .av_transport_btns_group {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
-    gap: 10px;
-    padding-right: 16px;
-    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 4px;
+    width: 360px;
+}
+
+@media (max-width: 991px) {
+    .av_transport_btns_group {
+        width: 100%;
+    }
 }
 
 .av_big_transport_btn {
-    min-width: 78px;
-    height: 62px;
+    width: 100%;
+    height: 32px;
     background: linear-gradient(180deg, #252932 0%, #171a20 100%);
     border: 1.5px solid rgba(255, 255, 255, 0.18);
-    border-radius: 7px;
+    border-radius: 5px;
     color: rgba(255, 255, 255, 0.88);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 3px;
     cursor: pointer;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.15),
-        0 3px 0 #060709,
-        0 5px 12px rgba(0, 0, 0, 0.6);
+        0 2px 0 #060709,
+        0 4px 8px rgba(0, 0, 0, 0.5);
     transition: all 0.12s ease;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.62rem;
+    font-size: 0.52rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.04em;
+    padding: 0 3px;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+
+.av_big_transport_btn.is_loop_on {
+    border-color: #00ffa3;
+    background: linear-gradient(180deg, #163028 0%, #0f1f1a 100%);
+    color: #00ffa3;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.22);
+}
+
+.av_big_transport_btn.is_rev_on {
+    border-color: #ffb800;
+    background: linear-gradient(180deg, #3b2d12 0%, #261c0a 100%);
+    color: #ffd166;
+    box-shadow: 0 0 12px rgba(255, 184, 0, 0.28);
 }
 
 .av_big_transport_btn:hover {
@@ -309,9 +485,10 @@
 }
 
 .av_transport_icon_svg {
-    width: 22px;
-    height: 22px;
+    width: 15px;
+    height: 15px;
     display: block;
+    flex-shrink: 0;
 }
 
 /* Speed, Loop & Reverse Cells */

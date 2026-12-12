@@ -865,14 +865,20 @@ function VortexTapeReelsDisplay({
         </g>
       </svg>
 
-      <div className="av_op1_compact_footer">
-        <span>
-          {isOverdubbing
-            ? `● DUB T${selectedTrackId}`
-            : `TRK ${selectedTrackId}`}
+      <div className="av_op1_bottom_bar">
+        <span className={`av_op1_status_tag ${isOverdubbing ? "rec_active" : ""}`}>
+          <span className="av_op1_head_dot" />
+          <span>
+            {isOverdubbing
+              ? `OVERDUB → TRK ${selectedTrackId}`
+              : isPlaying
+              ? `ROLLING (${tapeSpeed.toFixed(1)}x)`
+              : `READY → TRK ${selectedTrackId}`}
+          </span>
         </span>
-        <span>
-          {elapsedLoopSec.toFixed(1)}s/{loopLengthSec}s
+        <span className="av_op1_tape_title">
+          {elapsedLoopSec.toFixed(1).padStart(4, "0")}s / {loopLengthSec}s{" "}
+          {globalReverse ? "◀" : "▶"}
         </span>
       </div>
     </div>
@@ -1171,8 +1177,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [droneHold, setDroneHold] = useState(false);
   const [activeKeyMidis, setActiveKeyMidis] = useState([]);
 
-  // Master Console, El Capistan Delay, Multi-Mode Reverb & Bounce State
+  // Master Console, Tape Age, Flutter, El Capistan Delay, Multi-Mode Reverb & Bounce State
   const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
+  const [tapeAge, setTapeAge] = useState(0.25); // 0..1 (Clean -> Warm -> Worn Oxide)
+  const [flutterDepth, setFlutterDepth] = useState(0.22); // 0..1 (Subtle -> Tape -> Warped Capstan)
   const [delayMix, setDelayMix] = useState(0.38);
   const [delayMode, setDelayMode] = useState("warm"); // "warm" | "multi" | "drift"
   const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix || 0.68);
@@ -1191,6 +1199,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const masterGainRef = useRef(null);
   const masterHpRef = useRef(null);
   const masterLpRef = useRef(null);
+  const tapeAgeFilterRef = useRef(null);
+  const wowGainRef = useRef(null);
   const delayNode1Ref = useRef(null);
   const delayNode2Ref = useRef(null);
   const delayFeedbackRef = useRef(null);
@@ -1209,7 +1219,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const recordTimerRef = useRef(null);
   const loopStartTimestampRef = useRef(0);
   const elapsedRef = useRef(0);
-  const rulerRef = useRef(null);
   const fileInputsRef = useRef({});
   const micStreamRef = useRef(null);
   const micProcessorRef = useRef(null);
@@ -1221,6 +1230,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const isPlayingRef = useRef(isPlaying);
   const loopLengthRef = useRef(loopLengthSec);
   const tapeSpeedRef = useRef(tapeSpeed);
+  const tapeAgeRef = useRef(tapeAge);
   const globalReverseRef = useRef(globalReverse);
   const masterOverdubRef = useRef(masterOverdubEnabled);
 
@@ -1241,6 +1251,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   }, [tapeSpeed]);
 
   useEffect(() => {
+    tapeAgeRef.current = tapeAge;
+  }, [tapeAge]);
+
+  useEffect(() => {
     globalReverseRef.current = globalReverse;
   }, [globalReverse]);
 
@@ -1248,9 +1262,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterOverdubRef.current = masterOverdubEnabled;
   }, [masterOverdubEnabled]);
 
-  // Select a track and automatically arm its REC / OVERDUB head so holding keys records onto it
+  // Select a track and automatically arm its REC / OVERDUB head + Master Overdub so holding keys records onto it
   const selectAndArmTrack = useCallback((trackId) => {
     setSelectedTrackId(trackId);
+    setMasterOverdubEnabled(true);
     setTracks((prev) =>
       prev.map((t) =>
         t.id === trackId ? { ...t, recArmed: true } : t
@@ -1298,7 +1313,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
     const tapeAgeFilter = ctx.createBiquadFilter();
     tapeAgeFilter.type = "lowpass";
-    tapeAgeFilter.frequency.value = 2400;
+    tapeAgeFilter.frequency.value = Math.max(
+      900,
+      6800 - tapeAge * 5600
+    );
+    tapeAgeFilterRef.current = tapeAgeFilter;
 
     const delayFeedback = ctx.createGain();
     delayFeedback.gain.value = delayMode === "drift" ? 0.72 : 0.52;
@@ -1308,7 +1327,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     wowLfo.type = "sine";
     wowLfo.frequency.value = 1.45;
     const wowGain = ctx.createGain();
-    wowGain.gain.value = 0.0022;
+    wowGain.gain.value = 0.0002 + flutterDepth * 0.0068;
+    wowGainRef.current = wowGain;
     wowLfo.connect(wowGain);
     wowGain.connect(delay1.delayTime);
     wowLfo.start();
@@ -1421,8 +1441,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const liveSample = inChan[i] || 0;
 
           if (isArmed && Math.abs(liveSample) > 0.00001) {
-            // Sound-on-sound magnetic tape overdub with warm soft saturation
-            const overdubbed = Math.tanh(recordedSample + liveSample * 0.95);
+            // Sound-on-sound magnetic tape overdub with warm soft saturation scaled by Tape Age
+            const ageDrive = 1 + (tapeAgeRef.current || 0.25) * 0.65;
+            const overdubbed = Math.tanh(
+              (recordedSample + liveSample * 0.95) * ageDrive
+            );
             reel[idx] = overdubbed;
             outChan[i] = overdubbed;
           } else {
@@ -1468,7 +1491,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
 
     return ctx;
-  }, [delayMix, delayMode, masterHp, masterLp, masterVol, reverbMix, reverbMode]);
+  }, [
+    delayMix,
+    delayMode,
+    flutterDepth,
+    masterHp,
+    masterLp,
+    masterVol,
+    reverbMix,
+    reverbMode,
+    tapeAge,
+  ]);
 
   // Decode built-in WAV stems when needed
   const loadBuiltInWavForTrack = useCallback(
@@ -1581,7 +1614,32 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.03
       );
     }
-  }, [delayMix, delayMode, masterHp, masterLp, masterVol, reverbMix]);
+    if (tapeAgeFilterRef.current) {
+      const targetCutoff = Math.max(900, 6800 - tapeAge * 5600);
+      tapeAgeFilterRef.current.frequency.setTargetAtTime(
+        targetCutoff,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (wowGainRef.current) {
+      const targetFlutter = 0.0002 + flutterDepth * 0.0068;
+      wowGainRef.current.gain.setTargetAtTime(
+        targetFlutter,
+        ctx.currentTime,
+        0.04
+      );
+    }
+  }, [
+    delayMix,
+    delayMode,
+    flutterDepth,
+    masterHp,
+    masterLp,
+    masterVol,
+    reverbMix,
+    tapeAge,
+  ]);
 
   // Swap Reverb Impulse Buffer when Reverb Mode changes (Plate / Spring / Hall / Mirage)
   useEffect(() => {
@@ -2209,16 +2267,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [droneHold, releaseKeyboardVoices]);
 
-  // Interactive 8s–30s Tape Loop Ruler Dragging
-  const updateLoopLengthFromPointer = useCallback((clientX) => {
-    if (!rulerRef.current) return;
-    const rect = rulerRef.current.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    const sec = Math.round(ratio * 30);
-    const clampedSec = Math.min(30, Math.max(8, sec));
-    setLoopLengthSec(clampedSec);
-  }, []);
-
   // Master Live WAV Recording & Bounce Export
   const startMasterWavRecord = useCallback(() => {
     const ctx = ensureAudioEngine();
@@ -2361,7 +2409,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         ))}
       </div>
 
-      {/* Hardware Synth Title Bar + Ambient Tape Presets */}
+      {/* Hardware Synth Title Bar */}
       <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
           <h3 className="soundlab_title jx_model_title mb-0">
@@ -2370,24 +2418,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           <span className="flux_sub_title">
             4-Track Ambient Tape Looper, Swell Synthesizer &amp; WAV / Mic Sampler
           </span>
-        </div>
-
-        <div className="av_preset_bar" role="group" aria-label="Tape Loop Presets">
-          {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`av_preset_pill ${
-                activePresetId === p.id ? "active" : ""
-              }`}
-              onClick={() => handleSelectPreset(p)}
-            >
-              <span className="av_preset_dot" />
-              <span>
-                {p.code} // {p.name} ({p.loopLengthSec}s)
-              </span>
-            </button>
-          ))}
         </div>
       </div>
 
@@ -2421,257 +2451,34 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       )}
 
       {/* =====================================================================
-          ROW 1: TOP TRANSPORT, SPEED, LOOP, REVERSE & 8s–30s TAPE LOOP RULER
+          ROW 1: TOP TRANSPORT, 5-BUTTON REEL DECK, PRESETS/LENGTH BAR & 5-POT FX BANK
          ===================================================================== */}
       <div className="av_top_transport_deck">
         <div className="av_transport_main_row">
-          {/* PLAY / STOP / RECORD */}
-          <div
-            className="av_transport_btns_group"
-            role="group"
-            aria-label="Master Tape Transport"
-          >
-            <button
-              type="button"
-              className={`av_big_transport_btn ${isPlaying ? "is_playing" : ""}`}
-              onClick={() => {
-                ensureAudioEngine();
-                setIsPlaying(true);
-              }}
-              title="Start 4-Track Tape Loop Playback"
-            >
-              <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
-                <polygon
-                  points="6,4 20,12 6,20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>PLAY</span>
-            </button>
-
-            <button
-              type="button"
-              className="av_big_transport_btn"
-              onClick={() => {
-                setIsPlaying(false);
-                elapsedRef.current = 0;
-                setElapsedLoopSec(0);
-                stopAllLoopVoices();
-                releaseKeyboardVoices();
-                if (isRecordingMaster) stopAndBounceWav();
-              }}
-              title="Stop Tape Playback"
-            >
-              <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
-                <rect
-                  x="5"
-                  y="5"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              </svg>
-              <span>STOP</span>
-            </button>
-
-            <button
-              type="button"
-              className={`av_big_transport_btn ${
-                masterOverdubEnabled ? "is_recording" : ""
-              }`}
-              onClick={() => setMasterOverdubEnabled((v) => !v)}
-              title={
-                masterOverdubEnabled
-                  ? "Tape Overdub Engaged: Holding keys prints onto the armed track's tape reel (Click to disengage and play live without recording)"
-                  : "Tape Overdub Disengaged (Safe Audition Mode): Click to engage tape recording"
+          {/* LEFT STACK: COMPACT OP-1 REEL-TO-REEL WINDOW + TAPE LENGTH STRIP (8s–30s) + 5 TRANSPORT BUTTONS (PLAY / STOP / REC / LOOP / REV) */}
+          <div className="av_left_tape_deck_stack">
+            <VortexTapeReelsDisplay
+              isPlaying={isPlaying}
+              isOverdubbing={
+                isPlaying &&
+                masterOverdubEnabled &&
+                activeKeyMidis.length > 0 &&
+                tracks.some((t) => t.recArmed)
               }
-            >
-              <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="7"
-                  fill={masterOverdubEnabled ? "#ff2a85" : "none"}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              </svg>
-              <span>{masterOverdubEnabled ? "REC ON" : "RECORD"}</span>
-            </button>
-          </div>
-
-          {/* COMPACT OP-1 INSPIRED ANIMATED REEL-TO-REEL TAPE DISPLAY */}
-          <VortexTapeReelsDisplay
-            isPlaying={isPlaying}
-            isOverdubbing={
-              isPlaying &&
-              masterOverdubEnabled &&
-              activeKeyMidis.length > 0 &&
-              tracks.some((t) => t.recArmed)
-            }
-            tapeSpeed={tapeSpeed}
-            globalReverse={globalReverse}
-            selectedTrackId={selectedTrackId}
-            elapsedLoopSec={elapsedLoopSec}
-            loopLengthSec={loopLengthSec}
-          />
-
-          {/* SPEED + STRYMON EL CAPISTAN dTAPE DELAY + 4-MODE REVERB POTS */}
-          <div className="av_top_fx_cluster">
-            <VortexMiniKnob
-              label="SPEED"
-              subLabel="-   +"
-              value={tapeSpeed}
-              min={0.25}
-              max={2.0}
-              step={0.05}
-              defaultValue={1.0}
-              displayValue={`${tapeSpeed.toFixed(2)}x`}
-              onChange={setTapeSpeed}
-              accentColor="#00ffa3"
-              size={48}
+              tapeSpeed={tapeSpeed}
+              globalReverse={globalReverse}
+              selectedTrackId={selectedTrackId}
+              elapsedLoopSec={elapsedLoopSec}
+              loopLengthSec={loopLengthSec}
             />
 
-            {/* EL CAPISTAN STYLE dTAPE DELAY + 3-MODE SWITCH */}
-            <div className="av_fx_pot_with_modes">
-              <VortexMiniKnob
-                label="DELAY"
-                subLabel="EL CAP"
-                value={delayMix}
-                min={0}
-                max={0.95}
-                step={0.01}
-                defaultValue={0.38}
-                displayValue={`${Math.round(delayMix * 100)}%`}
-                onChange={setDelayMix}
-                accentColor="#ffb800"
-                size={46}
-              />
-              <div
-                className="av_fx_mode_stack"
-                role="group"
-                aria-label="El Capistan Tape Delay Mode"
-              >
-                {[
-                  { id: "warm", label: "WARM", title: "Single-Head Warm dTape Echo" },
-                  { id: "multi", label: "MULTI", title: "Dual-Head Dotted-8th + Quarter dTape Cascade" },
-                  { id: "drift", label: "DRIFT", title: "Long Ambient Tape Feedback Wash" },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`av_fx_mode_pill ${
-                      delayMode === m.id ? "active_delay" : ""
-                    }`}
-                    onClick={() => setDelayMode(m.id)}
-                    title={m.title}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 4-MODE AMBIENT REVERB (PLATE / SPRING / HALL / MIRAGE) */}
-            <div className="av_fx_pot_with_modes">
-              <VortexMiniKnob
-                label="REVERB"
-                subLabel={reverbMode.toUpperCase()}
-                value={reverbMix}
-                min={0}
-                max={1}
-                step={0.01}
-                defaultValue={0.68}
-                displayValue={`${Math.round(reverbMix * 100)}%`}
-                onChange={setReverbMix}
-                accentColor="#c084fc"
-                size={46}
-              />
-              <div
-                className="av_fx_mode_stack"
-                role="group"
-                aria-label="Reverb Algorithm Selector"
-              >
-                {[
-                  { id: "plate", label: "PLATE", title: "EMT-140 Studio Gold-Foil Plate Reverb" },
-                  { id: "spring", label: "SPRNG", title: "Vintage Dual-Spring Tank Reverb" },
-                  { id: "hall", label: "HALL", title: "Wide Horizon Concert Hall Reverb" },
-                  { id: "mirage", label: "MIRGE", title: "Endless Shimmering Mirage Cloud Reverb" },
-                ].map((rm) => (
-                  <button
-                    key={rm.id}
-                    type="button"
-                    className={`av_fx_mode_pill ${
-                      reverbMode === rm.id ? "active_reverb" : ""
-                    }`}
-                    onClick={() => setReverbMode(rm.id)}
-                    title={rm.title}
-                  >
-                    {rm.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* LOOP ON / OFF */}
-          <div className="av_loop_cell">
-            <span className="av_cell_title">LOOP</span>
-            <button
-              type="button"
-              className={`av_pill_toggle ${loopEnabled ? "active" : ""}`}
-              onClick={() => setLoopEnabled((v) => !v)}
-              title="Toggle Continuous Tape Loop"
-            >
-              <span>∞</span>
-              <span>{loopEnabled ? "ON" : "OFF"}</span>
-            </button>
-          </div>
-
-          {/* GLOBAL REVERSE */}
-          <div className="av_reverse_cell">
-            <span className="av_cell_title">REVERSE</span>
-            <button
-              type="button"
-              className={`av_circle_reverse_btn ${
-                globalReverse ? "active" : ""
-              }`}
-              onClick={() => {
-                setGlobalReverse((v) => !v);
-                if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
-              }}
-              title="Reverse Global Tape Reel Direction"
-            >
-              ←
-            </button>
-          </div>
-        </div>
-
-        {/* 8s TO 30s TAPE LOOP LENGTH RULER & TOGGLE BAR */}
-        <div className="av_tape_ruler_section">
-          <div className="av_ruler_header_row">
-            <div className="av_ruler_title_group">
-              <span className="av_ruler_badge">
-                TAPE LOOP RULER (8s – 30s RANGE)
-              </span>
-              <span className="av_timecode_readout">
-                {elapsedLoopSec.toFixed(1).padStart(4, "0")}s /{" "}
-                {loopLengthSec.toFixed(1)}s{" "}
-                {globalReverse ? "◀ REV" : "▶ FWD"}
-              </span>
-            </div>
-
+            {/* Compact Flush Tape Length Strip (Exact 360px Width Between Reel Window & Transport Keys) */}
             <div
-              className="av_loop_length_toggles"
+              className="av_deck_length_strip"
               role="group"
               aria-label="Tape Loop Length Toggles"
             >
-              <span className="av_len_toggle_lbl">TAPE LENGTH TOGGLE:</span>
+              <span className="av_deck_len_tag">LEN</span>
               {TAPE_LENGTH_OPTIONS.map((sec) => (
                 <button
                   key={sec}
@@ -2686,83 +2493,387 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </button>
               ))}
             </div>
+
+            <div
+              className="av_transport_btns_group"
+              role="group"
+              aria-label="Master Tape Transport"
+            >
+              <button
+                type="button"
+                className={`av_big_transport_btn ${
+                  isPlaying ? "is_playing" : ""
+                }`}
+                onClick={() => {
+                  ensureAudioEngine();
+                  setIsPlaying(true);
+                }}
+                title="Start 4-Track Tape Loop Playback"
+              >
+                <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
+                  <polygon
+                    points="6,4 20,12 6,20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>PLAY</span>
+              </button>
+
+              <button
+                type="button"
+                className="av_big_transport_btn"
+                onClick={() => {
+                  setIsPlaying(false);
+                  elapsedRef.current = 0;
+                  setElapsedLoopSec(0);
+                  stopAllLoopVoices();
+                  releaseKeyboardVoices();
+                  if (isRecordingMaster) stopAndBounceWav();
+                }}
+                title="Stop Tape Playback"
+              >
+                <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
+                  <rect
+                    x="5"
+                    y="5"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  />
+                </svg>
+                <span>STOP</span>
+              </button>
+
+              <button
+                type="button"
+                className={`av_big_transport_btn ${
+                  masterOverdubEnabled ? "is_recording" : ""
+                }`}
+                onClick={() => setMasterOverdubEnabled((v) => !v)}
+                title={
+                  masterOverdubEnabled
+                    ? "Tape Overdub Engaged: Holding keys prints onto the armed track's tape reel (Click to disengage and play live without recording)"
+                    : "Tape Overdub Disengaged (Practice Mode): Click to engage tape recording"
+                }
+              >
+                <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="7"
+                    fill={masterOverdubEnabled ? "#ff2a85" : "none"}
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  />
+                </svg>
+                <span>{masterOverdubEnabled ? "REC ON" : "REC"}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`av_big_transport_btn ${
+                  loopEnabled ? "is_loop_on" : ""
+                }`}
+                onClick={() => setLoopEnabled((v) => !v)}
+                title="Toggle Continuous Tape Loop (ON / OFF)"
+              >
+                <span style={{ fontSize: "0.95rem", lineHeight: 1 }}>∞</span>
+                <span>{loopEnabled ? "LOOP ON" : "LOOP"}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`av_big_transport_btn ${
+                  globalReverse ? "is_rev_on" : ""
+                }`}
+                onClick={() => {
+                  setGlobalReverse((v) => !v);
+                  if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                }}
+                title="Reverse Global Tape Reel Direction"
+              >
+                <span style={{ fontSize: "0.95rem", lineHeight: 1 }}>←</span>
+                <span>{globalReverse ? "REV ON" : "REV"}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Interactive 0s–30s Ruler Track (Clamped 8s–30s Loop End Marker) */}
-          <div
-            ref={rulerRef}
-            className="av_ruler_track_wrap"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              updateLoopLengthFromPointer(e.clientX);
-            }}
-            onPointerMove={(e) => {
-              if (e.buttons === 1) {
-                updateLoopLengthFromPointer(e.clientX);
-              }
-            }}
-            title="Click or drag along the ruler to set tape loop length anywhere from 8s up to 30s"
-          >
-            {/* Active Loop Span Highlight */}
-            <div
-              className="av_ruler_active_zone"
-              style={{ width: `${(loopLengthSec / 30) * 100}%` }}
-            />
-
-            {/* 8s Minimum Marker Line */}
-            <div
-              className="av_ruler_min_bound"
-              style={{ width: `${(8 / 30) * 100}%` }}
-            />
-
-            {/* 30 Second Cells */}
-            <div className="av_ruler_ticks_row" aria-hidden="true">
-              {Array.from({ length: 30 }).map((_, idx) => {
-                const sec = idx + 1;
-                const isMajor =
-                  sec === 1 ||
-                  sec === 4 ||
-                  sec === 8 ||
-                  sec === 12 ||
-                  sec === 16 ||
-                  sec === 20 ||
-                  sec === 24 ||
-                  sec === 30;
-                const inLoop = sec <= loopLengthSec;
-                return (
-                  <div
-                    key={sec}
-                    className={`av_ruler_sec_cell ${
-                      isMajor ? "major_sec" : ""
-                    } ${inLoop ? "in_loop_range" : ""}`}
-                  >
-                    {isMajor && <span className="av_sec_num">{sec}s</span>}
-                  </div>
-                );
-              })}
+          {/* RIGHT STRUCTURED 2-TIER CONTROL DECK:
+              1. Single-Line Non-Wrapping Top Bar: PRESETS
+              2. Symmetrical 5-Pot Bank: SPEED | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB */}
+          <div className="av_right_control_deck">
+            {/* Tier 1: Single-Line Non-Wrapping Presets Bar */}
+            <div className="av_right_top_bar">
+              <div
+                className="av_preset_bar"
+                role="group"
+                aria-label="Tape Loop Presets"
+              >
+                <span className="av_len_toggle_lbl">PRESETS:</span>
+                {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => {
+                  const shortNames = {
+                    "vortex-init": "INIT // Blank Tape",
+                    "vortex-1": "V1 // Abyssal Drift",
+                    "vortex-2": "V2 // Sub-Zero Swell",
+                    "vortex-3": "V3 // Event Stems",
+                  };
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`av_preset_pill ${
+                        activePresetId === p.id ? "active" : ""
+                      }`}
+                      onClick={() => handleSelectPreset(p)}
+                      title={`${p.code} // ${p.name}`}
+                    >
+                      <span className="av_preset_dot" />
+                      <span>{shortNames[p.id] || p.code}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Loop End Handle */}
-            <div
-              className="av_ruler_end_handle"
-              style={{ left: `${(loopLengthSec / 30) * 100}%` }}
-            >
-              <span className="av_ruler_end_pill">{loopLengthSec}s</span>
-            </div>
+            {/* Tier 2: Symmetrical 5-Pot Bank (SPEED | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB) */}
+            <div className="av_top_fx_cluster">
+              {/* Pot 1: SPEED + Quick Varispeed Micro-Switch */}
+              <div className="av_fx_pot_col">
+                <VortexMiniKnob
+                  label="SPEED"
+                  subLabel=""
+                  value={tapeSpeed}
+                  min={0.25}
+                  max={2.0}
+                  step={0.05}
+                  defaultValue={1.0}
+                  displayValue={`${tapeSpeed.toFixed(2)}x`}
+                  onChange={setTapeSpeed}
+                  accentColor="#00ffa3"
+                  size={44}
+                />
+                <div
+                  className="av_fx_mode_row"
+                  role="group"
+                  aria-label="Quick Tape Speed Presets"
+                >
+                  {[
+                    { val: 0.5, label: "0.5x" },
+                    { val: 1.0, label: "1.0x" },
+                    { val: 1.5, label: "1.5x" },
+                  ].map((sp) => (
+                    <button
+                      key={sp.label}
+                      type="button"
+                      className={`av_fx_mode_pill ${
+                        Math.abs(tapeSpeed - sp.val) < 0.03
+                          ? "active_speed"
+                          : ""
+                      }`}
+                      onClick={() => setTapeSpeed(sp.val)}
+                    >
+                      {sp.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            {/* Live Tape Playhead */}
-            <div
-              className="av_ruler_playhead"
-              style={{
-                left: `${
-                  ((globalReverse
-                    ? loopLengthSec - elapsedLoopSec
-                    : elapsedLoopSec) /
-                    30) *
-                  100
-                }%`,
-              }}
-            />
+              {/* Pot 2: TAPE AGE (Oxide High-Cut & Saturation Warmth) */}
+              <div className="av_fx_pot_col">
+                <VortexMiniKnob
+                  label="TAPE AGE"
+                  subLabel=""
+                  value={tapeAge}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.25}
+                  displayValue={`${Math.round(tapeAge * 100)}%`}
+                  onChange={setTapeAge}
+                  accentColor="#f97316"
+                  size={44}
+                />
+                <div
+                  className="av_fx_mode_row"
+                  role="group"
+                  aria-label="Tape Oxide Age Presets"
+                >
+                  {[
+                    { val: 0.1, label: "CLN", title: "Clean Fresh Oxide Tape" },
+                    { val: 0.45, label: "WRM", title: "Warm Broken-In Reel" },
+                    { val: 0.85, label: "WRN", title: "Worn Vintage Oxide Roll-Off" },
+                  ].map((ag) => (
+                    <button
+                      key={ag.label}
+                      type="button"
+                      className={`av_fx_mode_pill ${
+                        Math.abs(tapeAge - ag.val) < 0.12 ? "active_age" : ""
+                      }`}
+                      onClick={() => setTapeAge(ag.val)}
+                      title={ag.title}
+                    >
+                      {ag.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pot 3: TAPE FLUTTER (Capstan Wow & Flutter Depth) */}
+              <div className="av_fx_pot_col">
+                <VortexMiniKnob
+                  label="FLUTTER"
+                  subLabel=""
+                  value={flutterDepth}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.22}
+                  displayValue={`${Math.round(flutterDepth * 100)}%`}
+                  onChange={setFlutterDepth}
+                  accentColor="#38bdf8"
+                  size={44}
+                />
+                <div
+                  className="av_fx_mode_row"
+                  role="group"
+                  aria-label="Capstan Wow and Flutter Presets"
+                >
+                  {[
+                    { val: 0.08, label: "SUB", title: "Subtle Studio Capstan Drift" },
+                    { val: 0.35, label: "TPE", title: "Classic Analog Tape Flutter" },
+                    { val: 0.78, label: "WRP", title: "Warped pinch-roller pitch wobble" },
+                  ].map((fl) => (
+                    <button
+                      key={fl.label}
+                      type="button"
+                      className={`av_fx_mode_pill ${
+                        Math.abs(flutterDepth - fl.val) < 0.12
+                          ? "active_flutter"
+                          : ""
+                      }`}
+                      onClick={() => setFlutterDepth(fl.val)}
+                      title={fl.title}
+                    >
+                      {fl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pot 4: EL CAPISTAN dTAPE DELAY + Horizontal 3-Mode Micro-Switch */}
+              <div className="av_fx_pot_col">
+                <VortexMiniKnob
+                  label="EL CAP DELAY"
+                  subLabel=""
+                  value={delayMix}
+                  min={0}
+                  max={0.95}
+                  step={0.01}
+                  defaultValue={0.38}
+                  displayValue={`${Math.round(delayMix * 100)}%`}
+                  onChange={setDelayMix}
+                  accentColor="#ffb800"
+                  size={44}
+                />
+                <div
+                  className="av_fx_mode_row"
+                  role="group"
+                  aria-label="El Capistan Tape Delay Mode"
+                >
+                  {[
+                    {
+                      id: "warm",
+                      label: "WRM",
+                      title: "Single-Head Warm dTape Echo",
+                    },
+                    {
+                      id: "multi",
+                      label: "MLT",
+                      title: "Dual-Head Dotted-8th + Quarter dTape Cascade",
+                    },
+                    {
+                      id: "drift",
+                      label: "DRF",
+                      title: "Long Ambient Tape Feedback Wash",
+                    },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`av_fx_mode_pill ${
+                        delayMode === m.id ? "active_delay" : ""
+                      }`}
+                      onClick={() => setDelayMode(m.id)}
+                      title={m.title}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pot 5: 4-MODE REVERB + Horizontal 4-Mode Micro-Switch */}
+              <div className="av_fx_pot_col">
+                <VortexMiniKnob
+                  label="REVERB"
+                  subLabel=""
+                  value={reverbMix}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.68}
+                  displayValue={`${Math.round(reverbMix * 100)}%`}
+                  onChange={setReverbMix}
+                  accentColor="#c084fc"
+                  size={44}
+                />
+                <div
+                  className="av_fx_mode_row"
+                  role="group"
+                  aria-label="Reverb Algorithm Selector"
+                >
+                  {[
+                    {
+                      id: "plate",
+                      label: "PLT",
+                      title: "EMT-140 Studio Gold-Foil Plate Reverb",
+                    },
+                    {
+                      id: "spring",
+                      label: "SPR",
+                      title: "Vintage Dual-Spring Tank Reverb",
+                    },
+                    {
+                      id: "hall",
+                      label: "HAL",
+                      title: "Wide Horizon Concert Hall Reverb",
+                    },
+                    {
+                      id: "mirage",
+                      label: "MRG",
+                      title: "Endless Shimmering Mirage Cloud Reverb",
+                    },
+                  ].map((rm) => (
+                    <button
+                      key={rm.id}
+                      type="button"
+                      className={`av_fx_mode_pill ${
+                        reverbMode === rm.id ? "active_reverb" : ""
+                      }`}
+                      onClick={() => setReverbMode(rm.id)}
+                      title={rm.title}
+                    >
+                      {rm.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -3141,7 +3252,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedTrackId(track.id);
-                    updateTrack(track.id, { recArmed: !track.recArmed });
+                    const nextArmed = !track.recArmed;
+                    if (nextArmed) setMasterOverdubEnabled(true);
+                    updateTrack(track.id, { recArmed: nextArmed });
                   }}
                   title="Arm Track for Keyboard Overdubbing onto the Tape Loop"
                 >
