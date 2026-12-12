@@ -451,22 +451,59 @@ function createPinkNoiseBuffer(ctx, durationSec = 6) {
   return buffer;
 }
 
-function createVortexReverbImpulse(ctx) {
-  const duration = 3.8;
+function createReverbImpulseByMode(ctx, mode = "hall") {
+  const duration =
+    mode === "mirage"
+      ? 4.6
+      : mode === "hall"
+      ? 3.6
+      : mode === "plate"
+      ? 2.4
+      : 1.9;
   const length = Math.floor(ctx.sampleRate * duration);
   const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  const springTaps = [0.036, 0.074, 0.115, 0.158, 0.204, 0.252];
+
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
     let lp1 = 0;
     let lp2 = 0;
+    let lp3 = 0;
     for (let i = 0; i < length; i++) {
       const t = i / length;
+      const timeSec = i / ctx.sampleRate;
+      const bloomRate = mode === "mirage" ? 7 : mode === "hall" ? 14 : 26;
+      const decayExp = mode === "mirage" ? 1.65 : mode === "plate" ? 2.0 : 2.25;
       const env =
-        Math.sin(Math.min(1, t * 14) * (Math.PI / 2)) * Math.pow(1 - t, 2.2);
-      const raw = (Math.random() * 2 - 1) * env;
-      lp1 = lp1 * 0.8 + raw * 0.2;
-      lp2 = lp2 * 0.8 + lp1 * 0.2;
-      data[i] = lp2 * 0.05;
+        Math.sin(Math.min(1, t * bloomRate) * (Math.PI / 2)) *
+        Math.pow(1 - t, decayExp);
+
+      let mod = 1.0;
+      if (mode === "spring") {
+        for (let k = 0; k < springTaps.length; k++) {
+          const tapCenter = springTaps[k] + (ch === 1 ? 0.005 : 0);
+          const dist = Math.abs(timeSec - tapCenter);
+          if (dist < 0.012) {
+            mod +=
+              Math.cos(((timeSec - tapCenter) / 0.012) * (Math.PI / 2)) *
+              0.65 *
+              Math.pow(0.78, k);
+          }
+        }
+      } else if (mode === "mirage") {
+        mod =
+          1 +
+          0.35 *
+            Math.sin(timeSec * (ch === 0 ? 11.5 : 14.2)) *
+            Math.cos(timeSec * 3.4);
+      }
+
+      const raw = (Math.random() * 2 - 1) * env * mod;
+      const damp = mode === "plate" ? 0.74 : mode === "spring" ? 0.85 : 0.8;
+      lp1 = lp1 * damp + raw * (1 - damp);
+      lp2 = lp2 * damp + lp1 * (1 - damp);
+      lp3 = lp3 * 0.78 + lp2 * 0.22;
+      data[i] = lp3 * 0.048;
     }
   }
   return impulse;
@@ -828,22 +865,14 @@ function VortexTapeReelsDisplay({
         </g>
       </svg>
 
-      <div className="av_op1_reel_meta">
-        <span className={`av_op1_status_tag ${isOverdubbing ? "rec_active" : ""}`}>
-          <span className="av_op1_head_dot" />
-          <span>
-            {isOverdubbing
-              ? `OVERDUB → TRK ${selectedTrackId}`
-              : isPlaying
-              ? `TAPE ROLLING (${tapeSpeed.toFixed(2)}x)`
-              : `READY → TRK ${selectedTrackId}`}
-          </span>
+      <div className="av_op1_compact_footer">
+        <span>
+          {isOverdubbing
+            ? `● DUB T${selectedTrackId}`
+            : `TRK ${selectedTrackId}`}
         </span>
-        <span className="av_op1_tape_title">
-          {elapsedLoopSec.toFixed(1).padStart(4, "0")}s / {loopLengthSec}s
-        </span>
-        <span className="av_op1_tape_sub">
-          {globalReverse ? "◀ REV REEL" : "▶ 4-TRK REEL"} • HOLD KEYS
+        <span>
+          {elapsedLoopSec.toFixed(1)}s/{loopLengthSec}s
         </span>
       </div>
     </div>
@@ -1142,11 +1171,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [droneHold, setDroneHold] = useState(false);
   const [activeKeyMidis, setActiveKeyMidis] = useState([]);
 
-  // Master Console & Bounce State
+  // Master Console, El Capistan Delay, Multi-Mode Reverb & Bounce State
+  const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
+  const [delayMix, setDelayMix] = useState(0.38);
+  const [delayMode, setDelayMode] = useState("warm"); // "warm" | "multi" | "drift"
+  const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix || 0.68);
+  const [reverbMode, setReverbMode] = useState("hall"); // "plate" | "spring" | "hall" | "mirage"
   const [masterVol, setMasterVol] = useState(0.84);
   const [masterHp, setMasterHp] = useState(30);
   const [masterLp, setMasterLp] = useState(14500);
-  const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix || 0.68);
   const [isRecordingMaster, setIsRecordingMaster] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [lastExportUrl, setLastExportUrl] = useState(null);
@@ -1158,6 +1191,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const masterGainRef = useRef(null);
   const masterHpRef = useRef(null);
   const masterLpRef = useRef(null);
+  const delayNode1Ref = useRef(null);
+  const delayNode2Ref = useRef(null);
+  const delayFeedbackRef = useRef(null);
+  const delayWetRef = useRef(null);
+  const delayHead2GainRef = useRef(null);
+  const convolverRef = useRef(null);
+  const reverbBuffersRef = useRef({});
   const reverbWetRef = useRef(null);
   const noiseBufferRef = useRef(null);
   const trackNodesRef = useRef({});
@@ -1182,6 +1222,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const loopLengthRef = useRef(loopLengthSec);
   const tapeSpeedRef = useRef(tapeSpeed);
   const globalReverseRef = useRef(globalReverse);
+  const masterOverdubRef = useRef(masterOverdubEnabled);
 
   useEffect(() => {
     tracksRef.current = tracks;
@@ -1202,6 +1243,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   useEffect(() => {
     globalReverseRef.current = globalReverse;
   }, [globalReverse]);
+
+  useEffect(() => {
+    masterOverdubRef.current = masterOverdubEnabled;
+  }, [masterOverdubEnabled]);
 
   // Select a track and automatically arm its REC / OVERDUB head so holding keys records onto it
   const selectAndArmTrack = useCallback((trackId) => {
@@ -1238,8 +1283,61 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterLpNode.frequency.value = masterLp;
     masterLpRef.current = masterLpNode;
 
+    // Strymon El Capistan Inspired Multi-Head dTape Echo Stage (with Wow & Flutter + Tape Age Low-Pass)
+    const delay1 = ctx.createDelay(2.5);
+    delay1.delayTime.value = 0.42;
+    delayNode1Ref.current = delay1;
+
+    const delay2 = ctx.createDelay(2.5);
+    delay2.delayTime.value = 0.315;
+    delayNode2Ref.current = delay2;
+
+    const delayHead2Gain = ctx.createGain();
+    delayHead2Gain.gain.value = delayMode === "multi" ? 0.55 : 0.0;
+    delayHead2GainRef.current = delayHead2Gain;
+
+    const tapeAgeFilter = ctx.createBiquadFilter();
+    tapeAgeFilter.type = "lowpass";
+    tapeAgeFilter.frequency.value = 2400;
+
+    const delayFeedback = ctx.createGain();
+    delayFeedback.gain.value = delayMode === "drift" ? 0.72 : 0.52;
+    delayFeedbackRef.current = delayFeedback;
+
+    const wowLfo = ctx.createOscillator();
+    wowLfo.type = "sine";
+    wowLfo.frequency.value = 1.45;
+    const wowGain = ctx.createGain();
+    wowGain.gain.value = 0.0022;
+    wowLfo.connect(wowGain);
+    wowGain.connect(delay1.delayTime);
+    wowLfo.start();
+
+    const delayWet = ctx.createGain();
+    delayWet.gain.value = delayMix;
+    delayWetRef.current = delayWet;
+
+    masterLpNode.connect(delay1);
+    masterLpNode.connect(delay2);
+    delay1.connect(tapeAgeFilter);
+    tapeAgeFilter.connect(delayFeedback);
+    delayFeedback.connect(delay1);
+    tapeAgeFilter.connect(delayWet);
+    delay2.connect(delayHead2Gain);
+    delayHead2Gain.connect(delayWet);
+
+    // 4-Algorithm Reverb Stage (Plate / Spring / Hall / Mirage)
+    reverbBuffersRef.current = {
+      plate: createReverbImpulseByMode(ctx, "plate"),
+      spring: createReverbImpulseByMode(ctx, "spring"),
+      hall: createReverbImpulseByMode(ctx, "hall"),
+      mirage: createReverbImpulseByMode(ctx, "mirage"),
+    };
+
     const convolver = ctx.createConvolver();
-    convolver.buffer = createVortexReverbImpulse(ctx);
+    convolver.buffer =
+      reverbBuffersRef.current[reverbMode] || reverbBuffersRef.current.hall;
+    convolverRef.current = convolver;
 
     const reverbWet = ctx.createGain();
     reverbWet.gain.value = reverbMix;
@@ -1249,9 +1347,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterGain.gain.value = masterVol;
     masterGainRef.current = masterGain;
 
-    // Master Routing: Tracks -> Master HP -> Master LP -> Dry + Reverb Convolver -> Master Vol -> Destination
+    // Master Routing: Tracks -> Master HP -> Master LP -> Dry + El Capistan Delay + 4-Mode Reverb -> Master Vol -> Destination
     masterHpNode.connect(masterLpNode);
     masterLpNode.connect(masterGain);
+    delayWet.connect(masterGain);
+    delayWet.connect(convolver);
     masterLpNode.connect(convolver);
     convolver.connect(reverbWet);
     reverbWet.connect(masterGain);
@@ -1301,7 +1401,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         }
 
         const currentTrk = tracksRef.current.find((t) => t.id === tid);
-        const isArmed = Boolean(currentTrk?.recArmed);
+        const isArmed =
+          Boolean(masterOverdubRef.current) && Boolean(currentTrk?.recArmed);
         const effectiveRev =
           Boolean(currentTrk?.reverse) !== Boolean(globalReverseRef.current);
         const loopSamples = Math.min(
@@ -1367,7 +1468,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
 
     return ctx;
-  }, [masterHp, masterLp, masterVol, reverbMix]);
+  }, [delayMix, delayMode, masterHp, masterLp, masterVol, reverbMix, reverbMode]);
 
   // Decode built-in WAV stems when needed
   const loadBuiltInWavForTrack = useCallback(
@@ -1452,7 +1553,46 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.03
       );
     }
-  }, [masterHp, masterLp, masterVol, reverbMix]);
+    if (delayWetRef.current) {
+      delayWetRef.current.gain.setTargetAtTime(delayMix, ctx.currentTime, 0.03);
+    }
+    if (delayNode1Ref.current) {
+      const targetTime =
+        delayMode === "drift" ? 0.58 : delayMode === "multi" ? 0.38 : 0.42;
+      delayNode1Ref.current.delayTime.setTargetAtTime(
+        targetTime,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (delayFeedbackRef.current) {
+      const targetFb =
+        delayMode === "drift" ? 0.74 : delayMode === "multi" ? 0.58 : 0.5;
+      delayFeedbackRef.current.gain.setTargetAtTime(
+        targetFb,
+        ctx.currentTime,
+        0.03
+      );
+    }
+    if (delayHead2GainRef.current) {
+      delayHead2GainRef.current.gain.setTargetAtTime(
+        delayMode === "multi" ? 0.55 : 0.0,
+        ctx.currentTime,
+        0.03
+      );
+    }
+  }, [delayMix, delayMode, masterHp, masterLp, masterVol, reverbMix]);
+
+  // Swap Reverb Impulse Buffer when Reverb Mode changes (Plate / Spring / Hall / Mirage)
+  useEffect(() => {
+    if (
+      convolverRef.current &&
+      reverbBuffersRef.current &&
+      reverbBuffersRef.current[reverbMode]
+    ) {
+      convolverRef.current.buffer = reverbBuffersRef.current[reverbMode];
+    }
+  }, [reverbMode]);
 
   // Trigger a Swell Synth Voice or Sample Voice on a Specific Track
   const triggerTrackVoice = useCallback(
@@ -1999,10 +2139,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           ? armedTracks
           : tracksRef.current.filter((t) => t.id === selectedTrackId);
 
-      // If any target track has REC / OVERDUB armed (or Drone Hold is on) and transport is stopped, auto-start tape loop!
-      const shouldRecordToTape = targetTracks.some(
-        (t) => t.recArmed || droneHold
-      );
+      // If any target track has REC / OVERDUB armed (and Master RECORD is engaged) and transport is stopped, auto-start tape loop!
+      const shouldRecordToTape =
+        masterOverdubEnabled &&
+        targetTracks.some((t) => t.recArmed || droneHold);
       if (shouldRecordToTape && !isPlaying) {
         ensureAudioEngine();
         setIsPlaying(true);
@@ -2014,7 +2154,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         const voices = triggerTrackVoice(trk, midiNotes, null);
         spawned.push(...voices);
 
-        if (trk.recArmed || droneHold) {
+        if (masterOverdubEnabled && (trk.recArmed || droneHold)) {
           const segId = `seg-${Date.now()}-${trk.id}-${Math.random()
             .toString(36)
             .slice(2, 6)}`;
@@ -2056,6 +2196,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       getVoicedNotes,
       isPlaying,
       loopLengthSec,
+      masterOverdubEnabled,
       releaseKeyboardVoices,
       selectedTrackId,
       triggerTrackVoice,
@@ -2341,36 +2482,35 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             <button
               type="button"
               className={`av_big_transport_btn ${
-                isRecordingMaster ? "is_recording" : ""
+                masterOverdubEnabled ? "is_recording" : ""
               }`}
-              onClick={() =>
-                isRecordingMaster ? stopAndBounceWav() : startMasterWavRecord()
+              onClick={() => setMasterOverdubEnabled((v) => !v)}
+              title={
+                masterOverdubEnabled
+                  ? "Tape Overdub Engaged: Holding keys prints onto the armed track's tape reel (Click to disengage and play live without recording)"
+                  : "Tape Overdub Disengaged (Safe Audition Mode): Click to engage tape recording"
               }
-              title="Record Master Output to 16-bit PCM .WAV"
             >
               <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
                 <circle
                   cx="12"
                   cy="12"
                   r="7"
-                  fill={isRecordingMaster ? "#ff2a85" : "none"}
+                  fill={masterOverdubEnabled ? "#ff2a85" : "none"}
                   stroke="currentColor"
                   strokeWidth="2"
                 />
               </svg>
-              <span>
-                {isRecordingMaster
-                  ? `00:${String(recordSeconds).padStart(2, "0")}`
-                  : "RECORD"}
-              </span>
+              <span>{masterOverdubEnabled ? "REC ON" : "RECORD"}</span>
             </button>
           </div>
 
-          {/* OP-1 INSPIRED ANIMATED REEL-TO-REEL TAPE DISPLAY */}
+          {/* COMPACT OP-1 INSPIRED ANIMATED REEL-TO-REEL TAPE DISPLAY */}
           <VortexTapeReelsDisplay
             isPlaying={isPlaying}
             isOverdubbing={
               isPlaying &&
+              masterOverdubEnabled &&
               activeKeyMidis.length > 0 &&
               tracks.some((t) => t.recArmed)
             }
@@ -2381,11 +2521,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             loopLengthSec={loopLengthSec}
           />
 
-          {/* SPEED ROTARY POT (0.25x – 2.00x) */}
-          <div className="av_speed_cell">
+          {/* SPEED + STRYMON EL CAPISTAN dTAPE DELAY + 4-MODE REVERB POTS */}
+          <div className="av_top_fx_cluster">
             <VortexMiniKnob
               label="SPEED"
-              subLabel="-   + "
+              subLabel="-   +"
               value={tapeSpeed}
               min={0.25}
               max={2.0}
@@ -2394,8 +2534,89 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               displayValue={`${tapeSpeed.toFixed(2)}x`}
               onChange={setTapeSpeed}
               accentColor="#00ffa3"
-              size={52}
+              size={48}
             />
+
+            {/* EL CAPISTAN STYLE dTAPE DELAY + 3-MODE SWITCH */}
+            <div className="av_fx_pot_with_modes">
+              <VortexMiniKnob
+                label="DELAY"
+                subLabel="EL CAP"
+                value={delayMix}
+                min={0}
+                max={0.95}
+                step={0.01}
+                defaultValue={0.38}
+                displayValue={`${Math.round(delayMix * 100)}%`}
+                onChange={setDelayMix}
+                accentColor="#ffb800"
+                size={46}
+              />
+              <div
+                className="av_fx_mode_stack"
+                role="group"
+                aria-label="El Capistan Tape Delay Mode"
+              >
+                {[
+                  { id: "warm", label: "WARM", title: "Single-Head Warm dTape Echo" },
+                  { id: "multi", label: "MULTI", title: "Dual-Head Dotted-8th + Quarter dTape Cascade" },
+                  { id: "drift", label: "DRIFT", title: "Long Ambient Tape Feedback Wash" },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`av_fx_mode_pill ${
+                      delayMode === m.id ? "active_delay" : ""
+                    }`}
+                    onClick={() => setDelayMode(m.id)}
+                    title={m.title}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 4-MODE AMBIENT REVERB (PLATE / SPRING / HALL / MIRAGE) */}
+            <div className="av_fx_pot_with_modes">
+              <VortexMiniKnob
+                label="REVERB"
+                subLabel={reverbMode.toUpperCase()}
+                value={reverbMix}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0.68}
+                displayValue={`${Math.round(reverbMix * 100)}%`}
+                onChange={setReverbMix}
+                accentColor="#c084fc"
+                size={46}
+              />
+              <div
+                className="av_fx_mode_stack"
+                role="group"
+                aria-label="Reverb Algorithm Selector"
+              >
+                {[
+                  { id: "plate", label: "PLATE", title: "EMT-140 Studio Gold-Foil Plate Reverb" },
+                  { id: "spring", label: "SPRNG", title: "Vintage Dual-Spring Tank Reverb" },
+                  { id: "hall", label: "HALL", title: "Wide Horizon Concert Hall Reverb" },
+                  { id: "mirage", label: "MIRGE", title: "Endless Shimmering Mirage Cloud Reverb" },
+                ].map((rm) => (
+                  <button
+                    key={rm.id}
+                    type="button"
+                    className={`av_fx_mode_pill ${
+                      reverbMode === rm.id ? "active_reverb" : ""
+                    }`}
+                    onClick={() => setReverbMode(rm.id)}
+                    title={rm.title}
+                  >
+                    {rm.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* LOOP ON / OFF */}
@@ -2933,8 +3154,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </button>
               </div>
 
-              {/* 8. CLEAR TRACK BUTTON */}
-              <div className="d-flex justify-content-center">
+              {/* 8. CLEAR TRACK BUTTON (Aligned Flush with REC / OVERDUB) */}
+              <div className="av_track_rec_col">
+                <span className="av_col_mini_label">CLEAR</span>
                 <button
                   type="button"
                   className="av_clear_track_btn"
@@ -2944,7 +3166,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   }}
                   title={`Clear Track ${track.id} Tape Loop & Sample`}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M3 6h18M8 6V4h8v2m-9 0v14h10V6M10 10v6m4-6v6"
                       stroke="currentColor"
@@ -3135,12 +3357,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* RIGHT: MASTER VOLUME, MASTER HP/LP, REVERB & BOUNCE */}
+        {/* RIGHT: COMPACT MASTER VOLUME, MASTER HP/LP & .WAV BOUNCE MIXDOWN */}
         <div className="av_master_console">
-          <div className="av_master_pots_diamond">
+          <span className="av_master_header_tag">
+            MASTER BUS &amp; MIXDOWN BOUNCE
+          </span>
+
+          <div className="av_master_pots_row">
             <VortexMiniKnob
-              label="MASTER VOLUME"
-              subLabel="-   +"
+              label="VOL"
+              subLabel="MASTER"
               value={masterVol}
               min={0}
               max={1}
@@ -3149,49 +3375,32 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               displayValue={`${Math.round(masterVol * 100)}%`}
               onChange={setMasterVol}
               accentColor="#f8fafc"
-              size={50}
+              size={48}
             />
-
-            <div className="av_master_mid_row">
-              <VortexMiniKnob
-                label=""
-                subLabel="MASTER HP"
-                value={masterHp}
-                min={20}
-                max={1200}
-                step={10}
-                defaultValue={30}
-                displayValue={`${Math.round(masterHp)}Hz`}
-                onChange={setMasterHp}
-                accentColor="#38bdf8"
-                size={46}
-              />
-              <VortexMiniKnob
-                label=""
-                subLabel="MASTER LP"
-                value={masterLp}
-                min={400}
-                max={18000}
-                step={100}
-                defaultValue={14500}
-                displayValue={`${(masterLp / 1000).toFixed(1)}k`}
-                onChange={setMasterLp}
-                accentColor="#00ffa3"
-                size={46}
-              />
-            </div>
-
             <VortexMiniKnob
-              label="REVERB"
-              subLabel="0%   100%"
-              value={reverbMix}
-              min={0}
-              max={1}
-              step={0.01}
-              defaultValue={0.68}
-              displayValue={`${Math.round(reverbMix * 100)}%`}
-              onChange={setReverbMix}
-              accentColor="#c084fc"
+              label="HP"
+              subLabel="MASTER HP"
+              value={masterHp}
+              min={20}
+              max={1200}
+              step={10}
+              defaultValue={30}
+              displayValue={`${Math.round(masterHp)}Hz`}
+              onChange={setMasterHp}
+              accentColor="#38bdf8"
+              size={48}
+            />
+            <VortexMiniKnob
+              label="LP"
+              subLabel="MASTER LP"
+              value={masterLp}
+              min={400}
+              max={18000}
+              step={100}
+              defaultValue={14500}
+              displayValue={`${(masterLp / 1000).toFixed(1)}k`}
+              onChange={setMasterLp}
+              accentColor="#00ffa3"
               size={48}
             />
           </div>
@@ -3206,8 +3415,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             }
             title={
               isRecordingMaster
-                ? "Click to finish bounce and download 16-bit .WAV file"
-                : "Start capturing multi-track master output to bounce a 16-bit .WAV file"
+                ? "Click to finish bounce and download 16-bit .WAV master mix"
+                : "Capture the 4-track master mix (including Delay, Reverb & Master Filters) to a downloadable 16-bit .WAV file"
             }
           >
             <span>⌜↗⌟</span>

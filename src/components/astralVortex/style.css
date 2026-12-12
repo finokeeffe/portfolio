@@ -121,17 +121,14 @@
 
 .av_transport_main_row {
     display: grid;
-    grid-template-columns: auto minmax(220px, 1.4fr) auto auto auto;
+    grid-template-columns: auto 134px 1fr auto auto;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 @media (max-width: 1199px) {
     .av_transport_main_row {
-        grid-template-columns: auto 1fr auto;
-    }
-    .av_op1_reel_window {
-        grid-column: span 2;
+        grid-template-columns: auto 134px 1fr;
     }
 }
 
@@ -139,100 +136,121 @@
     .av_transport_main_row {
         grid-template-columns: 1fr;
     }
-    .av_op1_reel_window {
-        grid-column: span 1;
-    }
 }
 
-/* OP-1 Inspired Dual Reel-to-Reel Tape Deck Display */
+/* Compact OP-1 Inspired Dual Reel-to-Reel Tape Deck Display */
 .av_op1_reel_window {
     background: radial-gradient(circle at 50% 45%, #0c1420 0%, #05080d 100%);
     border: 1.5px solid rgba(56, 189, 248, 0.38);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 4px 6px;
+    width: 134px;
     height: 68px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
     box-shadow:
         inset 0 0 18px rgba(0, 0, 0, 0.9),
         0 2px 8px rgba(0, 0, 0, 0.5);
     position: relative;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 .av_op1_reel_window.is_overdubbing {
-    border-color: rgba(255, 42, 133, 0.72);
+    border-color: rgba(255, 42, 133, 0.78);
     box-shadow:
-        inset 0 0 18px rgba(255, 42, 133, 0.18),
-        0 0 14px rgba(255, 42, 133, 0.25);
+        inset 0 0 18px rgba(255, 42, 133, 0.2),
+        0 0 14px rgba(255, 42, 133, 0.28);
 }
 
 .av_op1_reel_svg {
-    width: 158px;
-    height: 56px;
+    width: 120px;
+    height: 44px;
     flex-shrink: 0;
     display: block;
     overflow: visible;
 }
 
-.av_op1_reel_meta {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    min-width: 0;
-    flex: 1;
-    border-left: 1px solid rgba(255, 255, 255, 0.1);
-    padding-left: 10px;
-}
-
-.av_op1_status_tag {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.52rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: #38bdf8;
+.av_op1_compact_footer {
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 5px;
-    white-space: nowrap;
+    justify-content: space-between;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #38bdf8;
+    line-height: 1;
+    padding: 0 2px;
 }
 
-.av_op1_status_tag.rec_active {
+.av_op1_reel_window.is_overdubbing .av_op1_compact_footer {
     color: #ff2a85;
 }
 
-.av_op1_head_dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 6px #38bdf8;
+/* Top Bar Speed + El Capistan Delay + 4-Mode Reverb Cluster */
+.av_top_fx_cluster {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 10px;
+    padding: 0 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    flex-wrap: wrap;
 }
 
-.av_op1_status_tag.rec_active .av_op1_head_dot {
-    background: #ff2a85;
-    box-shadow: 0 0 8px #ff2a85;
+.av_fx_pot_with_modes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 3px 7px;
 }
 
-.av_op1_tape_title {
+.av_fx_mode_stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.av_fx_mode_pill {
+    background: #0b0e14;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.58);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.68rem;
+    font-size: 0.46rem;
     font-weight: 800;
-    color: #f8fafc;
     letter-spacing: 0.06em;
-    white-space: nowrap;
+    padding: 1.5px 5px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s ease;
 }
 
-.av_op1_tape_sub {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.5rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.52);
-    letter-spacing: 0.08em;
-    white-space: nowrap;
+.av_fx_mode_pill:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+}
+
+.av_fx_mode_pill.active_delay {
+    background: rgba(255, 184, 0, 0.2);
+    border-color: #ffb800;
+    color: #ffd166;
+    box-shadow: 0 0 6px rgba(255, 184, 0, 0.35);
+}
+
+.av_fx_mode_pill.active_reverb {
+    background: rgba(192, 132, 252, 0.22);
+    border-color: #c084fc;
+    color: #f3e8ff;
+    box-shadow: 0 0 6px rgba(192, 132, 252, 0.35);
 }
 
 .av_transport_btns_group {
@@ -1210,10 +1228,10 @@
     box-shadow: 0 0 8px #ff2a85;
 }
 
-/* Col 8: CLEAR Trash Button */
+/* Col 8: CLEAR Trash Button (Aligned Flush with REC / OVERDUB) */
 .av_clear_track_btn {
-    width: 48px;
-    height: 48px;
+    width: 100%;
+    height: 44px;
     border-radius: 6px;
     background: linear-gradient(180deg, #232730 0%, #15181e 100%);
     border: 1.5px solid rgba(255, 255, 255, 0.2);
@@ -1222,7 +1240,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.5rem;
     font-weight: 800;
@@ -1243,9 +1261,10 @@
    ========================================================================== */
 .av_bottom_deck {
     display: grid;
-    grid-template-columns: 1fr 290px;
+    grid-template-columns: 1fr 270px;
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 10px;
+    align-items: stretch;
 }
 
 @media (max-width: 1199px) {
@@ -1258,11 +1277,11 @@
     background: linear-gradient(180deg, #14171f 0%, #0b0d12 100%);
     border: 1.5px solid rgba(255, 255, 255, 0.16);
     border-radius: 8px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
-     justify-content: space-between;
-    gap: 10px;
+    justify-content: flex-start;
+    gap: 7px;
 }
 
 .av_chord_bar {
@@ -1436,7 +1455,7 @@
 /* 2-Octave Piano Keybed */
 .av_piano_keys_stage {
     position: relative;
-    height: 148px;
+    height: 124px;
     background: #06070a;
     border: 2px solid rgba(255, 255, 255, 0.22);
     border-radius: 6px;
@@ -1527,13 +1546,13 @@
 }
 
 /* ==========================================================================
-   BOTTOM RIGHT: MASTER VOLUME, MASTER HP/LP, REVERB & BOUNCE PANEL
+   BOTTOM RIGHT: COMPACT MASTER VOLUME, MASTER HP/LP & BOUNCE PANEL
    ========================================================================== */
 .av_master_console {
     background: linear-gradient(180deg, #14171f 0%, #0b0d12 100%);
     border: 1.5px solid rgba(255, 255, 255, 0.16);
     border-radius: 8px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1541,20 +1560,24 @@
     gap: 8px;
 }
 
-.av_master_pots_diamond {
+.av_master_header_tag {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+    text-align: center;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.6);
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    padding-bottom: 4px;
 }
 
-.av_master_mid_row {
+.av_master_pots_row {
     width: 100%;
-    display: flex;
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
     align-items: center;
-    gap: 8px;
 }
 
 .av_bounce_btn {
