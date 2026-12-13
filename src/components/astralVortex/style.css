@@ -64,19 +64,19 @@
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
 }
 
 .av_preset_pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     background: linear-gradient(180deg, #232730 0%, #161920 100%);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 4px;
-    padding: 3px 7px;
+    padding: 2px 5.5px;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.55rem;
+    font-size: 0.48rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     color: rgba(255, 255, 255, 0.78);
@@ -302,13 +302,81 @@
 
 .av_right_top_bar {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: 5px;
+    padding-bottom: 5px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    overflow-x: auto;
+}
+
+/* Cosmic Ear-Candy Strip (ASTRAL HALO | VORTEX 3D | SOS DECAY) */
+.av_cosmic_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.av_cosmic_group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(6, 9, 15, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 4px;
+    padding: 1.5px 3.5px;
+}
+
+.av_cosmic_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.58);
+    margin-right: 1px;
+    white-space: nowrap;
+}
+
+.av_cosmic_pill {
+    background: linear-gradient(180deg, #212530 0%, #14171e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.78);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 2px 4px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+}
+
+.av_cosmic_pill:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+}
+
+.av_cosmic_pill.active_halo {
+    background: linear-gradient(180deg, #321d4d 0%, #1c102b 100%);
+    border-color: #c084fc;
+    color: #f3e8ff;
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.38);
+}
+
+.av_cosmic_pill.active_spatial {
+    background: linear-gradient(180deg, #123447 0%, #0a1f2b 100%);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+.av_cosmic_pill.active_sos {
+    background: linear-gradient(180deg, #163028 0%, #0d1d18 100%);
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.32);
 }
 
 /* Symmetrical 6-Column Tape & Space Pot Bank (SPEED | TAPE SAT | TAPE AGE | FLUTTER | DELAY | REVERB) */

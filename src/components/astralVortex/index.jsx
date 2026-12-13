@@ -165,65 +165,149 @@ export const SWELL_TAPER_MODES = [
 ];
 
 /**
- * 4 Hyperbolic Tangent (tanh) S-Curve Tape Saturation Warmth Modes
+ * 4 Studio-Calibrated Analog Tape Warmth Modes (Gentle Parallel tanh S-Curve + Velvet De-Emphasis)
  */
 export const TAPE_SAT_MODES = [
   {
     id: "silk",
     label: "SLK",
     title:
-      "Silk Master Tape — Symmetric normalized tanh(k·x)/tanh(k) S-curve for pure odd-order warmth",
+      "30 IPS Studio Silk — Ultra-transparent tanh soft knee (+2.0 dB @ 110 Hz warmth, -2.5 dB @ 4.2 kHz silk sheen)",
   },
   {
     id: "valve",
     label: "VLV",
     title:
-      "Valve Tube Preamp — Asymmetric biased tanh S-curve adding rich 2nd-order even tube harmonics",
+      "15 IPS Valve Console — Warm tube-biased tanh S-curve (+3.0 dB @ 125 Hz body, -4.5 dB @ 3.0 kHz velvet smoothing)",
   },
   {
     id: "oxide",
     label: "OXD",
     title:
-      "Ferric Oxide Glue — Cascaded dual-stage tanh hysteresis for thick ambient pad compression",
+      "7.5 IPS Ferric Oxide — Soft magnetic hysteresis glue (+2.8 dB @ 135 Hz, -6.5 dB @ 2.4 kHz oxide absorption)",
   },
   {
-    id: "crush",
-    label: "CRS",
+    id: "vintage",
+    label: "VNT",
     title:
-      "Overbiased Crush — Steep tanh saturation with cubic transformer core sag for lo-fi reel grit",
+      "3.75 IPS Vintage Reel — Nostalgic dark analog tape warmth (+3.4 dB @ 150 Hz, -8.5 dB @ 1.85 kHz dark velvet roll-off)",
   },
 ];
 
 /**
- * Evaluate a single sample x [-1..1] through the selected Hyperbolic Tangent (tanh) S-Curve Warmth Mode
+ * Cosmic Ear-Candy 1: Astral Harmonic Shimmer & Sub-Octave Halo Modes
+ */
+export const HALO_MODES = [
+  {
+    id: "off",
+    label: "OFF",
+    title: "Harmonic Halo Off (Pure fundamental voices)",
+  },
+  {
+    id: "oct",
+    label: "+OCT",
+    title: "Angelic +1 Octave Velvet Shimmer Halo (Eno / NightSky style)",
+  },
+  {
+    id: "fifth",
+    label: "+5TH",
+    title: "Celestial +5th & +12th Harmonic Overtone Halo",
+  },
+  {
+    id: "abyss",
+    label: "ABYSS",
+    title: "Deep -1 Sub-Octave Foundation + +1 Octave Crystal Shimmer Halo",
+  },
+];
+
+/**
+ * Cosmic Ear-Candy 2: Stereo Quadrature Dimension Chorus & 3D Binaural Vortex Orbit
+ */
+export const SPATIAL_MODES = [
+  {
+    id: "off",
+    label: "OFF",
+    title: "3D Spatial Processing Off",
+  },
+  {
+    id: "dim",
+    label: "DIM",
+    title: "Roland Dimension-D Style Quadrature Stereo BBD Chorus",
+  },
+  {
+    id: "orbit",
+    label: "ORBIT",
+    title: "Dimension-D Stereo Chorus + Slow Binaural 3D Orbital Drift",
+  },
+];
+
+/**
+ * Compute Low-Mid Analog Body & High-Frequency Velvet De-Emphasis EQ for the active Tape Warmth Mode
+ */
+function getTapeWarmthEqParams(drive = 0.32, mode = "valve") {
+  const d = Math.min(1, Math.max(0, drive));
+  if (mode === "silk") {
+    return {
+      bodyFreq: 110,
+      bodyGainDb: d * 2.0,
+      deEmpFreq: 4200,
+      deEmpGainDb: -d * 2.5,
+    };
+  }
+  if (mode === "oxide") {
+    return {
+      bodyFreq: 135,
+      bodyGainDb: d * 2.8,
+      deEmpFreq: 2400,
+      deEmpGainDb: -d * 6.5,
+    };
+  }
+  if (mode === "vintage") {
+    return {
+      bodyFreq: 150,
+      bodyGainDb: d * 3.4,
+      deEmpFreq: 1850,
+      deEmpGainDb: -d * 8.5,
+    };
+  }
+  // Default "valve" (15 IPS Valve Console)
+  return {
+    bodyFreq: 125,
+    bodyGainDb: d * 3.0,
+    deEmpFreq: 3000,
+    deEmpGainDb: -d * 4.5,
+  };
+}
+
+/**
+ * Evaluate a single sample x [-1..1] through a Studio-Calibrated Parallel Hyperbolic Tangent (tanh) Soft-Knee
+ * Keeps k in the sweet analog hysteresis zone (0.45..1.20) blended in parallel so chords never buzz or distort.
  */
 function evalTanhSatSample(x, drive = 0.32, mode = "valve") {
   const d = Math.min(1, Math.max(0, drive));
   if (d < 0.005) return x;
-  const k = 1.0 + d * 4.2; // Drive factor 1.0 .. 5.2
-  const norm = Math.tanh(k) || 1;
+  const wetMix = d * 0.56; // Parallel dry/wet transformer blend for open polyphonic chords
 
+  let sat;
   if (mode === "silk") {
-    // Symmetric normalized tanh S-curve
-    return Math.tanh(k * x) / norm;
+    const k = 0.45 + d * 0.42;
+    sat = Math.tanh(k * x) / (Math.tanh(k) || 1);
+  } else if (mode === "valve") {
+    const k = 0.55 + d * 0.5;
+    const norm = Math.tanh(k) || 1;
+    const even = 0.045 * d * x * x;
+    sat = (Math.tanh(k * (x + even)) - Math.tanh(k * even)) / norm;
+  } else if (mode === "oxide") {
+    const k = 0.62 + d * 0.52;
+    const s1 = Math.tanh(k * x) / (Math.tanh(k) || 1);
+    sat = Math.tanh(0.75 * s1) / Math.tanh(0.75);
+  } else {
+    // "vintage" (3.75 IPS soft hysteresis curve)
+    const k = 0.68 + d * 0.55;
+    sat = Math.tanh(k * x) / (Math.tanh(k) || 1);
   }
-  if (mode === "valve") {
-    // Asymmetric tube-biased tanh S-curve (even + odd harmonics, DC-centered at x=0)
-    const bias = 0.22 * d;
-    const raw = Math.tanh(k * (x + bias * x * x));
-    return Math.max(-0.98, Math.min(0.98, raw / (norm * 1.04)));
-  }
-  if (mode === "oxide") {
-    // Cascaded dual-stage ferric oxide hysteresis S-curve
-    const stage1 = Math.tanh(k * 0.95 * x) / norm;
-    const k2 = 1.0 + d * 1.6;
-    return Math.tanh(k2 * stage1) / (Math.tanh(k2) || 1);
-  }
-  // "crush": Overbiased high-drive tanh with cubic transformer core sag
-  const kCrush = 1.15 + d * 5.6;
-  const main = Math.tanh(kCrush * x) / (Math.tanh(kCrush) || 1);
-  const sag = 0.14 * d * Math.tanh(kCrush * x * x * x);
-  return Math.max(-0.98, Math.min(0.98, main - sag));
+
+  return (1 - wetMix) * x + wetMix * sat;
 }
 
 /**
@@ -232,8 +316,7 @@ function evalTanhSatSample(x, drive = 0.32, mode = "valve") {
 function createTanhSaturationCurve(drive = 0.32, mode = "valve") {
   const n = 4096;
   const curve = new Float32Array(n);
-  // Subtle makeup gain compensation so increasing saturation adds harmonic density without volume jumps
-  const makeup = 1.0 / (1.0 + drive * 0.18);
+  const makeup = 1.0 / (1.0 + drive * 0.08);
   for (let i = 0; i < n; i++) {
     const x = (i * 2) / (n - 1) - 1;
     curve[i] = evalTanhSatSample(x, drive, mode) * makeup;
@@ -1514,10 +1597,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [droneHold, setDroneHold] = useState(false);
   const [activeKeyMidis, setActiveKeyMidis] = useState([]);
 
-  // Master Console, Tape Saturation (tanh S-Curve), Tape Age, Flutter, El Capistan Delay, Multi-Mode Reverb & Bounce State
+  // Master Console, Cosmic Ear Candy (Halo / 3D Orbit / SOS), Tape Saturation, Tape Age, Flutter, Delay, Reverb & Bounce
   const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
+  const [haloMode, setHaloMode] = useState("abyss"); // "off" | "oct" | "fifth" | "abyss"
+  const [spatialMode, setSpatialMode] = useState("orbit"); // "off" | "dim" | "orbit"
+  const [sosDecay, setSosDecay] = useState(true); // Frippertronics Sound-on-Sound gentle loop evolution
   const [tapeSat, setTapeSat] = useState(0.32); // 0..1 Hyperbolic Tangent (tanh) S-Curve Drive
-  const [tapeSatMode, setTapeSatMode] = useState("valve"); // "silk" | "valve" | "oxide" | "crush"
+  const [tapeSatMode, setTapeSatMode] = useState("valve"); // "silk" | "valve" | "oxide" | "vintage"
   const [tapeAge, setTapeAge] = useState(0.25); // 0..1 (Clean -> Warm -> Worn Oxide)
   const [flutterDepth, setFlutterDepth] = useState(0.22); // 0..1 (Subtle -> Tape -> Warped Capstan)
   const [delayMix, setDelayMix] = useState(0.38);
@@ -1540,6 +1626,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const masterLpRef = useRef(null);
   const headBumpFilterRef = useRef(null);
   const tapeSatShaperRef = useRef(null);
+  const tapeDeEmphasisRef = useRef(null);
+  const dimensionWetRef = useRef(null);
+  const orbitDepthRef = useRef(null);
   const tapeAgeFilterRef = useRef(null);
   const wowGainRef = useRef(null);
   const delayNode1Ref = useRef(null);
@@ -1571,11 +1660,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const isPlayingRef = useRef(isPlaying);
   const loopLengthRef = useRef(loopLengthSec);
   const tapeSpeedRef = useRef(tapeSpeed);
-  const tapeSatRef = useRef(tapeSat);
-  const tapeSatModeRef = useRef(tapeSatMode);
-  const tapeAgeRef = useRef(tapeAge);
   const globalReverseRef = useRef(globalReverse);
   const masterOverdubRef = useRef(masterOverdubEnabled);
+  const sosDecayRef = useRef(sosDecay);
 
   useEffect(() => {
     tracksRef.current = tracks;
@@ -1594,24 +1681,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   }, [tapeSpeed]);
 
   useEffect(() => {
-    tapeSatRef.current = tapeSat;
-  }, [tapeSat]);
-
-  useEffect(() => {
-    tapeSatModeRef.current = tapeSatMode;
-  }, [tapeSatMode]);
-
-  useEffect(() => {
-    tapeAgeRef.current = tapeAge;
-  }, [tapeAge]);
-
-  useEffect(() => {
     globalReverseRef.current = globalReverse;
   }, [globalReverse]);
 
   useEffect(() => {
     masterOverdubRef.current = masterOverdubEnabled;
   }, [masterOverdubEnabled]);
+
+  useEffect(() => {
+    sosDecayRef.current = sosDecay;
+  }, [sosDecay]);
 
   // Select a track and automatically arm its REC / OVERDUB head + Master Overdub so holding keys records onto it
   const selectAndArmTrack = useCallback((trackId) => {
@@ -1644,18 +1723,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterHpNode.frequency.value = masterHp;
     masterHpRef.current = masterHpNode;
 
-    // 75 Hz Analog Tape Head-Bump Resonator + 4x-Oversampled Hyperbolic Tangent (tanh) S-Curve WaveShaper
+    // Analog Tape Warmth Stage: Low-Mid Body Bell -> Parallel tanh S-Curve WaveShaper -> High-Frequency Velvet De-Emphasis
+    const warmthEq = getTapeWarmthEqParams(tapeSat, tapeSatMode);
     const headBumpFilter = ctx.createBiquadFilter();
     headBumpFilter.type = "peaking";
-    headBumpFilter.frequency.value = 75;
-    headBumpFilter.Q.value = 0.85;
-    headBumpFilter.gain.value = tapeSat * 3.8;
+    headBumpFilter.frequency.value = warmthEq.bodyFreq;
+    headBumpFilter.Q.value = 0.55;
+    headBumpFilter.gain.value = warmthEq.bodyGainDb;
     headBumpFilterRef.current = headBumpFilter;
 
     const tapeSatShaper = ctx.createWaveShaper();
     tapeSatShaper.curve = createTanhSaturationCurve(tapeSat, tapeSatMode);
     tapeSatShaper.oversample = "4x";
     tapeSatShaperRef.current = tapeSatShaper;
+
+    const tapeDeEmphasis = ctx.createBiquadFilter();
+    tapeDeEmphasis.type = "highshelf";
+    tapeDeEmphasis.frequency.value = warmthEq.deEmpFreq;
+    tapeDeEmphasis.gain.value = warmthEq.deEmpGainDb;
+    tapeDeEmphasisRef.current = tapeDeEmphasis;
 
     const masterLpNode = ctx.createBiquadFilter();
     masterLpNode.type = "lowpass";
@@ -1731,11 +1817,61 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterGain.gain.value = masterVol;
     masterGainRef.current = masterGain;
 
-    // Master Routing: Tracks -> Master HP -> 75Hz Head-Bump -> 4x tanh S-Curve WaveShaper -> Master LP -> Dry + El Capistan Delay + 4-Mode Reverb -> Master Vol -> Destination
+    // Quadrature Stereo Dimension-D BBD Chorus + 3D Binaural Orbital Drift Stage
+    const dimDelayL = ctx.createDelay(0.05);
+    dimDelayL.delayTime.value = 0.0078;
+    const dimDelayR = ctx.createDelay(0.05);
+    dimDelayR.delayTime.value = 0.0114;
+
+    const dimLfo = ctx.createOscillator();
+    dimLfo.type = "sine";
+    dimLfo.frequency.value = 0.28;
+    const dimModL = ctx.createGain();
+    dimModL.gain.value = 0.0018;
+    const dimModR = ctx.createGain();
+    dimModR.gain.value = -0.0018; // Opposite phase for wide quadrature stereo image
+    dimLfo.connect(dimModL);
+    dimLfo.connect(dimModR);
+    dimModL.connect(dimDelayL.delayTime);
+    dimModR.connect(dimDelayR.delayTime);
+    dimLfo.start();
+
+    const dimMerger = ctx.createChannelMerger(2);
+    dimDelayL.connect(dimMerger, 0, 0);
+    dimDelayR.connect(dimMerger, 0, 1);
+
+    const orbitPanner = ctx.createStereoPanner
+      ? ctx.createStereoPanner()
+      : ctx.createGain();
+    const orbitLfo = ctx.createOscillator();
+    orbitLfo.type = "sine";
+    orbitLfo.frequency.value = 0.085; // 11.7s slow 3D binaural horizon orbit
+    const orbitDepth = ctx.createGain();
+    orbitDepth.gain.value = spatialMode === "orbit" ? 0.56 : 0.0;
+    orbitDepthRef.current = orbitDepth;
+    if (orbitPanner.pan) {
+      orbitLfo.connect(orbitDepth);
+      orbitDepth.connect(orbitPanner.pan);
+    }
+    orbitLfo.start();
+
+    const dimensionWet = ctx.createGain();
+    dimensionWet.gain.value = spatialMode === "off" ? 0.0 : 0.44;
+    dimensionWetRef.current = dimensionWet;
+
+    masterLpNode.connect(dimDelayL);
+    masterLpNode.connect(dimDelayR);
+    dimMerger.connect(orbitPanner);
+    orbitPanner.connect(dimensionWet);
+
+    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Dry + Dimension/Orbit + Delay + Reverb -> Master Vol
     masterHpNode.connect(headBumpFilter);
     headBumpFilter.connect(tapeSatShaper);
-    tapeSatShaper.connect(masterLpNode);
+    tapeSatShaper.connect(tapeDeEmphasis);
+    tapeDeEmphasis.connect(masterLpNode);
     masterLpNode.connect(masterGain);
+    dimensionWet.connect(masterGain);
+    dimensionWet.connect(convolver);
     delayWet.connect(masterGain);
     delayWet.connect(convolver);
     masterLpNode.connect(convolver);
@@ -1807,18 +1943,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const liveSample = inChan[i] || 0;
 
           if (isArmed && Math.abs(liveSample) > 0.00001) {
-            // Sound-on-sound magnetic tape overdub using the active Hyperbolic Tangent (tanh) S-Curve Warmth Mode
-            const ageDrive = 1 + (tapeAgeRef.current || 0.25) * 0.45;
-            const combined = (recordedSample + liveSample * 0.95) * ageDrive;
-            const overdubbed = evalTanhSatSample(
-              combined,
-              Math.max(0.18, tapeSatRef.current || 0.32),
-              tapeSatModeRef.current || "valve"
-            );
+            // Sound-on-sound magnetic tape overdub (with Frippertronics SOS old-layer fade when enabled)
+            const oldLayerRetention = sosDecayRef.current ? 0.88 : 0.98;
+            const combined =
+              recordedSample * oldLayerRetention + liveSample * 0.88;
+            const overdubbed = Math.tanh(combined * 0.9) / Math.tanh(0.9);
             reel[idx] = overdubbed;
             outChan[i] = overdubbed;
           } else {
-            outChan[i] = recordedSample + liveSample;
+            // Subtle natural Frippertronics SOS oxide evolution over repeated passes
+            const agedSample = sosDecayRef.current
+              ? recordedSample * 0.999992
+              : recordedSample;
+            reel[idx] = agedSample;
+            outChan[i] = agedSample + liveSample;
           }
         }
 
@@ -1869,6 +2007,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterVol,
     reverbMix,
     reverbMode,
+    spatialMode,
     tapeAge,
     tapeSat,
     tapeSatMode,
@@ -2001,9 +2140,27 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.04
       );
     }
+    const warmthEq = getTapeWarmthEqParams(tapeSat, tapeSatMode);
     if (headBumpFilterRef.current) {
+      headBumpFilterRef.current.frequency.setTargetAtTime(
+        warmthEq.bodyFreq,
+        ctx.currentTime,
+        0.04
+      );
       headBumpFilterRef.current.gain.setTargetAtTime(
-        tapeSat * 3.8,
+        warmthEq.bodyGainDb,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (tapeDeEmphasisRef.current) {
+      tapeDeEmphasisRef.current.frequency.setTargetAtTime(
+        warmthEq.deEmpFreq,
+        ctx.currentTime,
+        0.04
+      );
+      tapeDeEmphasisRef.current.gain.setTargetAtTime(
+        warmthEq.deEmpGainDb,
         ctx.currentTime,
         0.04
       );
@@ -2014,6 +2171,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         tapeSatMode
       );
     }
+    if (dimensionWetRef.current) {
+      dimensionWetRef.current.gain.setTargetAtTime(
+        spatialMode === "off" ? 0.0 : 0.44,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (orbitDepthRef.current) {
+      orbitDepthRef.current.gain.setTargetAtTime(
+        spatialMode === "orbit" ? 0.56 : 0.0,
+        ctx.currentTime,
+        0.04
+      );
+    }
   }, [
     delayMix,
     delayMode,
@@ -2022,6 +2193,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterLp,
     masterVol,
     reverbMix,
+    spatialMode,
     tapeAge,
     tapeSat,
     tapeSatMode,
@@ -2227,12 +2399,45 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             if (durationSec) osc.stop(now + durationSec + 0.1);
             sources.push(osc);
           }
+
+          // Cosmic Ear Candy: Astral Harmonic Shimmer & Sub-Octave Halo Generator
+          if (haloMode !== "off") {
+            const haloFilter = ctx.createBiquadFilter();
+            haloFilter.type = "lowpass";
+            haloFilter.frequency.value = 1950; // Velvet high-cut so shimmer is angelic and never shrill
+            haloFilter.connect(voiceInput);
+
+            const spawnHaloOsc = (ratio, type, level, detune = 6) => {
+              const hOsc = ctx.createOscillator();
+              hOsc.type = type;
+              hOsc.frequency.value = Math.min(12000, Math.max(24, freq * ratio));
+              hOsc.detune.value = detune;
+              const hGain = ctx.createGain();
+              hGain.gain.value = level / Math.sqrt(midiNotes.length);
+              hOsc.connect(hGain);
+              hGain.connect(haloFilter);
+              hOsc.start(now);
+              if (durationSec) hOsc.stop(now + durationSec + 0.1);
+              sources.push(hOsc);
+            };
+
+            if (haloMode === "oct") {
+              spawnHaloOsc(2.0, "triangle", 0.19, 7);
+              spawnHaloOsc(2.0, "sine", 0.14, -7);
+            } else if (haloMode === "fifth") {
+              spawnHaloOsc(1.4983, "triangle", 0.17, 5); // +7st Perfect Fifth
+              spawnHaloOsc(2.9966, "sine", 0.09, -6); // +19st Twelfth
+            } else if (haloMode === "abyss") {
+              spawnHaloOsc(0.5, "sine", 0.26, -4); // -12st Deep Sub-Octave Foundation
+              spawnHaloOsc(2.0, "triangle", 0.16, 8); // +12st Crystal Shimmer Halo
+            }
+          }
         });
       }
 
       return [{ voiceEnv, sources, rel }];
     },
-    [ensureAudioEngine, globalReverse, tapeSpeed]
+    [ensureAudioEngine, globalReverse, haloMode, tapeSpeed]
   );
 
   // Stop all active tape loop voices
@@ -3070,36 +3275,86 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               1. Single-Line Non-Wrapping Top Bar: PRESETS
               2. Symmetrical 5-Pot Bank: SPEED | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB */}
           <div className="av_right_control_deck">
-            {/* Tier 1: Single-Line Non-Wrapping Presets Bar */}
+            {/* Tier 1: Single-Line Non-Wrapping Presets Bar + Cosmic Ear-Candy Strip (HALO | 3D ORBIT | SOS) */}
             <div className="av_right_top_bar">
               <div
                 className="av_preset_bar"
                 role="group"
                 aria-label="Tape Loop Presets"
               >
-                <span className="av_len_toggle_lbl">PRESETS:</span>
-                {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => {
-                  const shortNames = {
-                    "vortex-init": "INIT // Blank Tape",
-                    "vortex-1": "V1 // Abyssal Drift",
-                    "vortex-2": "V2 // Sub-Zero Swell",
-                    "vortex-3": "V3 // Event Stems",
-                  };
-                  return (
+                <span className="av_cosmic_lbl">PRESETS:</span>
+                {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`av_preset_pill ${
+                      activePresetId === p.id ? "active" : ""
+                    }`}
+                    onClick={() => handleSelectPreset(p)}
+                    title={`${p.code} // ${p.name}`}
+                  >
+                    <span className="av_preset_dot" />
+                    <span>{p.code}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Cosmic Ear-Candy Bar: Astral Shimmer Halo + 3D Dimension/Orbit + Frippertronics SOS */}
+              <div className="av_cosmic_bar">
+                <div
+                  className="av_cosmic_group"
+                  role="group"
+                  aria-label="Astral Harmonic Shimmer and Sub-Octave Halo"
+                >
+                  <span className="av_cosmic_lbl">✨ HALO:</span>
+                  {HALO_MODES.map((hm) => (
                     <button
-                      key={p.id}
+                      key={hm.id}
                       type="button"
-                      className={`av_preset_pill ${
-                        activePresetId === p.id ? "active" : ""
+                      className={`av_cosmic_pill ${
+                        haloMode === hm.id && hm.id !== "off"
+                          ? "active_halo"
+                          : ""
                       }`}
-                      onClick={() => handleSelectPreset(p)}
-                      title={`${p.code} // ${p.name}`}
+                      onClick={() => setHaloMode(hm.id)}
+                      title={hm.title}
                     >
-                      <span className="av_preset_dot" />
-                      <span>{shortNames[p.id] || p.code}</span>
+                      {hm.label}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+
+                <div
+                  className="av_cosmic_group"
+                  role="group"
+                  aria-label="Stereo Dimension Chorus and 3D Binaural Orbit"
+                >
+                  <span className="av_cosmic_lbl">🌀 3D:</span>
+                  {SPATIAL_MODES.map((spm) => (
+                    <button
+                      key={spm.id}
+                      type="button"
+                      className={`av_cosmic_pill ${
+                        spatialMode === spm.id && spm.id !== "off"
+                          ? "active_spatial"
+                          : ""
+                      }`}
+                      onClick={() => setSpatialMode(spm.id)}
+                      title={spm.title}
+                    >
+                      {spm.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className={`av_cosmic_pill ${sosDecay ? "active_sos" : ""}`}
+                  onClick={() => setSosDecay((v) => !v)}
+                  title="Frippertronics Sound-on-Sound (SOS) Tape Loop Decay — Gently fades older reel layers as new swells are recorded on top"
+                >
+                  ♻️ SOS
+                </button>
               </div>
             </div>
 
