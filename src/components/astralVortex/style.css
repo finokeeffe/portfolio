@@ -1517,12 +1517,84 @@
     margin-top: 2px;
 }
 
-/* Col 5: HP, LP, PAN Mini Knobs Group */
+/* Col 5: HP, LP, PAN Mini Knobs Group + Per-Track Auto-Sweep Strip */
 .av_track_pots_group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+}
+
+.av_track_pots_knobs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     align-items: center;
+}
+
+.av_track_sweep_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5px;
+    background: rgba(6, 9, 15, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 4px;
+    padding: 2px 3.5px;
+}
+
+.av_track_sweep_btn {
+    flex: 1;
+    background: linear-gradient(180deg, #1e232d 0%, #12151c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 1.5px 2px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+}
+
+.av_track_sweep_btn:hover {
+    border-color: #2dd4bf;
+    color: #ffffff;
+}
+
+.av_track_sweep_btn.active {
+    background: linear-gradient(180deg, #113438 0%, #091d20 100%);
+    border-color: #2dd4bf;
+    color: #5eead4;
+    box-shadow: 0 0 6px rgba(45, 212, 191, 0.32);
+}
+
+.av_track_sweep_btn.active_xfade {
+    background: linear-gradient(180deg, #321d4d 0%, #1b0f2a 100%);
+    border-color: #c084fc;
+    color: #f3e8ff;
+    box-shadow: 0 0 6px rgba(192, 132, 252, 0.32);
+}
+
+.av_track_sweep_time_btn {
+    background: #080b10;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 3px;
+    color: #7dd3fc;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    padding: 1.5px 3.5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.av_track_sweep_time_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
 }
 
 .av_mini_knob_unit {

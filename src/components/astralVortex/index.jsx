@@ -267,6 +267,45 @@ export const SWEEP_MODES = [
 ];
 
 /**
+ * Per-Track Auto-Filter Sweep Modes (Modulates each track's HP & LP detune in cents around your manual knob positions)
+ */
+export const TRACK_SWEEP_MODES = [
+  {
+    id: "off",
+    label: "OFF",
+    lpCents: 0,
+    hpCents: 0,
+    title: "Per-Track Auto-Sweep Off (Static HP & LP at manual knob settings)",
+  },
+  {
+    id: "slow",
+    label: "SLW",
+    lpCents: 1450,
+    hpCents: -280,
+    title:
+      "Slow Auto-Sweep — Breathes this track's LP & HP filters gently in and out of focus around your manual knob settings",
+  },
+  {
+    id: "deep",
+    label: "DEP",
+    lpCents: 2200,
+    hpCents: -520,
+    title:
+      "Deep Horizon Sweep — Wide 3.6-octave filter evolution from submerged sub-warmth to open starlight",
+  },
+  {
+    id: "xfade",
+    label: "XFD",
+    lpCents: -1650,
+    hpCents: 380,
+    title:
+      "Counter-Phase Cross-Weave — Sweeps in opposite phase (180°) to SLW/DEP so layered tracks automatically trade places in the mix!",
+  },
+];
+
+export const TRACK_SWEEP_TIMES = [8, 14, 20, 28];
+
+/**
  * Compute Distortion-Free Master Auto-Sweep Filter & LFO Parameters (Modulates detune in cents for exponential octave sweep)
  */
 function getSweepModeParams(depth = 0.42, mode = "tidal") {
@@ -1738,6 +1777,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       return {
         ...t,
         pitchSemitones: t.pitchSemitones ?? 0,
+        autoSweepMode:
+          t.autoSweepMode ??
+          (t.id === 1 ? "slow" : t.id === 2 ? "xfade" : "off"),
+        autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
         decaySec: t.decaySec ?? prof.decaySec,
         sustainLevel: t.sustainLevel ?? prof.sustainLevel,
         releaseSec: t.releaseSec ?? prof.releaseSec,
@@ -1756,6 +1799,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   );
   const [selectedTrackId, setSelectedTrackId] = useState(1);
   const [dragOverTrackId, setDragOverTrackId] = useState(null);
+  const [liveTrackFilters, setLiveTrackFilters] = useState({});
 
   // Polyphonic Keyboard, 1–2 Note Ambient Mode & Chord Cheat Mode State
   const [baseOctave, setBaseOctave] = useState(3); // C3–B4 default
@@ -2173,10 +2217,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const hpFilter = ctx.createBiquadFilter();
       hpFilter.type = "highpass";
       hpFilter.frequency.value = trk.hp;
+      hpFilter.Q.value = 0.68;
 
       const lpFilter = ctx.createBiquadFilter();
       lpFilter.type = "lowpass";
       lpFilter.frequency.value = trk.lp;
+      lpFilter.Q.value = 0.72;
 
       const panner = ctx.createStereoPanner
         ? ctx.createStereoPanner()
@@ -2267,13 +2313,85 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const audible = anySolo ? t.soloed && !t.muted : !t.muted;
       const targetVol = audible ? t.volume : 0;
       nodes.volGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.03);
-      nodes.hpFilter.frequency.setTargetAtTime(t.hp, ctx.currentTime, 0.03);
-      nodes.lpFilter.frequency.setTargetAtTime(t.lp, ctx.currentTime, 0.03);
+      if (!t.autoSweepMode || t.autoSweepMode === "off") {
+        nodes.hpFilter.frequency.setTargetAtTime(t.hp, ctx.currentTime, 0.03);
+        nodes.lpFilter.frequency.setTargetAtTime(t.lp, ctx.currentTime, 0.03);
+      }
       if (nodes.panner.pan) {
         nodes.panner.pan.setTargetAtTime(t.pan, ctx.currentTime, 0.03);
       }
     });
   }, [tracks]);
+
+  // Real-Time Animated HP & LP Pot Rotation + Direct Filter Cutoff Modulation for Per-Track Auto-Sweep
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const nowSec = performance.now() / 1000;
+      const ctx = audioCtxRef.current;
+      const nextLive = {};
+      let anyActive = false;
+
+      tracksRef.current.forEach((t) => {
+        const mode = t.autoSweepMode || "off";
+        if (mode === "off") {
+          nextLive[t.id] = { hp: t.hp, lp: t.lp };
+          return;
+        }
+        anyActive = true;
+        const cycleSec = Math.max(
+          3,
+          (t.autoSweepSec || 14) / Math.max(0.5, tapeSpeedRef.current || 1)
+        );
+        // Unique phase per track; XFD is inverted (180°) relative to Track 1 so Track 1 and Track 2 cross-weave!
+        const phaseOffset =
+          mode === "xfade"
+            ? Math.PI
+            : t.id === 1
+            ? 0
+            : t.id === 2
+            ? Math.PI
+            : t.id * 1.1;
+        const lfo = Math.sin((nowSec * 2 * Math.PI) / cycleSec + phaseOffset);
+
+        const lpSpan =
+          mode === "deep" ? 6200 : mode === "xfade" ? 4500 : 3800;
+        const hpSpan =
+          mode === "deep" ? 640 : mode === "xfade" ? 420 : 340;
+
+        const modLp = Math.round(
+          Math.min(15800, Math.max(240, t.lp + lfo * lpSpan))
+        );
+        const modHp = Math.round(
+          Math.min(
+            Math.max(80, modLp - 220),
+            Math.max(20, t.hp + 260 - lfo * hpSpan)
+          )
+        );
+
+        nextLive[t.id] = { hp: modHp, lp: modLp };
+
+        if (ctx && trackNodesRef.current[t.id]) {
+          const nodes = trackNodesRef.current[t.id];
+          nodes.hpFilter.frequency.setTargetAtTime(
+            modHp,
+            ctx.currentTime,
+            0.04
+          );
+          nodes.lpFilter.frequency.setTargetAtTime(
+            modLp,
+            ctx.currentTime,
+            0.04
+          );
+        }
+      });
+
+      if (anyActive) {
+        setLiveTrackFilters(nextLive);
+      }
+    }, 45);
+
+    return () => clearInterval(timer);
+  }, []);
 
   // Sync Master Controls
   useEffect(() => {
@@ -3397,6 +3515,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           return {
             ...t,
             pitchSemitones: t.pitchSemitones ?? 0,
+            autoSweepMode:
+              t.autoSweepMode ??
+              (t.id === 1 ? "slow" : t.id === 2 ? "xfade" : "off"),
+            autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
             decaySec: t.decaySec ?? prof.decaySec,
             sustainLevel: t.sustainLevel ?? prof.sustainLevel,
             releaseSec: t.releaseSec ?? prof.releaseSec,
@@ -4550,54 +4672,121 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </span>
               </div>
 
-              {/* 5. HP, LP & PAN ROTARY KNOBS */}
+              {/* 5. HP, LP & PAN ROTARY KNOBS + PER-TRACK AUTO-SWEEP STRIP */}
               <div className="av_track_pots_group">
-                <VortexMiniKnob
-                  label="HP"
-                  subLabel="HIGH-PASS"
-                  value={track.hp}
-                  min={20}
-                  max={2000}
-                  step={10}
-                  defaultValue={50}
-                  displayValue={`${Math.round(track.hp)}Hz`}
-                  onChange={(val) => updateTrack(track.id, { hp: val })}
-                  accentColor="#38bdf8"
-                />
-                <VortexMiniKnob
-                  label="LP"
-                  subLabel="LOW-PASS"
-                  value={track.lp}
-                  min={200}
-                  max={16000}
-                  step={50}
-                  defaultValue={4500}
-                  displayValue={
-                    track.lp >= 1000
-                      ? `${(track.lp / 1000).toFixed(1)}k`
-                      : `${Math.round(track.lp)}Hz`
-                  }
-                  onChange={(val) => updateTrack(track.id, { lp: val })}
-                  accentColor="#00ffa3"
-                />
-                <VortexMiniKnob
-                  label="PAN"
-                  subLabel="L   R"
-                  value={track.pan}
-                  min={-1}
-                  max={1}
-                  step={0.05}
-                  defaultValue={0}
-                  displayValue={
-                    Math.abs(track.pan) < 0.04
-                      ? "C"
-                      : track.pan < 0
-                      ? `L${Math.round(Math.abs(track.pan) * 50)}`
-                      : `R${Math.round(track.pan * 50)}`
-                  }
-                  onChange={(val) => updateTrack(track.id, { pan: val })}
-                  accentColor="#c084fc"
-                />
+                {(() => {
+                  const isSweeping =
+                    track.autoSweepMode && track.autoSweepMode !== "off";
+                  const shownHp =
+                    isSweeping && liveTrackFilters[track.id]?.hp !== undefined
+                      ? liveTrackFilters[track.id].hp
+                      : track.hp;
+                  const shownLp =
+                    isSweeping && liveTrackFilters[track.id]?.lp !== undefined
+                      ? liveTrackFilters[track.id].lp
+                      : track.lp;
+                  return (
+                    <div className="av_track_pots_knobs">
+                      <VortexMiniKnob
+                        label="HP"
+                        subLabel="HIGH-PASS"
+                        value={shownHp}
+                        min={20}
+                        max={2000}
+                        step={10}
+                        defaultValue={50}
+                        displayValue={`${Math.round(shownHp)}Hz`}
+                        onChange={(val) => updateTrack(track.id, { hp: val })}
+                        accentColor="#38bdf8"
+                      />
+                      <VortexMiniKnob
+                        label="LP"
+                        subLabel="LOW-PASS"
+                        value={shownLp}
+                        min={200}
+                        max={16000}
+                        step={50}
+                        defaultValue={4500}
+                        displayValue={
+                          shownLp >= 1000
+                            ? `${(shownLp / 1000).toFixed(1)}k`
+                            : `${Math.round(shownLp)}Hz`
+                        }
+                        onChange={(val) => updateTrack(track.id, { lp: val })}
+                        accentColor="#00ffa3"
+                      />
+                      <VortexMiniKnob
+                        label="PAN"
+                        subLabel="L   R"
+                        value={track.pan}
+                        min={-1}
+                        max={1}
+                        step={0.05}
+                        defaultValue={0}
+                        displayValue={
+                          Math.abs(track.pan) < 0.04
+                            ? "C"
+                            : track.pan < 0
+                            ? `L${Math.round(Math.abs(track.pan) * 50)}`
+                            : `R${Math.round(track.pan * 50)}`
+                        }
+                        onChange={(val) => updateTrack(track.id, { pan: val })}
+                        accentColor="#c084fc"
+                      />
+                    </div>
+                  );
+                })()}
+
+                {/* Per-Track Auto-Sweep Mode & Cycle Time Selector */}
+                <div
+                  className="av_track_sweep_row"
+                  role="group"
+                  aria-label={`Track ${track.id} Auto Filter Sweep`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {TRACK_SWEEP_MODES.map((swm) => (
+                    <button
+                      key={swm.id}
+                      type="button"
+                      className={`av_track_sweep_btn ${
+                        (track.autoSweepMode || "off") === swm.id
+                          ? swm.id === "xfade"
+                            ? "active_xfade"
+                            : swm.id !== "off"
+                            ? "active"
+                            : ""
+                          : ""
+                      }`}
+                      onClick={() =>
+                        updateTrack(track.id, { autoSweepMode: swm.id })
+                      }
+                      title={swm.title}
+                    >
+                      {swm.label}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    className="av_track_sweep_time_btn"
+                    onClick={() => {
+                      const curSec = track.autoSweepSec || 14;
+                      const idx = TRACK_SWEEP_TIMES.indexOf(curSec);
+                      const nextSec =
+                        TRACK_SWEEP_TIMES[(idx + 1) % TRACK_SWEEP_TIMES.length];
+                      updateTrack(track.id, {
+                        autoSweepSec: nextSec,
+                        autoSweepMode:
+                          !track.autoSweepMode || track.autoSweepMode === "off"
+                            ? "slow"
+                            : track.autoSweepMode,
+                      });
+                    }}
+                    title="Click to cycle this track's Auto-Sweep Speed (8s -> 14s -> 20s -> 28s)"
+                  >
+                    {track.autoSweepSec || 14}s
+                  </button>
+                </div>
               </div>
 
               {/* 6. TRACK REVERSE SWITCH */}
