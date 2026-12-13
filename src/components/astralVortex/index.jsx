@@ -65,11 +65,12 @@ export function AstralVortexBrandTitle({ className = "" }) {
 }
 
 /**
- * 4 Swell Envelope Profiles Specified for Astral Vortex FO-3:
+ * 5 Swell Envelope Profiles Specified for Astral Vortex FO-3:
  * 1. Soft Pad Drone: 3–8 seconds attack and Short Decay
  * 2. Rising Swell: 4–12 seconds attack with Medium Decay
  * 3. Texture Noise: 1–3 seconds attack with Short Decay
  * 4. Melodic Element: 0.5–2 seconds attack with Medium Decay
+ * 5. Mega Swell: 8–20 seconds glacial S-curve attack with Long Decay & Release
  */
 export const SWELL_PROFILES = {
   drone: {
@@ -124,7 +125,108 @@ export const SWELL_PROFILES = {
     releaseSec: 1.9,
     description: "0.5–2s Attack • Medium Decay",
   },
+  mega: {
+    id: "mega",
+    code: "5. LEHLE VCA SWELL",
+    shortLabel: "5. Lehle VCA Swell",
+    minAttack: 8.0,
+    maxAttack: 30.0,
+    defaultAttack: 14.0,
+    decaySec: 5.0,
+    decayLabel: "LONG DEC (5.0s)",
+    sustainLevel: 0.9,
+    releaseSec: 8.0,
+    taperMode: "lehle",
+    description: "8–30s Lehle VCA Pedal Taper • Glacial Decay",
+  },
 };
+
+export const SWELL_TAPER_MODES = [
+  {
+    id: "lehle",
+    label: "LEHLE VCA",
+    exp: 3.35,
+    title:
+      "Lehle Mono Volume Hall-Sensor VCA Taper (-94 dB silent heel floor + constant dB/s bloom + soft toe knee)",
+  },
+  {
+    id: "whisper",
+    label: "WHISPER",
+    exp: 4.8,
+    title:
+      "Ultra-Discreet Shadow Taper (Stays below -40 dB for the first half of the swell before blooming)",
+  },
+  {
+    id: "soft",
+    label: "SOFT S",
+    exp: 2.1,
+    title: "Gentle Parabolic Studio Pad Swell",
+  },
+];
+
+/**
+ * Compute normalized Lehle VCA Pedal gain [0..1] for normalized time u [0..1]
+ */
+function evalLehleTaper(u, taperMode = "lehle") {
+  const clamped = Math.min(1, Math.max(0, u));
+  const exp =
+    taperMode === "whisper" ? 4.8 : taperMode === "soft" ? 2.1 : 3.35;
+  const powerPart = Math.pow(clamped, exp);
+  const toeCushion = 0.82 + 0.18 * Math.sin((clamped * Math.PI) / 2);
+  return powerPart * toeCushion;
+}
+
+/**
+ * Build a 96-point Float32Array covering Attack + Decay with a true Lehle VCA dB Taper
+ * Starts at 0.00002 (-94 dB silence) so the initial key press transient is 100% inaudible.
+ */
+function buildLehleVcaGainCurve(
+  atkSec,
+  decSec,
+  peakGain = 0.36,
+  sustainLevel = 0.86,
+  taperMode = "lehle"
+) {
+  const numPoints = 96;
+  const curve = new Float32Array(numPoints);
+  const totalSec = Math.max(0.15, atkSec + decSec);
+  const atkRatio = Math.min(0.92, Math.max(0.15, atkSec / totalSec));
+  const susGain = Math.max(0.001, peakGain * sustainLevel);
+  const silenceFloor = 0.00002; // -94 dB
+
+  for (let i = 0; i < numPoints; i++) {
+    const normT = i / (numPoints - 1);
+    if (normT <= atkRatio) {
+      const u = normT / atkRatio;
+      const shaped = evalLehleTaper(u, taperMode);
+      curve[i] = silenceFloor + (peakGain - silenceFloor) * shaped;
+    } else {
+      const v = (normT - atkRatio) / Math.max(0.001, 1 - atkRatio);
+      const easeDecay = 0.5 - 0.5 * Math.cos(v * Math.PI);
+      curve[i] = peakGain + (susGain - peakGain) * easeDecay;
+    }
+  }
+  return curve;
+}
+
+/**
+ * Build a 64-point Low-Pass Velvet Filter Bloom Curve synchronized with the Lehle VCA Pedal throw
+ */
+function buildLehleFilterCurve(startHz, targetHz, taperMode = "lehle") {
+  const numPoints = 64;
+  const curve = new Float32Array(numPoints);
+  const safeStart = Math.max(80, Math.min(startHz, targetHz));
+  const safeTarget = Math.max(safeStart + 20, targetHz);
+  const ratio = safeTarget / safeStart;
+  const exp =
+    taperMode === "whisper" ? 3.2 : taperMode === "soft" ? 1.6 : 2.35;
+
+  for (let i = 0; i < numPoints; i++) {
+    const u = i / (numPoints - 1);
+    curve[i] = safeStart * Math.pow(ratio, Math.pow(u, exp));
+  }
+  return curve;
+}
 
 export const WAVEFORM_OPTIONS = [
   { id: "supersaw", label: "Super Saw" },
@@ -148,6 +250,67 @@ export const CHORD_TYPES = [
   { id: "sus2", label: "Sus2", intervals: [0, 2, 7, 12] },
   { id: "sus4", label: "Sus4", intervals: [0, 5, 7, 12] },
   { id: "add9", label: "Add9", intervals: [0, 4, 7, 14] },
+];
+
+/**
+ * 1–2 Note Minimalist Ambient Voicings (Pure Root or Two-Note Dyads)
+ */
+export const AMBIENT_DYADS = [
+  { id: "pure1", label: "Pure 1", intervals: [0], desc: "Single-note pure ambient drone" },
+  { id: "fifth", label: "5th", intervals: [0, 7], desc: "Open hollow fifth dyad (2 notes)" },
+  { id: "fourth", label: "4th", intervals: [0, 5], desc: "Suspended fourth dyad (2 notes)" },
+  { id: "octave", label: "Oct", intervals: [0, 12], desc: "Pure octave dyad (2 notes)" },
+  { id: "min3", label: "m3", intervals: [0, 3], desc: "Intimate minor third dyad (2 notes)" },
+  { id: "maj3", label: "M3", intervals: [0, 4], desc: "Warm major third dyad (2 notes)" },
+  { id: "min6", label: "m6", intervals: [0, 8], desc: "Cinematic minor sixth dyad (2 notes)" },
+  { id: "maj7", label: "M7", intervals: [0, 11], desc: "Glass shimmer major seventh dyad (2 notes)" },
+  { id: "open9", label: "9th", intervals: [0, 14], desc: "Wide open ninth dyad (2 notes)" },
+];
+
+/**
+ * Curated 2-Note Ambient Progressions (Each step voices 1 or 2 notes max)
+ */
+export const AMBIENT_PROGRESSIONS = [
+  {
+    id: "eno-horizon",
+    name: "Eno Horizon (I–IV–vi–V)",
+    steps: [
+      { id: "s1", label: "I (D+A)", rootOffset: 2, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s2", label: "IV (G+Eb)", rootOffset: 7, dyadId: "min6", intervals: [0, 8] },
+      { id: "s3", label: "vi (B+F#)", rootOffset: 11, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s4", label: "V (A+D)", rootOffset: 9, dyadId: "fourth", intervals: [0, 5] },
+    ],
+  },
+  {
+    id: "sub-zero",
+    name: "Sub-Zero Drift (i–VI–III–VII)",
+    steps: [
+      { id: "s1", label: "i (D+A)", rootOffset: 2, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s2", label: "VI (Bb+G)", rootOffset: 10, dyadId: "maj3", intervals: [0, 9] },
+      { id: "s3", label: "III (F+C)", rootOffset: 5, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s4", label: "VII (C+F)", rootOffset: 0, dyadId: "fourth", intervals: [0, 5] },
+    ],
+  },
+  {
+    id: "cathedral",
+    name: "Cathedral Glass (i–iv–v–i)",
+    steps: [
+      { id: "s1", label: "i (C Oct)", rootOffset: 0, dyadId: "octave", intervals: [0, 12] },
+      { id: "s2", label: "iv (F+C)", rootOffset: 5, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s3", label: "v (G+Eb)", rootOffset: 7, dyadId: "min6", intervals: [0, 8] },
+      { id: "s4", label: "i9 (C+D)", rootOffset: 0, dyadId: "open9", intervals: [0, 14] },
+    ],
+  },
+  {
+    id: "monolith",
+    name: "Monolith Drone (I–bVII–IV–I)",
+    steps: [
+      { id: "s1", label: "I (D Pure)", rootOffset: 2, dyadId: "pure1", intervals: [0] },
+      { id: "s2", label: "bVII (C+G)", rootOffset: 0, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s3", label: "IV (G+C)", rootOffset: 7, dyadId: "fourth", intervals: [0, 5] },
+      { id: "s4", label: "I (D Oct)", rootOffset: 2, dyadId: "octave", intervals: [0, 12] },
+    ],
+  },
 ];
 
 const DIM_CHEAT_INTERVALS = [0, 3, 6, 9, 12];
@@ -1138,6 +1301,91 @@ function TrackWaveformCanvas({
   );
 }
 
+/**
+ * Live SVG ADSR Envelope Visualizer for Each Track's Swell Profile
+ * Renders the true concave Lehle VCA Pedal taper along the Attack stage
+ */
+function TrackAdsrGraph({
+  attackSec,
+  decaySec,
+  sustainLevel,
+  releaseSec,
+  taperMode = "lehle",
+}) {
+  const totalTime = Math.max(2.5, attackSec + decaySec + releaseSec + 2.5);
+  const w = 180;
+  const h = 30;
+  const padX = 4;
+  const topY = 4;
+  const botY = h - 3;
+  const usableW = w - padX * 2;
+  const usableH = botY - topY;
+
+  const atkW = Math.max(14, (attackSec / totalTime) * usableW);
+  const decW = Math.max(8, (decaySec / totalTime) * usableW);
+  const relW = Math.max(10, (releaseSec / totalTime) * usableW);
+  const susW = Math.max(12, usableW - atkW - decW - relW);
+
+  const x0 = padX;
+  const xAtk = x0 + atkW;
+  const xDec = xAtk + decW;
+  const xSus = xDec + susW;
+  const xRel = Math.min(w - padX, xSus + relW);
+
+  const yPeak = topY;
+  const ySus = botY - Math.min(1, Math.max(0.05, sustainLevel)) * usableH;
+
+  // Sample 16 points along the Lehle VCA Attack Taper so the SVG curve matches the exact audio taper
+  const atkPts = [];
+  for (let i = 0; i <= 16; i++) {
+    const u = i / 16;
+    const x = x0 + u * atkW;
+    const gainNorm = evalLehleTaper(u, taperMode);
+    const y = botY - gainNorm * usableH;
+    atkPts.push(`${i === 0 ? "M" : "L"} ${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+
+  const linePath = `${atkPts.join(" ")} Q ${
+    xAtk + decW * 0.35
+  },${ySus} ${xDec},${ySus} L ${xSus},${ySus} Q ${
+    xSus + (xRel - xSus) * 0.35
+  },${botY} ${xRel},${botY}`;
+  const fillPath = `${linePath} L ${x0},${botY} Z`;
+
+  return (
+    <div className="av_adsr_svg_wrap">
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="none"
+        className="av_adsr_svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="avAdsrGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#00ffa3" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.05" />
+          </linearGradient>
+        </defs>
+        <path d={fillPath} fill="url(#avAdsrGrad)" />
+        <path
+          d={linePath}
+          fill="none"
+          stroke="#00ffa3"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <circle cx={xAtk} cy={yPeak} r="2.2" fill="#00ffa3" />
+        <circle cx={xDec} cy={ySus} r="2.1" fill="#38bdf8" />
+        <circle cx={xSus} cy={ySus} r="2.1" fill="#c084fc" />
+      </svg>
+      <span className="av_adsr_readout_overlay">
+        A:{attackSec.toFixed(1)}s D:{decaySec.toFixed(1)}s S:
+        {Math.round(sustainLevel * 100)}% R:{releaseSec.toFixed(1)}s
+      </span>
+    </div>
+  );
+}
+
 export const AstralVortexSynth = ({ initialPresetId }) => {
   const initialPreset =
     VORTEX_PRESETS.find((p) => p.id === initialPresetId) || BLANK_TAPE_PRESET;
@@ -1155,25 +1403,37 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
   // 4-Track State (Starts with Blank Tape by default!)
   const [tracks, setTracks] = useState(() =>
-    initialPreset.tracks.map((t) => ({
-      ...t,
-      muted: false,
-      soloed: false,
-      recArmed: Boolean(t.recArmed),
-      isMicRecording: false,
-      sampleName: t.builtInName || "",
-      samplePeaks: null,
-      recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
-      overdubEvents: [],
-    }))
+    initialPreset.tracks.map((t) => {
+      const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
+      return {
+        ...t,
+        decaySec: t.decaySec ?? prof.decaySec,
+        sustainLevel: t.sustainLevel ?? prof.sustainLevel,
+        releaseSec: t.releaseSec ?? prof.releaseSec,
+        taperMode: t.taperMode ?? "lehle",
+        showAdsr: false,
+        muted: false,
+        soloed: false,
+        recArmed: Boolean(t.recArmed),
+        isMicRecording: false,
+        sampleName: t.builtInName || "",
+        samplePeaks: null,
+        recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
+        overdubEvents: [],
+      };
+    })
   );
   const [selectedTrackId, setSelectedTrackId] = useState(1);
   const [dragOverTrackId, setDragOverTrackId] = useState(null);
 
-  // Polyphonic Keyboard & Chord Cheat Mode State
+  // Polyphonic Keyboard, 1–2 Note Ambient Mode & Chord Cheat Mode State
   const [baseOctave, setBaseOctave] = useState(3); // C3–B4 default
   const [activeChordType, setActiveChordType] = useState("min7");
   const [dimCheatMode, setDimCheatMode] = useState(false);
+  const [ambientChordMode, setAmbientChordMode] = useState(false);
+  const [activeAmbientDyad, setActiveAmbientDyad] = useState("fifth");
+  const [activeAmbientProgId, setActiveAmbientProgId] = useState("eno-horizon");
+  const [activeAmbientStepId, setActiveAmbientStepId] = useState(null);
   const [droneHold, setDroneHold] = useState(false);
   const [activeKeyMidis, setActiveKeyMidis] = useState([]);
 
@@ -1666,50 +1926,111 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const now = ctx.currentTime;
 
       const atk = track.swellEnabled
-        ? Math.max(0.08, track.attackSec / Math.max(0.5, tapeSpeed))
+        ? Math.max(
+            0.08,
+            (track.attackSec ?? profile.defaultAttack) / Math.max(0.5, tapeSpeed)
+          )
         : 0.04;
-      const dec = track.swellEnabled ? profile.decaySec : 0.2;
-      const sus = track.swellEnabled ? profile.sustainLevel : 0.85;
-      const rel = track.swellEnabled ? profile.releaseSec : 0.4;
+      const dec = track.swellEnabled
+        ? Math.max(0.08, track.decaySec ?? profile.decaySec)
+        : 0.2;
+      const sus = track.swellEnabled
+        ? Math.min(1, Math.max(0.05, track.sustainLevel ?? profile.sustainLevel))
+        : 0.85;
+      const rel = track.swellEnabled
+        ? Math.max(0.2, track.releaseSec ?? profile.releaseSec)
+        : 0.4;
+      const taperMode = track.taperMode || "lehle";
+
+      // Synchronized Lehle VCA Velvet Low-Pass Filter + 96-Point Hall-Sensor dB Gain Curve
+      const swellFilter = ctx.createBiquadFilter();
+      swellFilter.type = "lowpass";
+      const targetLp = Math.max(350, track.lp || 4200);
+      if (track.swellEnabled) {
+        const startCutoff = Math.min(140, targetLp * 0.14);
+        const filterCurve = buildLehleFilterCurve(
+          startCutoff,
+          targetLp,
+          taperMode
+        );
+        try {
+          swellFilter.frequency.setValueCurveAtTime(
+            filterCurve,
+            now,
+            Math.max(0.12, atk)
+          );
+        } catch {
+          swellFilter.frequency.setValueAtTime(startCutoff, now);
+          swellFilter.frequency.exponentialRampToValueAtTime(
+            targetLp,
+            now + Math.max(0.12, atk)
+          );
+        }
+      } else {
+        swellFilter.frequency.setValueAtTime(targetLp, now);
+      }
 
       const voiceEnv = ctx.createGain();
 
       if (effectiveReverse && durationSec) {
-        voiceEnv.gain.setValueAtTime(0.0001, now);
+        voiceEnv.gain.setValueAtTime(0.00002, now);
         const buildEnd = now + Math.max(0.2, durationSec - 0.18);
         voiceEnv.gain.exponentialRampToValueAtTime(0.34, buildEnd);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+        voiceEnv.gain.exponentialRampToValueAtTime(0.00002, now + durationSec);
       } else if (durationSec) {
-        // Scheduled loop voice: clamp attack & decay so they never exceed durationSec
-        const effectiveAtk = Math.min(atk, durationSec * 0.55);
-        const effectiveDec = Math.min(dec, durationSec * 0.25);
-        const releaseStart = Math.max(
-          now + effectiveAtk + effectiveDec + 0.05,
-          now + durationSec - Math.min(rel * 0.4, durationSec * 0.2)
+        // Scheduled loop voice: use Lehle VCA Curve across Attack + Decay, then smooth release at loop end
+        const effectiveAtk = Math.min(atk, durationSec * 0.65);
+        const effectiveDec = Math.min(dec, durationSec * 0.22);
+        const curveDur = Math.max(0.15, effectiveAtk + effectiveDec);
+        const vcaCurve = buildLehleVcaGainCurve(
+          effectiveAtk,
+          effectiveDec,
+          0.34,
+          sus,
+          taperMode
         );
-        voiceEnv.gain.setValueAtTime(0.02, now);
-        voiceEnv.gain.linearRampToValueAtTime(0.32, now + effectiveAtk);
-        voiceEnv.gain.linearRampToValueAtTime(
-          0.32 * sus,
-          now + effectiveAtk + effectiveDec
+        try {
+          voiceEnv.gain.setValueCurveAtTime(vcaCurve, now, curveDur);
+          const releaseStart = Math.max(
+            now + curveDur + 0.02,
+            now + durationSec - Math.min(rel * 0.45, durationSec * 0.22)
+          );
+          voiceEnv.gain.setValueAtTime(0.34 * sus, releaseStart);
+          voiceEnv.gain.exponentialRampToValueAtTime(
+            0.00002,
+            now + durationSec + 0.05
+          );
+        } catch {
+          voiceEnv.gain.setValueAtTime(0.00002, now);
+          voiceEnv.gain.exponentialRampToValueAtTime(0.34, now + effectiveAtk);
+        }
+      } else if (track.swellEnabled) {
+        // Live Lehle VCA Volume Pedal Swell: starts at -94 dB (0.00002) silence and sweeps along the 96-point VCA dB curve
+        const vcaCurve = buildLehleVcaGainCurve(
+          atk,
+          dec,
+          0.38,
+          sus,
+          taperMode
         );
-        voiceEnv.gain.setValueAtTime(0.32 * sus, releaseStart);
-        voiceEnv.gain.exponentialRampToValueAtTime(
-          0.0001,
-          now + durationSec + 0.05
-        );
+        try {
+          voiceEnv.gain.setValueCurveAtTime(
+            vcaCurve,
+            now,
+            Math.max(0.15, atk + dec)
+          );
+        } catch {
+          voiceEnv.gain.setValueAtTime(0.00002, now);
+          voiceEnv.gain.exponentialRampToValueAtTime(0.38, now + atk);
+        }
       } else {
-        // Live Keyboard Hold Voice: starts at an immediately audible warm floor (0.08) and swells up to 0.36
-        const startFloor = track.swellEnabled ? 0.08 : 0.32;
-        voiceEnv.gain.setValueAtTime(startFloor, now);
-        voiceEnv.gain.linearRampToValueAtTime(0.36, now + atk);
-        voiceEnv.gain.linearRampToValueAtTime(
-          0.36 * sus,
-          now + atk + dec
-        );
+        voiceEnv.gain.setValueAtTime(0.32, now);
+        voiceEnv.gain.linearRampToValueAtTime(0.36, now + 0.04);
       }
 
+      swellFilter.connect(voiceEnv);
       voiceEnv.connect(nodes.inputGain);
+      const voiceInput = swellFilter;
       const sources = [];
 
       // If track is in WAV or Mic Sample mode and has a decoded buffer
@@ -1725,7 +2046,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         const semitoneRatio = Math.pow(2, (rootMidi - 60) / 12);
         src.playbackRate.value = tapeSpeed * semitoneRatio;
         src.loop = true;
-        src.connect(voiceEnv);
+        src.connect(voiceInput);
         src.start(now);
         if (durationSec) {
           src.stop(now + durationSec + 0.1);
@@ -1744,7 +2065,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         bp.Q.value = 2.4;
 
         noiseSrc.connect(bp);
-        bp.connect(voiceEnv);
+        bp.connect(voiceInput);
         noiseSrc.start(now);
         if (durationSec) {
           noiseSrc.stop(now + durationSec + 0.1);
@@ -1763,7 +2084,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               const g = ctx.createGain();
               g.gain.value = 0.36 / Math.sqrt(midiNotes.length);
               osc.connect(g);
-              g.connect(voiceEnv);
+              g.connect(voiceInput);
               osc.start(now);
               if (durationSec) osc.stop(now + durationSec + 0.1);
               sources.push(osc);
@@ -1775,7 +2096,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             const g = ctx.createGain();
             g.gain.value = 0.65 / Math.sqrt(midiNotes.length);
             osc.connect(g);
-            g.connect(voiceEnv);
+            g.connect(voiceInput);
             osc.start(now);
             if (durationSec) osc.stop(now + durationSec + 0.1);
             sources.push(osc);
@@ -2120,9 +2441,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     );
   }, []);
 
-  // Build Chord MIDI Notes from Root Key + Selected Chord / Dim Cheat Mode
+  // Build Chord MIDI Notes from Root Key + Selected Chord / Ambient 1–2 Note Mode / Dim Cheat Mode
   const getVoicedNotes = useCallback(
-    (rootMidi) => {
+    (rootMidi, customIntervals = null) => {
+      if (Array.isArray(customIntervals) && customIntervals.length > 0) {
+        return customIntervals.map((iv) => rootMidi + iv);
+      }
+      if (ambientChordMode) {
+        const dyadObj =
+          AMBIENT_DYADS.find((d) => d.id === activeAmbientDyad) ||
+          AMBIENT_DYADS[1];
+        return dyadObj.intervals.map((iv) => rootMidi + iv);
+      }
       if (dimCheatMode) {
         return DIM_CHEAT_INTERVALS.map((iv) => rootMidi + iv);
       }
@@ -2130,24 +2460,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         CHORD_TYPES.find((c) => c.id === activeChordType) || CHORD_TYPES[0];
       return chordObj.intervals.map((iv) => rootMidi + iv);
     },
-    [activeChordType, dimCheatMode]
+    [activeAmbientDyad, activeChordType, ambientChordMode, dimCheatMode]
   );
 
-  // Release currently held keyboard voices (allowing lush release tail to print onto tape!)
+  // Release currently held keyboard voices (allowing lush ADSR release tail to print onto tape!)
   const releaseKeyboardVoices = useCallback(() => {
     const ctx = audioCtxRef.current;
     heldVoicesRef.current.forEach((v) => {
       try {
         if (ctx) {
           const now = ctx.currentTime;
-          const relTime = Math.min(1.6, Math.max(0.5, v.rel || 1.1));
+          const relTime = Math.min(15.0, Math.max(0.25, v.rel || 1.5));
+          const currentVal = Math.max(0.00002, v.voiceEnv.gain.value || 0.18);
           v.voiceEnv.gain.cancelScheduledValues(now);
-          v.voiceEnv.gain.setValueAtTime(
-            Math.max(0.0001, v.voiceEnv.gain.value),
-            now
-          );
-          v.voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + relTime);
-          v.sources.forEach((s) => s.stop(now + relTime + 0.05));
+          v.voiceEnv.gain.setValueAtTime(currentVal, now);
+          v.voiceEnv.gain.exponentialRampToValueAtTime(0.00002, now + relTime);
+          v.sources.forEach((s) => s.stop(now + relTime + 0.06));
         }
       } catch {
         // ignore
@@ -2155,6 +2483,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
     heldVoicesRef.current = [];
     setActiveKeyMidis([]);
+    setActiveAmbientStepId(null);
 
     const activeRecIds = Object.keys(activeKeyRecRef.current);
     if (activeRecIds.length > 0) {
@@ -2186,9 +2515,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
   // Trigger Keyboard Note / Chord onto Selected Track (and any REC/OVERDUB Armed Tracks)
   const handleKeyDownNote = useCallback(
-    (rootMidi) => {
+    (rootMidi, customIntervals = null) => {
       releaseKeyboardVoices();
-      const midiNotes = getVoicedNotes(rootMidi);
+      const midiNotes = getVoicedNotes(rootMidi, customIntervals);
       setActiveKeyMidis(midiNotes);
 
       const armedTracks = tracksRef.current.filter((t) => t.recArmed);
@@ -2326,17 +2655,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       setTapeSpeed(preset.tapeSpeed);
       setReverbMix(preset.reverbMix);
       setTracks(
-        preset.tracks.map((t) => ({
-          ...t,
-          muted: false,
-          soloed: false,
-          recArmed: Boolean(t.recArmed),
-          isMicRecording: false,
-          sampleName: t.builtInName || "",
-          samplePeaks: null,
-          recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
-          overdubEvents: [],
-        }))
+        preset.tracks.map((t) => {
+          const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
+          return {
+            ...t,
+            decaySec: t.decaySec ?? prof.decaySec,
+            sustainLevel: t.sustainLevel ?? prof.sustainLevel,
+            releaseSec: t.releaseSec ?? prof.releaseSec,
+            taperMode: t.taperMode ?? "lehle",
+            showAdsr: false,
+            muted: false,
+            soloed: false,
+            recArmed: Boolean(t.recArmed),
+            isMicRecording: false,
+            sampleName: t.builtInName || "",
+            samplePeaks: null,
+            recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
+            overdubEvents: [],
+          };
+        })
       );
       if (preset.useBuiltInStems) {
         preset.tracks.forEach((t) => {
@@ -3064,7 +3401,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </div>
               </div>
 
-              {/* 3. SWELL TOGGLE & 4 ENVELOPE PROFILES (SOFT PAD DRONE / RISING / TEXTURE / MELODIC) */}
+              {/* 3. SWELL TOGGLE, 5 ENVELOPE PROFILES (INCL. MEGA SWELL) & TOGGLEABLE LIVE ADSR VIEW */}
               <div className="av_track_swell_col">
                 <div className="av_swell_top_row">
                   <button
@@ -3083,21 +3420,38 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     <span className="av_swell_dot" />
                     <span>SWELL {track.swellEnabled ? "ON" : "OFF"}</span>
                   </button>
-                  <span className="av_swell_decay_tag">
-                    {profile.decayLabel}
-                  </span>
+
+                  <button
+                    type="button"
+                    className={`av_adsr_toggle_btn ${
+                      track.showAdsr ? "active" : ""
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, {
+                        showAdsr: !track.showAdsr,
+                      });
+                    }}
+                    title="Toggle Live ADSR Envelope Graph & Full A/D/S/R Control for this track"
+                  >
+                    <span>📈 ADSR</span>
+                  </button>
                 </div>
 
                 <select
                   className="av_swell_profile_select"
                   value={track.swellProfileId}
                   aria-label={`Track ${track.id} Swell Profile`}
+                  onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     const nextProfile =
                       SWELL_PROFILES[e.target.value] || SWELL_PROFILES.drone;
                     updateTrack(track.id, {
                       swellProfileId: nextProfile.id,
                       attackSec: nextProfile.defaultAttack,
+                      decaySec: nextProfile.decaySec,
+                      sustainLevel: nextProfile.sustainLevel,
+                      releaseSec: nextProfile.releaseSec,
                       swellEnabled: true,
                     });
                   }}
@@ -3109,34 +3463,191 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   ))}
                 </select>
 
-                <div className="av_swell_atk_row">
-                  <span className="av_swell_atk_val">
-                    ATK {track.attackSec.toFixed(1)}s
-                  </span>
-                  <input
-                    type="range"
-                    className="av_swell_atk_slider"
-                    min={profile.minAttack}
-                    max={profile.maxAttack}
-                    step={0.1}
-                    value={Math.min(
-                      profile.maxAttack,
-                      Math.max(profile.minAttack, track.attackSec)
-                    )}
-                    aria-label={`Track ${track.id} Swell Attack Time`}
-                    onChange={(e) =>
-                      updateTrack(track.id, {
-                        attackSec: parseFloat(e.target.value),
-                      })
-                    }
-                  />
-                  <span
-                    className="av_swell_atk_val"
-                    style={{ opacity: 0.65, fontSize: "0.48rem" }}
+                {track.showAdsr ? (
+                  <div
+                    className="av_adsr_panel"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    ({profile.minAttack}–{profile.maxAttack}s)
-                  </span>
-                </div>
+                    <TrackAdsrGraph
+                      attackSec={track.attackSec ?? profile.defaultAttack}
+                      decaySec={track.decaySec ?? profile.decaySec}
+                      sustainLevel={track.sustainLevel ?? profile.sustainLevel}
+                      releaseSec={track.releaseSec ?? profile.releaseSec}
+                      taperMode={track.taperMode || "lehle"}
+                    />
+                    <div
+                      className="av_taper_pill_row"
+                      role="group"
+                      aria-label="Swell VCA Taper Curve"
+                    >
+                      <span className="av_taper_lbl">TAPER:</span>
+                      {SWELL_TAPER_MODES.map((tm) => (
+                        <button
+                          key={tm.id}
+                          type="button"
+                          className={`av_taper_pill ${
+                            (track.taperMode || "lehle") === tm.id
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() =>
+                            updateTrack(track.id, {
+                              taperMode: tm.id,
+                              swellEnabled: true,
+                            })
+                          }
+                          title={tm.title}
+                        >
+                          {tm.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="av_adsr_sliders_grid">
+                      <label className="av_adsr_cell" title="Attack Time (0.1s – 30.0s)">
+                        <span className="av_adsr_lbl">
+                          A:{(track.attackSec ?? profile.defaultAttack).toFixed(1)}s
+                        </span>
+                        <input
+                          type="range"
+                          className="av_adsr_range"
+                          min={0.1}
+                          max={30.0}
+                          step={0.1}
+                          value={track.attackSec ?? profile.defaultAttack}
+                          onChange={(e) =>
+                            updateTrack(track.id, {
+                              attackSec: parseFloat(e.target.value),
+                              swellEnabled: true,
+                            })
+                          }
+                        />
+                      </label>
+
+                      <label className="av_adsr_cell" title="Decay Time (0.1s – 10.0s)">
+                        <span className="av_adsr_lbl">
+                          D:{(track.decaySec ?? profile.decaySec).toFixed(1)}s
+                        </span>
+                        <input
+                          type="range"
+                          className="av_adsr_range"
+                          min={0.1}
+                          max={10.0}
+                          step={0.1}
+                          value={track.decaySec ?? profile.decaySec}
+                          onChange={(e) =>
+                            updateTrack(track.id, {
+                              decaySec: parseFloat(e.target.value),
+                              swellEnabled: true,
+                            })
+                          }
+                        />
+                      </label>
+
+                      <label className="av_adsr_cell" title="Sustain Level (5% – 100%)">
+                        <span className="av_adsr_lbl">
+                          S:{Math.round((track.sustainLevel ?? profile.sustainLevel) * 100)}%
+                        </span>
+                        <input
+                          type="range"
+                          className="av_adsr_range"
+                          min={0.05}
+                          max={1.0}
+                          step={0.01}
+                          value={track.sustainLevel ?? profile.sustainLevel}
+                          onChange={(e) =>
+                            updateTrack(track.id, {
+                              sustainLevel: parseFloat(e.target.value),
+                              swellEnabled: true,
+                            })
+                          }
+                        />
+                      </label>
+
+                      <label className="av_adsr_cell" title="Release Time (0.2s – 15.0s)">
+                        <span className="av_adsr_lbl">
+                          R:{(track.releaseSec ?? profile.releaseSec).toFixed(1)}s
+                        </span>
+                        <input
+                          type="range"
+                          className="av_adsr_range"
+                          min={0.2}
+                          max={15.0}
+                          step={0.1}
+                          value={track.releaseSec ?? profile.releaseSec}
+                          onChange={(e) =>
+                            updateTrack(track.id, {
+                              releaseSec: parseFloat(e.target.value),
+                              swellEnabled: true,
+                            })
+                          }
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className="av_swell_atk_row"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="av_swell_atk_val">
+                        ATK {track.attackSec.toFixed(1)}s
+                      </span>
+                      <input
+                        type="range"
+                        className="av_swell_atk_slider"
+                        min={profile.minAttack}
+                        max={profile.maxAttack}
+                        step={0.1}
+                        value={Math.min(
+                          profile.maxAttack,
+                          Math.max(profile.minAttack, track.attackSec)
+                        )}
+                        aria-label={`Track ${track.id} Swell Attack Time`}
+                        onChange={(e) =>
+                          updateTrack(track.id, {
+                            attackSec: parseFloat(e.target.value),
+                            swellEnabled: true,
+                          })
+                        }
+                      />
+                      <span
+                        className="av_swell_atk_val"
+                        style={{ opacity: 0.65, fontSize: "0.46rem" }}
+                      >
+                        R:{(track.releaseSec ?? profile.releaseSec).toFixed(1)}s
+                      </span>
+                    </div>
+                    <div
+                      className="av_taper_pill_row"
+                      role="group"
+                      aria-label="Swell VCA Taper Curve"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="av_taper_lbl">VCA:</span>
+                      {SWELL_TAPER_MODES.map((tm) => (
+                        <button
+                          key={tm.id}
+                          type="button"
+                          className={`av_taper_pill ${
+                            (track.taperMode || "lehle") === tm.id
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() =>
+                            updateTrack(track.id, {
+                              taperMode: tm.id,
+                              swellEnabled: true,
+                            })
+                          }
+                          title={tm.title}
+                        >
+                          {tm.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* 4. VERTICAL TRACK VOLUME FADER */}
@@ -3306,35 +3817,121 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             <div
               className="av_chord_btns_wrap"
               role="group"
-              aria-label="Chord Voicing Selector"
+              aria-label="Chord and Ambient Voicing Selector"
             >
-              {CHORD_TYPES.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  className={`av_chord_btn ${
-                    !dimCheatMode && activeChordType === ch.id ? "active" : ""
-                  }`}
-                  onClick={() => {
-                    setDimCheatMode(false);
-                    setActiveChordType(ch.id);
-                  }}
-                >
-                  {ch.label}
-                </button>
-              ))}
-
+              {/* Toggle between Standard Polyphonic Chords and 1–2 Note Ambient Mode (Hides Standard Chords for Real Estate) */}
               <button
                 type="button"
-                className={`av_dim_cheat_btn ${dimCheatMode ? "active" : ""}`}
-                onClick={() => setDimCheatMode((v) => !v)}
-                title="Toggle Diminished / Ambient Tension Chord Cheat Mode"
+                className={`av_ambient_mode_btn ${
+                  ambientChordMode ? "active" : ""
+                }`}
+                onClick={() => setAmbientChordMode((v) => !v)}
+                title={
+                  ambientChordMode
+                    ? "Ambient 1–2 Note Mode Active: Standard chords are hidden to save space. Click to return to Standard Chords."
+                    : "Switch to 1–2 Note Ambient Mode (Shows two-note ambient dyads & progressions while hiding standard chords)"
+                }
               >
-                <span className="av_cheat_checkbox">
-                  {dimCheatMode ? "✓" : ""}
-                </span>
-                <span>Dim (cheat mode)</span>
+                <span>🌌 {ambientChordMode ? "AMBIENT ON" : "AMBIENT MODE"}</span>
               </button>
+
+              {!ambientChordMode ? (
+                <>
+                  {CHORD_TYPES.map((ch) => (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      className={`av_chord_btn ${
+                        !dimCheatMode && activeChordType === ch.id ? "active" : ""
+                      }`}
+                      onClick={() => {
+                        setDimCheatMode(false);
+                        setActiveChordType(ch.id);
+                      }}
+                    >
+                      {ch.label}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    className={`av_dim_cheat_btn ${dimCheatMode ? "active" : ""}`}
+                    onClick={() => setDimCheatMode((v) => !v)}
+                    title="Toggle Diminished / Ambient Tension Chord Cheat Mode"
+                  >
+                    <span className="av_cheat_checkbox">
+                      {dimCheatMode ? "✓" : ""}
+                    </span>
+                    <span>Dim (cheat mode)</span>
+                  </button>
+                </>
+              ) : (
+                <div className="av_ambient_bar_group">
+                  {AMBIENT_DYADS.map((dyad) => (
+                    <button
+                      key={dyad.id}
+                      type="button"
+                      className={`av_ambient_dyad_btn ${
+                        activeAmbientDyad === dyad.id ? "active" : ""
+                      }`}
+                      onClick={() => setActiveAmbientDyad(dyad.id)}
+                      title={dyad.desc}
+                    >
+                      {dyad.label}
+                    </button>
+                  ))}
+
+                  <span className="av_ambient_prog_divider" aria-hidden="true" />
+
+                  <select
+                    className="av_ambient_prog_select"
+                    value={activeAmbientProgId}
+                    aria-label="2-Note Ambient Progression Selector"
+                    onChange={(e) => {
+                      setActiveAmbientProgId(e.target.value);
+                      setActiveAmbientStepId(null);
+                    }}
+                    title="Select a 1–2 Note Ambient Progression"
+                  >
+                    {AMBIENT_PROGRESSIONS.map((prog) => (
+                      <option key={prog.id} value={prog.id}>
+                        {prog.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {(
+                    AMBIENT_PROGRESSIONS.find(
+                      (p) => p.id === activeAmbientProgId
+                    ) || AMBIENT_PROGRESSIONS[0]
+                  ).steps.map((step) => (
+                    <button
+                      key={step.id}
+                      type="button"
+                      className={`av_ambient_step_pad ${
+                        activeAmbientStepId === step.id ? "active" : ""
+                      }`}
+                      onPointerDown={(e) => {
+                        e.preventDefault();
+                        setActiveAmbientDyad(step.dyadId);
+                        setActiveAmbientStepId(step.id);
+                        const stepRootMidi =
+                          (baseOctave + 1) * 12 + step.rootOffset;
+                        handleKeyDownNote(stepRootMidi, step.intervals);
+                      }}
+                      onPointerUp={handleKeyUpNote}
+                      onPointerLeave={() => {
+                        if (activeAmbientStepId === step.id && !droneHold) {
+                          handleKeyUpNote();
+                        }
+                      }}
+                      title={`Hold to play/record 2-note ambient step ${step.label} (also sets keyboard dyad to ${step.dyadId})`}
+                    >
+                      {step.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Target Track & Drone Hold Strip */}
