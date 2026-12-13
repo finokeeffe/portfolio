@@ -1662,7 +1662,7 @@
    ========================================================================== */
 .av_bottom_deck {
     display: grid;
-    grid-template-columns: 1fr 270px;
+    grid-template-columns: 1fr 316px;
     gap: 12px;
     margin-top: 10px;
     align-items: stretch;
@@ -2085,9 +2085,23 @@
 .av_master_pots_row {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    align-items: start;
+}
+
+.av_sweep_pot_col {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 3px;
+}
+
+.av_fx_mode_pill.active_sweep {
+    background: linear-gradient(180deg, #123338 0%, #091d20 100%);
+    border-color: #2dd4bf;
+    color: #5eead4;
+    box-shadow: 0 0 8px rgba(45, 212, 191, 0.35);
 }
 
 .av_bounce_btn {

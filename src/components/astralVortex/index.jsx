@@ -242,6 +242,76 @@ export const SPATIAL_MODES = [
 ];
 
 /**
+ * Master Slow-Evolving Auto-Sweep Modes (Operates inside Master HP/LP with non-peaking Q <= 0.85)
+ */
+export const SWEEP_MODES = [
+  {
+    id: "tidal",
+    label: "TDL",
+    title:
+      "Tidal Horizon (22s Cycle) — Gently breathes a warm 12dB low-pass horizon up and down without resonant peaking",
+  },
+  {
+    id: "vortex",
+    label: "VTX",
+    title:
+      "Vortex Phaser (16s Cycle) — Slow cosmic notch/phase drift across the midrange while keeping sub-bass & highs intact",
+  },
+  {
+    id: "harmonic",
+    label: "HRM",
+    title:
+      "Harmonic Glow (18s Cycle) — Sweeps a soft +2.8 dB overtone bell across held chords so inner harmonics bloom and recede",
+  },
+];
+
+/**
+ * Compute Distortion-Free Master Auto-Sweep Filter & LFO Parameters (Modulates detune in cents for exponential octave sweep)
+ */
+function getSweepModeParams(depth = 0.42, mode = "tidal") {
+  const d = Math.min(1, Math.max(0, depth));
+  if (d < 0.01) {
+    return {
+      type: "peaking",
+      baseFreq: 1000,
+      q: 0.5,
+      gainDb: 0,
+      lfoHz: 0.05,
+      centsDepth: 0,
+    };
+  }
+  if (mode === "vortex") {
+    return {
+      type: "notch",
+      baseFreq: 860,
+      q: 0.65,
+      gainDb: 0,
+      lfoHz: 0.062, // 16.1s cosmic phaser cycle
+      centsDepth: d * 1900,
+    };
+  }
+  if (mode === "harmonic") {
+    return {
+      type: "peaking",
+      baseFreq: 920,
+      q: 0.82,
+      gainDb: d * 2.8,
+      lfoHz: 0.055, // 18.2s harmonic overtone cycle
+      centsDepth: d * 1850,
+    };
+  }
+  // Default "tidal" (22.2s ocean-tide low-pass horizon)
+  return {
+    type: "lowpass",
+    baseFreq: 2600 - d * 950,
+    q: 0.72, // Butterworth flat passband — zero resonant clipping
+    gainDb: 0,
+    lfoHz: 0.045,
+    centsDepth: d * 1750,
+  };
+}
+
+/**
  * Compute Low-Mid Analog Body & High-Frequency Velvet De-Emphasis EQ for the active Tape Warmth Mode
  */
 function getTapeWarmthEqParams(drive = 0.32, mode = "valve") {
@@ -1613,6 +1683,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [masterVol, setMasterVol] = useState(0.84);
   const [masterHp, setMasterHp] = useState(30);
   const [masterLp, setMasterLp] = useState(14500);
+  const [masterSweep, setMasterSweep] = useState(0.42); // 0..1 Master Slow-Evolving Auto-Sweep Depth
+  const [masterSweepMode, setMasterSweepMode] = useState("tidal"); // "tidal" | "vortex" | "harmonic"
   const [isRecordingMaster, setIsRecordingMaster] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [lastExportUrl, setLastExportUrl] = useState(null);
@@ -1624,6 +1696,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const masterGainRef = useRef(null);
   const masterHpRef = useRef(null);
   const masterLpRef = useRef(null);
+  const sweepFilterRef = useRef(null);
+  const sweepLfoRef = useRef(null);
+  const sweepDepthGainRef = useRef(null);
   const headBumpFilterRef = useRef(null);
   const tapeSatShaperRef = useRef(null);
   const tapeDeEmphasisRef = useRef(null);
@@ -1748,6 +1823,28 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterLpNode.frequency.value = masterLp;
     masterLpRef.current = masterLpNode;
 
+    // Master Slow-Evolving Auto-Sweep Filter (Modulated in cents for distortion-free exponential octave sweeps)
+    const sweepParams = getSweepModeParams(masterSweep, masterSweepMode);
+    const sweepFilter = ctx.createBiquadFilter();
+    sweepFilter.type = sweepParams.type;
+    sweepFilter.frequency.value = sweepParams.baseFreq;
+    sweepFilter.Q.value = sweepParams.q;
+    sweepFilter.gain.value = sweepParams.gainDb;
+    sweepFilterRef.current = sweepFilter;
+
+    const sweepLfo = ctx.createOscillator();
+    sweepLfo.type = "sine";
+    sweepLfo.frequency.value = sweepParams.lfoHz;
+    sweepLfoRef.current = sweepLfo;
+
+    const sweepDepthGain = ctx.createGain();
+    sweepDepthGain.gain.value = sweepParams.centsDepth;
+    sweepDepthGainRef.current = sweepDepthGain;
+
+    sweepLfo.connect(sweepDepthGain);
+    sweepDepthGain.connect(sweepFilter.detune);
+    sweepLfo.start();
+
     // Strymon El Capistan Inspired Multi-Head dTape Echo Stage (with Wow & Flutter + Tape Age Low-Pass)
     const delay1 = ctx.createDelay(2.5);
     delay1.delayTime.value = 0.42;
@@ -1787,8 +1884,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     delayWet.gain.value = delayMix;
     delayWetRef.current = delayWet;
 
-    masterLpNode.connect(delay1);
-    masterLpNode.connect(delay2);
+    sweepFilter.connect(delay1);
+    sweepFilter.connect(delay2);
     delay1.connect(tapeAgeFilter);
     tapeAgeFilter.connect(delayFeedback);
     delayFeedback.connect(delay1);
@@ -1859,22 +1956,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dimensionWet.gain.value = spatialMode === "off" ? 0.0 : 0.44;
     dimensionWetRef.current = dimensionWet;
 
-    masterLpNode.connect(dimDelayL);
-    masterLpNode.connect(dimDelayR);
+    sweepFilter.connect(dimDelayL);
+    sweepFilter.connect(dimDelayR);
     dimMerger.connect(orbitPanner);
     orbitPanner.connect(dimensionWet);
 
-    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Dry + Dimension/Orbit + Delay + Reverb -> Master Vol
+    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Dimension/Orbit + Delay + Reverb -> Master Vol
     masterHpNode.connect(headBumpFilter);
     headBumpFilter.connect(tapeSatShaper);
     tapeSatShaper.connect(tapeDeEmphasis);
     tapeDeEmphasis.connect(masterLpNode);
-    masterLpNode.connect(masterGain);
+    masterLpNode.connect(sweepFilter);
+    sweepFilter.connect(masterGain);
     dimensionWet.connect(masterGain);
     dimensionWet.connect(convolver);
     delayWet.connect(masterGain);
     delayWet.connect(convolver);
-    masterLpNode.connect(convolver);
+    sweepFilter.connect(convolver);
     convolver.connect(reverbWet);
     reverbWet.connect(masterGain);
     masterGain.connect(ctx.destination);
@@ -2004,6 +2102,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     flutterDepth,
     masterHp,
     masterLp,
+    masterSweep,
+    masterSweepMode,
     masterVol,
     reverbMix,
     reverbMode,
@@ -2185,12 +2285,49 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.04
       );
     }
+    const sweepParams = getSweepModeParams(masterSweep, masterSweepMode);
+    if (sweepFilterRef.current) {
+      if (sweepFilterRef.current.type !== sweepParams.type) {
+        sweepFilterRef.current.type = sweepParams.type;
+      }
+      sweepFilterRef.current.frequency.setTargetAtTime(
+        sweepParams.baseFreq,
+        ctx.currentTime,
+        0.06
+      );
+      sweepFilterRef.current.Q.setTargetAtTime(
+        sweepParams.q,
+        ctx.currentTime,
+        0.06
+      );
+      sweepFilterRef.current.gain.setTargetAtTime(
+        sweepParams.gainDb,
+        ctx.currentTime,
+        0.06
+      );
+    }
+    if (sweepLfoRef.current) {
+      sweepLfoRef.current.frequency.setTargetAtTime(
+        sweepParams.lfoHz,
+        ctx.currentTime,
+        0.06
+      );
+    }
+    if (sweepDepthGainRef.current) {
+      sweepDepthGainRef.current.gain.setTargetAtTime(
+        sweepParams.centsDepth,
+        ctx.currentTime,
+        0.06
+      );
+    }
   }, [
     delayMix,
     delayMode,
     flutterDepth,
     masterHp,
     masterLp,
+    masterSweep,
+    masterSweepMode,
     masterVol,
     reverbMix,
     spatialMode,
@@ -4502,7 +4639,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               displayValue={`${Math.round(masterVol * 100)}%`}
               onChange={setMasterVol}
               accentColor="#f8fafc"
-              size={48}
+              size={44}
             />
             <VortexMiniKnob
               label="HP"
@@ -4515,7 +4652,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               displayValue={`${Math.round(masterHp)}Hz`}
               onChange={setMasterHp}
               accentColor="#38bdf8"
-              size={48}
+              size={44}
             />
             <VortexMiniKnob
               label="LP"
@@ -4528,8 +4665,42 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               displayValue={`${(masterLp / 1000).toFixed(1)}k`}
               onChange={setMasterLp}
               accentColor="#00ffa3"
-              size={48}
+              size={44}
             />
+            <div className="av_sweep_pot_col">
+              <VortexMiniKnob
+                label="SWEEP"
+                subLabel=""
+                value={masterSweep}
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0.42}
+                displayValue={`${Math.round(masterSweep * 100)}%`}
+                onChange={setMasterSweep}
+                accentColor="#2dd4bf"
+                size={44}
+              />
+              <div
+                className="av_fx_mode_row"
+                role="group"
+                aria-label="Master Slow-Evolving Auto-Sweep Mode"
+              >
+                {SWEEP_MODES.map((sw) => (
+                  <button
+                    key={sw.id}
+                    type="button"
+                    className={`av_fx_mode_pill ${
+                      masterSweepMode === sw.id ? "active_sweep" : ""
+                    }`}
+                    onClick={() => setMasterSweepMode(sw.id)}
+                    title={sw.title}
+                  >
+                    {sw.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <button
