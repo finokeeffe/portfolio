@@ -1061,10 +1061,10 @@
 
 .av_wave_toolbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
 }
 
 .av_wave_select {
@@ -1073,16 +1073,59 @@
     border-radius: 5px;
     color: #f8fafc;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 3px 6px;
     cursor: pointer;
-    min-width: 132px;
+    min-width: 112px;
+    max-width: 145px;
 }
 
 .av_wave_select:focus {
     outline: none;
     border-color: #38bdf8;
+}
+
+/* Per-Track Pitch / Tone Control in Waveform Toolbar */
+.av_track_pitch_ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(6, 9, 15, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 4px;
+    padding: 2px 5px;
+    flex: 1;
+    min-width: 72px;
+    max-width: 118px;
+}
+
+.av_track_pitch_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.58);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.av_track_pitch_slider {
+    flex: 1;
+    min-width: 28px;
+    height: 3px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+
+.av_track_pitch_val {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    color: #38bdf8;
+    min-width: 22px;
+    text-align: right;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
 .av_source_action_btns {

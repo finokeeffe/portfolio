@@ -9,6 +9,7 @@ import "./style.css";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
+import forestMp3 from "../../assets/sounds/EuropeanPrimevalForest.mp3";
 
 /**
  * Custom Wireframe Astral Vortex FO-3 Emblem SVG (Dual Tape Reels + Cosmic Vortex)
@@ -101,8 +102,8 @@ export const SWELL_PROFILES = {
   },
   texture: {
     id: "texture",
-    code: "3. TEXTURE NOISE",
-    shortLabel: "3. Texture Noise",
+    code: "3. STORM / ATMOSPHERE",
+    shortLabel: "3. Storm / Atmosphere",
     minAttack: 1.0,
     maxAttack: 3.0,
     defaultAttack: 2.0,
@@ -464,7 +465,12 @@ export const WAVEFORM_OPTIONS = [
   { id: "square", label: "Square" },
   { id: "triangle", label: "Triangle" },
   { id: "sine", label: "Sine / Sub" },
-  { id: "noise", label: "Texture Noise" },
+  { id: "noise", label: "Brown Noise (Warm)" },
+  { id: "whitenoise", label: "White Noise (Silk Air)" },
+  { id: "whiterain", label: "Pink Rain (Soft Wash)" },
+  { id: "storm", label: "Distant Storm (Subtle)" },
+  { id: "vinyl", label: "Vinyl & Tape Dust" },
+  { id: "forest", label: "Primeval Forest (MP3)" },
   { id: "wav", label: "WAV Sample (Disk)" },
   { id: "mic", label: "Live Mic Recording" },
 ];
@@ -592,9 +598,9 @@ export const BLANK_TAPE_PRESET = {
       swellProfileId: "texture",
       attackSec: 2.0,
       swellEnabled: true,
-      volume: 0.48,
-      hp: 300,
-      lp: 3000,
+      volume: 0.56,
+      hp: 35,
+      lp: 3200,
       pan: -0.15,
       reverse: false,
       recArmed: false,
@@ -660,9 +666,9 @@ export const VORTEX_PRESETS = [
         swellProfileId: "texture",
         attackSec: 2.0,
         swellEnabled: true,
-        volume: 0.42,
-        hp: 320,
-        lp: 2800,
+        volume: 0.52,
+        hp: 35,
+        lp: 3200,
         pan: -0.15,
         reverse: false,
         droneNotes: [62],
@@ -718,13 +724,13 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 3,
-        waveform: "noise",
+        waveform: "whiterain",
         swellProfileId: "texture",
         attackSec: 2.4,
         swellEnabled: true,
-        volume: 0.48,
-        hp: 400,
-        lp: 2400,
+        volume: 0.5,
+        hp: 40,
+        lp: 2800,
         pan: 0.1,
         reverse: false,
         droneNotes: [60],
@@ -840,6 +846,86 @@ function createPinkNoiseBuffer(ctx, durationSec = 6) {
     b5 = -0.7616 * b5 - white * 0.016898;
     out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.075;
     b6 = white * 0.115926;
+  }
+  return buffer;
+}
+
+/**
+ * Pure Brownian (-6 dB/octave) Warm Noise Buffer — Whisper-calibrated for ambient beds
+ */
+function createBrownNoiseBuffer(ctx, durationSec = 8) {
+  const length = Math.floor(ctx.sampleRate * durationSec);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const out = buffer.getChannelData(0);
+  let lastOut = 0.0;
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    lastOut = (lastOut + 0.02 * white) / 1.02;
+    out[i] = lastOut * 0.75; // Soft, warm Brownian bed (never overpowering)
+  }
+  return buffer;
+}
+
+/**
+ * Velvet White Noise Buffer — Gentle 1-pole air smoothing so high frequencies shimmer softly
+ */
+function createWhiteNoiseBuffer(ctx, durationSec = 8) {
+  const length = Math.floor(ctx.sampleRate * durationSec);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const out = buffer.getChannelData(0);
+  let lp = 0;
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    lp = lp * 0.62 + white * 0.38;
+    out[i] = lp * 0.16;
+  }
+  return buffer;
+}
+
+/**
+ * Sparse Distant Thunder Rumble Buffer — Soft, occasional horizon rumbles every ~9s (never continuous or overpowering)
+ */
+function createThunderRumbleBuffer(ctx, durationSec = 10) {
+  const length = Math.floor(ctx.sampleRate * durationSec);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const out = buffer.getChannelData(0);
+  let brown = 0;
+  let lp = 0;
+  for (let i = 0; i < length; i++) {
+    const t = i / ctx.sampleRate;
+    const white = Math.random() * 2 - 1;
+    brown = (brown + 0.016 * white) / 1.016;
+    lp = lp * 0.986 + brown * 0.014;
+    // Sparse, gentle distant thunder crests (~9s apart) with long quiet valleys
+    const wave1 = Math.pow(0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 0.11), 4);
+    const wave2 = Math.pow(
+      0.5 + 0.5 * Math.cos(t * 2 * Math.PI * 0.17 + 1.4),
+      5
+    );
+    const swellEnv = 0.06 + 0.65 * Math.max(wave1, wave2 * 0.8);
+    out[i] = Math.tanh(lp * 4.2 * swellEnv) * 0.28;
+  }
+  return buffer;
+}
+
+/**
+ * Warm Analog Tape Air & Filtered Vinyl / Campfire Dust Buffer
+ */
+function createVinylDustBuffer(ctx, durationSec = 8) {
+  const length = Math.floor(ctx.sampleRate * durationSec);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const out = buffer.getChannelData(0);
+  let warmAir = 0;
+  let crackleEnv = 0;
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    warmAir = warmAir * 0.94 + white * 0.06;
+    if (Math.random() < 0.00065) {
+      crackleEnv = 0.22 + Math.random() * 0.35;
+    }
+    crackleEnv *= 0.965;
+    const dust = white * crackleEnv;
+    out[i] = (warmAir * 0.42 + dust * 0.38) * 0.55;
   }
   return buffer;
 }
@@ -1304,7 +1390,9 @@ function TrackWaveformCanvas({
     const segments = track.recordedSegments || [];
     const hasFullDrone = track.droneNotes && track.droneNotes.length > 0;
     const hasWavOrMic =
-      (track.waveform === "wav" || track.waveform === "mic") &&
+      (track.waveform === "wav" ||
+        track.waveform === "mic" ||
+        track.waveform === "forest") &&
       track.samplePeaks &&
       track.samplePeaks.length > 0;
     const hasRecordedSynth = hasFullDrone || segments.length > 0;
@@ -1403,7 +1491,12 @@ function TrackWaveformCanvas({
           ? "#00ffa3"
           : track.waveform === "square"
           ? "#c084fc"
-          : track.waveform === "noise"
+          : track.waveform === "noise" ||
+            track.waveform === "whitenoise" ||
+            track.waveform === "whiterain" ||
+            track.waveform === "storm" ||
+            track.waveform === "vinyl" ||
+            track.waveform === "forest"
           ? "#ff9500"
           : "#38bdf8";
 
@@ -1456,11 +1549,18 @@ function TrackWaveformCanvas({
           } else if (track.waveform === "triangle") {
             const p = ((t / (2 * Math.PI)) % 1 + 1) % 1;
             sample = 1 - 4 * Math.abs(Math.round(p - 0.25) - (p - 0.25));
-          } else if (track.waveform === "noise") {
+          } else if (
+            track.waveform === "noise" ||
+            track.waveform === "whitenoise" ||
+            track.waveform === "whiterain" ||
+            track.waveform === "storm" ||
+            track.waveform === "vinyl" ||
+            track.waveform === "forest"
+          ) {
             sample =
-              Math.sin(t * 3.7) *
-              Math.cos(t * 7.3 + phaseRef.current * 1.7) *
-              0.85;
+              0.48 * Math.sin(t * 0.45) +
+              0.32 * Math.sin(t * 2.3 + x * 0.17) +
+              0.2 * Math.cos(t * 5.7 + phaseRef.current * 1.4);
           } else {
             sample = Math.sin(t);
           }
@@ -1637,6 +1737,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
       return {
         ...t,
+        pitchSemitones: t.pitchSemitones ?? 0,
         decaySec: t.decaySec ?? prof.decaySec,
         sustainLevel: t.sustainLevel ?? prof.sustainLevel,
         releaseSec: t.releaseSec ?? prof.releaseSec,
@@ -1715,6 +1816,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const reverbBuffersRef = useRef({});
   const reverbWetRef = useRef(null);
   const noiseBufferRef = useRef(null);
+  const brownBufferRef = useRef(null);
+  const whiteBufferRef = useRef(null);
+  const thunderBufferRef = useRef(null);
+  const vinylBufferRef = useRef(null);
   const trackNodesRef = useRef({});
   const trackBuffersRef = useRef({});
   const activeLoopSourcesRef = useRef({});
@@ -1791,7 +1896,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     const ctx = new AudioCtx();
     audioCtxRef.current = ctx;
 
-    noiseBufferRef.current = createPinkNoiseBuffer(ctx, 6);
+    noiseBufferRef.current = createPinkNoiseBuffer(ctx, 8);
+    brownBufferRef.current = createBrownNoiseBuffer(ctx, 8);
+    whiteBufferRef.current = createWhiteNoiseBuffer(ctx, 8);
+    thunderBufferRef.current = createThunderRumbleBuffer(ctx, 10);
+    vinylBufferRef.current = createVinylDustBuffer(ctx, 8);
 
     const masterHpNode = ctx.createBiquadFilter();
     masterHpNode.type = "highpass";
@@ -2113,9 +2222,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     tapeSatMode,
   ]);
 
-  // Decode built-in WAV stems when needed
+  // Decode built-in WAV / MP3 stems when needed
   const loadBuiltInWavForTrack = useCallback(
-    async (trackId, url, fileName) => {
+    async (trackId, url, fileName, waveformType = "wav") => {
       try {
         const ctx = ensureAudioEngine();
         const res = await fetch(url);
@@ -2131,9 +2240,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             t.id === trackId
               ? {
                   ...t,
-                  waveform: "wav",
+                  waveform: waveformType,
                   sampleName: fileName,
                   samplePeaks: peaks,
+                  droneNotes:
+                    t.droneNotes && t.droneNotes.length ? t.droneNotes : [60],
                 }
               : t
           )
@@ -2467,11 +2578,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       voiceEnv.connect(nodes.inputGain);
       const voiceInput = swellFilter;
       const sources = [];
+      const trackPitchRatio = Math.pow(2, (track.pitchSemitones || 0) / 12);
 
-      // If track is in WAV or Mic Sample mode and has a decoded buffer
+      // If track is in WAV, Mic Sample, or Primeval Forest MP3 mode and has a decoded buffer
       const bufEntry = trackBuffersRef.current[track.id];
       if (
-        (track.waveform === "wav" || track.waveform === "mic") &&
+        (track.waveform === "wav" ||
+          track.waveform === "mic" ||
+          track.waveform === "forest") &&
         bufEntry &&
         bufEntry.forward
       ) {
@@ -2479,7 +2593,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         src.buffer = effectiveReverse ? bufEntry.reversed : bufEntry.forward;
         const rootMidi = midiNotes[0] || 60;
         const semitoneRatio = Math.pow(2, (rootMidi - 60) / 12);
-        src.playbackRate.value = tapeSpeed * semitoneRatio;
+        src.playbackRate.value = tapeSpeed * semitoneRatio * trackPitchRatio;
         src.loop = true;
         src.connect(voiceInput);
         src.start(now);
@@ -2487,29 +2601,184 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           src.stop(now + durationSec + 0.1);
         }
         sources.push(src);
-      } else if (track.waveform === "noise") {
-        // Texture Noise Generator Voice
-        const noiseSrc = ctx.createBufferSource();
-        noiseSrc.buffer = noiseBufferRef.current;
-        noiseSrc.loop = true;
-        noiseSrc.playbackRate.value = tapeSpeed;
+      } else if (
+        track.waveform === "noise" ||
+        track.waveform === "whitenoise" ||
+        track.waveform === "whiterain" ||
+        track.waveform === "storm" ||
+        track.waveform === "vinyl" ||
+        track.waveform === "forest"
+      ) {
+        // Whisper-Calibrated Pure Noise & Delicate Atmosphere Generators (Controlled by Keyboard + Track PITCH)
+        const rootMidi = midiNotes[0] || 60;
+        const keyRatio = Math.pow(2, (rootMidi - 60) / 24);
+        const pitchRatio = Math.min(
+          4.0,
+          Math.max(0.22, keyRatio * trackPitchRatio)
+        );
 
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = midiToFreq(midiNotes[0] || 62) * tapeSpeed;
-        bp.Q.value = 2.4;
+        if (track.waveform === "noise") {
+          // 1. BROWN NOISE (WARM): Pure, silky -6dB/oct Brownian warmth at a delicate ambient level
+          const brownSrc = ctx.createBufferSource();
+          brownSrc.buffer =
+            brownBufferRef.current || noiseBufferRef.current;
+          brownSrc.loop = true;
+          brownSrc.playbackRate.value =
+            tapeSpeed * Math.min(2.5, Math.max(0.3, pitchRatio));
 
-        noiseSrc.connect(bp);
-        bp.connect(voiceInput);
-        noiseSrc.start(now);
-        if (durationSec) {
-          noiseSrc.stop(now + durationSec + 0.1);
+          const brownLp = ctx.createBiquadFilter();
+          brownLp.type = "lowpass";
+          brownLp.frequency.value = Math.min(2400, Math.max(90, 420 * pitchRatio));
+          brownLp.Q.value = 0.42;
+
+          const brownGain = ctx.createGain();
+          brownGain.gain.value = 0.24;
+
+          brownSrc.connect(brownLp);
+          brownLp.connect(brownGain);
+          brownGain.connect(voiceInput);
+          brownSrc.start(now);
+          if (durationSec) brownSrc.stop(now + durationSec + 0.1);
+          sources.push(brownSrc);
+        } else if (track.waveform === "whitenoise") {
+          // 2. WHITE NOISE (SILK AIR): Whisper-soft high-altitude air shimmer
+          const whiteSrc = ctx.createBufferSource();
+          whiteSrc.buffer =
+            whiteBufferRef.current || noiseBufferRef.current;
+          whiteSrc.loop = true;
+          whiteSrc.playbackRate.value =
+            tapeSpeed * Math.min(2.5, Math.max(0.35, pitchRatio));
+
+          const whiteHp = ctx.createBiquadFilter();
+          whiteHp.type = "highpass";
+          whiteHp.frequency.value = Math.min(1800, Math.max(80, 260 * pitchRatio));
+          whiteHp.Q.value = 0.4;
+
+          const whiteLp = ctx.createBiquadFilter();
+          whiteLp.type = "lowpass";
+          whiteLp.frequency.value = Math.min(7500, Math.max(450, 2800 * pitchRatio));
+          whiteLp.Q.value = 0.42;
+
+          const whiteGain = ctx.createGain();
+          whiteGain.gain.value = 0.18;
+
+          whiteSrc.connect(whiteHp);
+          whiteHp.connect(whiteLp);
+          whiteLp.connect(whiteGain);
+          whiteGain.connect(voiceInput);
+          whiteSrc.start(now);
+          if (durationSec) whiteSrc.stop(now + durationSec + 0.1);
+          sources.push(whiteSrc);
+        } else if (track.waveform === "whiterain" || track.waveform === "forest") {
+          // 3. PINK RAIN (SOFT WASH): Delicate -3dB/oct rainfall & 9s breeze LFO
+          const surfSrc = ctx.createBufferSource();
+          surfSrc.buffer = noiseBufferRef.current;
+          surfSrc.loop = true;
+          surfSrc.playbackRate.value =
+            tapeSpeed * Math.min(2.2, Math.max(0.35, pitchRatio));
+
+          const surfLp = ctx.createBiquadFilter();
+          surfLp.type = "lowpass";
+          surfLp.frequency.value = Math.min(4200, Math.max(240, 1050 * pitchRatio));
+          surfLp.Q.value = 0.42;
+
+          const surfLfo = ctx.createOscillator();
+          surfLfo.type = "sine";
+          surfLfo.frequency.value = 0.11;
+          const surfLfoGain = ctx.createGain();
+          surfLfoGain.gain.value = 450;
+          surfLfo.connect(surfLfoGain);
+          surfLfoGain.connect(surfLp.detune);
+          surfLfo.start(now);
+          if (durationSec) surfLfo.stop(now + durationSec + 0.1);
+          sources.push(surfLfo);
+
+          const surfGain = ctx.createGain();
+          surfGain.gain.value = 0.22;
+
+          surfSrc.connect(surfLp);
+          surfLp.connect(surfGain);
+          surfGain.connect(voiceInput);
+          surfSrc.start(now);
+          if (durationSec) surfSrc.stop(now + durationSec + 0.1);
+          sources.push(surfSrc);
+        } else if (track.waveform === "storm") {
+          // 4. DISTANT STORM (SUBTLE): Whisper-soft rainfall + sparse, gentle distant thunder swells (-12 dB tamed)
+          const thunderSrc = ctx.createBufferSource();
+          thunderSrc.buffer =
+            thunderBufferRef.current || brownBufferRef.current;
+          thunderSrc.loop = true;
+          thunderSrc.playbackRate.value =
+            tapeSpeed * Math.min(2.0, Math.max(0.35, pitchRatio));
+
+          const thunderLp = ctx.createBiquadFilter();
+          thunderLp.type = "lowpass";
+          thunderLp.frequency.value = Math.min(260, Math.max(45, 92 * pitchRatio));
+          thunderLp.Q.value = 0.45;
+
+          const thunderGain = ctx.createGain();
+          thunderGain.gain.value = 0.24; // Subtle distant horizon rumble — never overpowering
+
+          thunderSrc.connect(thunderLp);
+          thunderLp.connect(thunderGain);
+          thunderGain.connect(voiceInput);
+          thunderSrc.start(now);
+          if (durationSec) thunderSrc.stop(now + durationSec + 0.1);
+          sources.push(thunderSrc);
+
+          const rainSrc = ctx.createBufferSource();
+          rainSrc.buffer = noiseBufferRef.current;
+          rainSrc.loop = true;
+          rainSrc.playbackRate.value =
+            tapeSpeed * Math.min(2.2, Math.max(0.4, pitchRatio));
+
+          const rainHp = ctx.createBiquadFilter();
+          rainHp.type = "highpass";
+          rainHp.frequency.value = 220;
+          rainHp.Q.value = 0.4;
+
+          const rainLp = ctx.createBiquadFilter();
+          rainLp.type = "lowpass";
+          rainLp.frequency.value = Math.min(3600, Math.max(350, 1200 * pitchRatio));
+          rainLp.Q.value = 0.4;
+
+          const rainGain = ctx.createGain();
+          rainGain.gain.value = 0.16;
+
+          rainSrc.connect(rainHp);
+          rainHp.connect(rainLp);
+          rainLp.connect(rainGain);
+          rainGain.connect(voiceInput);
+          rainSrc.start(now);
+          if (durationSec) rainSrc.stop(now + durationSec + 0.1);
+          sources.push(rainSrc);
+        } else {
+          // 5. VINYL & TAPE DUST: Warm Analog Bias Air + Soft Filtered Campfire/Vinyl Crackle
+          const vinylSrc = ctx.createBufferSource();
+          vinylSrc.buffer = vinylBufferRef.current || noiseBufferRef.current;
+          vinylSrc.loop = true;
+          vinylSrc.playbackRate.value =
+            tapeSpeed * Math.min(2.2, Math.max(0.35, pitchRatio));
+
+          const vinylLp = ctx.createBiquadFilter();
+          vinylLp.type = "lowpass";
+          vinylLp.frequency.value = Math.min(3200, Math.max(300, 1450 * pitchRatio));
+          vinylLp.Q.value = 0.45;
+
+          const vinylGain = ctx.createGain();
+          vinylGain.gain.value = 0.24;
+
+          vinylSrc.connect(vinylLp);
+          vinylLp.connect(vinylGain);
+          vinylGain.connect(voiceInput);
+          vinylSrc.start(now);
+          if (durationSec) vinylSrc.stop(now + durationSec + 0.1);
+          sources.push(vinylSrc);
         }
-        sources.push(noiseSrc);
       } else {
         // Polyphonic Synth Waveform Voices (Super Saw, Saw, Square, Triangle, Sine)
         midiNotes.forEach((midi) => {
-          const freq = midiToFreq(midi) * tapeSpeed;
+          const freq = midiToFreq(midi) * tapeSpeed * trackPitchRatio;
           if (track.waveform === "supersaw") {
             [-14, 0, 14].forEach((detuneCents) => {
               const osc = ctx.createOscillator();
@@ -3127,6 +3396,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
           return {
             ...t,
+            pitchSemitones: t.pitchSemitones ?? 0,
             decaySec: t.decaySec ?? prof.decaySec,
             sustainLevel: t.sustainLevel ?? prof.sustainLevel,
             releaseSec: t.releaseSec ?? prof.releaseSec,
@@ -3847,16 +4117,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </div>
               </div>
 
-              {/* 2. WAVEFORM SELECTOR + DRAG & DROP .WAV + LIVE MIC RECORDING */}
+              {/* 2. WAVEFORM SELECTOR + PITCH / TONE CONTROL + DRAG & DROP .WAV + LIVE MIC RECORDING */}
               <div className="av_track_wave_col">
                 <div className="av_wave_toolbar">
                   <select
                     className="av_wave_select"
                     value={track.waveform}
                     aria-label={`Track ${track.id} Waveform or Audio Source`}
+                    onClick={(e) => e.stopPropagation()}
                     onChange={(e) => {
                       const nextWave = e.target.value;
                       updateTrack(track.id, { waveform: nextWave });
+                      if (nextWave === "forest") {
+                        loadBuiltInWavForTrack(
+                          track.id,
+                          forestMp3,
+                          "Primeval Forest.mp3",
+                          "forest"
+                        );
+                      }
                       if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
                     }}
                   >
@@ -3866,6 +4145,44 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       </option>
                     ))}
                   </select>
+
+                  <div
+                    className="av_track_pitch_ctrl"
+                    onClick={(e) => e.stopPropagation()}
+                    title="Track Pitch / Spectral Tone Shift (-24 to +24 semitones • Double-click to reset to 0st)"
+                  >
+                    <span className="av_track_pitch_lbl">PITCH</span>
+                    <input
+                      type="range"
+                      className="av_track_pitch_slider"
+                      min={-24}
+                      max={24}
+                      step={1}
+                      value={track.pitchSemitones || 0}
+                      aria-label={`Track ${track.id} Pitch Shift in Semitones`}
+                      onDoubleClick={() => {
+                        updateTrack(track.id, { pitchSemitones: 0 });
+                        if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                      }}
+                      onChange={(e) => {
+                        const nextPitch = parseInt(e.target.value, 10);
+                        updateTrack(track.id, { pitchSemitones: nextPitch });
+                        if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                      }}
+                    />
+                    <span
+                      className="av_track_pitch_val"
+                      onClick={() => {
+                        updateTrack(track.id, { pitchSemitones: 0 });
+                        if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                      }}
+                      title="Click to reset pitch to 0st"
+                    >
+                      {(track.pitchSemitones || 0) > 0
+                        ? `+${track.pitchSemitones}st`
+                        : `${track.pitchSemitones || 0}st`}
+                    </span>
+                  </div>
 
                   <div className="av_source_action_btns">
                     <input
