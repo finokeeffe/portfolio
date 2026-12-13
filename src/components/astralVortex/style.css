@@ -311,18 +311,18 @@
     overflow-x: auto;
 }
 
-/* Symmetrical 5-Column Tape & Space Pot Bank (SPEED | TAPE AGE | FLUTTER | DELAY | REVERB) */
+/* Symmetrical 6-Column Tape & Space Pot Bank (SPEED | TAPE SAT | TAPE AGE | FLUTTER | DELAY | REVERB) */
 .av_top_fx_cluster {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     align-items: start;
-    gap: 6px;
+    gap: 5px;
     padding: 2px 0;
 }
 
 @media (max-width: 767px) {
     .av_top_fx_cluster {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -333,7 +333,7 @@
     gap: 4px;
     background: transparent;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 0 3px;
+    padding: 0 2px;
 }
 
 .av_fx_pot_col:last-child {
@@ -354,10 +354,10 @@
     border-radius: 3px;
     color: rgba(255, 255, 255, 0.72);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.45rem;
+    font-size: 0.43rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
-    padding: 2px 4.5px;
+    letter-spacing: 0.03em;
+    padding: 2px 3.5px;
     cursor: pointer;
     text-align: center;
     transition: all 0.12s ease;
@@ -375,6 +375,13 @@
     border-color: #00ffa3;
     color: #00ffa3;
     box-shadow: 0 0 8px rgba(0, 255, 163, 0.28);
+}
+
+.av_fx_mode_pill.active_sat {
+    background: linear-gradient(180deg, #3f1d2e 0%, #26101b 100%);
+    border-color: #fb7185;
+    color: #fda4af;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.35);
 }
 
 .av_fx_mode_pill.active_age {

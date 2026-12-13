@@ -165,6 +165,83 @@ export const SWELL_TAPER_MODES = [
 ];
 
 /**
+ * 4 Hyperbolic Tangent (tanh) S-Curve Tape Saturation Warmth Modes
+ */
+export const TAPE_SAT_MODES = [
+  {
+    id: "silk",
+    label: "SLK",
+    title:
+      "Silk Master Tape — Symmetric normalized tanh(k·x)/tanh(k) S-curve for pure odd-order warmth",
+  },
+  {
+    id: "valve",
+    label: "VLV",
+    title:
+      "Valve Tube Preamp — Asymmetric biased tanh S-curve adding rich 2nd-order even tube harmonics",
+  },
+  {
+    id: "oxide",
+    label: "OXD",
+    title:
+      "Ferric Oxide Glue — Cascaded dual-stage tanh hysteresis for thick ambient pad compression",
+  },
+  {
+    id: "crush",
+    label: "CRS",
+    title:
+      "Overbiased Crush — Steep tanh saturation with cubic transformer core sag for lo-fi reel grit",
+  },
+];
+
+/**
+ * Evaluate a single sample x [-1..1] through the selected Hyperbolic Tangent (tanh) S-Curve Warmth Mode
+ */
+function evalTanhSatSample(x, drive = 0.32, mode = "valve") {
+  const d = Math.min(1, Math.max(0, drive));
+  if (d < 0.005) return x;
+  const k = 1.0 + d * 4.2; // Drive factor 1.0 .. 5.2
+  const norm = Math.tanh(k) || 1;
+
+  if (mode === "silk") {
+    // Symmetric normalized tanh S-curve
+    return Math.tanh(k * x) / norm;
+  }
+  if (mode === "valve") {
+    // Asymmetric tube-biased tanh S-curve (even + odd harmonics, DC-centered at x=0)
+    const bias = 0.22 * d;
+    const raw = Math.tanh(k * (x + bias * x * x));
+    return Math.max(-0.98, Math.min(0.98, raw / (norm * 1.04)));
+  }
+  if (mode === "oxide") {
+    // Cascaded dual-stage ferric oxide hysteresis S-curve
+    const stage1 = Math.tanh(k * 0.95 * x) / norm;
+    const k2 = 1.0 + d * 1.6;
+    return Math.tanh(k2 * stage1) / (Math.tanh(k2) || 1);
+  }
+  // "crush": Overbiased high-drive tanh with cubic transformer core sag
+  const kCrush = 1.15 + d * 5.6;
+  const main = Math.tanh(kCrush * x) / (Math.tanh(kCrush) || 1);
+  const sag = 0.14 * d * Math.tanh(kCrush * x * x * x);
+  return Math.max(-0.98, Math.min(0.98, main - sag));
+}
+
+/**
+ * Generate a 4096-point Float32Array Hyperbolic Tangent (tanh) S-Curve for Web Audio WaveShaperNode
+ */
+function createTanhSaturationCurve(drive = 0.32, mode = "valve") {
+  const n = 4096;
+  const curve = new Float32Array(n);
+  // Subtle makeup gain compensation so increasing saturation adds harmonic density without volume jumps
+  const makeup = 1.0 / (1.0 + drive * 0.18);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / (n - 1) - 1;
+    curve[i] = evalTanhSatSample(x, drive, mode) * makeup;
+  }
+  return curve;
+}
+
+/**
  * Compute normalized Lehle VCA Pedal gain [0..1] for normalized time u [0..1]
  */
 function evalLehleTaper(u, taperMode = "lehle") {
@@ -1437,8 +1514,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [droneHold, setDroneHold] = useState(false);
   const [activeKeyMidis, setActiveKeyMidis] = useState([]);
 
-  // Master Console, Tape Age, Flutter, El Capistan Delay, Multi-Mode Reverb & Bounce State
+  // Master Console, Tape Saturation (tanh S-Curve), Tape Age, Flutter, El Capistan Delay, Multi-Mode Reverb & Bounce State
   const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
+  const [tapeSat, setTapeSat] = useState(0.32); // 0..1 Hyperbolic Tangent (tanh) S-Curve Drive
+  const [tapeSatMode, setTapeSatMode] = useState("valve"); // "silk" | "valve" | "oxide" | "crush"
   const [tapeAge, setTapeAge] = useState(0.25); // 0..1 (Clean -> Warm -> Worn Oxide)
   const [flutterDepth, setFlutterDepth] = useState(0.22); // 0..1 (Subtle -> Tape -> Warped Capstan)
   const [delayMix, setDelayMix] = useState(0.38);
@@ -1459,6 +1538,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const masterGainRef = useRef(null);
   const masterHpRef = useRef(null);
   const masterLpRef = useRef(null);
+  const headBumpFilterRef = useRef(null);
+  const tapeSatShaperRef = useRef(null);
   const tapeAgeFilterRef = useRef(null);
   const wowGainRef = useRef(null);
   const delayNode1Ref = useRef(null);
@@ -1490,6 +1571,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const isPlayingRef = useRef(isPlaying);
   const loopLengthRef = useRef(loopLengthSec);
   const tapeSpeedRef = useRef(tapeSpeed);
+  const tapeSatRef = useRef(tapeSat);
+  const tapeSatModeRef = useRef(tapeSatMode);
   const tapeAgeRef = useRef(tapeAge);
   const globalReverseRef = useRef(globalReverse);
   const masterOverdubRef = useRef(masterOverdubEnabled);
@@ -1509,6 +1592,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   useEffect(() => {
     tapeSpeedRef.current = tapeSpeed;
   }, [tapeSpeed]);
+
+  useEffect(() => {
+    tapeSatRef.current = tapeSat;
+  }, [tapeSat]);
+
+  useEffect(() => {
+    tapeSatModeRef.current = tapeSatMode;
+  }, [tapeSatMode]);
 
   useEffect(() => {
     tapeAgeRef.current = tapeAge;
@@ -1552,6 +1643,19 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterHpNode.type = "highpass";
     masterHpNode.frequency.value = masterHp;
     masterHpRef.current = masterHpNode;
+
+    // 75 Hz Analog Tape Head-Bump Resonator + 4x-Oversampled Hyperbolic Tangent (tanh) S-Curve WaveShaper
+    const headBumpFilter = ctx.createBiquadFilter();
+    headBumpFilter.type = "peaking";
+    headBumpFilter.frequency.value = 75;
+    headBumpFilter.Q.value = 0.85;
+    headBumpFilter.gain.value = tapeSat * 3.8;
+    headBumpFilterRef.current = headBumpFilter;
+
+    const tapeSatShaper = ctx.createWaveShaper();
+    tapeSatShaper.curve = createTanhSaturationCurve(tapeSat, tapeSatMode);
+    tapeSatShaper.oversample = "4x";
+    tapeSatShaperRef.current = tapeSatShaper;
 
     const masterLpNode = ctx.createBiquadFilter();
     masterLpNode.type = "lowpass";
@@ -1627,8 +1731,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterGain.gain.value = masterVol;
     masterGainRef.current = masterGain;
 
-    // Master Routing: Tracks -> Master HP -> Master LP -> Dry + El Capistan Delay + 4-Mode Reverb -> Master Vol -> Destination
-    masterHpNode.connect(masterLpNode);
+    // Master Routing: Tracks -> Master HP -> 75Hz Head-Bump -> 4x tanh S-Curve WaveShaper -> Master LP -> Dry + El Capistan Delay + 4-Mode Reverb -> Master Vol -> Destination
+    masterHpNode.connect(headBumpFilter);
+    headBumpFilter.connect(tapeSatShaper);
+    tapeSatShaper.connect(masterLpNode);
     masterLpNode.connect(masterGain);
     delayWet.connect(masterGain);
     delayWet.connect(convolver);
@@ -1701,10 +1807,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const liveSample = inChan[i] || 0;
 
           if (isArmed && Math.abs(liveSample) > 0.00001) {
-            // Sound-on-sound magnetic tape overdub with warm soft saturation scaled by Tape Age
-            const ageDrive = 1 + (tapeAgeRef.current || 0.25) * 0.65;
-            const overdubbed = Math.tanh(
-              (recordedSample + liveSample * 0.95) * ageDrive
+            // Sound-on-sound magnetic tape overdub using the active Hyperbolic Tangent (tanh) S-Curve Warmth Mode
+            const ageDrive = 1 + (tapeAgeRef.current || 0.25) * 0.45;
+            const combined = (recordedSample + liveSample * 0.95) * ageDrive;
+            const overdubbed = evalTanhSatSample(
+              combined,
+              Math.max(0.18, tapeSatRef.current || 0.32),
+              tapeSatModeRef.current || "valve"
             );
             reel[idx] = overdubbed;
             outChan[i] = overdubbed;
@@ -1761,6 +1870,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     reverbMix,
     reverbMode,
     tapeAge,
+    tapeSat,
+    tapeSatMode,
   ]);
 
   // Decode built-in WAV stems when needed
@@ -1890,6 +2001,19 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.04
       );
     }
+    if (headBumpFilterRef.current) {
+      headBumpFilterRef.current.gain.setTargetAtTime(
+        tapeSat * 3.8,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (tapeSatShaperRef.current) {
+      tapeSatShaperRef.current.curve = createTanhSaturationCurve(
+        tapeSat,
+        tapeSatMode
+      );
+    }
   }, [
     delayMix,
     delayMode,
@@ -1899,6 +2023,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterVol,
     reverbMix,
     tapeAge,
+    tapeSat,
+    tapeSatMode,
   ]);
 
   // Swap Reverb Impulse Buffer when Reverb Mode changes (Plate / Spring / Hall / Mirage)
@@ -2977,7 +3103,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
             </div>
 
-            {/* Tier 2: Symmetrical 5-Pot Bank (SPEED | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB) */}
+            {/* Tier 2: Symmetrical 6-Pot Bank (SPEED | TAPE SAT | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB) */}
             <div className="av_top_fx_cluster">
               {/* Pot 1: SPEED + Quick Varispeed Micro-Switch */}
               <div className="av_fx_pot_col">
@@ -2992,7 +3118,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   displayValue={`${tapeSpeed.toFixed(2)}x`}
                   onChange={setTapeSpeed}
                   accentColor="#00ffa3"
-                  size={44}
+                  size={42}
                 />
                 <div
                   className="av_fx_mode_row"
@@ -3020,7 +3146,43 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </div>
               </div>
 
-              {/* Pot 2: TAPE AGE (Oxide High-Cut & Saturation Warmth) */}
+              {/* Pot 2: TAPE SATURATION (Hyperbolic Tangent tanh S-Curve + 4 Warmth Modes) */}
+              <div className="av_fx_pot_col">
+                <VortexMiniKnob
+                  label="TAPE SAT"
+                  subLabel=""
+                  value={tapeSat}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  defaultValue={0.32}
+                  displayValue={`${Math.round(tapeSat * 100)}%`}
+                  onChange={setTapeSat}
+                  accentColor="#fb7185"
+                  size={42}
+                />
+                <div
+                  className="av_fx_mode_row"
+                  role="group"
+                  aria-label="Hyperbolic Tangent S-Curve Warmth Modes"
+                >
+                  {TAPE_SAT_MODES.map((sm) => (
+                    <button
+                      key={sm.id}
+                      type="button"
+                      className={`av_fx_mode_pill ${
+                        tapeSatMode === sm.id ? "active_sat" : ""
+                      }`}
+                      onClick={() => setTapeSatMode(sm.id)}
+                      title={sm.title}
+                    >
+                      {sm.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pot 3: TAPE AGE (Oxide High-Cut & Saturation Warmth) */}
               <div className="av_fx_pot_col">
                 <VortexMiniKnob
                   label="TAPE AGE"
@@ -3033,7 +3195,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   displayValue={`${Math.round(tapeAge * 100)}%`}
                   onChange={setTapeAge}
                   accentColor="#f97316"
-                  size={44}
+                  size={42}
                 />
                 <div
                   className="av_fx_mode_row"
@@ -3060,7 +3222,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </div>
               </div>
 
-              {/* Pot 3: TAPE FLUTTER (Capstan Wow & Flutter Depth) */}
+              {/* Pot 4: TAPE FLUTTER (Capstan Wow & Flutter Depth) */}
               <div className="av_fx_pot_col">
                 <VortexMiniKnob
                   label="FLUTTER"
@@ -3073,7 +3235,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   displayValue={`${Math.round(flutterDepth * 100)}%`}
                   onChange={setFlutterDepth}
                   accentColor="#38bdf8"
-                  size={44}
+                  size={42}
                 />
                 <div
                   className="av_fx_mode_row"
@@ -3102,7 +3264,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </div>
               </div>
 
-              {/* Pot 4: EL CAPISTAN dTAPE DELAY + Horizontal 3-Mode Micro-Switch */}
+              {/* Pot 5: EL CAPISTAN dTAPE DELAY + Horizontal 3-Mode Micro-Switch */}
               <div className="av_fx_pot_col">
                 <VortexMiniKnob
                   label="EL CAP DELAY"
@@ -3115,7 +3277,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   displayValue={`${Math.round(delayMix * 100)}%`}
                   onChange={setDelayMix}
                   accentColor="#ffb800"
-                  size={44}
+                  size={42}
                 />
                 <div
                   className="av_fx_mode_row"
@@ -3154,7 +3316,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </div>
               </div>
 
-              {/* Pot 5: 4-MODE REVERB + Horizontal 4-Mode Micro-Switch */}
+              {/* Pot 6: 4-MODE REVERB + Horizontal 4-Mode Micro-Switch */}
               <div className="av_fx_pot_col">
                 <VortexMiniKnob
                   label="REVERB"
@@ -3167,7 +3329,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   displayValue={`${Math.round(reverbMix * 100)}%`}
                   onChange={setReverbMix}
                   accentColor="#c084fc"
-                  size={44}
+                  size={42}
                 />
                 <div
                   className="av_fx_mode_row"
