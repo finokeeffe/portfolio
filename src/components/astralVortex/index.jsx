@@ -1812,6 +1812,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [droneHold, setDroneHold] = useState(false);
   const [activeKeyMidis, setActiveKeyMidis] = useState([]);
 
+  // USB MIDI Keyboard & Controller (Web MIDI API) State & Refs
+  const [midiSupported] = useState(
+    () =>
+      typeof navigator !== "undefined" &&
+      typeof navigator.requestMIDIAccess === "function"
+  );
+  const [midiInputs, setMidiInputs] = useState([]);
+  const [midiActivity, setMidiActivity] = useState(false);
+  const [sustainActive, setSustainActive] = useState(false);
+  const [lastMidiMsg, setLastMidiMsg] = useState("");
+  const [audioSuspended, setAudioSuspended] = useState(false);
+  const handleMidiMessageRef = useRef(null);
+  const heldMidiNotesRef = useRef(new Set());
+  const sustainedNotesRef = useRef(new Set());
+  const sustainPedalRef = useRef(false);
+  const pitchBendSemisRef = useRef(0);
+  const midiLedTimerRef = useRef(null);
+  const selectedTrackIdRef = useRef(selectedTrackId);
+
   // Master Console, Cosmic Ear Candy (Halo / 3D Orbit / SOS), Tape Saturation, Tape Age, Flutter, Delay, Reverb & Bounce
   const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
   const [haloMode, setHaloMode] = useState("abyss"); // "off" | "oct" | "fifth" | "abyss"
@@ -1915,6 +1934,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   useEffect(() => {
     sosDecayRef.current = sosDecay;
   }, [sosDecay]);
+
+  useEffect(() => {
+    selectedTrackIdRef.current = selectedTrackId;
+  }, [selectedTrackId]);
 
   // Select a track and automatically arm its REC / OVERDUB head + Master Overdub so holding keys records onto it
   const selectAndArmTrack = useCallback((trackId) => {
@@ -3370,9 +3393,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
   // Trigger Keyboard Note / Chord onto Selected Track (and any REC/OVERDUB Armed Tracks)
   const handleKeyDownNote = useCallback(
-    (rootMidi, customIntervals = null) => {
+    (rootMidi, customIntervals = null, directMidiArray = null) => {
       releaseKeyboardVoices();
-      const midiNotes = getVoicedNotes(rootMidi, customIntervals);
+      const midiNotes =
+        Array.isArray(directMidiArray) && directMidiArray.length > 0
+          ? directMidiArray
+          : getVoicedNotes(rootMidi, customIntervals);
       setActiveKeyMidis(midiNotes);
 
       const armedTracks = tracksRef.current.filter((t) => t.recArmed);
@@ -3450,6 +3476,281 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       releaseKeyboardVoices();
     }
   }, [droneHold, releaseKeyboardVoices]);
+
+  // =========================================================================
+  // USB MIDI KEYBOARD ENGINE (Web MIDI API: Note On/Off, Velocity, Sustain, Pitch Bend & CC)
+  // =========================================================================
+  const pulseMidiLed = useCallback(() => {
+    setMidiActivity(true);
+    if (midiLedTimerRef.current) clearTimeout(midiLedTimerRef.current);
+    midiLedTimerRef.current = setTimeout(() => {
+      setMidiActivity(false);
+    }, 140);
+  }, []);
+
+  const applyPitchBendToActiveVoices = useCallback((bendSemis) => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state === "closed") return;
+    const now = ctx.currentTime;
+    const bendCents = bendSemis * 100;
+
+    heldVoicesRef.current.forEach((v) => {
+      v.sources.forEach((src) => {
+        if (src && src.detune) {
+          try {
+            src.detune.setTargetAtTime(bendCents, now, 0.015);
+          } catch {
+            // ignore
+          }
+        }
+      });
+    });
+  }, []);
+
+  const handleMidiMessage = useCallback(
+    (event) => {
+      const data = event.data;
+      if (!data || data.length < 1) return;
+
+      let idx = 0;
+      let runningStatus = 0;
+
+      while (idx < data.length) {
+        const byte = data[idx];
+
+        // Skip MIDI Real-Time System bytes (0xF8..0xFF: Clock, Active Sensing, etc.)
+        if (byte >= 0xf8) {
+          idx += 1;
+          continue;
+        }
+        // Skip SysEx or System Common messages (0xF0..0xF7)
+        if (byte >= 0xf0) {
+          break;
+        }
+
+        let statusByte = byte;
+        if (byte >= 0x80) {
+          runningStatus = byte;
+          idx += 1;
+        } else if (runningStatus >= 0x80) {
+          statusByte = runningStatus;
+        } else {
+          idx += 1;
+          continue;
+        }
+
+        const status = statusByte & 0xf0;
+        const channel = (statusByte & 0x0f) + 1;
+        const dataLen = status === 0xc0 || status === 0xd0 ? 1 : 2;
+        if (idx + dataLen > data.length) break;
+
+        const data1 = data[idx];
+        const data2 = dataLen === 2 ? data[idx + 1] : 0;
+        idx += dataLen;
+
+        pulseMidiLed();
+
+        // NOTE ON (0x90 with velocity > 0)
+        if (status === 0x90 && data2 > 0) {
+          const midiNote = data1;
+          const velocity = data2;
+          const noteLabel = `${NOTE_NAMES[midiNote % 12]}${
+            Math.floor(midiNote / 12) - 1
+          }`;
+          setLastMidiMsg(`CH${channel} ${noteLabel} (#${midiNote}) V${velocity}`);
+
+          heldMidiNotesRef.current.add(midiNote);
+          sustainedNotesRef.current.delete(midiNote);
+
+          const heldSorted = Array.from(heldMidiNotesRef.current).sort(
+            (a, b) => a - b
+          );
+          if (heldSorted.length > 1) {
+            handleKeyDownNote(heldSorted[0], null, heldSorted);
+          } else {
+            handleKeyDownNote(midiNote, null, null);
+          }
+          continue;
+        }
+
+        // NOTE OFF (0x80 or 0x90 with velocity === 0)
+        if (status === 0x80 || (status === 0x90 && data2 === 0)) {
+          const midiNote = data1;
+          heldMidiNotesRef.current.delete(midiNote);
+          const heldSorted = Array.from(heldMidiNotesRef.current).sort(
+            (a, b) => a - b
+          );
+
+          if (sustainPedalRef.current) {
+            sustainedNotesRef.current.add(midiNote);
+          } else if (heldSorted.length > 0) {
+            if (heldSorted.length > 1) {
+              handleKeyDownNote(heldSorted[0], null, heldSorted);
+            } else {
+              handleKeyDownNote(heldSorted[0], null, null);
+            }
+          } else if (!droneHold) {
+            releaseKeyboardVoices();
+          }
+          continue;
+        }
+
+        // CONTROL CHANGE (0xB0): Sustain Pedal (CC 64), Mod Wheel (CC 1 -> Master Sweep), Volume/Expression (CC 7/11), Filter Cutoff (CC 74)
+        if (status === 0xb0) {
+          const ccNum = data1;
+          const ccVal = data2;
+          setLastMidiMsg(`CH${channel} CC${ccNum} VAL ${ccVal}`);
+
+          if (ccNum === 64) {
+            const isDown = ccVal >= 64;
+            sustainPedalRef.current = isDown;
+            setSustainActive(isDown);
+            if (!isDown) {
+              sustainedNotesRef.current.clear();
+              if (heldMidiNotesRef.current.size === 0 && !droneHold) {
+                releaseKeyboardVoices();
+              }
+            }
+          } else if (ccNum === 1) {
+            // Mod Wheel -> Master Slow-Evolving Sweep Depth
+            setMasterSweep(Number((ccVal / 127).toFixed(2)));
+          } else if (ccNum === 74) {
+            // CC 74 Filter Brightness -> Selected Track LP Cutoff (200Hz - 16000Hz)
+            const nextLp = Math.round(
+              200 + Math.pow(ccVal / 127, 1.6) * (16000 - 200)
+            );
+            updateTrack(selectedTrackIdRef.current, { lp: nextLp });
+          } else if (ccNum === 11 || ccNum === 7) {
+            // Expression / Lehle MIDI Volume Pedal -> Selected Track Volume
+            const nextVol = Number((ccVal / 127).toFixed(2));
+            updateTrack(selectedTrackIdRef.current, { volume: nextVol });
+          }
+          continue;
+        }
+
+        // PITCH BEND (0xE0): +/- 2 semitones smooth analog bend
+        if (status === 0xe0) {
+          const bend14 = (data2 << 7) | data1;
+          const normalized = (bend14 - 8192) / 8192;
+          const bendSemis = normalized * 2.0;
+          pitchBendSemisRef.current = bendSemis;
+          applyPitchBendToActiveVoices(bendSemis);
+          setLastMidiMsg(
+            `PITCH BEND ${bendSemis >= 0 ? "+" : ""}${bendSemis.toFixed(1)}st`
+          );
+        }
+      }
+    },
+    [
+      applyPitchBendToActiveVoices,
+      droneHold,
+      handleKeyDownNote,
+      pulseMidiLed,
+      releaseKeyboardVoices,
+      updateTrack,
+    ]
+  );
+
+  useEffect(() => {
+    handleMidiMessageRef.current = handleMidiMessage;
+  }, [handleMidiMessage]);
+
+  // Unlock browser Web Audio engine on the first user gesture
+  const unlockAudioEngine = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    if (ctx && ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => {
+          setAudioSuspended(ctx.state !== "running");
+        })
+        .catch(() => {});
+    } else {
+      setAudioSuspended(false);
+    }
+  }, [ensureAudioEngine]);
+
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      unlockAudioEngine();
+    };
+    window.addEventListener("pointerdown", handleFirstGesture, { passive: true });
+    window.addEventListener("keydown", handleFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
+    };
+  }, [unlockAudioEngine]);
+
+  // Connect to Web MIDI API and auto-bind hot-plugged USB MIDI keyboards
+  const connectUsbMidi = useCallback(
+    async (withAudioTest = false) => {
+      if (withAudioTest) {
+        const ctx = ensureAudioEngine();
+        if (ctx.state === "suspended") {
+          await ctx.resume().catch(() => {});
+        }
+        setAudioSuspended(ctx.state !== "running");
+        // Brief confirmation fifth (C4 + G4) on selected track
+        const selTrk =
+          tracksRef.current.find((t) => t.id === selectedTrackIdRef.current) ||
+          tracksRef.current[0];
+        if (selTrk) {
+          triggerTrackVoice(selTrk, [60, 67], 1.2);
+        }
+      }
+
+      if (!midiSupported) {
+        setLastMidiMsg("USE CHROME/EDGE FOR USB MIDI");
+        return;
+      }
+
+      try {
+        const access = await navigator.requestMIDIAccess({ sysex: false });
+        const syncInputs = () => {
+          const inputsList = [];
+          access.inputs.forEach((input) => {
+            inputsList.push({
+              id: input.id,
+              name: input.name || "USB MIDI Keyboard",
+              manufacturer: input.manufacturer || "",
+            });
+            if (typeof input.open === "function") {
+              input.open().catch(() => {});
+            }
+            input.onmidimessage = (evt) => {
+              handleMidiMessageRef.current?.(evt);
+            };
+          });
+          setMidiInputs(inputsList);
+          if (withAudioTest) {
+            setLastMidiMsg(
+              inputsList.length > 0
+                ? `ARMED (${inputsList.length} PORT${
+                    inputsList.length > 1 ? "S" : ""
+                  }) • PLAY KEYS`
+                : "NO USB MIDI FOUND • CHECK USB"
+            );
+          }
+        };
+
+        syncInputs();
+        access.onstatechange = () => {
+          syncInputs();
+        };
+      } catch {
+        setLastMidiMsg("ALLOW MIDI IN BROWSER URL BAR");
+      }
+    },
+    [ensureAudioEngine, midiSupported, triggerTrackVoice]
+  );
+
+  useEffect(() => {
+    connectUsbMidi();
+    return () => {
+      if (midiLedTimerRef.current) clearTimeout(midiLedTimerRef.current);
+    };
+  }, [connectUsbMidi]);
 
   // Master Live WAV Recording & Bounce Export
   const startMasterWavRecord = useCallback(() => {
@@ -3615,6 +3916,39 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           <span className="flux_sub_title">
             4-Track Ambient Tape Looper, Swell Synthesizer &amp; WAV / Mic Sampler
           </span>
+        </div>
+
+        {/* Top Hardware USB MIDI Status Badge & Telemetry Readout */}
+        <div className="d-flex align-items-center gap-2">
+          {lastMidiMsg && (
+            <span className="av_midi_telemetry_tag">{lastMidiMsg}</span>
+          )}
+          <button
+            type="button"
+            className={`oled_midi_badge ${
+              midiInputs.length > 0 ? "is_connected" : ""
+            } ${midiActivity ? "is_receiving" : ""} ${
+              sustainActive ? "is_sustain" : ""
+            }`}
+            onClick={() => connectUsbMidi(true)}
+            title={
+              midiInputs.length > 0
+                ? `USB MIDI Connected (${midiInputs
+                    .map((i) => i.name)
+                    .join(", ")}) • ${
+                    lastMidiMsg ||
+                    "Play keys, Sustain (CC64), Mod (CC1), Expression (CC11), or Pitch Bend"
+                  }`
+                : midiSupported
+                ? "Click to rescan USB MIDI keyboard & test audio"
+                : "Web MIDI requires Chrome, Edge, Brave, or Opera"
+            }
+          >
+            <span className="oled_midi_dot" />
+            <span>
+              {audioSuspended ? "AUDIO" : sustainActive ? "SUS" : "MIDI"}
+            </span>
+          </button>
         </div>
       </div>
 
@@ -4994,7 +5328,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               )}
             </div>
 
-            {/* Target Track & Drone Hold Strip */}
+            {/* Target Track, Drone Hold & USB MIDI Status Strip */}
             <div className="av_kbd_target_strip">
               {[1, 2, 3, 4].map((tid) => (
                 <button
@@ -5004,7 +5338,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     selectedTrackId === tid ? "active" : ""
                   }`}
                   onClick={() => selectAndArmTrack(tid)}
-                  title={`Select & arm TRACK ${tid} for keyboard overdubbing`}
+                  title={`Select & arm TRACK ${tid} for keyboard / USB MIDI overdubbing`}
                 >
                   → TRK {tid}
                 </button>
@@ -5019,6 +5353,32 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 title="Latch / Hold triggered keyboard swell hands-free"
               >
                 {droneHold ? "● HOLD ON" : "HOLD"}
+              </button>
+              <button
+                type="button"
+                className={`oled_midi_badge ${
+                  midiInputs.length > 0 ? "is_connected" : ""
+                } ${midiActivity ? "is_receiving" : ""} ${
+                  sustainActive ? "is_sustain" : ""
+                }`}
+                onClick={() => connectUsbMidi(true)}
+                title={
+                  midiInputs.length > 0
+                    ? `USB MIDI Connected (${midiInputs
+                        .map((i) => i.name)
+                        .join(", ")}) • ${
+                        lastMidiMsg ||
+                        "Play keys, Sustain (CC64), Mod (CC1), Expression (CC11), or Pitch Bend"
+                      }`
+                    : midiSupported
+                    ? "Click to rescan USB MIDI keyboard & test audio"
+                    : "Web MIDI requires Chrome, Edge, Brave, or Opera"
+                }
+              >
+                <span className="oled_midi_dot" />
+                <span>
+                  {audioSuspended ? "AUDIO" : sustainActive ? "SUS" : "MIDI"}
+                </span>
               </button>
             </div>
           </div>

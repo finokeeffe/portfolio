@@ -2015,6 +2015,19 @@
     background: rgba(0, 255, 163, 0.14);
 }
 
+.av_midi_telemetry_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #38bdf8;
+    background: rgba(6, 10, 16, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 4px;
+    padding: 3px 6px;
+    white-space: nowrap;
+}
+
 /* Keybed Row with Left & Right Octave Up/Down Buttons */
 .av_keybed_assembly {
     display: grid;
