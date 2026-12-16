@@ -2168,6 +2168,79 @@
     filter: brightness(1.12);
 }
 
+.pr_piano_key.midi_held {
+    background: linear-gradient(90deg, #00ffa3 0%, #38bdf8 100%) !important;
+    color: #05110d !important;
+    box-shadow:
+        inset 0 0 8px rgba(255, 255, 255, 0.7),
+        0 0 12px rgba(0, 255, 163, 0.85);
+}
+
+/* ==========================================================================
+   OLED-Integrated MIDI Status & Activity Indicator
+   ========================================================================== */
+.oled_midi_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: rgba(56, 189, 248, 0.65);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.oled_midi_badge:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.oled_midi_badge.is_connected {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #38bdf8;
+}
+
+.oled_midi_badge.is_receiving {
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.35);
+}
+
+.oled_midi_badge.is_sustain {
+    border-color: #fbbf24;
+    color: #fbbf24;
+}
+
+.oled_midi_dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.35);
+    transition: background-color 0.08s ease, box-shadow 0.08s ease;
+}
+
+.oled_midi_badge.is_connected .oled_midi_dot {
+    background: #38bdf8;
+    box-shadow: 0 0 5px #38bdf8;
+}
+
+.oled_midi_badge.is_receiving .oled_midi_dot {
+    background: #00ffa3;
+    box-shadow: 0 0 7px #00ffa3;
+}
+
+.oled_midi_badge.is_sustain .oled_midi_dot {
+    background: #fbbf24;
+    box-shadow: 0 0 6px #fbbf24;
+}
+
 /* Individual Piano Roll Step Cell */
 .pr_cell {
     position: relative;

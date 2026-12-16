@@ -777,6 +777,52 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [unisonMode, setUnisonMode] = useState(true);
   const [analogDrift, setAnalogDrift] = useState(true);
 
+  // USB MIDI Keyboard (Web MIDI API) State & Refs
+  const [midiSupported] = useState(
+    () =>
+      typeof navigator !== "undefined" &&
+      typeof navigator.requestMIDIAccess === "function"
+  );
+  const [midiInputs, setMidiInputs] = useState([]);
+  const [activeMidiNotes, setActiveMidiNotes] = useState([]);
+  const [midiActivity, setMidiActivity] = useState(false);
+  const [sustainActive, setSustainActive] = useState(false);
+  const [lastMidiMsg, setLastMidiMsg] = useState("");
+  const [audioSuspended, setAudioSuspended] = useState(false);
+
+  const handleMidiMessageRef = useRef(null);
+  const heldMidiNotesRef = useRef(new Set());
+  const sustainedNotesRef = useRef(new Set());
+  const sustainPedalRef = useRef(false);
+  const pitchBendSemisRef = useRef(0);
+  const midiLedTimerRef = useRef(null);
+  const midiStepRecNotesRef = useRef(new Set());
+  const paintWhileStoppedRef = useRef(paintWhileStopped);
+  const stepWriteBarRef = useRef(stepWriteBar);
+  const livePaintBarsSpanRef = useRef(livePaintBarsSpan);
+  const isPlayingStateRef = useRef(isPlaying);
+  const currentStepStateRef = useRef(currentStep);
+
+  useEffect(() => {
+    paintWhileStoppedRef.current = paintWhileStopped;
+  }, [paintWhileStopped]);
+
+  useEffect(() => {
+    stepWriteBarRef.current = stepWriteBar;
+  }, [stepWriteBar]);
+
+  useEffect(() => {
+    livePaintBarsSpanRef.current = livePaintBarsSpan;
+  }, [livePaintBarsSpan]);
+
+  useEffect(() => {
+    isPlayingStateRef.current = isPlaying;
+  }, [isPlaying]);
+
+  useEffect(() => {
+    currentStepStateRef.current = currentStep;
+  }, [currentStep]);
+
   // Refs for Web Audio & Sequencer Engine
   const audioCtxRef = useRef(null);
   const masterGainRef = useRef(null);
@@ -895,7 +941,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const ensureAudioGraph = useCallback(() => {
     if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
       if (audioCtxRef.current.state === "suspended") {
-        audioCtxRef.current.resume();
+        audioCtxRef.current
+          .resume()
+          .then(() => {
+            setAudioSuspended(audioCtxRef.current?.state !== "running");
+          })
+          .catch(() => {
+            setAudioSuspended(true);
+          });
+      } else {
+        setAudioSuspended(false);
       }
       return audioCtxRef.current;
     }
@@ -903,6 +958,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioContext();
     audioCtxRef.current = ctx;
+
+    ctx.onstatechange = () => {
+      setAudioSuspended(ctx.state !== "running");
+    };
+    if (ctx.state === "suspended") {
+      setAudioSuspended(true);
+      ctx.resume().catch(() => {});
+    } else {
+      setAudioSuspended(false);
+    }
 
     const masterGain = ctx.createGain();
     masterGain.gain.value = masterVol;
@@ -1250,15 +1315,104 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     tankReverbType,
   ]);
 
-  // Spawn a multi-waveform polyphonic pad voice with Dual Envelopes + Celestial Harmonic Choir
+  // Release a polyphonic voice smoothly using ENV 1 & ENV 2 Release sliders
+  const releaseVoice = useCallback((midiNote, immediate = false) => {
+    const voice = activeVoicesRef.current.get(midiNote);
+    if (!voice) return;
+    activeVoicesRef.current.delete(midiNote);
+
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state === "closed") return;
+
+    const now = ctx.currentTime;
+    const rel = immediate
+      ? 0.04
+      : Math.max(
+          0.12,
+          paramsRef.current.envRelease,
+          paramsRef.current.env2Release * 0.75
+        );
+
+    if (activeVoicesRef.current.size === 0 && noiseGainRef.current) {
+      noiseGainRef.current.gain.setTargetAtTime(0, now, rel * 0.35);
+    }
+
+    try {
+      // Read/calculate current envelope gain BEFORE cancelling scheduled values
+      // so releasing a key during the attack ramp never snaps gain back to 0.0001!
+      const rawParamVal = voice.voiceGain.gain.value || 0.0001;
+      const elapsed = Math.max(0, now - (voice.startTime || now));
+      const atk = Math.max(0.02, voice.attackSec || 0.12);
+      const peak = voice.peakGain || 0.12;
+      const sus = voice.sustainGain || 0.08;
+      const initG = voice.initialGain || 0.025;
+      const estimatedGain =
+        elapsed < atk
+          ? initG + (peak - initG) * (elapsed / atk)
+          : sus + (peak - sus) * Math.exp(-(elapsed - atk) / 0.25);
+      const holdGain = Math.max(0.02, rawParamVal, estimatedGain);
+
+      if (typeof voice.voiceGain.gain.cancelAndHoldAtTime === "function") {
+        voice.voiceGain.gain.cancelAndHoldAtTime(now);
+      } else {
+        voice.voiceGain.gain.cancelScheduledValues(now);
+        voice.voiceGain.gain.setValueAtTime(holdGain, now);
+      }
+      voice.voiceGain.gain.setValueAtTime(
+        Math.max(holdGain, voice.voiceGain.gain.value || holdGain),
+        now
+      );
+      voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+
+      if (voice.cosmicChoirGain) {
+        const choirHold = Math.max(
+          0.02,
+          voice.cosmicChoirGain.gain.value || 0.04
+        );
+        if (
+          typeof voice.cosmicChoirGain.gain.cancelAndHoldAtTime === "function"
+        ) {
+          voice.cosmicChoirGain.gain.cancelAndHoldAtTime(now);
+        } else {
+          voice.cosmicChoirGain.gain.cancelScheduledValues(now);
+          voice.cosmicChoirGain.gain.setValueAtTime(choirHold, now);
+        }
+        voice.cosmicChoirGain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          now + rel * 1.15
+        );
+      }
+
+      const stopTime = now + rel * 1.15 + 0.08;
+      voice.oscSaw1.stop(stopTime);
+      voice.oscSaw2.stop(stopTime);
+      voice.oscPulse.stop(stopTime);
+      voice.oscSub.stop(stopTime);
+      voice.oscAir.stop(stopTime);
+      if (voice.oscCosmicFifth) voice.oscCosmicFifth.stop(stopTime);
+      if (voice.oscCosmicOct) voice.oscCosmicOct.stop(stopTime);
+    } catch {
+      // ignore cleanup error
+    }
+  }, []);
+
+  // Spawn a multi-waveform polyphonic pad voice with Dual Envelopes + Celestial Harmonic Choir + MIDI Velocity & Pitch Bend
   const triggerVoiceOn = useCallback(
-    (midiNote) => {
+    (midiNote, velocity = 100, forceRetrigger = false) => {
       const ctx = ensureAudioGraph();
-      if (activeVoicesRef.current.has(midiNote)) return;
+      if (ctx.state === "suspended") {
+        setAudioSuspended(true);
+        ctx.resume().catch(() => {});
+      }
+      if (activeVoicesRef.current.has(midiNote)) {
+        if (!forceRetrigger) return;
+        releaseVoice(midiNote, true);
+      }
 
       const p = paramsRef.current;
       const now = ctx.currentTime;
-      const freq = midiToFreq(midiNote);
+      const velNorm = Math.min(1, Math.max(0.25, velocity / 127));
+      const freq = midiToFreq(midiNote + pitchBendSemisRef.current);
       const driftCents = p.analogDrift ? (Math.random() - 0.5) * 6 : 0;
 
       // Turn on analog noise bed when voices are active
@@ -1270,12 +1424,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         );
       }
 
-      // ENV 2: Filter Cutoff Bloom Envelope on chord attack
+      // ENV 2: Filter Cutoff Bloom Envelope on chord/key attack (scaled by MIDI velocity)
       if (filterNodeRef.current && filter2NodeRef.current) {
-        const envPeakFreq = Math.min(7200, p.cutoff + 900);
+        const bloomSpan = 900 * (0.45 + 0.55 * velNorm);
+        const envPeakFreq = Math.min(7200, p.cutoff + bloomSpan);
         const envSusFreq = Math.min(
           7200,
-          p.cutoff + 900 * p.env2Sustain * 0.5
+          p.cutoff + bloomSpan * p.env2Sustain * 0.5
         );
         filterNodeRef.current.frequency.cancelScheduledValues(now);
         filterNodeRef.current.frequency.setValueAtTime(p.cutoff, now);
@@ -1290,25 +1445,29 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         );
       }
 
-      // ENV 1: Main Voice Amp ADSR
+      // ENV 1: Main Voice Amp ADSR (with immediate warm key onset for live USB MIDI playing)
       const voiceGain = ctx.createGain();
-      const peakGain = 0.13;
-      const sustainGain = Math.max(0.02, peakGain * p.envSustain);
+      const peakGain = 0.14 * (0.5 + 0.5 * velNorm);
+      const sustainGain = Math.max(0.03, peakGain * p.envSustain);
+      const initialGain = forceRetrigger ? Math.max(0.028, peakGain * 0.32) : 0.002;
+      const attackSec = forceRetrigger
+        ? Math.max(0.015, Math.min(p.envAttack, 0.14))
+        : Math.max(0.02, p.envAttack);
 
-      voiceGain.gain.setValueAtTime(0.0001, now);
-      voiceGain.gain.linearRampToValueAtTime(
-        peakGain,
-        now + Math.max(0.02, p.envAttack)
-      );
+      voiceGain.gain.value = initialGain;
+      voiceGain.gain.setValueAtTime(initialGain, now);
+      voiceGain.gain.linearRampToValueAtTime(peakGain, now + attackSec);
       voiceGain.gain.setTargetAtTime(
         sustainGain,
-        now + Math.max(0.02, p.envAttack),
+        now + attackSec,
         Math.max(0.05, p.envDecay / 3)
       );
 
       // ENV 2: Secondary Layer Swell Envelope (shapes Pulse, Air & Celestial Harmonics)
       const swellEnvGain = ctx.createGain();
-      swellEnvGain.gain.setValueAtTime(0.0001, now);
+      const swellInit = forceRetrigger ? 0.25 : 0.001;
+      swellEnvGain.gain.value = swellInit;
+      swellEnvGain.gain.setValueAtTime(swellInit, now);
       swellEnvGain.gain.linearRampToValueAtTime(
         1.0,
         now + Math.max(0.04, p.env2Attack)
@@ -1372,15 +1531,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
       // VELVET FUNDAMENTAL & SUB-OCTAVE SINE PILLOW FOR COSMIC FLUX (Zero harshness, pure warm sine waves)
       const cosmicChoirGain = ctx.createGain();
-      cosmicChoirGain.gain.value = 0.0001;
-      cosmicChoirGain.gain.setValueAtTime(0.0001, now);
+      const choirInit = forceRetrigger ? 0.025 : 0.0001;
+      cosmicChoirGain.gain.value = choirInit;
+      cosmicChoirGain.gain.setValueAtTime(choirInit, now);
       cosmicChoirGain.gain.linearRampToValueAtTime(
         0.085,
-        now + Math.max(0.22, p.env2Attack * 0.9)
+        now + Math.max(0.16, p.env2Attack * 0.8)
       );
       cosmicChoirGain.gain.setTargetAtTime(
         0.06,
-        now + Math.max(0.22, p.env2Attack * 0.9),
+        now + Math.max(0.16, p.env2Attack * 0.8),
         Math.max(0.18, p.env2Decay / 2)
       );
 
@@ -1412,6 +1572,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       oscCosmicOct.start(now);
 
       activeVoicesRef.current.set(midiNote, {
+        baseMidi: midiNote,
+        startTime: now,
+        initialGain,
+        peakGain,
+        sustainGain,
+        attackSec,
         oscSaw1,
         oscSaw2,
         oscPulse,
@@ -1428,63 +1594,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         swellEnvGain,
       });
     },
-    [ensureAudioGraph]
+    [ensureAudioGraph, releaseVoice]
   );
-
-  // Release a polyphonic voice smoothly using ENV 1 & ENV 2 Release sliders
-  const releaseVoice = useCallback((midiNote, immediate = false) => {
-    const voice = activeVoicesRef.current.get(midiNote);
-    if (!voice) return;
-    activeVoicesRef.current.delete(midiNote);
-
-    const ctx = audioCtxRef.current;
-    if (!ctx || ctx.state === "closed") return;
-
-    const now = ctx.currentTime;
-    const rel = immediate
-      ? 0.04
-      : Math.max(
-          0.08,
-          paramsRef.current.envRelease,
-          paramsRef.current.env2Release * 0.75
-        );
-
-    if (activeVoicesRef.current.size === 0 && noiseGainRef.current) {
-      noiseGainRef.current.gain.setTargetAtTime(0, now, rel * 0.35);
-    }
-
-    try {
-      voice.voiceGain.gain.cancelScheduledValues(now);
-      voice.voiceGain.gain.setValueAtTime(
-        Math.max(0.0001, voice.voiceGain.gain.value),
-        now
-      );
-      voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
-
-      if (voice.cosmicChoirGain) {
-        voice.cosmicChoirGain.gain.cancelScheduledValues(now);
-        voice.cosmicChoirGain.gain.setValueAtTime(
-          Math.max(0.0001, voice.cosmicChoirGain.gain.value),
-          now
-        );
-        voice.cosmicChoirGain.gain.exponentialRampToValueAtTime(
-          0.0001,
-          now + rel * 1.15
-        );
-      }
-
-      const stopTime = now + rel * 1.15 + 0.08;
-      voice.oscSaw1.stop(stopTime);
-      voice.oscSaw2.stop(stopTime);
-      voice.oscPulse.stop(stopTime);
-      voice.oscSub.stop(stopTime);
-      voice.oscAir.stop(stopTime);
-      if (voice.oscCosmicFifth) voice.oscCosmicFifth.stop(stopTime);
-      if (voice.oscCosmicOct) voice.oscCosmicOct.stop(stopTime);
-    } catch {
-      // ignore cleanup error
-    }
-  }, []);
 
   const releaseAllVoices = useCallback(
     (immediate = false) => {
@@ -1495,14 +1606,18 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     [releaseVoice]
   );
 
-  // Play a step and sustain tied notes seamlessly across bars
+  // Play a step and sustain tied notes seamlessly across bars (while preserving any notes held on a USB MIDI keyboard)
   const playStepNotes = useCallback(
     (stepIdx) => {
       const notesAtStep = new Set(gridRef.current.steps[stepIdx] || []);
       const currentlyPlaying = Array.from(activeVoicesRef.current.keys());
 
       currentlyPlaying.forEach((midi) => {
-        if (!notesAtStep.has(midi)) {
+        if (
+          !notesAtStep.has(midi) &&
+          !heldMidiNotesRef.current.has(midi) &&
+          !sustainedNotesRef.current.has(midi)
+        ) {
           releaseVoice(midi, false);
         }
       });
@@ -1972,6 +2087,326 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     [livePaintBarsSpan]
   );
 
+  // =========================================================================
+  // USB MIDI KEYBOARD ENGINE (Web MIDI API: Note On/Off, Velocity, Sustain, Pitch Bend & Step-Write)
+  // =========================================================================
+  const pulseMidiLed = useCallback(() => {
+    setMidiActivity(true);
+    if (midiLedTimerRef.current) clearTimeout(midiLedTimerRef.current);
+    midiLedTimerRef.current = setTimeout(() => {
+      setMidiActivity(false);
+    }, 140);
+  }, []);
+
+  const applyPitchBendToActiveVoices = useCallback((bendSemis) => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state === "closed") return;
+    const now = ctx.currentTime;
+    const unison = paramsRef.current.unisonMode;
+
+    activeVoicesRef.current.forEach((voice) => {
+      const f = midiToFreq(voice.baseMidi + bendSemis);
+      voice.oscSaw1.frequency.setTargetAtTime(f, now, 0.015);
+      voice.oscSaw2.frequency.setTargetAtTime(f, now, 0.015);
+      voice.oscPulse.frequency.setTargetAtTime(f, now, 0.015);
+      voice.oscSub.frequency.setTargetAtTime(unison ? f * 0.5 : f, now, 0.015);
+      voice.oscAir.frequency.setTargetAtTime(f * 2, now, 0.015);
+      if (voice.oscCosmicFifth) {
+        voice.oscCosmicFifth.frequency.setTargetAtTime(f, now, 0.015);
+      }
+      if (voice.oscCosmicOct) {
+        voice.oscCosmicOct.frequency.setTargetAtTime(f * 0.5, now, 0.015);
+      }
+    });
+  }, []);
+
+  const handleMidiMessage = useCallback(
+    (event) => {
+      const data = event.data;
+      if (!data || data.length < 1) return;
+
+      // Parse one or more MIDI messages packed into a single USB MIDI packet
+      let idx = 0;
+      let runningStatus = 0;
+
+      while (idx < data.length) {
+        const byte = data[idx];
+
+        // Skip MIDI Real-Time System bytes (0xF8..0xFF: Clock, Active Sensing, etc.)
+        if (byte >= 0xf8) {
+          idx += 1;
+          continue;
+        }
+
+        // Skip SysEx or System Common messages (0xF0..0xF7)
+        if (byte >= 0xf0) {
+          break;
+        }
+
+        let statusByte = byte;
+        if (byte >= 0x80) {
+          runningStatus = byte;
+          idx += 1;
+        } else if (runningStatus >= 0x80) {
+          statusByte = runningStatus;
+        } else {
+          idx += 1;
+          continue;
+        }
+
+        const status = statusByte & 0xf0;
+        const channel = (statusByte & 0x0f) + 1;
+        // Program Change (0xC0) and Channel Pressure (0xD0) are 2-byte messages; others are 3-byte
+        const dataLen = status === 0xc0 || status === 0xd0 ? 1 : 2;
+        if (idx + dataLen > data.length) break;
+
+        const data1 = data[idx];
+        const data2 = dataLen === 2 ? data[idx + 1] : 0;
+        idx += dataLen;
+
+        pulseMidiLed();
+
+        // NOTE ON (0x90 with velocity > 0)
+        if (status === 0x90 && data2 > 0) {
+          const midiNote = data1;
+          const velocity = data2;
+          const noteLabel = `${NOTE_NAMES[midiNote % 12]}${
+            Math.floor(midiNote / 12) - 1
+          }`;
+          setLastMidiMsg(`CH${channel} ${noteLabel} (#${midiNote}) V${velocity}`);
+
+          heldMidiNotesRef.current.add(midiNote);
+          sustainedNotesRef.current.delete(midiNote);
+
+          const heldSorted = Array.from(heldMidiNotesRef.current).sort(
+            (a, b) => a - b
+          );
+          setActiveMidiNotes(heldSorted);
+          triggerVoiceOn(midiNote, velocity, true);
+
+          const detectedName = inferChordName(heldSorted);
+          setArmedChord({
+            chordName: detectedName,
+            notes: heldSorted,
+          });
+
+          // Live Step-Write from USB MIDI Keyboard when stopped and STEP-WRITE ON is active
+          if (!isPlayingStateRef.current && paintWhileStoppedRef.current) {
+            midiStepRecNotesRef.current.add(midiNote);
+            const chordNotes = Array.from(midiStepRecNotesRef.current).sort(
+              (a, b) => a - b
+            );
+            const chordLabel = inferChordName(chordNotes);
+            const targetBarZero = Math.max(
+              0,
+              Math.min(TOTAL_BARS - 1, stepWriteBarRef.current - 1)
+            );
+            paintChordAtBar(
+              targetBarZero,
+              chordLabel,
+              chordNotes,
+              livePaintBarsSpanRef.current
+            );
+          }
+          continue;
+        }
+
+        // NOTE OFF (0x80 or 0x90 with velocity === 0)
+        if (status === 0x80 || (status === 0x90 && data2 === 0)) {
+          const midiNote = data1;
+          heldMidiNotesRef.current.delete(midiNote);
+          const heldSorted = Array.from(heldMidiNotesRef.current).sort(
+            (a, b) => a - b
+          );
+          setActiveMidiNotes(heldSorted);
+
+          if (sustainPedalRef.current) {
+            sustainedNotesRef.current.add(midiNote);
+          } else {
+            // Only release if the sequencer isn't currently holding this note
+            const seqNotes = isPlayingStateRef.current
+              ? gridRef.current.steps[currentStepStateRef.current] || []
+              : [];
+            if (!seqNotes.includes(midiNote)) {
+              releaseVoice(midiNote, false);
+            }
+          }
+
+          // If all keys are lifted after a USB MIDI Step-Write chord, advance stepWriteBar
+          if (
+            heldMidiNotesRef.current.size === 0 &&
+            midiStepRecNotesRef.current.size > 0
+          ) {
+            midiStepRecNotesRef.current.clear();
+            if (!isPlayingStateRef.current && paintWhileStoppedRef.current) {
+              const span = livePaintBarsSpanRef.current;
+              const targetBarZero = Math.max(
+                0,
+                Math.min(TOTAL_BARS - 1, stepWriteBarRef.current - 1)
+              );
+              const nextBar = ((targetBarZero + span) % TOTAL_BARS) + 1;
+              setStepWriteBar(nextBar);
+              setActiveSection(Math.floor((nextBar - 1) / 8));
+            }
+          }
+          continue;
+        }
+
+        // CONTROL CHANGE (0xB0): Sustain Pedal (CC 64), Mod Wheel (CC 1), Filter Brightness (CC 74)
+        if (status === 0xb0) {
+          const ccNum = data1;
+          const ccVal = data2;
+          setLastMidiMsg(`CH${channel} CC${ccNum} VAL ${ccVal}`);
+
+          if (ccNum === 64) {
+            const isDown = ccVal >= 64;
+            sustainPedalRef.current = isDown;
+            setSustainActive(isDown);
+            if (!isDown) {
+              const toRelease = Array.from(sustainedNotesRef.current);
+              sustainedNotesRef.current.clear();
+              toRelease.forEach((note) => {
+                if (!heldMidiNotesRef.current.has(note)) {
+                  releaseVoice(note, false);
+                }
+              });
+            }
+          } else if (ccNum === 1) {
+            // Mod Wheel -> LFO Filter Modulation Depth
+            setLfoDepth(Math.round((ccVal / 127) * 1800));
+          } else if (ccNum === 74) {
+            // CC 74 Filter Cutoff Sweep (220Hz - 6800Hz)
+            const nextCutoff = Math.round(
+              220 + Math.pow(ccVal / 127, 1.6) * (6800 - 220)
+            );
+            setCutoff(nextCutoff);
+          }
+          continue;
+        }
+
+        // PITCH BEND (0xE0): +/- 2 semitones smooth analog bend
+        if (status === 0xe0) {
+          const bend14 = (data2 << 7) | data1;
+          const normalized = (bend14 - 8192) / 8192; // -1.0 .. +1.0
+          const bendSemis = normalized * 2.0;
+          pitchBendSemisRef.current = bendSemis;
+          applyPitchBendToActiveVoices(bendSemis);
+          setLastMidiMsg(
+            `PITCH BEND ${bendSemis >= 0 ? "+" : ""}${bendSemis.toFixed(1)}st`
+          );
+        }
+      }
+    },
+    [
+      applyPitchBendToActiveVoices,
+      paintChordAtBar,
+      pulseMidiLed,
+      releaseVoice,
+      triggerVoiceOn,
+    ]
+  );
+
+  useEffect(() => {
+    handleMidiMessageRef.current = handleMidiMessage;
+  }, [handleMidiMessage]);
+
+  // Unlock browser Web Audio engine on the very first click/tap/keypress anywhere on the page
+  const unlockAudioEngine = useCallback(() => {
+    const ctx = ensureAudioGraph();
+    if (ctx && ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => {
+          setAudioSuspended(ctx.state !== "running");
+        })
+        .catch(() => {});
+    } else {
+      setAudioSuspended(false);
+    }
+  }, [ensureAudioGraph]);
+
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      unlockAudioEngine();
+    };
+    window.addEventListener("pointerdown", handleFirstGesture, { passive: true });
+    window.addEventListener("keydown", handleFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
+    };
+  }, [unlockAudioEngine]);
+
+  // Connect to Web MIDI API and auto-bind hot-plugged USB MIDI keyboards
+  const connectUsbMidi = useCallback(
+    async (withAudioTest = false) => {
+      if (withAudioTest) {
+        const ctx = ensureAudioGraph();
+        if (ctx.state === "suspended") {
+          await ctx.resume().catch(() => {});
+        }
+        setAudioSuspended(ctx.state !== "running");
+        // Play a brief confirmation fifth (C4 + G4) so user hears audio is unlocked
+        triggerVoiceOn(60, 95, true);
+        triggerVoiceOn(67, 90, true);
+        setTimeout(() => {
+          if (!heldMidiNotesRef.current.has(60)) releaseVoice(60, false);
+          if (!heldMidiNotesRef.current.has(67)) releaseVoice(67, false);
+        }, 380);
+      }
+
+      if (!midiSupported) {
+        setLastMidiMsg("USE CHROME/EDGE FOR USB MIDI");
+        return;
+      }
+
+      try {
+        const access = await navigator.requestMIDIAccess({ sysex: false });
+        const syncInputs = () => {
+          const inputsList = [];
+          access.inputs.forEach((input) => {
+            inputsList.push({
+              id: input.id,
+              name: input.name || "USB MIDI Keyboard",
+              manufacturer: input.manufacturer || "",
+            });
+            if (typeof input.open === "function") {
+              input.open().catch(() => {});
+            }
+            input.onmidimessage = (evt) => {
+              handleMidiMessageRef.current?.(evt);
+            };
+          });
+          setMidiInputs(inputsList);
+          if (withAudioTest) {
+            setLastMidiMsg(
+              inputsList.length > 0
+                ? `ARMED (${inputsList.length} PORT${
+                    inputsList.length > 1 ? "S" : ""
+                  }) • PLAY KEYS`
+                : "NO USB MIDI FOUND • CHECK USB"
+            );
+          }
+        };
+
+        syncInputs();
+        access.onstatechange = () => {
+          syncInputs();
+        };
+      } catch {
+        setLastMidiMsg("ALLOW MIDI IN BROWSER URL BAR");
+      }
+    },
+    [ensureAudioGraph, midiSupported, releaseVoice, triggerVoiceOn]
+  );
+
+  useEffect(() => {
+    connectUsbMidi();
+    return () => {
+      if (midiLedTimerRef.current) clearTimeout(midiLedTimerRef.current);
+    };
+  }, [connectUsbMidi]);
+
   // Select/Arm a Chord Pad: arms it for 1-click Step/Bar assignment, plays it, and paints in real time if PLAY or STEP-REC is active
   const handleTriggerLiveChordPad = useCallback(
     (chordObj) => {
@@ -2340,13 +2775,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       grad.addColorStop(0.5, "#00ffa3");
       grad.addColorStop(1, "#ff5a1f");
 
+      const isVoiceActive = isPlaying || activeMidiNotes.length > 0;
       c.beginPath();
-      c.lineWidth = isPlaying ? 2.2 : 1.5;
-      c.strokeStyle = isPlaying ? grad : "rgba(56, 189, 248, 0.5)";
-      c.shadowBlur = isPlaying ? 10 : 4;
+      c.lineWidth = isVoiceActive ? 2.2 : 1.5;
+      c.strokeStyle = isVoiceActive ? grad : "rgba(56, 189, 248, 0.5)";
+      c.shadowBlur = isVoiceActive ? 10 : 4;
       c.shadowColor = "rgba(56, 189, 248, 0.65)";
 
-      if (isPlaying && analyserRef.current) {
+      if (isVoiceActive && analyserRef.current) {
         const bufferLength = analyserRef.current.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
         analyserRef.current.getByteTimeDomainData(dataArray);
@@ -2378,13 +2814,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [isPlaying]);
+  }, [activeMidiNotes.length, isPlaying]);
 
   const sectionStartStep = activeSection * STEPS_PER_SECTION;
   const activeBarNumber = Math.floor(currentStep / STEPS_PER_BAR) + 1;
   const currentChordName =
-    gridData.barLabels[activeBarNumber - 1] ||
-    inferChordName(gridData.steps[currentStep]);
+    activeMidiNotes.length > 0
+      ? inferChordName(activeMidiNotes)
+      : gridData.barLabels[activeBarNumber - 1] ||
+        inferChordName(gridData.steps[currentStep]);
 
   return (
     <div className="soundlab_panel jx_chassis_panel mb-4" id="event-horizon-fo2">
@@ -2410,7 +2848,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         <div
           className="jx_header_pots_cluster"
           role="group"
-          aria-label="Master Volume and Tempo Pots"
+          aria-label="Master Volume and Tempo Controls"
         >
           <JupiterKnob
             label="Volume"
@@ -2475,9 +2913,38 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   BAR {String(activeBarNumber).padStart(2, "0")}/32
                 </span>
               </div>
-              <div className="d-flex align-items-baseline justify-content-between gap-2 mt-1">
+              <div className="d-flex align-items-center justify-content-between gap-2 mt-1">
                 <strong className="oled_chord_name">{currentChordName}</strong>
-                <span className="oled_genre_tag">PAD</span>
+                <button
+                  type="button"
+                  className={`oled_midi_badge ${
+                    midiInputs.length > 0 ? "is_connected" : ""
+                  } ${midiActivity ? "is_receiving" : ""} ${
+                    sustainActive ? "is_sustain" : ""
+                  }`}
+                  onClick={() => connectUsbMidi(true)}
+                  title={
+                    midiInputs.length > 0
+                      ? `USB MIDI Connected (${midiInputs
+                          .map((i) => i.name)
+                          .join(", ")}) • ${
+                          lastMidiMsg ||
+                          "Play keys, Sustain (CC64), Mod (CC1), or Pitch Bend"
+                        }`
+                      : midiSupported
+                      ? "Click to rescan USB MIDI keyboard & test audio"
+                      : "Web MIDI requires Chrome, Edge, Brave, or Opera"
+                  }
+                >
+                  <span className="oled_midi_dot" />
+                  <span>
+                    {audioSuspended
+                      ? "AUDIO"
+                      : sustainActive
+                      ? "SUS"
+                      : "MIDI"}
+                  </span>
+                </button>
               </div>
             </div>
             <canvas
@@ -3575,6 +4042,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   type="button"
                   className={`pr_piano_key ${
                     noteObj.isBlack ? "key_black" : "key_white"
+                  } ${
+                    activeMidiNotes.includes(noteObj.midi) ? "midi_held" : ""
                   }`}
                   onClick={() => auditionNotes([noteObj.midi], 500)}
                   title={`Audition ${noteObj.name}`}
