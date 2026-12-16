@@ -514,7 +514,7 @@ export const WAVEFORM_OPTIONS = [
   { id: "mic", label: "Live Mic Recording" },
 ];
 
-export const TAPE_LENGTH_OPTIONS = [8, 12, 16, 20, 24, 30];
+export const TAPE_LENGTH_OPTIONS = [8, 16, 24, 30, 45, 60];
 
 export const CHORD_TYPES = [
   { id: "single", label: "1-Note", intervals: [0] },
@@ -2166,8 +2166,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     recorder.connect(silent);
     silent.connect(ctx.destination);
 
-    // Create per-track channel strip nodes with True Sample-by-Sample Reel-to-Reel Tape Read/Write Head
-    const maxTapeSamples = ctx.sampleRate * 32;
+    // Create per-track channel strip nodes with True Sample-by-Sample Reel-to-Reel Tape Read/Write Head (Up to 60s Loop)
+    const maxTapeSamples = ctx.sampleRate * 62;
     [1, 2, 3, 4].forEach((tid) => {
       const trk = tracksRef.current.find((t) => t.id === tid) || {
         volume: 0.8,
