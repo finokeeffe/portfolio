@@ -123,7 +123,93 @@ export const CHORD_STAMPS = [
 ];
 
 /**
- * LUSH 1 — 32-Bar Atmospheric Pad Progression (Fm9 / Dbmaj9 / Abmaj9)
+ * DRIFT 1 — 32-Bar Spacious Call & Response (Dm9 on Bar 1 -> Open Space -> Cm9 on Bar 5)
+ * Leaves 2 bars of open space after each 2-bar chord so delay, reverb & Cosmic Flux breathe.
+ */
+const DRIFT_1_BLOCKS = [
+  // SECTION A: BARS 1–8 (Question: Dm9 on Bar 1 • Answer: Cm9 on Bar 5)
+  { startBar: 1, endBar: 2, chordName: "Dm9", notes: [50, 53, 57, 60, 64] },
+  { startBar: 5, endBar: 6, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+
+  // SECTION B: BARS 9–16 (Question repeats: Dm9 on Bar 9 • Warm Evolved Answer: Bbmaj9 on Bar 13)
+  { startBar: 9, endBar: 10, chordName: "Dm9", notes: [50, 53, 57, 60, 64] },
+  { startBar: 13, endBar: 14, chordName: "Bbmaj9", notes: [58, 60, 62, 65, 69] },
+
+  // SECTION C: BARS 17–24 (Deep Subdominant Call: Gm11 on Bar 17 • Lydian Answer: Ebmaj9 on Bar 21)
+  { startBar: 17, endBar: 18, chordName: "Gm11", notes: [55, 58, 60, 62, 65] },
+  { startBar: 21, endBar: 22, chordName: "Ebmaj9", notes: [51, 55, 58, 62, 65] },
+
+  // SECTION D: BARS 25–32 (Return Call: Dm9 on Bar 25 • Turnaround Resolution: Am11 -> Cm9)
+  { startBar: 25, endBar: 26, chordName: "Dm9", notes: [50, 53, 57, 60, 64] },
+  { startBar: 29, endBar: 30, chordName: "Am11", notes: [57, 60, 62, 64, 67] },
+  { startBar: 31, endBar: 31, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+];
+
+/**
+ * DRIFT 2 — 32-Bar Deep Ocean Call & Response (Fm9 on Bar 1 -> Open Space -> Ebm9 / Dbmaj9 on Bar 5)
+ */
+const DRIFT_2_BLOCKS = [
+  // SECTION A: BARS 1–8
+  { startBar: 1, endBar: 2, chordName: "Fm9", notes: [53, 56, 60, 63, 67] },
+  { startBar: 5, endBar: 6, chordName: "Ebm9", notes: [51, 54, 58, 61, 65] },
+
+  // SECTION B: BARS 9–16
+  { startBar: 9, endBar: 10, chordName: "Fm9", notes: [53, 56, 60, 63, 67] },
+  { startBar: 13, endBar: 14, chordName: "Dbmaj9", notes: [49, 53, 56, 60, 63] },
+
+  // SECTION C: BARS 17–24
+  { startBar: 17, endBar: 18, chordName: "Bbm11", notes: [58, 61, 65, 68, 63] },
+  { startBar: 21, endBar: 22, chordName: "Abmaj9", notes: [56, 60, 63, 67, 70] },
+
+  // SECTION D: BARS 25–32
+  { startBar: 25, endBar: 26, chordName: "Dbmaj7#11", notes: [49, 56, 60, 65, 67] },
+  { startBar: 29, endBar: 30, chordName: "Cm11", notes: [48, 55, 58, 63, 65] },
+];
+
+/**
+ * DRIFT 3 — 32-Bar Midnight Horizon Call & Response (Cm9 on Bar 1 -> Open Space -> Bbm9 / Abmaj7#11)
+ */
+const DRIFT_3_BLOCKS = [
+  // SECTION A: BARS 1–8
+  { startBar: 1, endBar: 2, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+  { startBar: 5, endBar: 6, chordName: "Bbm9", notes: [58, 61, 65, 68, 70] },
+
+  // SECTION B: BARS 9–16
+  { startBar: 9, endBar: 10, chordName: "Cm9", notes: [48, 51, 55, 58, 62] },
+  { startBar: 13, endBar: 14, chordName: "Abmaj7#11", notes: [56, 60, 62, 63, 67] },
+
+  // SECTION C: BARS 17–24
+  { startBar: 17, endBar: 18, chordName: "Fm11", notes: [53, 56, 60, 63, 70] },
+  { startBar: 21, endBar: 22, chordName: "Ebmaj9", notes: [51, 55, 58, 62, 65] },
+
+  // SECTION D: BARS 25–32
+  { startBar: 25, endBar: 26, chordName: "Abmaj9", notes: [56, 60, 63, 67, 70] },
+  { startBar: 29, endBar: 30, chordName: "Gm11", notes: [55, 58, 60, 62, 65] },
+];
+
+/**
+ * DRIFT 4 — 32-Bar Celestial Echo Call & Response (Am9 on Bar 1 -> Open Space -> Gm9 / Fmaj7#11)
+ */
+const DRIFT_4_BLOCKS = [
+  // SECTION A: BARS 1–8
+  { startBar: 1, endBar: 2, chordName: "Am9", notes: [57, 60, 64, 67, 71] },
+  { startBar: 5, endBar: 6, chordName: "Gm9", notes: [55, 58, 62, 65, 69] },
+
+  // SECTION B: BARS 9–16
+  { startBar: 9, endBar: 10, chordName: "Am9", notes: [57, 60, 64, 67, 71] },
+  { startBar: 13, endBar: 14, chordName: "Fmaj7#11", notes: [53, 57, 60, 64, 69] },
+
+  // SECTION C: BARS 17–24
+  { startBar: 17, endBar: 18, chordName: "Dm11", notes: [50, 55, 57, 60, 65] },
+  { startBar: 21, endBar: 22, chordName: "Cmaj9", notes: [48, 52, 55, 59, 62] },
+
+  // SECTION D: BARS 25–32
+  { startBar: 25, endBar: 26, chordName: "Fmaj9", notes: [53, 57, 60, 64, 67] },
+  { startBar: 29, endBar: 30, chordName: "Em11", notes: [52, 55, 59, 62, 66] },
+];
+
+/**
+ * LUSH 1 — 32-Bar Continuous Pad Progression (Fm9 / Dbmaj9 / Abmaj9)
  */
 const LUSH_1_BLOCKS = [
   // SECTION A: BARS 1–8
@@ -209,81 +295,389 @@ const LUSH_3_BLOCKS = [
   { startBar: 31, endBar: 32, chordName: "Gm11", notes: [55, 58, 60, 62, 65] },
 ];
 
+export const PROGRESSION_CATEGORIES = [
+  {
+    id: "horizon",
+    label: "HORIZON Q&A",
+    description:
+      "Spacious Call & Response (Bar 1 Question → Open Space → Bar 5 Answer)",
+  },
+  {
+    id: "lush",
+    label: "LUSH FLOW",
+    description: "Continuous 2-Bar Evolving Pad Progressions",
+  },
+];
+
 export const CHORD_PROGRESSION_PRESETS = [
   {
+    id: "drift-1",
+    category: "horizon",
+    familyId: "dm-cm",
+    name: "Drift 1",
+    code: "D1",
+    subtitle: "Dm9 (Bar 1) • Space • Cm9 (Bar 5) • Bbmaj9",
+    bpm: 162,
+    blocks: DRIFT_1_BLOCKS,
+  },
+  {
+    id: "drift-2",
+    category: "horizon",
+    familyId: "fm-ebm",
+    name: "Drift 2",
+    code: "D2",
+    subtitle: "Fm9 (Bar 1) • Space • Ebm9 (Bar 5) • Dbmaj9",
+    bpm: 164,
+    blocks: DRIFT_2_BLOCKS,
+  },
+  {
+    id: "drift-3",
+    category: "horizon",
+    familyId: "cm-bbm",
+    name: "Drift 3",
+    code: "D3",
+    subtitle: "Cm9 (Bar 1) • Space • Bbm9 (Bar 5) • Abmaj7#11",
+    bpm: 164,
+    blocks: DRIFT_3_BLOCKS,
+  },
+  {
+    id: "drift-4",
+    category: "horizon",
+    familyId: "am-gm",
+    name: "Drift 4",
+    code: "D4",
+    subtitle: "Am9 (Bar 1) • Space • Gm9 (Bar 5) • Fmaj7#11",
+    bpm: 160,
+    blocks: DRIFT_4_BLOCKS,
+  },
+  {
     id: "lush-1",
+    category: "lush",
+    familyId: "fm-ebm",
     name: "Lush 1",
     code: "L1",
-    subtitle: "Fm9 • Dbmaj9 • Abmaj9",
+    subtitle: "Fm9 • Dbmaj9 • Abmaj9 (Continuous)",
     bpm: 164,
     blocks: LUSH_1_BLOCKS,
   },
   {
     id: "lush-2",
+    category: "lush",
+    familyId: "dm-cm",
     name: "Lush 2",
     code: "L2",
-    subtitle: "Dm9 • Bbmaj9 • Ebmaj9",
+    subtitle: "Dm9 • Bbmaj9 • Ebmaj9 (Continuous)",
     bpm: 162,
     blocks: LUSH_2_BLOCKS,
   },
   {
     id: "lush-3",
+    category: "lush",
+    familyId: "cm-bbm",
     name: "Lush 3",
     code: "L3",
-    subtitle: "Cm9 • Abmaj9 • Dbmaj7#11",
+    subtitle: "Cm9 • Abmaj9 • Dbmaj7#11 (Continuous)",
     bpm: 166,
     blocks: LUSH_3_BLOCKS,
   },
 ];
 
-// Build interactive Chord Pad palette combining the 3 Q&A Lead Chords (L1 Fm9, L2 Dm9, L3 Cm9)
-// with all unique chords of the active Lush progression
-function buildLiveChordPalette(activePresetId) {
-  const leadChords = [
-    {
-      id: "lead-l1",
-      tag: "L1 LEAD",
-      chordName: LUSH_1_BLOCKS[0].chordName,
-      notes: LUSH_1_BLOCKS[0].notes,
-      isLead: true,
-    },
-    {
-      id: "lead-l2",
-      tag: "L2 LEAD",
-      chordName: LUSH_2_BLOCKS[0].chordName,
-      notes: LUSH_2_BLOCKS[0].notes,
-      isLead: true,
-    },
-    {
-      id: "lead-l3",
-      tag: "L3 LEAD",
-      chordName: LUSH_3_BLOCKS[0].chordName,
-      notes: LUSH_3_BLOCKS[0].notes,
-      isLead: true,
-    },
-  ];
+// Color-Coded Harmonic Chord Families for the Live Chord Pads Palette
+// Grouped into 3 intuitive harmonic roles:
+// - "call" (Cyan): Primary Bar 1 Question / Home Minor 9th & 11th Chords
+// - "answer" (Mint): Natural Bar 5 / Bar 13 Parallel Minor & Relative Major Answer Chords
+// - "resolve" (Amber): Turnaround, Lydian #11 & Sus4 Tension/Resolution Chords
+export const HARMONIC_FAMILIES = [
+  {
+    id: "dm-cm",
+    label: "Dm9 ↔ Cm9",
+    title: "D Minor / C Minor Parallel Call & Response",
+    chords: [
+      {
+        id: "dm-call-1",
+        role: "call",
+        tag: "CALL • BAR 1",
+        chordName: "Dm9",
+        notes: [50, 53, 57, 60, 64],
+        pairsWith: ["Cm9", "Bbmaj9", "Gm11", "Am11"],
+      },
+      {
+        id: "dm-call-2",
+        role: "call",
+        tag: "DEEP CALL",
+        chordName: "Gm11",
+        notes: [55, 58, 60, 62, 65],
+        pairsWith: ["Ebmaj9", "Cm9", "Am11", "Dm9"],
+      },
+      {
+        id: "dm-ans-1",
+        role: "answer",
+        tag: "ANS • BAR 5",
+        chordName: "Cm9",
+        notes: [48, 51, 55, 58, 62],
+        pairsWith: ["Dm9", "Bbmaj9", "Ebmaj9", "Gm11"],
+      },
+      {
+        id: "dm-ans-2",
+        role: "answer",
+        tag: "ANS • BAR 13",
+        chordName: "Bbmaj9",
+        notes: [58, 60, 62, 65, 69],
+        pairsWith: ["Dm9", "Cm9", "Am11", "Gm11"],
+      },
+      {
+        id: "dm-ans-3",
+        role: "answer",
+        tag: "LYDIAN ANS",
+        chordName: "Ebmaj9",
+        notes: [51, 55, 58, 62, 65],
+        pairsWith: ["Gm11", "Dm9", "Cm9", "Am11"],
+      },
+      {
+        id: "dm-res-1",
+        role: "resolve",
+        tag: "TURN • BAR 29",
+        chordName: "Am11",
+        notes: [57, 60, 62, 64, 67],
+        pairsWith: ["Dm9", "Cm9", "Bbmaj9"],
+      },
+      {
+        id: "dm-res-2",
+        role: "resolve",
+        tag: "WARM LIFT",
+        chordName: "Fmaj9/C",
+        notes: [48, 53, 57, 64, 67],
+        pairsWith: ["Bbmaj9", "Dm9", "Cm9"],
+      },
+      {
+        id: "dm-res-3",
+        role: "resolve",
+        tag: "SUS4 TURN",
+        chordName: "C9sus4",
+        notes: [48, 53, 55, 58, 62],
+        pairsWith: ["Dm9", "Bbmaj9", "Gm11"],
+      },
+    ],
+  },
+  {
+    id: "fm-ebm",
+    label: "Fm9 ↔ Ebm9",
+    title: "F Minor / Eb Minor / Db Major Deep Ocean Drift",
+    chords: [
+      {
+        id: "fm-call-1",
+        role: "call",
+        tag: "CALL • BAR 1",
+        chordName: "Fm9",
+        notes: [53, 56, 60, 63, 67],
+        pairsWith: ["Ebm9", "Dbmaj9", "Bbm11", "Cm11"],
+      },
+      {
+        id: "fm-call-2",
+        role: "call",
+        tag: "DEEP CALL",
+        chordName: "Bbm11",
+        notes: [58, 61, 65, 68, 63],
+        pairsWith: ["Abmaj9", "Dbmaj9", "Fm9", "Cm11"],
+      },
+      {
+        id: "fm-ans-1",
+        role: "answer",
+        tag: "ANS • BAR 5",
+        chordName: "Ebm9",
+        notes: [51, 54, 58, 61, 65],
+        pairsWith: ["Fm9", "Dbmaj9", "Abmaj9"],
+      },
+      {
+        id: "fm-ans-2",
+        role: "answer",
+        tag: "ANS • BAR 13",
+        chordName: "Dbmaj9",
+        notes: [49, 53, 56, 60, 63],
+        pairsWith: ["Fm9", "Cm11", "Bbm11", "Abmaj9"],
+      },
+      {
+        id: "fm-ans-3",
+        role: "answer",
+        tag: "WARM ANS",
+        chordName: "Abmaj9",
+        notes: [56, 60, 63, 67, 70],
+        pairsWith: ["Fm9", "Dbmaj7#11", "Cm11"],
+      },
+      {
+        id: "fm-res-1",
+        role: "resolve",
+        tag: "LYDIAN LIFT",
+        chordName: "Dbmaj7#11",
+        notes: [49, 56, 60, 65, 67],
+        pairsWith: ["Cm11", "Fm9", "Abmaj9"],
+      },
+      {
+        id: "fm-res-2",
+        role: "resolve",
+        tag: "TURN • BAR 29",
+        chordName: "Cm11",
+        notes: [48, 55, 58, 63, 65],
+        pairsWith: ["Fm9", "Dbmaj9", "Ebm9"],
+      },
+      {
+        id: "fm-res-3",
+        role: "resolve",
+        tag: "SUS4 TURN",
+        chordName: "Eb9sus4",
+        notes: [51, 56, 58, 61, 65],
+        pairsWith: ["Fm9", "Dbmaj9", "Abmaj9"],
+      },
+    ],
+  },
+  {
+    id: "cm-bbm",
+    label: "Cm9 ↔ Bbm9",
+    title: "C Minor / Bb Minor / Ab Lydian Midnight Horizon",
+    chords: [
+      {
+        id: "cm-call-1",
+        role: "call",
+        tag: "CALL • BAR 1",
+        chordName: "Cm9",
+        notes: [48, 51, 55, 58, 62],
+        pairsWith: ["Bbm9", "Abmaj7#11", "Fm11", "Gm11"],
+      },
+      {
+        id: "cm-call-2",
+        role: "call",
+        tag: "DEEP CALL",
+        chordName: "Fm11",
+        notes: [53, 56, 60, 63, 70],
+        pairsWith: ["Ebmaj9", "Abmaj9", "Gm11", "Cm9"],
+      },
+      {
+        id: "cm-ans-1",
+        role: "answer",
+        tag: "ANS • BAR 5",
+        chordName: "Bbm9",
+        notes: [58, 61, 65, 68, 70],
+        pairsWith: ["Cm9", "Abmaj7#11", "Ebmaj9"],
+      },
+      {
+        id: "cm-ans-2",
+        role: "answer",
+        tag: "ANS • BAR 13",
+        chordName: "Abmaj7#11",
+        notes: [56, 60, 62, 63, 67],
+        pairsWith: ["Cm9", "Gm11", "Fm11"],
+      },
+      {
+        id: "cm-ans-3",
+        role: "answer",
+        tag: "WARM ANS",
+        chordName: "Ebmaj9",
+        notes: [51, 55, 58, 62, 65],
+        pairsWith: ["Cm9", "Abmaj9", "Gm11"],
+      },
+      {
+        id: "cm-res-1",
+        role: "resolve",
+        tag: "SUB LIFT",
+        chordName: "Abmaj9",
+        notes: [56, 60, 63, 67, 70],
+        pairsWith: ["Gm11", "Cm9", "Fm11"],
+      },
+      {
+        id: "cm-res-2",
+        role: "resolve",
+        tag: "TURN • BAR 29",
+        chordName: "Gm11",
+        notes: [55, 58, 60, 62, 65],
+        pairsWith: ["Cm9", "Abmaj7#11", "Fm11"],
+      },
+      {
+        id: "cm-res-3",
+        role: "resolve",
+        tag: "SUS4 TURN",
+        chordName: "G7sus4",
+        notes: [55, 60, 62, 65, 70],
+        pairsWith: ["Cm9", "Abmaj9", "Ebmaj9"],
+      },
+    ],
+  },
+  {
+    id: "am-gm",
+    label: "Am9 ↔ Gm9",
+    title: "A Minor / G Minor / F Lydian Celestial Echo",
+    chords: [
+      {
+        id: "am-call-1",
+        role: "call",
+        tag: "CALL • BAR 1",
+        chordName: "Am9",
+        notes: [57, 60, 64, 67, 71],
+        pairsWith: ["Gm9", "Fmaj7#11", "Dm11", "Em11"],
+      },
+      {
+        id: "am-call-2",
+        role: "call",
+        tag: "DEEP CALL",
+        chordName: "Dm11",
+        notes: [50, 55, 57, 60, 65],
+        pairsWith: ["Cmaj9", "Fmaj9", "Em11", "Am9"],
+      },
+      {
+        id: "am-ans-1",
+        role: "answer",
+        tag: "ANS • BAR 5",
+        chordName: "Gm9",
+        notes: [55, 58, 62, 65, 69],
+        pairsWith: ["Am9", "Fmaj7#11", "Cmaj9"],
+      },
+      {
+        id: "am-ans-2",
+        role: "answer",
+        tag: "ANS • BAR 13",
+        chordName: "Fmaj7#11",
+        notes: [53, 57, 60, 64, 69],
+        pairsWith: ["Am9", "Em11", "Dm11"],
+      },
+      {
+        id: "am-ans-3",
+        role: "answer",
+        tag: "WARM ANS",
+        chordName: "Cmaj9",
+        notes: [48, 52, 55, 59, 62],
+        pairsWith: ["Am9", "Fmaj9", "Em11"],
+      },
+      {
+        id: "am-res-1",
+        role: "resolve",
+        tag: "SUB LIFT",
+        chordName: "Fmaj9",
+        notes: [53, 57, 60, 64, 67],
+        pairsWith: ["Em11", "Am9", "Dm11"],
+      },
+      {
+        id: "am-res-2",
+        role: "resolve",
+        tag: "TURN • BAR 29",
+        chordName: "Em11",
+        notes: [52, 55, 59, 62, 66],
+        pairsWith: ["Am9", "Fmaj7#11", "Dm11"],
+      },
+      {
+        id: "am-res-3",
+        role: "resolve",
+        tag: "SUS4 TURN",
+        chordName: "A7sus4",
+        notes: [57, 62, 64, 67, 71],
+        pairsWith: ["Dm11", "Fmaj9", "Am9"],
+      },
+    ],
+  },
+];
 
-  const activePreset =
-    CHORD_PROGRESSION_PRESETS.find((p) => p.id === activePresetId) ||
-    CHORD_PROGRESSION_PRESETS[0];
-
-  const seen = new Set(leadChords.map((c) => c.chordName));
-  const progChords = [];
-
-  activePreset.blocks.forEach((b, idx) => {
-    if (!seen.has(b.chordName)) {
-      seen.add(b.chordName);
-      progChords.push({
-        id: `${activePreset.id}-${idx}`,
-        tag: activePreset.code,
-        chordName: b.chordName,
-        notes: b.notes,
-        isLead: false,
-      });
-    }
-  });
-
-  return [...leadChords, ...progChords];
+function buildLiveChordPalette(familyId) {
+  const family =
+    HARMONIC_FAMILIES.find((f) => f.id === familyId) || HARMONIC_FAMILIES[0];
+  return family.chords;
 }
 
 function buildGridFromBlocks(blocks) {
@@ -703,9 +1097,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     buildGridFromBlocks(initialPreset.blocks)
   );
   const [activePresetId, setActivePresetId] = useState(initialPreset.id);
+  const [presetCategory, setPresetCategory] = useState(
+    initialPreset.category || "horizon"
+  );
+  const [activeFamilyId, setActiveFamilyId] = useState(
+    initialPreset.familyId || "dm-cm"
+  );
   const [justPainted, setJustPainted] = useState(false);
   const [chordWorkflowMode, setChordWorkflowMode] = useState("live-pads"); // "live-pads" | "preset"
-  const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(1); // Paint 1 bar or 2 bars per chord pad click
+  const [livePaintBarsSpan, setLivePaintBarsSpan] = useState(4); // 4 = Q&A (2B chord + 2B open space), 2 = 2B, 1 = 1B
   const [paintWhileStopped, setPaintWhileStopped] = useState(true); // Write to target bar/step when stopped by default!
   const [stepWriteBar, setStepWriteBar] = useState(1); // 1..32 cursor when Step-Rec is active
   const [armedChord, setArmedChord] = useState(() => ({
@@ -744,12 +1144,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [noiseLevel, setNoiseLevel] = useState(0.08);
   const [noiseType, setNoiseType] = useState("pink");
 
-  // 24dB Low-Pass Filter & LFO Sweep
+  // 24dB Low-Pass Filter & LFO Evolution Sweep Engine
   const [cutoff, setCutoff] = useState(2100);
   const [resonance, setResonance] = useState(2.2);
   const [filterSlope, setFilterSlope] = useState("24dB");
-  const [lfoRate, setLfoRate] = useState(0.28);
-  const [lfoDepth, setLfoDepth] = useState(650);
+  const [lfoRate, setLfoRate] = useState(0.17);
+  const [lfoDepth, setLfoDepth] = useState(780);
+  const [sweepMode, setSweepMode] = useState("tidal"); // "tidal" | "bloom" | "liquid" | "pulse"
+  const [lfoSyncBars, setLfoSyncBars] = useState(4); // 8 | 4 | 2 | "free"
 
   // Dual Envelopes: ENV 1 (Main Amp ADSR) & ENV 2 (Filter Cutoff & Layer 2/4 Swell ADSR)
   const [activeEnvTab, setActiveEnvTab] = useState("env1");
@@ -828,8 +1230,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const masterGainRef = useRef(null);
   const filterNodeRef = useRef(null);
   const filter2NodeRef = useRef(null);
+  const formantFilterRef = useRef(null);
+  const formantWetRef = useRef(null);
+  const stereoDriftPanRef = useRef(null);
   const lfoOscRef = useRef(null);
   const lfoGainRef = useRef(null);
+  const lfo2OscRef = useRef(null);
+  const lfo2FormantGainRef = useRef(null);
+  const lfo2PanGainRef = useRef(null);
   const noiseGainRef = useRef(null);
   const noiseSourceRef = useRef(null);
   const noiseBuffersRef = useRef({});
@@ -876,6 +1284,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       filterSlope,
       lfoRate,
       lfoDepth,
+      sweepMode,
+      lfoSyncBars,
       envAttack,
       envDecay,
       envSustain,
@@ -912,6 +1322,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     filterSlope,
     lfoRate,
     lfoDepth,
+    sweepMode,
+    lfoSyncBars,
     envAttack,
     envDecay,
     envSustain,
@@ -992,18 +1404,95 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
     filter1.connect(filter2);
 
-    // Slow LFO sweeping both filter stages
+    // Parallel Resonant Band-Pass Formant Filter (for 90s Liquid / Tidal / Bloom pad movement)
+    const formantFilter = ctx.createBiquadFilter();
+    formantFilter.type = "bandpass";
+    formantFilter.frequency.value = Math.min(6400, cutoff * 1.35);
+    formantFilter.Q.value = sweepMode === "liquid" ? 4.2 : 2.8;
+    formantFilterRef.current = formantFilter;
+
+    const formantWet = ctx.createGain();
+    formantWet.gain.value =
+      sweepMode === "liquid"
+        ? 0.52
+        : sweepMode === "tidal"
+        ? 0.24
+        : sweepMode === "bloom"
+        ? 0.34
+        : 0.16;
+    formantWetRef.current = formantWet;
+
+    filter1.connect(formantFilter);
+    formantFilter.connect(formantWet);
+
+    // 3D Stereo Drift & Rhodes Auto-Pan Stage
+    const stereoDriftPan = ctx.createStereoPanner();
+    stereoDriftPan.pan.value = 0;
+    stereoDriftPanRef.current = stereoDriftPan;
+
+    filter2.connect(stereoDriftPan);
+    formantWet.connect(stereoDriftPan);
+
+    // Calculate Bar-Synced or Free LFO Rate
+    const effectiveLfoRate =
+      lfoSyncBars === "free"
+        ? lfoRate
+        : 1 / ((60 / Math.max(60, bpm)) * 4 * Number(lfoSyncBars));
+
+    // Primary LFO sweeping both low-pass filter stages
     const lfo = ctx.createOscillator();
     lfo.type = "sine";
-    lfo.frequency.value = lfoRate;
+    lfo.frequency.value = effectiveLfoRate;
     const lfoGain = ctx.createGain();
-    lfoGain.gain.value = lfoDepth;
+    lfoGain.gain.value =
+      sweepMode === "bloom"
+        ? lfoDepth * 0.45
+        : sweepMode === "pulse"
+        ? lfoDepth * 0.55
+        : lfoDepth;
     lfo.connect(lfoGain);
     lfoGain.connect(filter1.frequency);
     lfoGain.connect(filter2.frequency);
     lfo.start();
     lfoOscRef.current = lfo;
     lfoGainRef.current = lfoGain;
+
+    // Secondary Golden-Ratio / Stereo Pulse LFO driving Formant Peak & Stereo Auto-Pan
+    const lfo2 = ctx.createOscillator();
+    lfo2.type = "sine";
+    lfo2.frequency.value =
+      sweepMode === "pulse"
+        ? effectiveLfoRate * 4.0
+        : sweepMode === "liquid"
+        ? effectiveLfoRate * 1.382
+        : effectiveLfoRate * 0.618;
+
+    const lfo2FormantGain = ctx.createGain();
+    lfo2FormantGain.gain.value =
+      sweepMode === "liquid"
+        ? lfoDepth * 1.35
+        : sweepMode === "tidal"
+        ? lfoDepth * 0.85
+        : lfoDepth * 0.5;
+
+    const lfo2PanGain = ctx.createGain();
+    const depthNorm = Math.min(1, lfoDepth / 1800);
+    lfo2PanGain.gain.value =
+      sweepMode === "pulse"
+        ? 0.68 * Math.max(0.35, depthNorm)
+        : sweepMode === "liquid"
+        ? 0.46 * Math.max(0.25, depthNorm)
+        : 0.32 * Math.max(0.25, depthNorm);
+
+    lfo2.connect(lfo2FormantGain);
+    lfo2FormantGain.connect(formantFilter.frequency);
+    lfo2.connect(lfo2PanGain);
+    lfo2PanGain.connect(stereoDriftPan.pan);
+    lfo2.start();
+
+    lfo2OscRef.current = lfo2;
+    lfo2FormantGainRef.current = lfo2FormantGain;
+    lfo2PanGainRef.current = lfo2PanGain;
 
     // Analog Noise Generator (White / Pink / Brown) feeding into VCF
     noiseBuffersRef.current = {
@@ -1031,7 +1520,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     // =========================================================================
     const postPhaserBus = ctx.createGain();
     postPhaserBus.gain.value = 1.0;
-    filter2.connect(postPhaserBus);
+    stereoDriftPan.connect(postPhaserBus);
 
     const shimmerBus = ctx.createGain();
     shimmerBus.gain.value = 1.0;
@@ -1300,18 +1789,21 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
     return ctx;
   }, [
+    bpm,
     chorusMix,
     cosmicFluxActive,
     cutoff,
     delayMix,
     lfoDepth,
     lfoRate,
+    lfoSyncBars,
     masterVol,
     microcosmMix,
     noiseType,
     resonance,
     reverbMix,
     shimmerMix,
+    sweepMode,
     tankReverbType,
   ]);
 
@@ -1424,25 +1916,63 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         );
       }
 
-      // ENV 2: Filter Cutoff Bloom Envelope on chord/key attack (scaled by MIDI velocity)
+      // ENV 2 & SWEEP MODE: Filter Cutoff & Formant Bloom Envelope on chord/key attack
       if (filterNodeRef.current && filter2NodeRef.current) {
-        const bloomSpan = 900 * (0.45 + 0.55 * velNorm);
-        const envPeakFreq = Math.min(7200, p.cutoff + bloomSpan);
-        const envSusFreq = Math.min(
-          7200,
-          p.cutoff + bloomSpan * p.env2Sustain * 0.5
-        );
-        filterNodeRef.current.frequency.cancelScheduledValues(now);
-        filterNodeRef.current.frequency.setValueAtTime(p.cutoff, now);
-        filterNodeRef.current.frequency.linearRampToValueAtTime(
-          envPeakFreq,
-          now + Math.max(0.03, p.env2Attack)
-        );
-        filterNodeRef.current.frequency.setTargetAtTime(
-          envSusFreq,
-          now + Math.max(0.03, p.env2Attack),
-          Math.max(0.08, p.env2Decay / 3)
-        );
+        if (p.sweepMode === "bloom") {
+          // Classic Late-Bar Horizon Swell: starts submerged & warm on Beat 1, then blooms open across 2 bars into the delay/reverb tail!
+          const twoBarsSec = (60 / Math.max(60, p.bpm || 162)) * 8;
+          const startFreq = Math.max(240, p.cutoff * 0.44);
+          const peakFreq = Math.min(
+            7200,
+            p.cutoff + p.lfoDepth * 1.45 * (0.5 + 0.5 * velNorm)
+          );
+          const settleFreq = Math.min(
+            7200,
+            p.cutoff + p.lfoDepth * 0.65 * p.env2Sustain
+          );
+
+          filterNodeRef.current.frequency.cancelScheduledValues(now);
+          filterNodeRef.current.frequency.setValueAtTime(startFreq, now);
+          filterNodeRef.current.frequency.linearRampToValueAtTime(
+            peakFreq,
+            now + twoBarsSec * 0.72
+          );
+          filterNodeRef.current.frequency.setTargetAtTime(
+            settleFreq,
+            now + twoBarsSec * 0.72,
+            Math.max(0.25, p.env2Release * 0.5)
+          );
+
+          if (formantFilterRef.current) {
+            formantFilterRef.current.frequency.cancelScheduledValues(now);
+            formantFilterRef.current.frequency.setValueAtTime(
+              startFreq * 1.2,
+              now
+            );
+            formantFilterRef.current.frequency.linearRampToValueAtTime(
+              Math.min(6800, peakFreq * 1.25),
+              now + twoBarsSec * 0.72
+            );
+          }
+        } else {
+          const bloomSpan = 900 * (0.45 + 0.55 * velNorm);
+          const envPeakFreq = Math.min(7200, p.cutoff + bloomSpan);
+          const envSusFreq = Math.min(
+            7200,
+            p.cutoff + bloomSpan * p.env2Sustain * 0.5
+          );
+          filterNodeRef.current.frequency.cancelScheduledValues(now);
+          filterNodeRef.current.frequency.setValueAtTime(p.cutoff, now);
+          filterNodeRef.current.frequency.linearRampToValueAtTime(
+            envPeakFreq,
+            now + Math.max(0.03, p.env2Attack)
+          );
+          filterNodeRef.current.frequency.setTargetAtTime(
+            envSusFreq,
+            now + Math.max(0.03, p.env2Attack),
+            Math.max(0.08, p.env2Decay / 3)
+          );
+        }
       }
 
       // ENV 1: Main Voice Amp ADSR (with immediate warm key onset for live USB MIDI playing)
@@ -1730,16 +2260,82 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         now,
         0.03
       );
+      if (formantFilterRef.current) {
+        formantFilterRef.current.frequency.setTargetAtTime(
+          Math.min(6400, cutoff * 1.35),
+          now,
+          0.04
+        );
+      }
     }
   }, [cutoff, resonance, filterSlope]);
 
   useEffect(() => {
     if (lfoOscRef.current && lfoGainRef.current && audioCtxRef.current) {
       const now = audioCtxRef.current.currentTime;
-      lfoOscRef.current.frequency.setTargetAtTime(lfoRate, now, 0.03);
-      lfoGainRef.current.gain.setTargetAtTime(lfoDepth, now, 0.03);
+      const effectiveRate =
+        lfoSyncBars === "free"
+          ? lfoRate
+          : 1 / ((60 / Math.max(60, bpm)) * 4 * Number(lfoSyncBars));
+
+      lfoOscRef.current.frequency.setTargetAtTime(effectiveRate, now, 0.03);
+      const primaryDepth =
+        sweepMode === "bloom"
+          ? lfoDepth * 0.45
+          : sweepMode === "pulse"
+          ? lfoDepth * 0.55
+          : lfoDepth;
+      lfoGainRef.current.gain.setTargetAtTime(primaryDepth, now, 0.03);
+
+      if (lfo2OscRef.current) {
+        const lfo2Freq =
+          sweepMode === "pulse"
+            ? effectiveRate * 4.0
+            : sweepMode === "liquid"
+            ? effectiveRate * 1.382
+            : effectiveRate * 0.618;
+        lfo2OscRef.current.frequency.setTargetAtTime(lfo2Freq, now, 0.03);
+      }
+
+      if (lfo2FormantGainRef.current) {
+        const fDepth =
+          sweepMode === "liquid"
+            ? lfoDepth * 1.35
+            : sweepMode === "tidal"
+            ? lfoDepth * 0.85
+            : lfoDepth * 0.5;
+        lfo2FormantGainRef.current.gain.setTargetAtTime(fDepth, now, 0.03);
+      }
+
+      if (lfo2PanGainRef.current) {
+        const depthNorm = Math.min(1, lfoDepth / 1800);
+        const panAmt =
+          sweepMode === "pulse"
+            ? 0.68 * Math.max(0.35, depthNorm)
+            : sweepMode === "liquid"
+            ? 0.46 * Math.max(0.25, depthNorm)
+            : 0.32 * Math.max(0.25, depthNorm);
+        lfo2PanGainRef.current.gain.setTargetAtTime(panAmt, now, 0.03);
+      }
+
+      if (formantFilterRef.current && formantWetRef.current) {
+        formantFilterRef.current.Q.setTargetAtTime(
+          sweepMode === "liquid" ? 4.2 : 2.8,
+          now,
+          0.03
+        );
+        const wetAmt =
+          sweepMode === "liquid"
+            ? 0.52
+            : sweepMode === "tidal"
+            ? 0.24
+            : sweepMode === "bloom"
+            ? 0.34
+            : 0.16;
+        formantWetRef.current.gain.setTargetAtTime(wetAmt, now, 0.04);
+      }
     }
-  }, [lfoRate, lfoDepth]);
+  }, [bpm, lfoDepth, lfoRate, lfoSyncBars, sweepMode]);
 
   useEffect(() => {
     if (chorusWetRef.current && audioCtxRef.current) {
@@ -2061,20 +2657,31 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     []
   );
 
-  // Paint a single chord (1-Bar or 2-Bar span) into the grid at a specific bar (0-indexed)
+  // Paint a single chord (1-Bar, 2-Bar, or 4-Bar Q&A: 2 Bars Chord + 2 Bars Open Space) into the grid at a specific bar (0-indexed)
   const paintChordAtBar = useCallback(
     (startBarZeroIdx, chordName, midiNotes, spanBars = livePaintBarsSpan) => {
       setGridData((prev) => {
         const nextSteps = prev.steps.map((col) => [...col]);
         const nextBarLabels = [...prev.barLabels];
 
-        for (let b = 0; b < spanBars; b++) {
+        // When spanBars === 4 ("Q&A" mode), paint 2 bars of the chord and leave 2 bars of open space for reverb/delay tail
+        const chordBars = spanBars === 4 ? 2 : spanBars;
+        const totalBarsToTouch = spanBars;
+
+        for (let b = 0; b < totalBarsToTouch; b++) {
           const barIdx = (startBarZeroIdx + b) % TOTAL_BARS;
-          nextBarLabels[barIdx] = midiNotes.length > 0 ? chordName : "—";
           const step0 = barIdx * STEPS_PER_BAR;
           const step1 = step0 + 1;
-          nextSteps[step0] = [...midiNotes];
-          nextSteps[step1] = [...midiNotes];
+
+          if (b < chordBars && midiNotes.length > 0) {
+            nextBarLabels[barIdx] = chordName;
+            nextSteps[step0] = [...midiNotes];
+            nextSteps[step1] = [...midiNotes];
+          } else {
+            nextBarLabels[barIdx] = "—";
+            nextSteps[step0] = [];
+            nextSteps[step1] = [];
+          }
         }
 
         const updated = { steps: nextSteps, barLabels: nextBarLabels };
@@ -2498,7 +3105,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     [armedChord, auditionNotes, isPlaying, paintChordAtBar, releaseAllVoices]
   );
 
-  // Load & Paint Progression Preset (Lush 1 / Lush 2 / Lush 3)
+  // Load & Paint Progression Preset (Drift 1–4 or Lush 1–3)
   const handleLoadProgressionPreset = (preset, forceFullPaint = false) => {
     const targetPreset =
       preset ||
@@ -2506,9 +3113,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       CHORD_PROGRESSION_PRESETS[0];
 
     setActivePresetId(targetPreset.id);
+    if (targetPreset.category) {
+      setPresetCategory(targetPreset.category);
+    }
+    if (targetPreset.familyId) {
+      setActiveFamilyId(targetPreset.familyId);
+    }
 
     // In LIVE CHORD PADS mode (unless clicking the explicit full-paint button),
-    // clicking Lush 1/2/3 switches the chord palette and plays/paints its lead chord!
+    // clicking a preset switches the chord palette and plays/paints its lead chord!
     if (chordWorkflowMode === "live-pads" && !forceFullPaint) {
       const leadBlock = targetPreset.blocks[0];
       if (leadBlock) {
@@ -2549,8 +3162,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     setCutoff(2100);
     setResonance(2.2);
     setFilterSlope("24dB");
-    setLfoRate(0.28);
-    setLfoDepth(650);
+    setLfoRate(0.17);
+    setLfoDepth(780);
+    setSweepMode("tidal");
+    setLfoSyncBars(4);
     setEnvAttack(0.38);
     setEnvDecay(0.85);
     setEnvSustain(0.82);
@@ -3026,46 +3641,137 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             </button>
           </div>
         </div>
-        {/* MODULE 1: LFO MODULATION (Matches height of OSC & FILTER) */}
+        {/* MODULE 1: LFO & ATMOSPHERIC EVOLUTION SWEEP (Matches height of OSC & FILTER) */}
         <div className="jx_module jx_module_lfo">
-          <div className="jx_orange_bar">
-            <span>LFO MOD</span>
+          <div className="jx_orange_bar d-flex justify-content-between align-items-center px-2">
+            <span>LFO &amp; SWEEP</span>
+            <div
+              className="jx_env_switch"
+              role="group"
+              aria-label="Sweep Bar Sync Speed"
+            >
+              {[
+                {
+                  id: 8,
+                  label: "8B",
+                  title: "Ultra-Slow 8-Bar Section Evolution Cycle",
+                },
+                {
+                  id: 4,
+                  label: "4B",
+                  title: "4-Bar Call & Response Sweep Cycle (Default)",
+                },
+                {
+                  id: 2,
+                  label: "2B",
+                  title: "2-Bar Chord Hold Sweep Cycle",
+                },
+                {
+                  id: "free",
+                  label: "FREE",
+                  title: "Manual Free-Running LFO Rate (Hz)",
+                },
+              ].map((syncOpt) => (
+                <button
+                  key={syncOpt.id}
+                  type="button"
+                  className={`jx_env_tab_btn ${
+                    lfoSyncBars === syncOpt.id ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setLfoSyncBars(syncOpt.id);
+                    if (syncOpt.id !== "free") {
+                      const syncedHz =
+                        1 / ((60 / Math.max(60, bpm)) * 4 * Number(syncOpt.id));
+                      setLfoRate(Number(syncedHz.toFixed(2)));
+                    }
+                  }}
+                  title={syncOpt.title}
+                >
+                  {syncOpt.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="jx_module_body d-flex flex-column justify-content-between">
             <div className="pot_module_pair">
               <JupiterKnob
-                label="LFO Rate"
-                subLabel="Sweep Speed"
+                label="Sweep Rate"
+                subLabel={
+                  lfoSyncBars === "free" ? "Free Hz" : `${lfoSyncBars}-Bar Sync`
+                }
                 value={lfoRate}
                 min={0.05}
                 max={3.5}
                 step={0.01}
-                defaultValue={0.28}
-                displayValue={`${lfoRate.toFixed(2)} Hz`}
-                onChange={setLfoRate}
+                defaultValue={0.17}
+                displayValue={
+                  lfoSyncBars === "free"
+                    ? `${lfoRate.toFixed(2)} Hz`
+                    : `${lfoSyncBars} BARS`
+                }
+                onChange={(val) => {
+                  setLfoSyncBars("free");
+                  setLfoRate(val);
+                }}
               />
               <JupiterKnob
-                label="LFO Depth"
-                subLabel="Filter Mod"
+                label="Sweep Depth"
+                subLabel="Horizon Motion"
                 value={lfoDepth}
                 min={0}
                 max={1800}
                 step={10}
-                defaultValue={650}
+                defaultValue={780}
                 displayValue={`${Math.round((lfoDepth / 1800) * 100)}%`}
                 onChange={setLfoDepth}
               />
             </div>
 
-            <div className="jx_osc_select_row mt-2">
-              <span className="jx_mini_led_pill active">
-                <span className="jx_red_dot" />
-                SINE LFO
-              </span>
-              <span className="jx_mini_led_pill active">
-                <span className="jx_red_dot" />
-                VCF SWEEP
-              </span>
+            <div
+              className="jx_osc_select_row mt-2"
+              role="group"
+              aria-label="Atmospheric Evolution Sweep Mode"
+            >
+              {[
+                {
+                  id: "tidal",
+                  label: "TIDAL",
+                  title:
+                    "Tidal Horizon Drift: Dual Golden-Ratio LFOs sweeping Low-Pass VCF, Formant Peak & 3D Stereo Pan",
+                },
+                {
+                  id: "bloom",
+                  label: "BLOOM",
+                  title:
+                    "Late-Bar Chord Bloom: Starts deep & warm on Bar 1 and swells open into the Bar 3–4 delay/reverb tail",
+                },
+                {
+                  id: "liquid",
+                  label: "LIQUID",
+                  title:
+                    "Liquid Formant Sweep: Classic 90s Sampler / JV-1080 parallel resonant Band-Pass formant motion",
+                },
+                {
+                  id: "pulse",
+                  label: "PULSE",
+                  title:
+                    "Stereo Rhodes Pulse: Smooth stereo ping-pong auto-pan & harmonic tremolo drift",
+                },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`jx_wave_toggle_btn ${
+                    sweepMode === m.id ? "active" : ""
+                  }`}
+                  onClick={() => setSweepMode(m.id)}
+                  title={m.title}
+                >
+                  <span className="jx_red_dot" />
+                  <span>{m.label}</span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -3630,12 +4336,43 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
             {chordWorkflowMode === "preset" && (
               <>
+                {/* Progression Style Category Switcher: HORIZON Q&A (Spacious Bar 1 / Bar 5) vs LUSH FLOW (Continuous) */}
+                <div
+                  className="jx_mode_toggle_well"
+                  role="group"
+                  aria-label="Progression Style Category"
+                >
+                  {PROGRESSION_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`jx_mode_switch_btn ${
+                        presetCategory === cat.id ? "active" : ""
+                      }`}
+                      onClick={() => {
+                        setPresetCategory(cat.id);
+                        const firstInCat = CHORD_PROGRESSION_PRESETS.find(
+                          (p) => p.category === cat.id
+                        );
+                        if (firstInCat) {
+                          handleLoadProgressionPreset(firstInCat, true);
+                        }
+                      }}
+                      title={cat.description}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
                 <div
                   className="jx_preset_toggle_well"
                   role="group"
-                  aria-label="Lush Chord Progression Presets"
+                  aria-label="Chord Progression Presets"
                 >
-                  {CHORD_PROGRESSION_PRESETS.map((preset) => {
+                  {CHORD_PROGRESSION_PRESETS.filter(
+                    (p) => p.category === presetCategory
+                  ).map((preset) => {
                     const isActive = activePresetId === preset.id;
                     return (
                       <button
@@ -3644,7 +4381,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                         className={`jx_preset_toggle_btn ${
                           isActive ? "active" : ""
                         }`}
-                        onClick={() => handleLoadProgressionPreset(preset, false)}
+                        onClick={() => handleLoadProgressionPreset(preset, true)}
                         title={`${preset.name}: ${preset.subtitle}`}
                       >
                         <span className="preset_led" />
@@ -3660,7 +4397,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     justPainted ? "is_painted" : ""
                   }`}
                   onClick={() => handleLoadProgressionPreset(null, true)}
-                  title="Paint the selected Lush progression across all 32 bars"
+                  title="Paint the selected progression across all 32 bars"
                 >
                   <span>{justPainted ? "✓ PAINTED" : "✦ PAINT 32B"}</span>
                 </button>
@@ -3732,28 +4469,32 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         {chordWorkflowMode === "live-pads" && (
           <div className="jx_compact_chord_strip">
             <div className="jx_armed_meta_box">
-              <span className="jx_armed_chord_pill">
-                ARMED: <strong>{armedChord.chordName}</strong>
-              </span>
-              <div className="d-flex align-items-center gap-1">
-                <button
-                  type="button"
-                  className={`jx_mini_step_rec_btn ${
-                    paintWhileStopped ? "active" : ""
-                  }`}
-                  onClick={() => setPaintWhileStopped((v) => !v)}
-                  title="When active, clicking any chord pad writes it to the target bar and advances"
-                >
-                  {paintWhileStopped ? "STEP-WRITE ON" : "AUDITION ONLY"}
-                </button>
+              <div className="d-flex align-items-center justify-content-between gap-2">
+                <span className="jx_armed_chord_pill">
+                  ARMED: <strong>{armedChord.chordName}</strong>
+                </span>
                 <div
                   className="jx_mini_mode_switch"
                   role="group"
-                  aria-label="Chord Paint Span"
+                  aria-label="Chord Paint Phrasing & Spacing"
                 >
                   {[
-                    { bars: 1, label: "1B" },
-                    { bars: 2, label: "2B" },
+                    {
+                      bars: 4,
+                      label: "Q&A",
+                      title:
+                        "Call & Response Phrasing: Paints 2 bars of chord + 2 bars of open space (advances Bar 1 → Bar 5 → Bar 9)",
+                    },
+                    {
+                      bars: 2,
+                      label: "2B",
+                      title: "Continuous 2-Bar Chord Paint",
+                    },
+                    {
+                      bars: 1,
+                      label: "1B",
+                      title: "1-Bar Chord Paint",
+                    },
                   ].map((opt) => (
                     <button
                       key={opt.bars}
@@ -3762,8 +4503,42 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                         livePaintBarsSpan === opt.bars ? "active" : ""
                       }`}
                       onClick={() => setLivePaintBarsSpan(opt.bars)}
+                      title={opt.title}
                     >
                       {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Harmonic Key Family Switcher + Step-Write Toggle */}
+              <div className="d-flex align-items-center gap-1 flex-wrap">
+                <button
+                  type="button"
+                  className={`jx_mini_step_rec_btn ${
+                    paintWhileStopped ? "active" : ""
+                  }`}
+                  onClick={() => setPaintWhileStopped((v) => !v)}
+                  title="When active, clicking any chord pad writes it to the target bar and advances"
+                >
+                  {paintWhileStopped ? "STEP-WRITE" : "AUDITION"}
+                </button>
+                <div
+                  className="jx_mini_mode_switch"
+                  role="group"
+                  aria-label="Harmonic Chord Family Bank"
+                >
+                  {HARMONIC_FAMILIES.map((fam) => (
+                    <button
+                      key={fam.id}
+                      type="button"
+                      className={`jx_mini_mode_btn ${
+                        activeFamilyId === fam.id ? "active" : ""
+                      }`}
+                      onClick={() => setActiveFamilyId(fam.id)}
+                      title={`Harmonic Key Family: ${fam.title}`}
+                    >
+                      {fam.label}
                     </button>
                   ))}
                 </div>
@@ -3773,29 +4548,48 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             <div
               className="jx_live_pads_grid"
               role="group"
-              aria-label="Interactive Lush Chord Pads"
+              aria-label="Color-Coded Harmonic Call, Answer & Resolve Chord Pads"
             >
-              {buildLiveChordPalette(activePresetId).map((chordObj) => {
-                const isArmed = armedChord.chordName === chordObj.chordName;
-                return (
-                  <button
-                    key={chordObj.id}
-                    type="button"
-                    className={`jx_chord_name_pad ${
-                      chordObj.isLead ? "pad_lead_qa" : ""
-                    } ${isArmed ? "is_active_chord" : ""}`}
-                    onClick={() => handleTriggerLiveChordPad(chordObj)}
-                    title={`Click to play & assign ${chordObj.chordName}`}
-                  >
-                    <span className="chord_pad_tag">
-                      {isArmed ? "● ARMED" : chordObj.tag}
-                    </span>
-                    <strong className="chord_pad_title">
-                      {chordObj.chordName}
-                    </strong>
-                  </button>
+              {(() => {
+                const familyChords = buildLiveChordPalette(activeFamilyId);
+                const armedObj = familyChords.find(
+                  (c) => c.chordName === armedChord.chordName
                 );
-              })}
+                const relatedSet = new Set(armedObj?.pairsWith || []);
+
+                return familyChords.map((chordObj) => {
+                  const isArmed = armedChord.chordName === chordObj.chordName;
+                  const isRelated = !isArmed && relatedSet.has(chordObj.chordName);
+                  const roleClass = `pad_role_${chordObj.role || "call"}`;
+
+                  return (
+                    <button
+                      key={chordObj.id}
+                      type="button"
+                      className={`jx_chord_name_pad ${roleClass} ${
+                        isArmed ? "is_active_chord" : ""
+                      } ${isRelated ? "is_related_chord" : ""}`}
+                      onClick={() => handleTriggerLiveChordPad(chordObj)}
+                      title={`${chordObj.chordName} (${chordObj.tag})${
+                        isRelated
+                          ? ` • Natural harmonic pair with ${armedChord.chordName}`
+                          : ""
+                      }`}
+                    >
+                      <span className="chord_pad_tag">
+                        {isArmed
+                          ? "● ARMED"
+                          : isRelated
+                          ? `✦ ${chordObj.tag}`
+                          : chordObj.tag}
+                      </span>
+                      <strong className="chord_pad_title">
+                        {chordObj.chordName}
+                      </strong>
+                    </button>
+                  );
+                });
+              })()}
 
               <button
                 type="button"

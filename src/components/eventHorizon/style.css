@@ -1762,6 +1762,53 @@
     background: linear-gradient(180deg, #2c1d18 0%, #1a110e 100%);
 }
 
+/* Color-Coded Harmonic Role Families:
+   - Call / Question (Cyan): Bar 1 Home Minor 9th / 11th Chords
+   - Answer / Drift (Mint): Bar 5 / Bar 13 Parallel Minor & Relative Major Answers
+   - Resolve / Turn (Amber): Turnaround, Lydian #11 & Sus4 Chords */
+.jx_chord_name_pad.pad_role_call {
+    border-top: 2px solid #38bdf8;
+    border-color: rgba(56, 189, 248, 0.35);
+    background: linear-gradient(180deg, #122230 0%, #0d1620 100%);
+}
+
+.jx_chord_name_pad.pad_role_call .chord_pad_tag {
+    color: #38bdf8;
+}
+
+.jx_chord_name_pad.pad_role_answer {
+    border-top: 2px solid #00ffa3;
+    border-color: rgba(0, 255, 163, 0.32);
+    background: linear-gradient(180deg, #112922 0%, #0c1b17 100%);
+}
+
+.jx_chord_name_pad.pad_role_answer .chord_pad_tag {
+    color: #00ffa3;
+}
+
+.jx_chord_name_pad.pad_role_resolve {
+    border-top: 2px solid #fbbf24;
+    border-color: rgba(251, 191, 36, 0.32);
+    background: linear-gradient(180deg, #282012 0%, #1a150c 100%);
+}
+
+.jx_chord_name_pad.pad_role_resolve .chord_pad_tag {
+    color: #fbbf24;
+}
+
+/* Interactive Natural Harmonic Pair Highlight when a Call/Answer Chord is Armed */
+.jx_chord_name_pad.is_related_chord {
+    border-color: rgba(255, 255, 255, 0.65);
+    box-shadow:
+        inset 0 0 8px rgba(56, 189, 248, 0.18),
+        0 0 9px rgba(0, 255, 163, 0.28);
+}
+
+.jx_chord_name_pad.is_related_chord .chord_pad_tag {
+    font-weight: 800;
+    text-shadow: 0 0 5px currentColor;
+}
+
 .jx_chord_name_pad.pad_erase {
     border-color: rgba(255, 42, 133, 0.45);
     background: linear-gradient(180deg, #2a1520 0%, #170b11 100%);
@@ -1772,13 +1819,15 @@
 }
 
 .jx_chord_name_pad.is_active_chord {
-    border-color: #00ffa3;
-    background: linear-gradient(180deg, #1b332a 0%, #101f19 100%);
-    box-shadow: 0 0 10px rgba(0, 255, 163, 0.4);
+    border-color: #ffffff !important;
+    background: linear-gradient(180deg, #1b3830 0%, #10241e 100%) !important;
+    box-shadow:
+        0 0 12px rgba(0, 255, 163, 0.55),
+        inset 0 0 6px rgba(0, 255, 163, 0.25) !important;
 }
 
 .jx_chord_name_pad.is_active_chord .chord_pad_tag {
-    color: #00ffa3;
+    color: #ffffff !important;
 }
 
 .chord_pad_tag {
