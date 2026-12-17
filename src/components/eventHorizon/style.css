@@ -171,6 +171,66 @@
     color: #00ffa3;
 }
 
+/* Instant Hardware Hover Tooltip Card above UNISON / DRIFT / FLUX / RESET */
+.te_key_tooltip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: 196px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #131822 0%, #090c12 100%);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.85),
+        0 0 12px rgba(56, 189, 248, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+    z-index: 40;
+}
+
+.te_key_tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: rgba(56, 189, 248, 0.55) transparent transparent transparent;
+}
+
+.te_key:hover .te_key_tooltip,
+.te_key:focus-visible .te_key_tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.te_key_tooltip strong {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+}
+
+.te_key_tooltip span {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.82);
+    white-space: normal;
+}
+
 .soundlab_export_banner {
     background: rgba(0, 255, 163, 0.08);
     border: 1px solid rgba(0, 255, 163, 0.35);
@@ -265,6 +325,14 @@
     stroke-width: 2.5;
     stroke-linecap: round;
     filter: drop-shadow(0 0 4px var(--knob-glow, rgba(255, 90, 31, 0.55)));
+}
+
+.is_motorized_pot .knob_arc_active {
+    transition: stroke-dasharray 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is_motorized_pot .roland_knob_cap {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .roland_knob_cap {
@@ -1080,6 +1148,7 @@
     border-radius: 2px;
     pointer-events: none;
     box-shadow: 0 0 8px rgba(255, 90, 31, 0.6);
+    transition: height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jx_vertical_range {
@@ -1725,6 +1794,72 @@
     font-weight: 800;
 }
 
+/* Interactive Call → Answer → Resolve Phrasing Flow Indicator */
+.jx_phrase_flow_guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: #07090d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 3px 6px;
+}
+
+.phrase_step_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    opacity: 0.5;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.phrase_step_badge.role_call {
+    color: #38bdf8;
+}
+
+.phrase_step_badge.role_answer {
+    color: #00ffa3;
+}
+
+.phrase_step_badge.role_resolve {
+    color: #fbbf24;
+}
+
+.phrase_step_badge.is_expected {
+    opacity: 1;
+}
+
+.phrase_step_badge.role_call.is_expected {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+}
+
+.phrase_step_badge.role_answer.is_expected {
+    background: rgba(0, 255, 163, 0.16);
+    border-color: rgba(0, 255, 163, 0.65);
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.3);
+}
+
+.phrase_step_badge.role_resolve.is_expected {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fbbf24;
+    color: #fef08a;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+.phrase_flow_arrow {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    color: rgba(255, 255, 255, 0.32);
+}
+
 .jx_live_pads_grid {
     flex: 1;
     display: grid;
@@ -1807,6 +1942,20 @@
 .jx_chord_name_pad.is_related_chord .chord_pad_tag {
     font-weight: 800;
     text-shadow: 0 0 5px currentColor;
+}
+
+/* Highlight when Resolve Chords are Expected Next in the Phrase */
+.jx_chord_name_pad.is_expected_resolve {
+    border-color: #fbbf24;
+    background: linear-gradient(180deg, #382b12 0%, #221a0b 100%);
+    box-shadow:
+        0 0 12px rgba(251, 191, 36, 0.45),
+        inset 0 0 8px rgba(251, 191, 36, 0.22);
+}
+
+.jx_chord_name_pad.is_expected_resolve .chord_pad_tag {
+    color: #fde047 !important;
+    font-weight: 800;
 }
 
 .jx_chord_name_pad.pad_erase {
@@ -2158,6 +2307,33 @@
     font-size: 0.58rem;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.62);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pr_bar_role_hint {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.42rem;
+    font-weight: 800;
+    padding: 0 3px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+}
+
+.pr_bar_role_hint.hint_call {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+}
+
+.pr_bar_role_hint.hint_answer {
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.14);
+}
+
+.pr_bar_role_hint.hint_resolve {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.18);
 }
 
 .pr_bar_chord {

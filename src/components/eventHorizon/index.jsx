@@ -404,7 +404,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-call-2",
         role: "call",
-        tag: "DEEP CALL",
+        tag: "CALL • DEEP",
         chordName: "Gm11",
         notes: [55, 58, 60, 62, 65],
         pairsWith: ["Ebmaj9", "Cm9", "Am11", "Dm9"],
@@ -412,7 +412,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-ans-1",
         role: "answer",
-        tag: "ANS • BAR 5",
+        tag: "ANSWER • BAR 5",
         chordName: "Cm9",
         notes: [48, 51, 55, 58, 62],
         pairsWith: ["Dm9", "Bbmaj9", "Ebmaj9", "Gm11"],
@@ -420,7 +420,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-ans-2",
         role: "answer",
-        tag: "ANS • BAR 13",
+        tag: "ANSWER • BAR 13",
         chordName: "Bbmaj9",
         notes: [58, 60, 62, 65, 69],
         pairsWith: ["Dm9", "Cm9", "Am11", "Gm11"],
@@ -428,7 +428,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-ans-3",
         role: "answer",
-        tag: "LYDIAN ANS",
+        tag: "ANSWER • LYDIAN",
         chordName: "Ebmaj9",
         notes: [51, 55, 58, 62, 65],
         pairsWith: ["Gm11", "Dm9", "Cm9", "Am11"],
@@ -436,7 +436,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-res-1",
         role: "resolve",
-        tag: "TURN • BAR 29",
+        tag: "RESOLVE • TURN",
         chordName: "Am11",
         notes: [57, 60, 62, 64, 67],
         pairsWith: ["Dm9", "Cm9", "Bbmaj9"],
@@ -444,7 +444,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-res-2",
         role: "resolve",
-        tag: "WARM LIFT",
+        tag: "RESOLVE • LIFT",
         chordName: "Fmaj9/C",
         notes: [48, 53, 57, 64, 67],
         pairsWith: ["Bbmaj9", "Dm9", "Cm9"],
@@ -452,7 +452,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "dm-res-3",
         role: "resolve",
-        tag: "SUS4 TURN",
+        tag: "RESOLVE • SUS4",
         chordName: "C9sus4",
         notes: [48, 53, 55, 58, 62],
         pairsWith: ["Dm9", "Bbmaj9", "Gm11"],
@@ -475,7 +475,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-call-2",
         role: "call",
-        tag: "DEEP CALL",
+        tag: "CALL • DEEP",
         chordName: "Bbm11",
         notes: [58, 61, 65, 68, 63],
         pairsWith: ["Abmaj9", "Dbmaj9", "Fm9", "Cm11"],
@@ -483,7 +483,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-ans-1",
         role: "answer",
-        tag: "ANS • BAR 5",
+        tag: "ANSWER • BAR 5",
         chordName: "Ebm9",
         notes: [51, 54, 58, 61, 65],
         pairsWith: ["Fm9", "Dbmaj9", "Abmaj9"],
@@ -491,7 +491,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-ans-2",
         role: "answer",
-        tag: "ANS • BAR 13",
+        tag: "ANSWER • BAR 13",
         chordName: "Dbmaj9",
         notes: [49, 53, 56, 60, 63],
         pairsWith: ["Fm9", "Cm11", "Bbm11", "Abmaj9"],
@@ -499,7 +499,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-ans-3",
         role: "answer",
-        tag: "WARM ANS",
+        tag: "ANSWER • WARM",
         chordName: "Abmaj9",
         notes: [56, 60, 63, 67, 70],
         pairsWith: ["Fm9", "Dbmaj7#11", "Cm11"],
@@ -507,7 +507,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-res-1",
         role: "resolve",
-        tag: "LYDIAN LIFT",
+        tag: "RESOLVE • LIFT",
         chordName: "Dbmaj7#11",
         notes: [49, 56, 60, 65, 67],
         pairsWith: ["Cm11", "Fm9", "Abmaj9"],
@@ -515,7 +515,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-res-2",
         role: "resolve",
-        tag: "TURN • BAR 29",
+        tag: "RESOLVE • TURN",
         chordName: "Cm11",
         notes: [48, 55, 58, 63, 65],
         pairsWith: ["Fm9", "Dbmaj9", "Ebm9"],
@@ -523,7 +523,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "fm-res-3",
         role: "resolve",
-        tag: "SUS4 TURN",
+        tag: "RESOLVE • SUS4",
         chordName: "Eb9sus4",
         notes: [51, 56, 58, 61, 65],
         pairsWith: ["Fm9", "Dbmaj9", "Abmaj9"],
@@ -546,7 +546,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-call-2",
         role: "call",
-        tag: "DEEP CALL",
+        tag: "CALL • DEEP",
         chordName: "Fm11",
         notes: [53, 56, 60, 63, 70],
         pairsWith: ["Ebmaj9", "Abmaj9", "Gm11", "Cm9"],
@@ -554,7 +554,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-ans-1",
         role: "answer",
-        tag: "ANS • BAR 5",
+        tag: "ANSWER • BAR 5",
         chordName: "Bbm9",
         notes: [58, 61, 65, 68, 70],
         pairsWith: ["Cm9", "Abmaj7#11", "Ebmaj9"],
@@ -562,7 +562,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-ans-2",
         role: "answer",
-        tag: "ANS • BAR 13",
+        tag: "ANSWER • BAR 13",
         chordName: "Abmaj7#11",
         notes: [56, 60, 62, 63, 67],
         pairsWith: ["Cm9", "Gm11", "Fm11"],
@@ -570,7 +570,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-ans-3",
         role: "answer",
-        tag: "WARM ANS",
+        tag: "ANSWER • WARM",
         chordName: "Ebmaj9",
         notes: [51, 55, 58, 62, 65],
         pairsWith: ["Cm9", "Abmaj9", "Gm11"],
@@ -578,7 +578,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-res-1",
         role: "resolve",
-        tag: "SUB LIFT",
+        tag: "RESOLVE • LIFT",
         chordName: "Abmaj9",
         notes: [56, 60, 63, 67, 70],
         pairsWith: ["Gm11", "Cm9", "Fm11"],
@@ -586,7 +586,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-res-2",
         role: "resolve",
-        tag: "TURN • BAR 29",
+        tag: "RESOLVE • TURN",
         chordName: "Gm11",
         notes: [55, 58, 60, 62, 65],
         pairsWith: ["Cm9", "Abmaj7#11", "Fm11"],
@@ -594,7 +594,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "cm-res-3",
         role: "resolve",
-        tag: "SUS4 TURN",
+        tag: "RESOLVE • SUS4",
         chordName: "G7sus4",
         notes: [55, 60, 62, 65, 70],
         pairsWith: ["Cm9", "Abmaj9", "Ebmaj9"],
@@ -617,7 +617,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-call-2",
         role: "call",
-        tag: "DEEP CALL",
+        tag: "CALL • DEEP",
         chordName: "Dm11",
         notes: [50, 55, 57, 60, 65],
         pairsWith: ["Cmaj9", "Fmaj9", "Em11", "Am9"],
@@ -625,7 +625,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-ans-1",
         role: "answer",
-        tag: "ANS • BAR 5",
+        tag: "ANSWER • BAR 5",
         chordName: "Gm9",
         notes: [55, 58, 62, 65, 69],
         pairsWith: ["Am9", "Fmaj7#11", "Cmaj9"],
@@ -633,7 +633,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-ans-2",
         role: "answer",
-        tag: "ANS • BAR 13",
+        tag: "ANSWER • BAR 13",
         chordName: "Fmaj7#11",
         notes: [53, 57, 60, 64, 69],
         pairsWith: ["Am9", "Em11", "Dm11"],
@@ -641,7 +641,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-ans-3",
         role: "answer",
-        tag: "WARM ANS",
+        tag: "ANSWER • WARM",
         chordName: "Cmaj9",
         notes: [48, 52, 55, 59, 62],
         pairsWith: ["Am9", "Fmaj9", "Em11"],
@@ -649,7 +649,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-res-1",
         role: "resolve",
-        tag: "SUB LIFT",
+        tag: "RESOLVE • LIFT",
         chordName: "Fmaj9",
         notes: [53, 57, 60, 64, 67],
         pairsWith: ["Em11", "Am9", "Dm11"],
@@ -657,7 +657,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-res-2",
         role: "resolve",
-        tag: "TURN • BAR 29",
+        tag: "RESOLVE • TURN",
         chordName: "Em11",
         notes: [52, 55, 59, 62, 66],
         pairsWith: ["Am9", "Fmaj7#11", "Dm11"],
@@ -665,7 +665,7 @@ export const HARMONIC_FAMILIES = [
       {
         id: "am-res-3",
         role: "resolve",
-        tag: "SUS4 TURN",
+        tag: "RESOLVE • SUS4",
         chordName: "A7sus4",
         notes: [57, 62, 64, 67, 71],
         pairsWith: ["Dm11", "Fmaj9", "Am9"],
@@ -903,6 +903,8 @@ function JupiterKnob({
   label,
   subLabel,
   value,
+  modulatedValue,
+  modulatedDisplay,
   min,
   max,
   step = 1,
@@ -914,7 +916,17 @@ function JupiterKnob({
   blackWhite = false,
 }) {
   const dragRef = useRef({ active: false, startY: 0, startVal: value });
-  const normalized = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const [isDragging, setIsDragging] = useState(false);
+
+  const effectiveVal =
+    !isDragging && typeof modulatedValue === "number" ? modulatedValue : value;
+  const effectiveDisplay =
+    !isDragging && modulatedDisplay ? modulatedDisplay : displayValue;
+
+  const normalized = Math.min(
+    1,
+    Math.max(0, (effectiveVal - min) / (max - min))
+  );
   const angleDeg = -135 + normalized * 270;
 
   const clampAndStep = useCallback(
@@ -930,6 +942,7 @@ function JupiterKnob({
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = { active: true, startY: e.clientY, startVal: value };
+    setIsDragging(true);
   };
 
   const handlePointerMove = (e) => {
@@ -942,6 +955,7 @@ function JupiterKnob({
   const handlePointerUp = (e) => {
     if (!dragRef.current.active) return;
     dragRef.current.active = false;
+    setIsDragging(false);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -966,7 +980,7 @@ function JupiterKnob({
         large ? "jx_knob_large" : ""
       } ${rainbow ? "jx_knob_rainbow" : ""} ${
         blackWhite ? "jx_knob_bw" : ""
-      }`}
+      } ${isDragging ? "is_dragging_pot" : "is_motorized_pot"}`}
     >
       <div
         className="roland_knob_dial_wrap"
@@ -975,7 +989,7 @@ function JupiterKnob({
         aria-label={label}
         aria-valuemin={min}
         aria-valuemax={max}
-        aria-valuenow={value}
+        aria-valuenow={Math.round(effectiveVal * 100) / 100}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -1045,7 +1059,7 @@ function JupiterKnob({
         </div>
       </div>
 
-      <span className="roland_knob_val">{displayValue}</span>
+      <span className="roland_knob_val">{effectiveDisplay}</span>
       <span className="roland_knob_label">{label}</span>
       {subLabel && <span className="roland_knob_sub">{subLabel}</span>}
     </div>
@@ -1147,11 +1161,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   // 24dB Low-Pass Filter & LFO Evolution Sweep Engine
   const [cutoff, setCutoff] = useState(2100);
   const [resonance, setResonance] = useState(2.2);
-  const [filterSlope, setFilterSlope] = useState("24dB");
+  const [filterSlope, setFilterSlope] = useState("24dB"); // "24dB" | "12dB" | "dual-peak" | "notch"
+  const [filterAutoMode, setFilterAutoMode] = useState("breathe"); // "breathe" | "swell" | "manual"
   const [lfoRate, setLfoRate] = useState(0.17);
   const [lfoDepth, setLfoDepth] = useState(780);
   const [sweepMode, setSweepMode] = useState("tidal"); // "tidal" | "bloom" | "liquid" | "pulse"
   const [lfoSyncBars, setLfoSyncBars] = useState(4); // 8 | 4 | 2 | "free"
+  const [lastPlayedRole, setLastPlayedRole] = useState("call"); // "call" | "answer" | "resolve"
+  const [liveModCutoff, setLiveModCutoff] = useState(null);
+  const [liveModResonance, setLiveModResonance] = useState(null);
 
   // Dual Envelopes: ENV 1 (Main Amp ADSR) & ENV 2 (Filter Cutoff & Layer 2/4 Swell ADSR)
   const [activeEnvTab, setActiveEnvTab] = useState("env1");
@@ -1171,13 +1189,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [reverbMix, setReverbMix] = useState(0.74);
   const [shimmerMix, setShimmerMix] = useState(0.54); // Plate / Spring Tank Reverb Mix
   const [tankReverbType, setTankReverbType] = useState("plate"); // "plate" | "spring"
-  const [cosmicFluxActive, setCosmicFluxActive] = useState(true); // Special Rainbow Button toggle
-  const [microcosmMix, setMicrocosmMix] = useState(0.68); // Cosmic Flux Velvet Space Cloud intensity
+  const [cosmicFluxActive, setCosmicFluxActive] = useState(false); // Special Rainbow Button toggle (Off by default)
+  const [microcosmMix, setMicrocosmMix] = useState(0.0); // Cosmic Flux Velvet Space Cloud intensity (0% when off, 68% when engaged)
   const [microcosmMode, setMicrocosmMode] = useState("stardust"); // "stardust" | "nebula" | "aurora"
 
-  // Performance Modes
-  const [unisonMode, setUnisonMode] = useState(true);
-  const [analogDrift, setAnalogDrift] = useState(true);
+  // Performance Modes (Off by default)
+  const [unisonMode, setUnisonMode] = useState(false);
+  const [analogDrift, setAnalogDrift] = useState(false);
 
   // USB MIDI Keyboard (Web MIDI API) State & Refs
   const [midiSupported] = useState(
@@ -1282,6 +1300,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       cutoff,
       resonance,
       filterSlope,
+      filterAutoMode,
       lfoRate,
       lfoDepth,
       sweepMode,
@@ -1320,6 +1339,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     cutoff,
     resonance,
     filterSlope,
+    filterAutoMode,
     lfoRate,
     lfoDepth,
     sweepMode,
@@ -1916,19 +1936,36 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         );
       }
 
-      // ENV 2 & SWEEP MODE: Filter Cutoff & Formant Bloom Envelope on chord/key attack
+      // ENV 2, SWEEP MODE & AUTOMATED PHRASE FILTERING: Filter Cutoff & Formant Bloom Envelope on chord/key attack
       if (filterNodeRef.current && filter2NodeRef.current) {
-        if (p.sweepMode === "bloom") {
+        const activeBar = isPlayingStateRef.current
+          ? Math.floor(currentStepStateRef.current / STEPS_PER_BAR) + 1
+          : stepWriteBarRef.current;
+        const barInSec = ((activeBar - 1) % 8) + 1;
+        const phraseMult =
+          p.filterAutoMode === "breathe"
+            ? barInSec >= 7 || activeBar >= 29
+              ? 1.38
+              : barInSec >= 5
+              ? 1.18
+              : 0.86
+            : 1.0;
+        const baseCutoff = Math.min(6800, Math.max(220, p.cutoff * phraseMult));
+
+        if (p.filterAutoMode === "manual") {
+          filterNodeRef.current.frequency.cancelScheduledValues(now);
+          filterNodeRef.current.frequency.setTargetAtTime(p.cutoff, now, 0.03);
+        } else if (p.sweepMode === "bloom") {
           // Classic Late-Bar Horizon Swell: starts submerged & warm on Beat 1, then blooms open across 2 bars into the delay/reverb tail!
           const twoBarsSec = (60 / Math.max(60, p.bpm || 162)) * 8;
-          const startFreq = Math.max(240, p.cutoff * 0.44);
+          const startFreq = Math.max(240, baseCutoff * 0.44);
           const peakFreq = Math.min(
             7200,
-            p.cutoff + p.lfoDepth * 1.45 * (0.5 + 0.5 * velNorm)
+            baseCutoff + p.lfoDepth * 1.45 * (0.5 + 0.5 * velNorm)
           );
           const settleFreq = Math.min(
             7200,
-            p.cutoff + p.lfoDepth * 0.65 * p.env2Sustain
+            baseCutoff + p.lfoDepth * 0.65 * p.env2Sustain
           );
 
           filterNodeRef.current.frequency.cancelScheduledValues(now);
@@ -1955,14 +1992,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             );
           }
         } else {
-          const bloomSpan = 900 * (0.45 + 0.55 * velNorm);
-          const envPeakFreq = Math.min(7200, p.cutoff + bloomSpan);
+          const bloomSpan = 900 * (0.45 + 0.55 * velNorm) * phraseMult;
+          const envPeakFreq = Math.min(7200, baseCutoff + bloomSpan);
           const envSusFreq = Math.min(
             7200,
-            p.cutoff + bloomSpan * p.env2Sustain * 0.5
+            baseCutoff + bloomSpan * p.env2Sustain * 0.5
           );
           filterNodeRef.current.frequency.cancelScheduledValues(now);
-          filterNodeRef.current.frequency.setValueAtTime(p.cutoff, now);
+          filterNodeRef.current.frequency.setValueAtTime(baseCutoff, now);
           filterNodeRef.current.frequency.linearRampToValueAtTime(
             envPeakFreq,
             now + Math.max(0.03, p.env2Attack)
@@ -2250,16 +2287,48 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       const now = audioCtxRef.current.currentTime;
       filterNodeRef.current.frequency.setTargetAtTime(cutoff, now, 0.03);
       filterNodeRef.current.Q.setTargetAtTime(resonance, now, 0.03);
-      filter2NodeRef.current.frequency.setTargetAtTime(
-        filterSlope === "24dB" ? cutoff : 16000,
-        now,
-        0.03
-      );
-      filter2NodeRef.current.Q.setTargetAtTime(
-        filterSlope === "24dB" ? Math.max(0.7, resonance * 0.45) : 0.7,
-        now,
-        0.03
-      );
+
+      if (filterSlope === "24dB") {
+        filter2NodeRef.current.type = "lowpass";
+        filter2NodeRef.current.frequency.setTargetAtTime(cutoff, now, 0.03);
+        filter2NodeRef.current.Q.setTargetAtTime(
+          Math.max(0.7, resonance * 0.45),
+          now,
+          0.03
+        );
+      } else if (filterSlope === "12dB") {
+        filter2NodeRef.current.type = "lowpass";
+        filter2NodeRef.current.frequency.setTargetAtTime(16000, now, 0.03);
+        filter2NodeRef.current.Q.setTargetAtTime(0.7, now, 0.03);
+      } else if (filterSlope === "dual-peak") {
+        // Twin-Peak Liquid Formant: Low-Pass + Resonant Harmonic Peak at 1.65x cutoff
+        filter2NodeRef.current.type = "peaking";
+        filter2NodeRef.current.frequency.setTargetAtTime(
+          Math.min(6800, cutoff * 1.65),
+          now,
+          0.03
+        );
+        filter2NodeRef.current.Q.setTargetAtTime(
+          Math.max(2.6, resonance * 1.25),
+          now,
+          0.03
+        );
+        filter2NodeRef.current.gain.setTargetAtTime(9.5, now, 0.03);
+      } else if (filterSlope === "notch") {
+        // Hollow Liquid Notch-Phase: Low-Pass + Moving Midrange Notch
+        filter2NodeRef.current.type = "notch";
+        filter2NodeRef.current.frequency.setTargetAtTime(
+          Math.min(5400, cutoff * 0.92),
+          now,
+          0.03
+        );
+        filter2NodeRef.current.Q.setTargetAtTime(
+          Math.max(2.2, resonance * 1.15),
+          now,
+          0.03
+        );
+      }
+
       if (formantFilterRef.current) {
         formantFilterRef.current.frequency.setTargetAtTime(
           Math.min(6400, cutoff * 1.35),
@@ -3021,6 +3090,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         chordName: chordObj.chordName,
         notes: chordObj.notes,
       });
+      if (chordObj.role) {
+        setLastPlayedRole(chordObj.role);
+      }
 
       if (isPlaying) {
         const currentBarZeroIdx = Math.floor(currentStep / STEPS_PER_BAR);
@@ -3162,6 +3234,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     setCutoff(2100);
     setResonance(2.2);
     setFilterSlope("24dB");
+    setFilterAutoMode("breathe");
     setLfoRate(0.17);
     setLfoDepth(780);
     setSweepMode("tidal");
@@ -3179,11 +3252,11 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     setReverbMix(0.74);
     setShimmerMix(0.54);
     setTankReverbType("plate");
-    setCosmicFluxActive(true);
-    setMicrocosmMix(0.68);
+    setCosmicFluxActive(false);
+    setMicrocosmMix(0.0);
     setMicrocosmMode("stardust");
-    setUnisonMode(true);
-    setAnalogDrift(true);
+    setUnisonMode(false);
+    setAnalogDrift(false);
   };
 
   const toggleOscWave = (waveKey) => {
@@ -3357,12 +3430,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     if (isPlaying) releaseAllVoices(false);
   };
 
-  // Jupiter-X Blue Graphic OLED Oscilloscope Visualizer
+  // Jupiter-X Blue Graphic OLED Oscilloscope Visualizer & Live Motorized Pot Animation
   useEffect(() => {
     const canvas = oledCanvasRef.current;
     if (!canvas) return;
     const c = canvas.getContext("2d");
     let phase = 0;
+    let frameTick = 0;
 
     const render = () => {
       const width = canvas.width;
@@ -3390,7 +3464,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       grad.addColorStop(0.5, "#00ffa3");
       grad.addColorStop(1, "#ff5a1f");
 
-      const isVoiceActive = isPlaying || activeMidiNotes.length > 0;
+      const isVoiceActive =
+        isPlaying ||
+        activeMidiNotes.length > 0 ||
+        activeVoicesRef.current.size > 0;
       c.beginPath();
       c.lineWidth = isVoiceActive ? 2.2 : 1.5;
       c.strokeStyle = isVoiceActive ? grad : "rgba(56, 189, 248, 0.5)";
@@ -3422,6 +3499,70 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
       }
       c.stroke();
       c.shadowBlur = 0;
+
+      // Update live motorized Cutoff & Resonance pot positions (~20fps throttle)
+      frameTick = (frameTick + 1) % 3;
+      if (frameTick === 0) {
+        const p = paramsRef.current;
+        const baseCut = p.cutoff || 2100;
+        const baseRes = p.resonance || 2.2;
+        const depth = p.lfoDepth ?? 780;
+
+        if (p.filterAutoMode === "manual" && depth <= 0) {
+          setLiveModCutoff(null);
+          setLiveModResonance(null);
+        } else {
+          const nowSec = performance.now() / 1000;
+          const effRate =
+            p.lfoSyncBars === "free"
+              ? p.lfoRate || 0.17
+              : 1 /
+                ((60 / Math.max(60, p.bpm || 162)) *
+                  4 *
+                  Number(p.lfoSyncBars || 4));
+          const activeBar = isPlayingStateRef.current
+            ? Math.floor(currentStepStateRef.current / STEPS_PER_BAR) + 1
+            : stepWriteBarRef.current || 1;
+          const barInSec = ((activeBar - 1) % 8) + 1;
+          const phraseMult =
+            p.filterAutoMode === "breathe"
+              ? barInSec >= 7 || activeBar >= 29
+                ? 1.32
+                : barInSec >= 5
+                ? 1.15
+                : 0.88
+              : 1.0;
+
+          const lfoWave = Math.sin(nowSec * Math.PI * 2 * effRate);
+          const lfo2Wave = Math.sin(nowSec * Math.PI * 2 * effRate * 0.618);
+          const motionScale = isVoiceActive ? 1.0 : 0.42;
+          const sweepOffset =
+            p.sweepMode === "bloom"
+              ? Math.sin(nowSec * Math.PI * effRate) * depth * 0.85 * motionScale
+              : p.sweepMode === "liquid"
+              ? (lfoWave * 0.6 + lfo2Wave * 0.5) * depth * 0.9 * motionScale
+              : lfoWave * depth * 0.72 * motionScale;
+
+          const modCut = Math.min(
+            6800,
+            Math.max(220, Math.round(baseCut * phraseMult + sweepOffset))
+          );
+          const resOffset =
+            (p.sweepMode === "liquid" || p.filterSlope === "dual-peak"
+              ? 0.95
+              : 0.45) *
+            lfo2Wave *
+            motionScale;
+          const modRes = Math.min(
+            10,
+            Math.max(0.5, Number((baseRes + resOffset).toFixed(1)))
+          );
+
+          setLiveModCutoff(modCut);
+          setLiveModResonance(modRes);
+        }
+      }
+
       animFrameRef.current = requestAnimationFrame(render);
     };
 
@@ -3581,27 +3722,47 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             <button
               type="button"
               className={`te_key te_key_purple ${unisonMode ? "is_active" : ""}`}
-              onClick={() => setUnisonMode((v) => !v)}
-              title="Toggle Sub-Octave Unison Stack"
+              onClick={() => {
+                setUnisonMode((prev) => {
+                  const next = !prev;
+                  setSubWarmth(next ? 0.84 : 0.6);
+                  return next;
+                });
+              }}
+              title="Sub-Octave Unison: Drops Triangle Sub-Oscillator -12st for deep atmospheric pad weight"
             >
               <span className="te_key_top">
                 <span className="te_symbol">≡</span>
                 <span className="te_led led_purple" />
               </span>
               <span className="te_label">UNISON</span>
+              <span className="te_key_tooltip" role="tooltip">
+                <strong>SUB-OCTAVE UNISON</strong>
+                <span>Drops Triangle Sub -12st &amp; boosts Sub Warmth pot to 84%</span>
+              </span>
             </button>
 
             <button
               type="button"
               className={`te_key te_key_purple ${analogDrift ? "is_active" : ""}`}
-              onClick={() => setAnalogDrift((v) => !v)}
-              title="Toggle Vintage VCO Analog Pitch Drift"
+              onClick={() => {
+                setAnalogDrift((prev) => {
+                  const next = !prev;
+                  setDetuneSpread(next ? 26 : 16);
+                  return next;
+                });
+              }}
+              title="Vintage VCO Drift: Adds organic ±7ct per-voice analog pitch & phase movement"
             >
               <span className="te_key_top">
                 <span className="te_symbol">≈</span>
                 <span className="te_led led_purple" />
               </span>
               <span className="te_label">DRIFT</span>
+              <span className="te_key_tooltip" role="tooltip">
+                <strong>ANALOG VCO DRIFT</strong>
+                <span>Organic ±7ct VCO drift &amp; widens Super-Saw pot to 26 ct</span>
+              </span>
             </button>
 
             <button
@@ -3612,32 +3773,41 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               onClick={() => {
                 setCosmicFluxActive((prev) => {
                   const next = !prev;
-                  if (next && microcosmMix < 0.25) {
-                    setMicrocosmMix(0.68);
+                  setMicrocosmMix(next ? 0.68 : 0.0);
+                  if (next) {
+                    setReverbMix((r) => Math.max(r, 0.82));
                   }
                   return next;
                 });
               }}
-              title="Toggle Cosmic Flux: Velvet Sub-Space Dimension & Binaural Silk Cloud"
+              title="Cosmic Flux: Engages Velvet Sub-Space Binaural Silk Cloud & 8-Stage All-Pass Halo"
             >
               <span className="te_key_top">
                 <span className="te_symbol">✦</span>
                 <span className="te_led led_rainbow" />
               </span>
               <span className="te_label">FLUX</span>
+              <span className="te_key_tooltip" role="tooltip">
+                <strong>COSMIC FLUX CLOUD</strong>
+                <span>Engages Velvet Silk Cloud &amp; turns Cosmic Flux pot to 68%</span>
+              </span>
             </button>
 
             <button
               type="button"
               className="te_key"
               onClick={handleResetSynthParams}
-              title="Reset synth parameters to Lush 1 defaults"
+              title="Reset Synth: Restores all knobs, filter, envelopes & FX to clean defaults"
             >
               <span className="te_key_top">
                 <span className="te_symbol">↺</span>
                 <span className="te_led" />
               </span>
               <span className="te_label">RESET</span>
+              <span className="te_key_tooltip" role="tooltip">
+                <strong>PATCH RESET</strong>
+                <span>Restores knobs, filter &amp; FX to clean studio defaults</span>
+              </span>
             </button>
           </div>
         </div>
@@ -3739,24 +3909,50 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   label: "TIDAL",
                   title:
                     "Tidal Horizon Drift: Dual Golden-Ratio LFOs sweeping Low-Pass VCF, Formant Peak & 3D Stereo Pan",
+                  applyPots: () => {
+                    setLfoDepth(780);
+                    setLfoSyncBars(4);
+                    const syncedHz = 1 / ((60 / Math.max(60, bpm)) * 4 * 4);
+                    setLfoRate(Number(syncedHz.toFixed(2)));
+                  },
                 },
                 {
                   id: "bloom",
                   label: "BLOOM",
                   title:
                     "Late-Bar Chord Bloom: Starts deep & warm on Bar 1 and swells open into the Bar 3–4 delay/reverb tail",
+                  applyPots: () => {
+                    setLfoDepth(1180);
+                    setLfoSyncBars(4);
+                    setCutoff(1650);
+                    setActiveEnvTab("env2");
+                    setEnv2Attack(1.36);
+                    setEnv2Decay(1.75);
+                    setEnv2Sustain(0.76);
+                  },
                 },
                 {
                   id: "liquid",
                   label: "LIQUID",
                   title:
                     "Liquid Formant Sweep: Classic 90s Sampler / JV-1080 parallel resonant Band-Pass formant motion",
+                  applyPots: () => {
+                    setLfoDepth(1040);
+                    setCutoff(2350);
+                    setResonance(3.9);
+                  },
                 },
                 {
                   id: "pulse",
                   label: "PULSE",
                   title:
                     "Stereo Rhodes Pulse: Smooth stereo ping-pong auto-pan & harmonic tremolo drift",
+                  applyPots: () => {
+                    setLfoDepth(640);
+                    setLfoSyncBars(2);
+                    const syncedHz = 1 / ((60 / Math.max(60, bpm)) * 4 * 2);
+                    setLfoRate(Number(syncedHz.toFixed(2)));
+                  },
                 },
               ].map((m) => (
                 <button
@@ -3765,7 +3961,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                   className={`jx_wave_toggle_btn ${
                     sweepMode === m.id ? "active" : ""
                   }`}
-                  onClick={() => setSweepMode(m.id)}
+                  onClick={() => {
+                    setSweepMode(m.id);
+                    m.applyPots();
+                  }}
                   title={m.title}
                 >
                   <span className="jx_red_dot" />
@@ -3882,17 +4081,87 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
           </div>
         </div>
 
-        {/* MODULE 3: VINTAGE JUPITER FILTER */}
+        {/* MODULE 3: LIQUID MULTI-MODE & PHRASE-AUTOMATED FILTER */}
         <div className="jx_module jx_module_filter">
-          <div className="jx_orange_bar">
+          <div className="jx_orange_bar d-flex justify-content-between align-items-center px-2">
             <span>FILTER</span>
+            <div
+              className="jx_env_switch"
+              role="group"
+              aria-label="Filter Automation Mode"
+            >
+              {[
+                {
+                  id: "breathe",
+                  label: "BREATHE",
+                  title:
+                    "Phrase-Aware Auto-Filter: Warm on Call bars (1–4), opens on Answer bars (5–6), and lifts on Resolve turnarounds (7–8)",
+                  applyPots: () => {
+                    setLfoDepth((d) => Math.max(d, 780));
+                    setEnv2Attack(0.84);
+                    setEnv2Sustain(0.72);
+                  },
+                },
+                {
+                  id: "swell",
+                  label: "SWELL",
+                  title:
+                    "Envelope Swell: ENV 2 & Velocity automatically bloom the filter on every chord trigger",
+                  applyPots: () => {
+                    setLfoDepth((d) => Math.max(d, 960));
+                    setActiveEnvTab("env2");
+                    setEnv2Attack(1.24);
+                    setEnv2Decay(1.6);
+                    setEnv2Sustain(0.64);
+                  },
+                },
+                {
+                  id: "manual",
+                  label: "MANUAL",
+                  title:
+                    "Manual Cutoff: Locks filter cutoff & resonance pots to your exact manual settings",
+                  applyPots: () => {
+                    setLfoDepth(0);
+                    setLiveModCutoff(null);
+                    setLiveModResonance(null);
+                  },
+                },
+              ].map((autoOpt) => (
+                <button
+                  key={autoOpt.id}
+                  type="button"
+                  className={`jx_env_tab_btn ${
+                    filterAutoMode === autoOpt.id ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setFilterAutoMode(autoOpt.id);
+                    autoOpt.applyPots();
+                  }}
+                  title={autoOpt.title}
+                >
+                  {autoOpt.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="jx_module_body d-flex flex-column justify-content-between">
             <div className="pot_module_pair">
               <JupiterKnob
                 label="Cutoff"
-                subLabel="24dB Low-Pass"
+                subLabel={
+                  filterSlope === "dual-peak"
+                    ? "Twin Formant"
+                    : filterSlope === "notch"
+                    ? "Notch + LP"
+                    : `${filterSlope} Low-Pass`
+                }
                 value={cutoff}
+                modulatedValue={liveModCutoff}
+                modulatedDisplay={
+                  typeof liveModCutoff === "number"
+                    ? `${Math.round(liveModCutoff)} Hz`
+                    : undefined
+                }
                 min={220}
                 max={6800}
                 step={20}
@@ -3903,8 +4172,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               />
               <JupiterKnob
                 label="Resonance"
-                subLabel="Emphasis Q"
+                subLabel={
+                  filterSlope === "dual-peak" ? "Vocal Peak Q" : "Emphasis Q"
+                }
                 value={resonance}
+                modulatedValue={liveModResonance}
+                modulatedDisplay={
+                  typeof liveModResonance === "number"
+                    ? `${liveModResonance.toFixed(1)} Q`
+                    : undefined
+                }
                 min={0.5}
                 max={10}
                 step={0.1}
@@ -3914,18 +4191,60 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               />
             </div>
 
-            <div className="jx_filter_slope_row mt-2">
-              {["24dB", "12dB"].map((slope) => (
+            <div
+              className="jx_filter_slope_row mt-2"
+              role="group"
+              aria-label="Liquid Genre Filter Modes"
+            >
+              {[
+                {
+                  id: "24dB",
+                  label: "24dB DEEP",
+                  title:
+                    "4-Pole Cascaded Low-Pass: Moves Cutoff to 1850 Hz & Resonance to 2.4 Q for deep sub-bass weight",
+                  cutoffPreset: 1850,
+                  resPreset: 2.4,
+                },
+                {
+                  id: "12dB",
+                  label: "12dB SILK",
+                  title:
+                    "2-Pole Airy Low-Pass: Opens Cutoff to 3200 Hz & Resonance to 1.6 Q for breathy upper pad harmonics",
+                  cutoffPreset: 3200,
+                  resPreset: 1.6,
+                },
+                {
+                  id: "dual-peak",
+                  label: "DUAL-PEAK",
+                  title:
+                    "Twin-Peak Liquid Formant: Sets Cutoff to 2450 Hz & Vocal Peak Q to 4.6 Q for 90s S3000 / Z-Plane sheen",
+                  cutoffPreset: 2450,
+                  resPreset: 4.6,
+                },
+                {
+                  id: "notch",
+                  label: "NOTCH-PHZ",
+                  title:
+                    "Hollow Liquid Notch-Phase: Sets Cutoff to 2750 Hz & Notch Q to 3.8 Q for weightless phase pads",
+                  cutoffPreset: 2750,
+                  resPreset: 3.8,
+                },
+              ].map((mode) => (
                 <button
-                  key={slope}
+                  key={mode.id}
                   type="button"
                   className={`jx_slope_btn ${
-                    filterSlope === slope ? "active" : ""
+                    filterSlope === mode.id ? "active" : ""
                   }`}
-                  onClick={() => setFilterSlope(slope)}
+                  onClick={() => {
+                    setFilterSlope(mode.id);
+                    setCutoff(mode.cutoffPreset);
+                    setResonance(mode.resPreset);
+                  }}
+                  title={mode.title}
                 >
                   <span className="jx_red_dot" />
-                  {slope} VINTAGE
+                  <span>{mode.label}</span>
                 </button>
               ))}
             </div>
@@ -4054,8 +4373,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               onClick={() => {
                 setCosmicFluxActive((prev) => {
                   const next = !prev;
-                  if (next && microcosmMix < 0.25) {
-                    setMicrocosmMix(0.68);
+                  setMicrocosmMix(next ? 0.68 : 0.0);
+                  if (next) {
+                    setReverbMix((r) => Math.max(r, 0.82));
                   }
                   return next;
                 });
@@ -4125,11 +4445,13 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                       id: "plate",
                       label: "PLATE",
                       title: "Vintage Studio Gold-Foil Plate Reverb (EMT-140 Style)",
+                      mixPreset: 0.56,
                     },
                     {
                       id: "spring",
                       label: "SPRING",
                       title: "Warm Vintage Dual-Spring Tank Reverb (RE-201 Style)",
+                      mixPreset: 0.68,
                     },
                   ].map((t) => (
                     <button
@@ -4138,7 +4460,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                       className={`jx_mini_mode_btn ${
                         tankReverbType === t.id ? "active" : ""
                       }`}
-                      onClick={() => setTankReverbType(t.id)}
+                      onClick={() => {
+                        setTankReverbType(t.id);
+                        setShimmerMix(t.mixPreset);
+                      }}
                       title={t.title}
                     >
                       {t.label}
@@ -4164,6 +4489,8 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     setMicrocosmMix(val);
                     if (val > 0.05 && !cosmicFluxActive) {
                       setCosmicFluxActive(true);
+                    } else if (val <= 0.02 && cosmicFluxActive) {
+                      setCosmicFluxActive(false);
                     }
                   }}
                   rainbow
@@ -4179,18 +4506,21 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                       label: "STARDUST",
                       title:
                         "Angelic +12st/+19st Fifths Shimmer Choir & Sparkling Stereo Ping-Pong Cascade",
+                      mixPreset: 0.68,
                     },
                     {
                       id: "nebula",
                       label: "NEBULA",
                       title:
                         "Deep 3D Binaural Super-Dimension, Warm Sub-Pillow & Endless Velvet Cloud",
+                      mixPreset: 0.84,
                     },
                     {
                       id: "aurora",
                       label: "AURORA",
                       title:
                         "Zero-Gravity Pitch-Gliding Ribbon & Silky Formant Vowel Morph",
+                      mixPreset: 0.76,
                     },
                   ].map((m) => (
                     <button
@@ -4202,7 +4532,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                       onClick={() => {
                         setMicrocosmMode(m.id);
                         setCosmicFluxActive(true);
-                        if (microcosmMix < 0.25) setMicrocosmMix(0.68);
+                        setMicrocosmMix(m.mixPreset);
                       }}
                       title={m.title}
                     >
@@ -4468,141 +4798,199 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         {/* ROW 3: TIGHT LIVE CHORD PADS STRIP (Only shown when LIVE PADS mode is active!) */}
         {chordWorkflowMode === "live-pads" && (
           <div className="jx_compact_chord_strip">
-            <div className="jx_armed_meta_box">
-              <div className="d-flex align-items-center justify-content-between gap-2">
-                <span className="jx_armed_chord_pill">
-                  ARMED: <strong>{armedChord.chordName}</strong>
-                </span>
-                <div
-                  className="jx_mini_mode_switch"
-                  role="group"
-                  aria-label="Chord Paint Phrasing & Spacing"
-                >
-                  {[
-                    {
-                      bars: 4,
-                      label: "Q&A",
-                      title:
-                        "Call & Response Phrasing: Paints 2 bars of chord + 2 bars of open space (advances Bar 1 → Bar 5 → Bar 9)",
-                    },
-                    {
-                      bars: 2,
-                      label: "2B",
-                      title: "Continuous 2-Bar Chord Paint",
-                    },
-                    {
-                      bars: 1,
-                      label: "1B",
-                      title: "1-Bar Chord Paint",
-                    },
-                  ].map((opt) => (
-                    <button
-                      key={opt.bars}
-                      type="button"
-                      className={`jx_mini_mode_btn ${
-                        livePaintBarsSpan === opt.bars ? "active" : ""
-                      }`}
-                      onClick={() => setLivePaintBarsSpan(opt.bars)}
-                      title={opt.title}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            {(() => {
+              const familyChords = buildLiveChordPalette(activeFamilyId);
+              const armedObj = familyChords.find(
+                (c) => c.chordName === armedChord.chordName
+              );
+              const relatedSet = new Set(armedObj?.pairsWith || []);
+              const targetBar = isPlaying ? activeBarNumber : stepWriteBar;
+              const barInSec = ((targetBar - 1) % 8) + 1;
+              const expectedNextRole =
+                barInSec >= 7 || targetBar >= 29 || lastPlayedRole === "answer"
+                  ? "resolve"
+                  : barInSec >= 5 || lastPlayedRole === "call"
+                  ? "answer"
+                  : "call";
 
-              {/* Harmonic Key Family Switcher + Step-Write Toggle */}
-              <div className="d-flex align-items-center gap-1 flex-wrap">
-                <button
-                  type="button"
-                  className={`jx_mini_step_rec_btn ${
-                    paintWhileStopped ? "active" : ""
-                  }`}
-                  onClick={() => setPaintWhileStopped((v) => !v)}
-                  title="When active, clicking any chord pad writes it to the target bar and advances"
-                >
-                  {paintWhileStopped ? "STEP-WRITE" : "AUDITION"}
-                </button>
-                <div
-                  className="jx_mini_mode_switch"
-                  role="group"
-                  aria-label="Harmonic Chord Family Bank"
-                >
-                  {HARMONIC_FAMILIES.map((fam) => (
-                    <button
-                      key={fam.id}
-                      type="button"
-                      className={`jx_mini_mode_btn ${
-                        activeFamilyId === fam.id ? "active" : ""
-                      }`}
-                      onClick={() => setActiveFamilyId(fam.id)}
-                      title={`Harmonic Key Family: ${fam.title}`}
-                    >
-                      {fam.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="jx_live_pads_grid"
-              role="group"
-              aria-label="Color-Coded Harmonic Call, Answer & Resolve Chord Pads"
-            >
-              {(() => {
-                const familyChords = buildLiveChordPalette(activeFamilyId);
-                const armedObj = familyChords.find(
-                  (c) => c.chordName === armedChord.chordName
-                );
-                const relatedSet = new Set(armedObj?.pairsWith || []);
-
-                return familyChords.map((chordObj) => {
-                  const isArmed = armedChord.chordName === chordObj.chordName;
-                  const isRelated = !isArmed && relatedSet.has(chordObj.chordName);
-                  const roleClass = `pad_role_${chordObj.role || "call"}`;
-
-                  return (
-                    <button
-                      key={chordObj.id}
-                      type="button"
-                      className={`jx_chord_name_pad ${roleClass} ${
-                        isArmed ? "is_active_chord" : ""
-                      } ${isRelated ? "is_related_chord" : ""}`}
-                      onClick={() => handleTriggerLiveChordPad(chordObj)}
-                      title={`${chordObj.chordName} (${chordObj.tag})${
-                        isRelated
-                          ? ` • Natural harmonic pair with ${armedChord.chordName}`
-                          : ""
-                      }`}
-                    >
-                      <span className="chord_pad_tag">
-                        {isArmed
-                          ? "● ARMED"
-                          : isRelated
-                          ? `✦ ${chordObj.tag}`
-                          : chordObj.tag}
+              return (
+                <>
+                  <div className="jx_armed_meta_box">
+                    <div className="d-flex align-items-center justify-content-between gap-2">
+                      <span className="jx_armed_chord_pill">
+                        ARMED: <strong>{armedChord.chordName}</strong>
                       </span>
-                      <strong className="chord_pad_title">
-                        {chordObj.chordName}
-                      </strong>
-                    </button>
-                  );
-                });
-              })()}
+                      <div
+                        className="jx_mini_mode_switch"
+                        role="group"
+                        aria-label="Chord Paint Phrasing & Spacing"
+                      >
+                        {[
+                          {
+                            bars: 4,
+                            label: "Q&A",
+                            title:
+                              "Call & Response Phrasing: Paints 2 bars of chord + 2 bars of open space (advances Bar 1 → Bar 5 → Bar 9)",
+                          },
+                          {
+                            bars: 2,
+                            label: "2B",
+                            title: "Continuous 2-Bar Chord Paint",
+                          },
+                          {
+                            bars: 1,
+                            label: "1B",
+                            title: "1-Bar Chord Paint",
+                          },
+                        ].map((opt) => (
+                          <button
+                            key={opt.bars}
+                            type="button"
+                            className={`jx_mini_mode_btn ${
+                              livePaintBarsSpan === opt.bars ? "active" : ""
+                            }`}
+                            onClick={() => setLivePaintBarsSpan(opt.bars)}
+                            title={opt.title}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-              <button
-                type="button"
-                className={`jx_chord_name_pad pad_erase ${
-                  armedChord.notes.length === 0 ? "is_active_chord" : ""
-                }`}
-                onClick={() => setArmedChord({ chordName: "ERASE", notes: [] })}
-                title="Arm Erase Brush to clear individual Steps or Bars"
-              >
-                <span className="chord_pad_tag">BRUSH</span>
-                <strong className="chord_pad_title">✕ ERASE</strong>
-              </button>
-            </div>
+                    {/* Interactive Call → Answer → Resolve Phrasing Guide */}
+                    <div
+                      className="jx_phrase_flow_guide"
+                      title="Harmonic Phrasing Flow: Call (Bar 1 Question) → Answer (Bar 5 Response) → Resolve (Bar 7–8 / 29–32 Turnaround)"
+                    >
+                      <span
+                        className={`phrase_step_badge role_call ${
+                          expectedNextRole === "call" ? "is_expected" : ""
+                        }`}
+                      >
+                        1. CALL
+                      </span>
+                      <span className="phrase_flow_arrow">→</span>
+                      <span
+                        className={`phrase_step_badge role_answer ${
+                          expectedNextRole === "answer" ? "is_expected" : ""
+                        }`}
+                      >
+                        2. ANSWER
+                      </span>
+                      <span className="phrase_flow_arrow">→</span>
+                      <span
+                        className={`phrase_step_badge role_resolve ${
+                          expectedNextRole === "resolve" ? "is_expected" : ""
+                        }`}
+                      >
+                        {expectedNextRole === "resolve"
+                          ? "★ 3. RESOLVE DUE"
+                          : "3. RESOLVE"}
+                      </span>
+                    </div>
+
+                    {/* Harmonic Key Family Switcher + Step-Write Toggle */}
+                    <div className="d-flex align-items-center gap-1 flex-wrap">
+                      <button
+                        type="button"
+                        className={`jx_mini_step_rec_btn ${
+                          paintWhileStopped ? "active" : ""
+                        }`}
+                        onClick={() => setPaintWhileStopped((v) => !v)}
+                        title="When active, clicking any chord pad writes it to the target bar and advances"
+                      >
+                        {paintWhileStopped ? "STEP-WRITE" : "AUDITION"}
+                      </button>
+                      <div
+                        className="jx_mini_mode_switch"
+                        role="group"
+                        aria-label="Harmonic Chord Family Bank"
+                      >
+                        {HARMONIC_FAMILIES.map((fam) => (
+                          <button
+                            key={fam.id}
+                            type="button"
+                            className={`jx_mini_mode_btn ${
+                              activeFamilyId === fam.id ? "active" : ""
+                            }`}
+                            onClick={() => setActiveFamilyId(fam.id)}
+                            title={`Harmonic Key Family: ${fam.title}`}
+                          >
+                            {fam.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="jx_live_pads_grid"
+                    role="group"
+                    aria-label="Color-Coded Harmonic Call, Answer & Resolve Chord Pads"
+                  >
+                    {familyChords.map((chordObj) => {
+                      const isArmed =
+                        armedChord.chordName === chordObj.chordName;
+                      const isRelated =
+                        !isArmed && relatedSet.has(chordObj.chordName);
+                      const isExpectedRole =
+                        !isArmed && chordObj.role === expectedNextRole;
+                      const isExpectedResolve =
+                        isExpectedRole && chordObj.role === "resolve";
+                      const roleClass = `pad_role_${chordObj.role || "call"}`;
+
+                      return (
+                        <button
+                          key={chordObj.id}
+                          type="button"
+                          className={`jx_chord_name_pad ${roleClass} ${
+                            isArmed ? "is_active_chord" : ""
+                          } ${isRelated ? "is_related_chord" : ""} ${
+                            isExpectedRole ? "is_expected_role" : ""
+                          } ${isExpectedResolve ? "is_expected_resolve" : ""}`}
+                          onClick={() => handleTriggerLiveChordPad(chordObj)}
+                          title={`${chordObj.chordName} (${chordObj.tag})${
+                            isExpectedResolve
+                              ? " • ★ RESOLVE EXPECTED NEXT (Turnaround / Lift back to Bar 1 Call)"
+                              : isRelated
+                              ? ` • Natural harmonic pair with ${armedChord.chordName}`
+                              : ""
+                          }`}
+                        >
+                          <span className="chord_pad_tag">
+                            {isArmed
+                              ? "● ARMED"
+                              : isExpectedResolve
+                              ? `★ ${chordObj.tag}`
+                              : isRelated
+                              ? `✦ ${chordObj.tag}`
+                              : chordObj.tag}
+                          </span>
+                          <strong className="chord_pad_title">
+                            {chordObj.chordName}
+                          </strong>
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      className={`jx_chord_name_pad pad_erase ${
+                        armedChord.notes.length === 0 ? "is_active_chord" : ""
+                      }`}
+                      onClick={() =>
+                        setArmedChord({ chordName: "ERASE", notes: [] })
+                      }
+                      title="Arm Erase Brush to clear individual Steps or Bars"
+                    >
+                      <span className="chord_pad_tag">BRUSH</span>
+                      <strong className="chord_pad_title">✕ ERASE</strong>
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         )}
 
@@ -4790,6 +5178,15 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
               {Array.from({ length: 8 }).map((_, barOffset) => {
                 const barNum = SECTIONS[activeSection].startBar + barOffset;
+                const barInSec = barOffset + 1;
+                const roleHint =
+                  barInSec === 1
+                    ? { label: "CALL", cls: "hint_call" }
+                    : barInSec === 5
+                    ? { label: "ANS", cls: "hint_answer" }
+                    : barInSec >= 7 || barNum >= 29
+                    ? { label: "RESOLVE", cls: "hint_resolve" }
+                    : null;
                 const stepA = sectionStartStep + barOffset * 2;
                 const stepB = stepA + 1;
                 const isBarActive =
@@ -4814,9 +5211,18 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                       !isInsideLoop ? "outside_loop_bar" : ""
                     }`}
                     onClick={() => handleBarHeaderAssign(barNum)}
-                    title={`Click to assign ${armedChord.chordName} to Bar ${barNum}`}
+                    title={`Click to assign ${armedChord.chordName} to Bar ${barNum}${
+                      roleHint ? ` (${roleHint.label} Bar)` : ""
+                    }`}
                   >
-                    <span className="pr_bar_num">BAR {barNum}</span>
+                    <span className="pr_bar_num">
+                      BAR {barNum}
+                      {roleHint && (
+                        <span className={`pr_bar_role_hint ${roleHint.cls}`}>
+                          {roleHint.label}
+                        </span>
+                      )}
+                    </span>
                     <span className="pr_bar_chord">{chordLabel}</span>
                   </button>
                 );
