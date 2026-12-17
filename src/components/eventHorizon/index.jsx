@@ -1162,7 +1162,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
   const [cutoff, setCutoff] = useState(2100);
   const [resonance, setResonance] = useState(2.2);
   const [filterSlope, setFilterSlope] = useState("24dB"); // "24dB" | "12dB" | "dual-peak" | "notch"
-  const [filterAutoMode, setFilterAutoMode] = useState("breathe"); // "breathe" | "swell" | "manual"
+  const [filterAutoMode, setFilterAutoMode] = useState("manual"); // "manual" | "breathe" | "swell"
   const [lfoRate, setLfoRate] = useState(0.17);
   const [lfoDepth, setLfoDepth] = useState(780);
   const [sweepMode, setSweepMode] = useState("tidal"); // "tidal" | "bloom" | "liquid" | "pulse"
@@ -3234,7 +3234,9 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     setCutoff(2100);
     setResonance(2.2);
     setFilterSlope("24dB");
-    setFilterAutoMode("breathe");
+    setFilterAutoMode("manual");
+    setLiveModCutoff(null);
+    setLiveModResonance(null);
     setLfoRate(0.17);
     setLfoDepth(780);
     setSweepMode("tidal");
@@ -3508,7 +3510,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
         const baseRes = p.resonance || 2.2;
         const depth = p.lfoDepth ?? 780;
 
-        if (p.filterAutoMode === "manual" && depth <= 0) {
+        if (p.filterAutoMode === "manual" || depth <= 0) {
           setLiveModCutoff(null);
           setLiveModResonance(null);
         } else {
@@ -3535,24 +3537,40 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
 
           const lfoWave = Math.sin(nowSec * Math.PI * 2 * effRate);
           const lfo2Wave = Math.sin(nowSec * Math.PI * 2 * effRate * 0.618);
-          const motionScale = isVoiceActive ? 1.0 : 0.42;
-          const sweepOffset =
-            p.sweepMode === "bloom"
-              ? Math.sin(nowSec * Math.PI * effRate) * depth * 0.85 * motionScale
-              : p.sweepMode === "liquid"
-              ? (lfoWave * 0.6 + lfo2Wave * 0.5) * depth * 0.9 * motionScale
-              : lfoWave * depth * 0.72 * motionScale;
+          const motionScale = isVoiceActive ? 1.0 : 0.78;
+
+          let sweepOffset;
+          let resOffset;
+
+          if (p.sweepMode === "bloom") {
+            // Rising Horizon Ramp: climbs steadily from deep warm (-0.45x) to bright open (+1.15x)
+            const cyclePhase = (nowSec * effRate * 1.35) % 1;
+            const rampShape = Math.pow(cyclePhase, 0.85) * 1.6 - 0.45;
+            sweepOffset = rampShape * depth * motionScale;
+            resOffset = (cyclePhase - 0.35) * 1.4 * motionScale;
+          } else if (p.sweepMode === "liquid") {
+            // Dual-Peak Vocal Formant Warble: counter-phase dual LFO peaks
+            const fastLiquid = Math.sin(nowSec * Math.PI * 2 * effRate * 2.2);
+            sweepOffset =
+              (lfoWave * 0.65 + fastLiquid * 0.55) * depth * 1.05 * motionScale;
+            resOffset =
+              Math.cos(nowSec * Math.PI * 2 * effRate * 1.8) * 1.65 * motionScale;
+          } else if (p.sweepMode === "pulse") {
+            // Rhythmic Stereo Rhodes Tremolo & Filter Pulse
+            const pulseWave = Math.sin(nowSec * Math.PI * 2 * effRate * 3.5);
+            sweepOffset = pulseWave * Math.max(480, depth * 0.85) * motionScale;
+            resOffset = -pulseWave * 1.25 * motionScale;
+          } else {
+            // TIDAL: Smooth Golden-Ratio Dual Sine Tide
+            sweepOffset =
+              (lfoWave * 0.78 + lfo2Wave * 0.32) * depth * 0.92 * motionScale;
+            resOffset = lfo2Wave * 0.75 * motionScale;
+          }
 
           const modCut = Math.min(
             6800,
             Math.max(220, Math.round(baseCut * phraseMult + sweepOffset))
           );
-          const resOffset =
-            (p.sweepMode === "liquid" || p.filterSlope === "dual-peak"
-              ? 0.95
-              : 0.45) *
-            lfo2Wave *
-            motionScale;
           const modRes = Math.min(
             10,
             Math.max(0.5, Number((baseRes + resOffset).toFixed(1)))
@@ -3811,174 +3829,10 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
             </button>
           </div>
         </div>
-        {/* MODULE 1: LFO & ATMOSPHERIC EVOLUTION SWEEP (Matches height of OSC & FILTER) */}
-        <div className="jx_module jx_module_lfo">
-          <div className="jx_orange_bar d-flex justify-content-between align-items-center px-2">
-            <span>LFO &amp; SWEEP</span>
-            <div
-              className="jx_env_switch"
-              role="group"
-              aria-label="Sweep Bar Sync Speed"
-            >
-              {[
-                {
-                  id: 8,
-                  label: "8B",
-                  title: "Ultra-Slow 8-Bar Section Evolution Cycle",
-                },
-                {
-                  id: 4,
-                  label: "4B",
-                  title: "4-Bar Call & Response Sweep Cycle (Default)",
-                },
-                {
-                  id: 2,
-                  label: "2B",
-                  title: "2-Bar Chord Hold Sweep Cycle",
-                },
-                {
-                  id: "free",
-                  label: "FREE",
-                  title: "Manual Free-Running LFO Rate (Hz)",
-                },
-              ].map((syncOpt) => (
-                <button
-                  key={syncOpt.id}
-                  type="button"
-                  className={`jx_env_tab_btn ${
-                    lfoSyncBars === syncOpt.id ? "active" : ""
-                  }`}
-                  onClick={() => {
-                    setLfoSyncBars(syncOpt.id);
-                    if (syncOpt.id !== "free") {
-                      const syncedHz =
-                        1 / ((60 / Math.max(60, bpm)) * 4 * Number(syncOpt.id));
-                      setLfoRate(Number(syncedHz.toFixed(2)));
-                    }
-                  }}
-                  title={syncOpt.title}
-                >
-                  {syncOpt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="jx_module_body d-flex flex-column justify-content-between">
-            <div className="pot_module_pair">
-              <JupiterKnob
-                label="Sweep Rate"
-                subLabel={
-                  lfoSyncBars === "free" ? "Free Hz" : `${lfoSyncBars}-Bar Sync`
-                }
-                value={lfoRate}
-                min={0.05}
-                max={3.5}
-                step={0.01}
-                defaultValue={0.17}
-                displayValue={
-                  lfoSyncBars === "free"
-                    ? `${lfoRate.toFixed(2)} Hz`
-                    : `${lfoSyncBars} BARS`
-                }
-                onChange={(val) => {
-                  setLfoSyncBars("free");
-                  setLfoRate(val);
-                }}
-              />
-              <JupiterKnob
-                label="Sweep Depth"
-                subLabel="Horizon Motion"
-                value={lfoDepth}
-                min={0}
-                max={1800}
-                step={10}
-                defaultValue={780}
-                displayValue={`${Math.round((lfoDepth / 1800) * 100)}%`}
-                onChange={setLfoDepth}
-              />
-            </div>
-
-            <div
-              className="jx_osc_select_row mt-2"
-              role="group"
-              aria-label="Atmospheric Evolution Sweep Mode"
-            >
-              {[
-                {
-                  id: "tidal",
-                  label: "TIDAL",
-                  title:
-                    "Tidal Horizon Drift: Dual Golden-Ratio LFOs sweeping Low-Pass VCF, Formant Peak & 3D Stereo Pan",
-                  applyPots: () => {
-                    setLfoDepth(780);
-                    setLfoSyncBars(4);
-                    const syncedHz = 1 / ((60 / Math.max(60, bpm)) * 4 * 4);
-                    setLfoRate(Number(syncedHz.toFixed(2)));
-                  },
-                },
-                {
-                  id: "bloom",
-                  label: "BLOOM",
-                  title:
-                    "Late-Bar Chord Bloom: Starts deep & warm on Bar 1 and swells open into the Bar 3–4 delay/reverb tail",
-                  applyPots: () => {
-                    setLfoDepth(1180);
-                    setLfoSyncBars(4);
-                    setCutoff(1650);
-                    setActiveEnvTab("env2");
-                    setEnv2Attack(1.36);
-                    setEnv2Decay(1.75);
-                    setEnv2Sustain(0.76);
-                  },
-                },
-                {
-                  id: "liquid",
-                  label: "LIQUID",
-                  title:
-                    "Liquid Formant Sweep: Classic 90s Sampler / JV-1080 parallel resonant Band-Pass formant motion",
-                  applyPots: () => {
-                    setLfoDepth(1040);
-                    setCutoff(2350);
-                    setResonance(3.9);
-                  },
-                },
-                {
-                  id: "pulse",
-                  label: "PULSE",
-                  title:
-                    "Stereo Rhodes Pulse: Smooth stereo ping-pong auto-pan & harmonic tremolo drift",
-                  applyPots: () => {
-                    setLfoDepth(640);
-                    setLfoSyncBars(2);
-                    const syncedHz = 1 / ((60 / Math.max(60, bpm)) * 4 * 2);
-                    setLfoRate(Number(syncedHz.toFixed(2)));
-                  },
-                },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`jx_wave_toggle_btn ${
-                    sweepMode === m.id ? "active" : ""
-                  }`}
-                  onClick={() => {
-                    setSweepMode(m.id);
-                    m.applyPots();
-                  }}
-                  title={m.title}
-                >
-                  <span className="jx_red_dot" />
-                  <span>{m.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* MODULE 2: OSC, NOISE GEN & 4-WAVEFORM MIXER */}
+        {/* MODULE 1 (LEFT): OSC, NOISE GEN & 4-WAVEFORM MIXER (Signal Source) */}
         <div className="jx_module jx_module_osc">
           <div className="jx_orange_bar">
-            <span>OSC &amp; MIXER</span>
+            <span>OSC &amp; NOISE</span>
           </div>
           <div className="jx_module_body d-flex flex-column justify-content-between">
             <div className="jx_osc_pots_grid">
@@ -4047,34 +3901,242 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               aria-label="Oscillator Waveform Layers"
             >
               {[
-                { key: "saw", label: "1 SAW", title: "Toggle Super-Saw Pair" },
+                {
+                  key: "saw",
+                  label: "1 SAW",
+                  heading: "OSC 1: SUPER-SAW PAIR",
+                  desc: "Detuned stereo sawtooth pair for lush pad width",
+                },
                 {
                   key: "pulse",
                   label: "2 PLS",
-                  title: "Toggle Vintage Square/Pulse Layer",
+                  heading: "OSC 2: VINTAGE PULSE",
+                  desc: "Warm square/pulse harmonic body routed via ENV 2 swell",
                 },
                 {
                   key: "sub",
                   label: "3 SUB",
-                  title: "Toggle Sub-Octave Triangle",
+                  heading: "OSC 3: TRIANGLE SUB",
+                  desc: "Deep fundamental & sub-octave triangle foundation",
                 },
                 {
                   key: "air",
                   label: "4 AIR",
-                  title: "Toggle +12st Harmonic Air Layer",
+                  heading: "OSC 4: +12st HARMONIC AIR",
+                  desc: "Upper-octave sine overtone feeding the Plate/Spring tank",
                 },
               ].map((w) => (
                 <button
                   key={w.key}
                   type="button"
-                  className={`jx_wave_toggle_btn ${
+                  className={`jx_wave_toggle_btn jx_osc_wave_btn ${
                     oscWaves[w.key] ? "active" : ""
                   }`}
                   onClick={() => toggleOscWave(w.key)}
-                  title={w.title}
+                  title={`${w.heading}: ${w.desc}`}
                 >
                   <span className="jx_red_dot" />
                   <span>{w.label}</span>
+                  <span className="te_key_tooltip" role="tooltip">
+                    <strong>{w.heading}</strong>
+                    <span>{w.desc}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* MODULE 2 (CENTER): LFO & ATMOSPHERIC EVOLUTION SWEEP (Directly beside FILTER) */}
+        <div className="jx_module jx_module_lfo">
+          <div className="jx_orange_bar d-flex justify-content-between align-items-center px-2">
+            <span>LFO &amp; SWEEP</span>
+            <div
+              className="jx_env_switch"
+              role="group"
+              aria-label="Sweep Bar Sync Speed"
+            >
+              {[
+                {
+                  id: 8,
+                  label: "8B",
+                  knobHz: 0.24,
+                  title: "Ultra-Slow 8-Bar Section Evolution Cycle",
+                },
+                {
+                  id: 4,
+                  label: "4B",
+                  knobHz: 0.52,
+                  title: "4-Bar Call & Response Sweep Cycle (Default)",
+                },
+                {
+                  id: 2,
+                  label: "2B",
+                  knobHz: 0.88,
+                  title: "2-Bar Chord Hold Sweep Cycle",
+                },
+                {
+                  id: "free",
+                  label: "FREE",
+                  knobHz: null,
+                  title: "Manual Free-Running LFO Rate (Hz)",
+                },
+              ].map((syncOpt) => (
+                <button
+                  key={syncOpt.id}
+                  type="button"
+                  className={`jx_env_tab_btn ${
+                    lfoSyncBars === syncOpt.id ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setLfoSyncBars(syncOpt.id);
+                    if (syncOpt.knobHz !== null) {
+                      setLfoRate(syncOpt.knobHz);
+                    }
+                  }}
+                  title={syncOpt.title}
+                >
+                  {syncOpt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="jx_module_body d-flex flex-column justify-content-between">
+            <div className="pot_module_pair">
+              <JupiterKnob
+                label="Sweep Rate"
+                subLabel={
+                  lfoSyncBars === "free" ? "Free Hz" : `${lfoSyncBars}-Bar Sync`
+                }
+                value={
+                  lfoSyncBars === 8
+                    ? 0.24
+                    : lfoSyncBars === 4
+                    ? 0.52
+                    : lfoSyncBars === 2
+                    ? 0.88
+                    : lfoRate
+                }
+                min={0.05}
+                max={1.2}
+                step={0.01}
+                defaultValue={0.52}
+                displayValue={
+                  lfoSyncBars === "free"
+                    ? `${lfoRate.toFixed(2)} Hz`
+                    : `${lfoSyncBars} BARS`
+                }
+                onChange={(val) => {
+                  setLfoSyncBars("free");
+                  setLfoRate(val);
+                }}
+              />
+              <JupiterKnob
+                label="Sweep Depth"
+                subLabel="Horizon Motion"
+                value={lfoDepth}
+                min={0}
+                max={1800}
+                step={10}
+                defaultValue={780}
+                displayValue={`${Math.round((lfoDepth / 1800) * 100)}%`}
+                onChange={setLfoDepth}
+              />
+            </div>
+
+            <div
+              className="jx_osc_select_row jx_sweep_mode_row mt-2"
+              role="group"
+              aria-label="Atmospheric Evolution Sweep Mode"
+            >
+              {[
+                {
+                  id: "tidal",
+                  label: "TIDAL",
+                  colorCls: "sweep_btn_tidal",
+                  heading: "TIDAL HORIZON DRIFT",
+                  desc: "4-Bar dual sine wave • Turns Cutoff to 2100 Hz & Depth to 43%",
+                  applyPots: () => {
+                    setLfoSyncBars(4);
+                    setLfoRate(0.52);
+                    setLfoDepth(780);
+                    setCutoff(2100);
+                    setResonance(2.2);
+                    setFilterSlope("24dB");
+                  },
+                },
+                {
+                  id: "bloom",
+                  label: "BLOOM",
+                  colorCls: "sweep_btn_bloom",
+                  heading: "LATE-BAR CHORD BLOOM",
+                  desc: "Rising 8-Bar swell • Turns Depth to 75%, Cutoff to 1450 Hz & ENV 2 Attack to 1.45s",
+                  applyPots: () => {
+                    setLfoSyncBars(8);
+                    setLfoRate(0.24);
+                    setLfoDepth(1350);
+                    setCutoff(1450);
+                    setResonance(2.8);
+                    setActiveEnvTab("env2");
+                    setEnv2Attack(1.45);
+                    setEnv2Decay(1.85);
+                    setEnv2Sustain(0.78);
+                  },
+                },
+                {
+                  id: "liquid",
+                  label: "LIQUID",
+                  colorCls: "sweep_btn_liquid",
+                  heading: "LIQUID FORMANT SWEEP",
+                  desc: "Counter-phase vocal warble • Engages DUAL-PEAK filter, Resonance 4.8 Q & Depth 64%",
+                  applyPots: () => {
+                    setLfoSyncBars(4);
+                    setLfoRate(0.52);
+                    setLfoDepth(1150);
+                    setFilterSlope("dual-peak");
+                    setCutoff(2480);
+                    setResonance(4.8);
+                  },
+                },
+                {
+                  id: "pulse",
+                  label: "PULSE",
+                  colorCls: "sweep_btn_pulse",
+                  heading: "STEREO RHODES PULSE",
+                  desc: "Fast 2-Bar stereo tremolo • Turns Rate to 2B, Cutoff to 3100 Hz & Chorus to 82%",
+                  applyPots: () => {
+                    setLfoSyncBars(2);
+                    setLfoRate(0.88);
+                    setLfoDepth(640);
+                    setFilterSlope("12dB");
+                    setCutoff(3100);
+                    setResonance(1.9);
+                    setChorusMix(0.82);
+                    setDelayMix(0.56);
+                  },
+                },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`jx_wave_toggle_btn jx_sweep_mode_btn ${
+                    m.colorCls
+                  } ${sweepMode === m.id ? "active" : ""}`}
+                  onClick={() => {
+                    setSweepMode(m.id);
+                    if (filterAutoMode === "manual") {
+                      setFilterAutoMode("breathe");
+                    }
+                    m.applyPots();
+                  }}
+                  title={`${m.heading}: ${m.desc}`}
+                >
+                  <span className="jx_red_dot" />
+                  <span>{m.label}</span>
+                  <span className="te_key_tooltip" role="tooltip">
+                    <strong>{m.heading}</strong>
+                    <span>{m.desc}</span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -4091,6 +4153,16 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               aria-label="Filter Automation Mode"
             >
               {[
+                {
+                  id: "manual",
+                  label: "MANUAL",
+                  title:
+                    "Manual Cutoff (Default): Locks filter cutoff & resonance pots to your exact manual settings",
+                  applyPots: () => {
+                    setLiveModCutoff(null);
+                    setLiveModResonance(null);
+                  },
+                },
                 {
                   id: "breathe",
                   label: "BREATHE",
@@ -4113,17 +4185,6 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     setEnv2Attack(1.24);
                     setEnv2Decay(1.6);
                     setEnv2Sustain(0.64);
-                  },
-                },
-                {
-                  id: "manual",
-                  label: "MANUAL",
-                  title:
-                    "Manual Cutoff: Locks filter cutoff & resonance pots to your exact manual settings",
-                  applyPots: () => {
-                    setLfoDepth(0);
-                    setLiveModCutoff(null);
-                    setLiveModResonance(null);
                   },
                 },
               ].map((autoOpt) => (
@@ -4199,33 +4260,33 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               {[
                 {
                   id: "24dB",
-                  label: "24dB DEEP",
-                  title:
-                    "4-Pole Cascaded Low-Pass: Moves Cutoff to 1850 Hz & Resonance to 2.4 Q for deep sub-bass weight",
+                  label: "24dB",
+                  heading: "24dB 4-POLE DEEP LOW-PASS",
+                  desc: "Deep sub weight • Turns Cutoff to 1850 Hz & Resonance to 2.4 Q",
                   cutoffPreset: 1850,
                   resPreset: 2.4,
                 },
                 {
                   id: "12dB",
-                  label: "12dB SILK",
-                  title:
-                    "2-Pole Airy Low-Pass: Opens Cutoff to 3200 Hz & Resonance to 1.6 Q for breathy upper pad harmonics",
+                  label: "12dB",
+                  heading: "12dB 2-POLE SILK LOW-PASS",
+                  desc: "Open airy harmonics • Turns Cutoff to 3200 Hz & Resonance to 1.6 Q",
                   cutoffPreset: 3200,
                   resPreset: 1.6,
                 },
                 {
                   id: "dual-peak",
-                  label: "DUAL-PEAK",
-                  title:
-                    "Twin-Peak Liquid Formant: Sets Cutoff to 2450 Hz & Vocal Peak Q to 4.6 Q for 90s S3000 / Z-Plane sheen",
+                  label: "PEAK",
+                  heading: "TWIN-PEAK VOCAL FORMANT",
+                  desc: "90s S3000/Z-Plane sheen • Turns Cutoff to 2450 Hz & Peak Q to 4.6 Q",
                   cutoffPreset: 2450,
                   resPreset: 4.6,
                 },
                 {
                   id: "notch",
-                  label: "NOTCH-PHZ",
-                  title:
-                    "Hollow Liquid Notch-Phase: Sets Cutoff to 2750 Hz & Notch Q to 3.8 Q for weightless phase pads",
+                  label: "NOTCH",
+                  heading: "HOLLOW LIQUID NOTCH + LP",
+                  desc: "Weightless phase notch • Turns Cutoff to 2750 Hz & Notch Q to 3.8 Q",
                   cutoffPreset: 2750,
                   resPreset: 3.8,
                 },
@@ -4233,7 +4294,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 <button
                   key={mode.id}
                   type="button"
-                  className={`jx_slope_btn ${
+                  className={`jx_slope_btn jx_filter_mode_btn ${
                     filterSlope === mode.id ? "active" : ""
                   }`}
                   onClick={() => {
@@ -4241,10 +4302,14 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                     setCutoff(mode.cutoffPreset);
                     setResonance(mode.resPreset);
                   }}
-                  title={mode.title}
+                  title={`${mode.heading}: ${mode.desc}`}
                 >
                   <span className="jx_red_dot" />
                   <span>{mode.label}</span>
+                  <span className="te_key_tooltip" role="tooltip">
+                    <strong>{mode.heading}</strong>
+                    <span>{mode.desc}</span>
+                  </span>
                 </button>
               ))}
             </div>

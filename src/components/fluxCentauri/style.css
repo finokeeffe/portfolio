@@ -806,15 +806,21 @@
 }
 
 .roland_knob_label {
-    font-family: "Marcellus", serif;
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    margin-top: 2px;
+    color: rgba(243, 245, 248, 0.92);
+    margin-top: 3px;
 }
 
 .roland_knob_sub {
-    font-size: 0.62rem;
-    opacity: 0.55;
-    letter-spacing: 0.04em;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(148, 163, 184, 0.78);
+    margin-top: 1px;
 }

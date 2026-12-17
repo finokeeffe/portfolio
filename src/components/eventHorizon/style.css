@@ -208,7 +208,13 @@
 }
 
 .te_key:hover .te_key_tooltip,
-.te_key:focus-visible .te_key_tooltip {
+.te_key:focus-visible .te_key_tooltip,
+.jx_sweep_mode_btn:hover .te_key_tooltip,
+.jx_sweep_mode_btn:focus-visible .te_key_tooltip,
+.jx_filter_mode_btn:hover .te_key_tooltip,
+.jx_filter_mode_btn:focus-visible .te_key_tooltip,
+.jx_osc_wave_btn:hover .te_key_tooltip,
+.jx_osc_wave_btn:focus-visible .te_key_tooltip {
     opacity: 1;
     visibility: visible;
     transform: translateX(-50%) translateY(0);
@@ -384,17 +390,23 @@
 }
 
 .roland_knob_label {
-    font-family: "Marcellus", serif;
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    margin-top: 2px;
+    color: rgba(243, 245, 248, 0.92);
+    margin-top: 3px;
 }
 
 .roland_knob_sub {
-    font-size: 0.62rem;
-    opacity: 0.55;
-    letter-spacing: 0.04em;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(148, 163, 184, 0.78);
+    margin-top: 1px;
 }
 
 /* Jupiter-X Chassis with Brushed Aluminum Side End-Cheeks */
@@ -726,7 +738,8 @@
 
 .jx_orange_bar {
     background: linear-gradient(90deg, #ff5317 0%, #ff6b2b 100%);
-    color: #090a0c;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.64rem;
     font-weight: 800;
@@ -1022,10 +1035,10 @@
 
 .jx_osc_select_row,
 .jx_filter_slope_row {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 5px;
-    flex-wrap: wrap;
+    width: 100%;
 }
 
 .jx_wave_toggle_btn,
@@ -1033,8 +1046,9 @@
 .jx_slope_btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 8px;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 5px;
     border-radius: 4px;
     background: #090b0e;
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -1042,6 +1056,8 @@
     font-size: 0.54rem;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+    min-width: 0;
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -1074,29 +1090,113 @@
     box-shadow: 0 0 7px #ff3b30;
 }
 
+/* Illuminated Color-Coded LFO Sweep Mode & Filter Mode Buttons */
+.jx_sweep_mode_btn,
+.jx_filter_mode_btn,
+.jx_osc_wave_btn {
+    position: relative;
+    background: linear-gradient(180deg, #1b2029 0%, #11151b 100%);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.jx_sweep_mode_btn.sweep_btn_tidal.active {
+    background: linear-gradient(180deg, #0d2b3e 0%, #081a26 100%);
+    border-color: #38bdf8;
+    color: #e0f2fe;
+    box-shadow:
+        0 0 12px rgba(56, 189, 248, 0.45),
+        inset 0 0 6px rgba(56, 189, 248, 0.2);
+}
+
+.jx_sweep_mode_btn.sweep_btn_tidal.active .jx_red_dot {
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+}
+
+.jx_sweep_mode_btn.sweep_btn_bloom.active {
+    background: linear-gradient(180deg, #3b2a0e 0%, #241908 100%);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow:
+        0 0 12px rgba(251, 191, 36, 0.45),
+        inset 0 0 6px rgba(251, 191, 36, 0.2);
+}
+
+.jx_sweep_mode_btn.sweep_btn_bloom.active .jx_red_dot {
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
+}
+
+.jx_sweep_mode_btn.sweep_btn_liquid.active {
+    background: linear-gradient(180deg, #0c3528 0%, #072018 100%);
+    border-color: #00ffa3;
+    color: #d1fae5;
+    box-shadow:
+        0 0 12px rgba(0, 255, 163, 0.45),
+        inset 0 0 6px rgba(0, 255, 163, 0.2);
+}
+
+.jx_sweep_mode_btn.sweep_btn_liquid.active .jx_red_dot {
+    background: #00ffa3;
+    box-shadow: 0 0 8px #00ffa3;
+}
+
+.jx_sweep_mode_btn.sweep_btn_pulse.active {
+    background: linear-gradient(180deg, #35143d 0%, #1f0b24 100%);
+    border-color: #e879f9;
+    color: #fae8ff;
+    box-shadow:
+        0 0 12px rgba(217, 70, 239, 0.48),
+        inset 0 0 6px rgba(217, 70, 239, 0.22);
+}
+
+.jx_sweep_mode_btn.sweep_btn_pulse.active .jx_red_dot {
+    background: #e879f9;
+    box-shadow: 0 0 8px #e879f9;
+}
+
+.jx_filter_mode_btn.active {
+    background: linear-gradient(180deg, #331c12 0%, #1f100a 100%);
+    border-color: #ff6b2b;
+    color: #ffffff;
+    box-shadow:
+        0 0 12px rgba(255, 107, 43, 0.42),
+        inset 0 0 6px rgba(255, 107, 43, 0.2);
+}
+
 .jx_env_switch {
     display: inline-flex;
     gap: 3px;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(8, 10, 14, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     padding: 2px;
     border-radius: 4px;
 }
 
 .jx_env_tab_btn {
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 3px;
     padding: 2px 6px;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.52rem;
     font-weight: 800;
-    color: rgba(9, 10, 12, 0.75);
+    color: rgba(255, 255, 255, 0.68);
+    text-shadow: none;
     cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.jx_env_tab_btn:hover {
+    color: #ffffff;
 }
 
 .jx_env_tab_btn.active {
-    background: #090a0c;
-    color: #ff783d;
+    background: linear-gradient(180deg, #272c36 0%, #161920 100%);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
 }
 
 /* Vertical ADSR Hardware Faders */
