@@ -1409,10 +1409,12 @@ function VortexTapeReelsDisplay({
 function TrackWaveformCanvas({
   track,
   isPlaying,
-   isAuditioning,
-  loopProgress,
+  isAuditioning,
   tapeLoopSec,
   globalReverse,
+  tapeHeadPosRef,
+  trackBuffersRef,
+  audioCtxRef,
 }) {
   const canvasRef = useRef(null);
   const phaseRef = useRef(0);
@@ -1459,19 +1461,18 @@ function TrackWaveformCanvas({
         phaseRef.current += effectiveReverse ? -0.09 : 0.09;
       }
 
-      // 1. WAV or Live Mic Sample Peaks
+      // 1. Stationary WAV or Live Mic Sample Peaks (Waveform stays fixed; playhead changes direction on REV)
       if (hasWavOrMic) {
         const peaks = track.samplePeaks;
         const barW = w / peaks.length;
         c.fillStyle = track.waveform === "mic" ? "#ff2a85" : "#00ffa3";
         for (let i = 0; i < peaks.length; i++) {
-          const idx = effectiveReverse ? peaks.length - 1 - i : i;
-          const amp = peaks[idx] * (h * 0.42);
+          const amp = peaks[i] * (h * 0.42);
           const x = i * barW;
           c.fillRect(x, h / 2 - amp, Math.max(1.5, barW - 1), amp * 2);
         }
       } else if (hasRecordedSynth || isAuditioning) {
-        // 2. Determine which horizontal spans [startRatio, endRatio] have recorded audio
+        // 2. Determine which horizontal spans [startRatio, endRatio] have recorded audio (kept stationary)
         const activeSpans =
           hasFullDrone || (isAuditioning && segments.length === 0)
             ? [{ startRatio: 0, endRatio: 1, isLive: isAuditioning }]
@@ -1481,9 +1482,7 @@ function TrackWaveformCanvas({
                   s0 + 0.015,
                   Math.min(1, seg.endSec / tapeLoopSec)
                 );
-                return effectiveReverse
-                  ? { startRatio: 1 - s1, endRatio: 1 - s0, isLive: seg.isActiveRec }
-                  : { startRatio: s0, endRatio: s1, isLive: seg.isActiveRec };
+                return { startRatio: s0, endRatio: s1, isLive: seg.isActiveRec };
               });
 
         // Draw shaded Swell Envelope inside each recorded span
@@ -1498,19 +1497,11 @@ function TrackWaveformCanvas({
             const sus = profile.sustainLevel;
 
             c.beginPath();
-            if (!effectiveReverse) {
-              c.moveTo(x0, h);
-              c.lineTo(x0 + spanW * atkRatio, h * 0.14);
-              c.lineTo(x0 + spanW * (atkRatio + decRatio), h * (1 - sus * 0.78));
-              c.lineTo(x1, h * (1 - sus * 0.72));
-              c.lineTo(x1, h);
-            } else {
-              c.moveTo(x0, h);
-              c.lineTo(x0, h * (1 - sus * 0.72));
-              c.lineTo(x1 - spanW * (atkRatio + decRatio), h * (1 - sus * 0.78));
-              c.lineTo(x1 - spanW * atkRatio, h * 0.14);
-              c.lineTo(x1, h);
-            }
+            c.moveTo(x0, h);
+            c.lineTo(x0 + spanW * atkRatio, h * 0.14);
+            c.lineTo(x0 + spanW * (atkRatio + decRatio), h * (1 - sus * 0.78));
+            c.lineTo(x1, h * (1 - sus * 0.72));
+            c.lineTo(x1, h);
             c.closePath();
             c.fillStyle = sp.isLive
               ? "rgba(255, 42, 133, 0.22)"
@@ -1556,8 +1547,7 @@ function TrackWaveformCanvas({
             0.02,
             matchingSpan.endRatio - matchingSpan.startRatio
           );
-          const localPos = (normX - matchingSpan.startRatio) / spanLen;
-          const pos = effectiveReverse ? 1 - localPos : localPos;
+          const pos = (normX - matchingSpan.startRatio) / spanLen;
           const spanSec = Math.max(0.5, spanLen * tapeLoopSec);
 
           let envGain = 0.85;
@@ -1623,16 +1613,49 @@ function TrackWaveformCanvas({
         c.setLineDash([]);
       }
 
-      // Playhead line
+      // Playhead line: driven by the track's live sample-by-sample tape head position
+      // Moves left-to-right when forward, and immediately reverses to move right-to-left when REV is active
       if (isPlaying) {
-        const playheadX =
-          (effectiveReverse ? 1 - loopProgress : loopProgress) * w;
-        c.strokeStyle = "#00ffa3";
+        const sr = audioCtxRef?.current?.sampleRate || 44100;
+        const sampleBuf =
+          (track.waveform === "wav" ||
+            track.waveform === "mic" ||
+            track.waveform === "forest") &&
+          trackBuffersRef?.current?.[track.id]?.forward
+            ? trackBuffersRef.current[track.id].forward
+            : null;
+        const activeLoopSamples = sampleBuf
+          ? Math.max(1, sampleBuf.length)
+          : Math.max(1, Math.floor(tapeLoopSec * sr));
+        const rawHead = tapeHeadPosRef?.current?.[track.id] || 0;
+        const normPos =
+          (((rawHead % activeLoopSamples) + activeLoopSamples) %
+            activeLoopSamples) /
+          activeLoopSamples;
+        const playheadX = normPos * w;
+        const headColor = effectiveReverse ? "#ffb800" : "#00ffa3";
+
+        c.strokeStyle = headColor;
         c.lineWidth = 2;
         c.beginPath();
         c.moveTo(playheadX, 0);
         c.lineTo(playheadX, h);
         c.stroke();
+
+        // Direction indicator flag on playhead (▶ forward / ◀ reverse)
+        c.fillStyle = headColor;
+        c.beginPath();
+        if (effectiveReverse) {
+          c.moveTo(Math.max(0, playheadX - 6), 5);
+          c.lineTo(playheadX, 1);
+          c.lineTo(playheadX, 9);
+        } else {
+          c.moveTo(Math.min(w, playheadX + 6), 5);
+          c.lineTo(playheadX, 1);
+          c.lineTo(playheadX, 9);
+        }
+        c.closePath();
+        c.fill();
       }
 
       animId = requestAnimationFrame(render);
@@ -1643,13 +1666,15 @@ function TrackWaveformCanvas({
       if (animId) cancelAnimationFrame(animId);
     };
   }, [
+    audioCtxRef,
     globalReverse,
     isAuditioning,
     isPlaying,
-    loopProgress,
+    tapeHeadPosRef,
     tapeLoopSec,
     track.attackSec,
     track.droneNotes,
+    track.id,
     track.muted,
     track.recArmed,
     track.recordedSegments,
@@ -1658,6 +1683,7 @@ function TrackWaveformCanvas({
     track.swellEnabled,
     track.swellProfileId,
     track.waveform,
+    trackBuffersRef,
   ]);
 
   return (
@@ -2182,8 +2208,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const inputGain = ctx.createGain();
       inputGain.gain.value = 1.0;
 
-      // Per-Track Reel-to-Reel Read/Write Tape Head (2048-sample precision)
-      const tapeHead = ctx.createScriptProcessor(2048, 1, 1);
+      // Per-Track Reel-to-Reel Read/Write Tape Head (1024-sample precision for instant forward/reverse direction switching)
+      const tapeHead = ctx.createScriptProcessor(1024, 1, 1);
       tapeHead.onaudioprocess = (e) => {
         const inChan = e.inputBuffer.getChannelData(0);
         const outChan = e.outputBuffer.getChannelData(0);
@@ -2197,40 +2223,123 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         }
 
         const currentTrk = tracksRef.current.find((t) => t.id === tid);
+        const bufEntry = trackBuffersRef.current[tid];
+        const sampleBuf =
+          (currentTrk?.waveform === "wav" ||
+            currentTrk?.waveform === "mic" ||
+            currentTrk?.waveform === "forest") &&
+          bufEntry?.forward
+            ? bufEntry.forward
+            : null;
+        const isSampleSource = Boolean(sampleBuf);
         const isArmed =
-          Boolean(masterOverdubRef.current) && Boolean(currentTrk?.recArmed);
+          !isSampleSource &&
+          Boolean(masterOverdubRef.current) &&
+          Boolean(currentTrk?.recArmed);
         const effectiveRev =
           Boolean(currentTrk?.reverse) !== Boolean(globalReverseRef.current);
-        const loopSamples = Math.min(
-          reel.length,
-          Math.max(1, Math.floor(loopLengthRef.current * ctx.sampleRate))
+        const pitchRatio = Math.pow(
+          2,
+          (currentTrk?.pitchSemitones || 0) / 12
         );
-        const step = effectiveRev
-          ? -tapeSpeedRef.current
-          : tapeSpeedRef.current;
+        const activeLoopSamples = isSampleSource
+          ? Math.max(1, sampleBuf.length)
+          : Math.min(
+              reel.length,
+              Math.max(1, Math.floor(loopLengthRef.current * ctx.sampleRate))
+            );
+        const sampleRateScale = isSampleSource
+          ? sampleBuf.sampleRate / ctx.sampleRate
+          : 1;
+        const step =
+          (effectiveRev ? -tapeSpeedRef.current : tapeSpeedRef.current) *
+          pitchRatio *
+          sampleRateScale;
         let headPos = tapeHeadPosRef.current[tid] || 0;
 
-        for (let i = 0; i < inChan.length; i++) {
-          headPos = ((headPos + step) % loopSamples + loopSamples) % loopSamples;
-          const idx = Math.floor(headPos);
-          const recordedSample = reel[idx] || 0;
-          const liveSample = inChan[i] || 0;
+        if (isSampleSource) {
+          const ch0 = sampleBuf.getChannelData(0);
+          const ch1 =
+            sampleBuf.numberOfChannels > 1 ? sampleBuf.getChannelData(1) : null;
+          const profile =
+            SWELL_PROFILES[currentTrk?.swellProfileId] || SWELL_PROFILES.drone;
+          const totalDurSec = activeLoopSamples / sampleBuf.sampleRate;
+          const atkSec = Math.max(
+            0.08,
+            currentTrk?.attackSec ?? profile.defaultAttack
+          );
+          const atkFrac = Math.min(0.75, atkSec / Math.max(0.5, totalDurSec));
+          const sus = Math.min(
+            1,
+            Math.max(0.05, currentTrk?.sustainLevel ?? profile.sustainLevel)
+          );
+          const useSwell = Boolean(currentTrk?.swellEnabled);
 
-          if (isArmed && Math.abs(liveSample) > 0.00001) {
-            // Sound-on-sound magnetic tape overdub (with Frippertronics SOS old-layer fade when enabled)
-            const oldLayerRetention = sosDecayRef.current ? 0.88 : 0.98;
-            const combined =
-              recordedSample * oldLayerRetention + liveSample * 0.88;
-            const overdubbed = Math.tanh(combined * 0.9) / Math.tanh(0.9);
-            reel[idx] = overdubbed;
-            outChan[i] = overdubbed;
-          } else {
-            // Subtle natural Frippertronics SOS oxide evolution over repeated passes
-            const agedSample = sosDecayRef.current
-              ? recordedSample * 0.999992
-              : recordedSample;
-            reel[idx] = agedSample;
-            outChan[i] = agedSample + liveSample;
+          for (let i = 0; i < inChan.length; i++) {
+            headPos =
+              ((headPos + step) % activeLoopSamples + activeLoopSamples) %
+              activeLoopSamples;
+            const idx0 = Math.floor(headPos);
+            const frac = headPos - idx0;
+            const idx1 = (idx0 + 1) % activeLoopSamples;
+            const s0 = ch1 ? (ch0[idx0] + ch1[idx0]) * 0.5 : ch0[idx0];
+            const s1 = ch1 ? (ch0[idx1] + ch1[idx1]) * 0.5 : ch0[idx1];
+            let wavSample = (s0 + frac * (s1 - s0)) * 0.72;
+
+            // Seamless 64-sample zero-crossing de-click at loop wrap boundaries
+            const edgeDist = Math.min(idx0, activeLoopSamples - 1 - idx0);
+            if (edgeDist < 64) {
+              wavSample *= edgeDist / 64;
+            }
+
+            if (useSwell) {
+              const normProgress = effectiveRev
+                ? 1 - headPos / activeLoopSamples
+                : headPos / activeLoopSamples;
+              let env;
+              if (normProgress < atkFrac) {
+                const u = normProgress / Math.max(0.001, atkFrac);
+                env = u * u;
+              } else if (normProgress > 0.92) {
+                env = sus * Math.max(0, (1 - normProgress) / 0.08);
+              } else {
+                const decProgress =
+                  (normProgress - atkFrac) / Math.max(0.05, 0.92 - atkFrac);
+                env = sus + (1 - sus) * Math.exp(-decProgress * 3.5);
+              }
+              wavSample *= env;
+            }
+
+            outChan[i] = wavSample + (inChan[i] || 0);
+          }
+        } else {
+          for (let i = 0; i < inChan.length; i++) {
+            headPos =
+              ((headPos + step) % activeLoopSamples + activeLoopSamples) %
+              activeLoopSamples;
+            const idx0 = Math.floor(headPos);
+            const idx1 = (idx0 + 1) % activeLoopSamples;
+            const frac = headPos - idx0;
+            const recordedSample =
+              (reel[idx0] || 0) * (1 - frac) + (reel[idx1] || 0) * frac;
+            const liveSample = inChan[i] || 0;
+
+            if (isArmed && Math.abs(liveSample) > 0.00001) {
+              // Sound-on-sound magnetic tape overdub (with Frippertronics SOS old-layer fade when enabled)
+              const oldLayerRetention = sosDecayRef.current ? 0.88 : 0.98;
+              const combined =
+                recordedSample * oldLayerRetention + liveSample * 0.88;
+              const overdubbed = Math.tanh(combined * 0.9) / Math.tanh(0.9);
+              reel[idx0] = overdubbed;
+              outChan[i] = overdubbed;
+            } else {
+              // Subtle natural Frippertronics SOS oxide evolution over repeated passes
+              const agedSample = sosDecayRef.current
+                ? recordedSample * 0.999992
+                : recordedSample;
+              reel[idx0] = agedSample;
+              outChan[i] = agedSample + liveSample;
+            }
           }
         }
 
@@ -2303,9 +2412,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           forward: decoded,
           reversed: cloneAndReverseBuffer(ctx, decoded),
         };
+        tapeHeadPosRef.current[trackId] = 0;
         const peaks = extractWaveformPeaks(decoded);
-        setTracks((prev) =>
-          prev.map((t) =>
+        setTracks((prev) => {
+          const next = prev.map((t) =>
             t.id === trackId
               ? {
                   ...t,
@@ -2316,8 +2426,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     t.droneNotes && t.droneNotes.length ? t.droneNotes : [60],
                 }
               : t
-          )
-        );
+          );
+          tracksRef.current = next;
+          return next;
+        });
       } catch (err) {
         console.error("Failed to load built-in WAV stem:", err);
       }
@@ -2609,7 +2721,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const profile =
         SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
       const effectiveReverse =
-        Boolean(track.reverse) !== Boolean(globalReverse);
+        Boolean(track.reverse) !== Boolean(globalReverseRef.current);
       const now = ctx.currentTime;
 
       const atk = track.swellEnabled
@@ -2659,20 +2771,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
       const voiceEnv = ctx.createGain();
 
-      if (effectiveReverse && durationSec) {
-        voiceEnv.gain.setValueAtTime(0.00002, now);
-        const buildEnd = now + Math.max(0.2, durationSec - 0.18);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.34, buildEnd);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.00002, now + durationSec);
+      if (durationSec && !track.swellEnabled) {
+        // Immediate full-clarity loop playback when SWELL is OFF (ideal for dropped .WAV / Mic stems forward or reversed)
+        voiceEnv.gain.setValueAtTime(0.42, now);
+        voiceEnv.gain.setValueAtTime(
+          0.42,
+          now + Math.max(0.05, durationSec - 0.04)
+        );
+        voiceEnv.gain.linearRampToValueAtTime(0.0001, now + durationSec + 0.04);
       } else if (durationSec) {
-        // Scheduled loop voice: use Lehle VCA Curve across Attack + Decay, then smooth release at loop end
+        // Scheduled loop voice with Swell ON: use Lehle VCA Curve across Attack + Decay, then smooth release at loop end
         const effectiveAtk = Math.min(atk, durationSec * 0.65);
         const effectiveDec = Math.min(dec, durationSec * 0.22);
         const curveDur = Math.max(0.15, effectiveAtk + effectiveDec);
         const vcaCurve = buildLehleVcaGainCurve(
           effectiveAtk,
           effectiveDec,
-          0.34,
+          0.38,
           sus,
           taperMode
         );
@@ -2682,14 +2797,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             now + curveDur + 0.02,
             now + durationSec - Math.min(rel * 0.45, durationSec * 0.22)
           );
-          voiceEnv.gain.setValueAtTime(0.34 * sus, releaseStart);
+          voiceEnv.gain.setValueAtTime(0.38 * sus, releaseStart);
           voiceEnv.gain.exponentialRampToValueAtTime(
             0.00002,
             now + durationSec + 0.05
           );
         } catch {
           voiceEnv.gain.setValueAtTime(0.00002, now);
-          voiceEnv.gain.exponentialRampToValueAtTime(0.34, now + effectiveAtk);
+          voiceEnv.gain.exponentialRampToValueAtTime(0.38, now + effectiveAtk);
         }
       } else if (track.swellEnabled) {
         // Live Lehle VCA Volume Pedal Swell: starts at -94 dB (0.00002) silence and sweeps along the 96-point VCA dB curve
@@ -2984,7 +3099,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
       return [{ voiceEnv, sources, rel }];
     },
-    [ensureAudioEngine, globalReverse, haloMode, tapeSpeed]
+    [ensureAudioEngine, haloMode, tapeSpeed]
   );
 
   // Stop all active tape loop voices
@@ -3002,28 +3117,26 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     activeLoopSourcesRef.current = {};
   }, []);
 
-  // Trigger a full tape loop cycle across all 4 tracks
+  // Trigger a full tape loop cycle across all 4 tracks (for pre-loaded Synth Drone presets; WAV/Mic/Forest sample tracks are streamed sample-by-sample by tapeHead)
   const triggerTapeCycle = useCallback(() => {
     stopAllLoopVoices();
     const cycleDuration = loopLengthSec;
     tracksRef.current.forEach((trk) => {
-      if (
-        (trk.droneNotes && trk.droneNotes.length > 0) ||
+      const isSampleSource =
         trk.waveform === "wav" ||
-        trk.waveform === "mic"
-      ) {
-        const notes =
-          trk.droneNotes && trk.droneNotes.length > 0 ? trk.droneNotes : [60];
+        trk.waveform === "mic" ||
+        trk.waveform === "forest";
+      if (!isSampleSource && trk.droneNotes && trk.droneNotes.length > 0) {
         activeLoopSourcesRef.current[trk.id] = triggerTrackVoice(
           trk,
-          notes,
+          trk.droneNotes,
           cycleDuration
         );
       }
     });
   }, [loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
 
-  // Transport Play / Stop Loop Engine (Tape Read/Write Head handles audio playback of recorded keys!)
+  // Transport Play / Stop Loop Engine (Tape Read/Write Head handles audio playback of recorded keys & WAV/Mic buffers!)
   useEffect(() => {
     if (!isPlaying) {
       stopAllLoopVoices();
@@ -3075,17 +3188,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           loopStartTimestampRef.current = nowMs;
           elapsedRef.current = 0;
           setElapsedLoopSec(0);
-          if (audioCtxRef.current) {
-            const sr = audioCtxRef.current.sampleRate;
-            const rev = globalReverseRef.current;
-            const maxS = Math.floor(loopLengthSec * sr);
-            tapeHeadPosRef.current = {
-              1: rev ? maxS - 1 : 0,
-              2: rev ? maxS - 1 : 0,
-              3: rev ? maxS - 1 : 0,
-              4: rev ? maxS - 1 : 0,
-            };
-          }
           triggerTapeCycle();
         } else {
           setIsPlaying(false);
@@ -3141,22 +3243,29 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           forward: decoded,
           reversed: cloneAndReverseBuffer(ctx, decoded),
         };
+        tapeHeadPosRef.current[trackId] = 0;
+        if (tapeReelsRef.current[trackId]) {
+          tapeReelsRef.current[trackId].fill(0);
+        }
         const peaks = extractWaveformPeaks(decoded);
-        setTracks((prev) =>
-          prev.map((t) =>
+        setTracks((prev) => {
+          const next = prev.map((t) =>
             t.id === trackId
               ? {
                   ...t,
                   waveform: "wav",
                   sampleName: file.name,
                   samplePeaks: peaks,
+                  swellEnabled: false,
                   droneNotes: t.droneNotes.length ? t.droneNotes : [60],
                 }
               : t
-          )
-        );
+          );
+          tracksRef.current = next;
+          return next;
+        });
         if (isPlaying) {
-          setTimeout(() => triggerTapeCycle(), 40);
+          setTimeout(() => triggerTapeCycle(), 20);
         }
       } catch (err) {
         console.error("Error decoding audio file onto track:", err);
@@ -3201,10 +3310,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             forward: audioBuf,
             reversed: cloneAndReverseBuffer(ctx, audioBuf),
           };
+          tapeHeadPosRef.current[trackId] = 0;
           const peaks = extractWaveformPeaks(audioBuf);
           const durationLabel = `${(totalLen / ctx.sampleRate).toFixed(1)}s`;
-          setTracks((prev) =>
-            prev.map((t) =>
+          setTracks((prev) => {
+            const next = prev.map((t) =>
               t.id === trackId
                 ? {
                     ...t,
@@ -3212,11 +3322,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     waveform: "mic",
                     sampleName: `Mic Take (${durationLabel})`,
                     samplePeaks: peaks,
+                    swellEnabled: false,
                     droneNotes: [60],
                   }
                 : t
-            )
-          );
+            );
+            tracksRef.current = next;
+            return next;
+          });
           setMicStatusMsg(
             `Captured ${durationLabel} microphone recording into TRACK ${trackId}.`
           );
@@ -3278,17 +3391,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     [ensureAudioEngine, isPlaying, triggerTapeCycle]
   );
 
-  // Update a single track property
+  // Update a single track property (synchronously updating tracksRef so immediate triggerTapeCycle calls see the new state)
   const updateTrack = useCallback((trackId, patch) => {
-    setTracks((prev) =>
-      prev.map((t) => (t.id === trackId ? { ...t, ...patch } : t))
-    );
+    setTracks((prev) => {
+      const next = prev.map((t) =>
+        t.id === trackId ? { ...t, ...patch } : t
+      );
+      tracksRef.current = next;
+      return next;
+    });
   }, []);
 
   // Clear a Track's Tape Loop / Overdubs / Sample
   const handleClearTrack = useCallback((trackId) => {
     delete trackBuffersRef.current[trackId];
     delete activeKeyRecRef.current[trackId];
+    tapeHeadPosRef.current[trackId] = 0;
     if (tapeReelsRef.current[trackId]) {
       tapeReelsRef.current[trackId].fill(0);
     }
@@ -3303,8 +3421,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       });
       delete activeLoopSourcesRef.current[trackId];
     }
-    setTracks((prev) =>
-      prev.map((t) =>
+    setTracks((prev) => {
+      const next = prev.map((t) =>
         t.id === trackId
           ? {
               ...t,
@@ -3315,8 +3433,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               overdubEvents: [],
             }
           : t
-      )
-    );
+      );
+      tracksRef.current = next;
+      return next;
+    });
   }, []);
 
   // Build Chord MIDI Notes from Root Key + Selected Chord / Ambient 1–2 Note Mode / Dim Cheat Mode
@@ -3896,8 +4016,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   });
 
-  const loopProgress = Math.min(1, Math.max(0, elapsedLoopSec / loopLengthSec));
-
   return (
     <div className="soundlab_panel av_chassis_panel mb-4" id="astral-vortex-fo3">
       {/* Top Recessed Hardware Ventilation Grille */}
@@ -4060,11 +4178,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   setIsPlaying(false);
                   elapsedRef.current = 0;
                   setElapsedLoopSec(0);
+                  tapeHeadPosRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
                   stopAllLoopVoices();
                   releaseKeyboardVoices();
                   if (isRecordingMaster) stopAndBounceWav();
                 }}
-                title="Stop Tape Playback"
+                title="Stop Tape Playback & Rewind Playheads"
               >
                 <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
                   <rect
@@ -4123,8 +4242,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   globalReverse ? "is_rev_on" : ""
                 }`}
                 onClick={() => {
-                  setGlobalReverse((v) => !v);
-                  if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                  const nextRev = !globalReverse;
+                  globalReverseRef.current = nextRev;
+                  setGlobalReverse(nextRev);
+                  if (isPlaying) triggerTapeCycle();
                 }}
                 title="Reverse Global Tape Reel Direction"
               >
@@ -4687,6 +4808,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   className="av_waveform_box"
                   onClick={() => {
                     ensureAudioEngine();
+                    const isSampleSource =
+                      track.waveform === "wav" ||
+                      track.waveform === "mic" ||
+                      track.waveform === "forest";
+                    if (isPlaying && isSampleSource) return;
                     const notes =
                       track.droneNotes && track.droneNotes.length > 0
                         ? track.droneNotes
@@ -4704,9 +4830,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         (!tracks.some((t) => t.recArmed) &&
                           selectedTrackId === track.id))
                     }
-                    loopProgress={loopProgress}
                     tapeLoopSec={loopLengthSec}
                     globalReverse={globalReverse}
+                    tapeHeadPosRef={tapeHeadPosRef}
+                    trackBuffersRef={trackBuffersRef}
+                    audioCtxRef={audioCtxRef}
                   />
                   <span className="av_waveform_overlay_tag">
                     {track.isMicRecording
@@ -5132,9 +5260,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   onClick={(e) => {
                     e.stopPropagation();
                     updateTrack(track.id, { reverse: !track.reverse });
-                    if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                    const isSampleSource =
+                      track.waveform === "wav" ||
+                      track.waveform === "mic" ||
+                      track.waveform === "forest";
+                    if (
+                      isPlaying &&
+                      !isSampleSource &&
+                      track.droneNotes &&
+                      track.droneNotes.length > 0
+                    ) {
+                      setTimeout(() => triggerTapeCycle(), 30);
+                    }
                   }}
-                  title={`Reverse Track ${track.id} Playback`}
+                  title={`Reverse Track ${track.id} Playhead & Audio Direction`}
                 >
                   <span className="av_switch_thumb" />
                 </button>
