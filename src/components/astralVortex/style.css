@@ -2263,3 +2263,233 @@
     color: #ff2a85;
     background: rgba(255, 42, 133, 0.15);
 }
+
+/* ==========================================================================
+   INSTANT HARDWARE TOOLTIPS ([data-av-tooltip]) & TOP SIGNAL LINK HUD BAR
+   ========================================================================== */
+[data-av-tooltip] {
+    position: relative;
+}
+
+[data-av-tooltip]::after {
+    content: attr(data-av-tooltip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    min-width: 190px;
+    max-width: 280px;
+    padding: 6px 9px;
+    border-radius: 5px;
+    background: rgba(6, 10, 18, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.72);
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.88),
+        0 0 12px rgba(56, 189, 248, 0.25);
+    color: #f1f5f9;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    text-align: left;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.12s ease 0.04s,
+        transform 0.12s ease 0.04s,
+        visibility 0.12s ease 0.04s;
+    z-index: 60;
+}
+
+[data-av-tooltip]:hover::after,
+[data-av-tooltip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Prevent nested tooltips from stacking when hovering a child button inside a pot column */
+.av_fx_pot_col[data-av-tooltip]:has(.av_fx_mode_pill:hover)::after {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Live Interactive Tooltip & Signal Link HUD Strip at Bottom of Top Tape Deck */
+.av_top_tooltip_hud {
+    margin-top: 9px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, rgba(8, 13, 22, 0.95) 0%, rgba(14, 19, 30, 0.95) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 26px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.av_top_tooltip_hud.is_active_hud {
+    border-color: rgba(0, 255, 163, 0.65);
+    box-shadow:
+        0 0 14px rgba(0, 255, 163, 0.16),
+        inset 0 0 10px rgba(56, 189, 248, 0.1);
+}
+
+.av_hud_badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(0, 255, 163, 0.15);
+    border: 1px solid rgba(0, 255, 163, 0.55);
+    color: #00ffa3;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+
+.av_hud_badge.av_hud_badge_idle {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.42);
+    color: #38bdf8;
+}
+
+.av_hud_desc {
+    flex: 1;
+    min-width: 200px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: rgba(248, 250, 252, 0.9);
+    letter-spacing: 0.02em;
+}
+
+.av_hud_link_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(168, 85, 247, 0.14);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.av_hud_link_pill strong {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+/* ==========================================================================
+   VISUAL INTERACTION HIGHLIGHTING ACROSS LINKED CONTROLS ([data-active-link])
+   ========================================================================== */
+
+/* 1. TRANSPORT & LOOP LENGTH GROUP (PLAY / STOP / LOOP / LEN 8s–60s) */
+.av_chassis_panel[data-active-link="transport"] .av_op1_reel_window,
+.av_chassis_panel[data-active-link="transport"] .av_deck_length_strip,
+.av_chassis_panel[data-active-link="transport"] .av_waveform_box {
+    border-color: #00ffa3 !important;
+    box-shadow:
+        0 0 14px rgba(0, 255, 163, 0.42),
+        inset 0 0 10px rgba(0, 255, 163, 0.14) !important;
+}
+
+/* 2. OVERDUB & FRIPPERTRONICS SOS GROUP (MASTER REC + ♻️ SOS + TRACK REC/OVERDUB + KEYBOARD) */
+.av_chassis_panel[data-active-link="overdub"] .av_op1_reel_window,
+.av_chassis_panel[data-active-link="overdub"] .btn_rec_master,
+.av_chassis_panel[data-active-link="overdub"] .btn_sos_master,
+.av_chassis_panel[data-active-link="overdub"] .av_rec_overdub_btn,
+.av_chassis_panel[data-active-link="overdub"] .av_keyboard_console {
+    border-color: #ff2a85 !important;
+    box-shadow:
+        0 0 15px rgba(255, 42, 133, 0.48),
+        inset 0 0 10px rgba(255, 42, 133, 0.16) !important;
+}
+
+/* 3. REVERSE DIRECTION GROUP (MASTER REV + TRACK 1–4 REV SWITCHES + WAVEFORM PLAYHEADS) */
+.av_chassis_panel[data-active-link="reverse"] .av_op1_reel_window,
+.av_chassis_panel[data-active-link="reverse"] .btn_rev_master,
+.av_chassis_panel[data-active-link="reverse"] .av_track_rev_col,
+.av_chassis_panel[data-active-link="reverse"] .av_switch_pill,
+.av_chassis_panel[data-active-link="reverse"] .av_waveform_box {
+    border-color: #ffb800 !important;
+    box-shadow:
+        0 0 14px rgba(255, 184, 0, 0.45),
+        inset 0 0 10px rgba(255, 184, 0, 0.15) !important;
+}
+
+/* 4. PRESETS GROUP (PRESETS -> LEN + TRACK WAVEFORMS/SWELLS + SPEED/DELAY/REVERB) */
+.av_chassis_panel[data-active-link="presets"] .av_deck_length_strip,
+.av_chassis_panel[data-active-link="presets"] .av_track_wave_col,
+.av_chassis_panel[data-active-link="presets"] .av_track_swell_col,
+.av_chassis_panel[data-active-link="presets"] .pot_speed,
+.av_chassis_panel[data-active-link="presets"] .pot_delay,
+.av_chassis_panel[data-active-link="presets"] .pot_reverb {
+    border-color: #c084fc !important;
+    box-shadow:
+        0 0 14px rgba(192, 132, 252, 0.4),
+        inset 0 0 8px rgba(192, 132, 252, 0.14) !important;
+}
+
+/* 5. ASTRAL HALO GROUP (✨ HALO -> TRACK SYNTH SELECTORS + KEYBOARD/CHORDS) */
+.av_chassis_panel[data-active-link="halo"] .av_wave_select,
+.av_chassis_panel[data-active-link="halo"] .av_keyboard_console {
+    border-color: #c084fc !important;
+    box-shadow:
+        0 0 14px rgba(192, 132, 252, 0.45),
+        inset 0 0 8px rgba(192, 132, 252, 0.16) !important;
+}
+
+/* 6. 3D SPATIAL ORBIT GROUP (🌀 3D -> TRACK PAN KNOBS + MASTER CONSOLE) */
+.av_chassis_panel[data-active-link="spatial"] .av_track_pots_group,
+.av_chassis_panel[data-active-link="spatial"] .av_master_console {
+    border-color: #38bdf8 !important;
+    box-shadow:
+        0 0 14px rgba(56, 189, 248, 0.42),
+        inset 0 0 8px rgba(56, 189, 248, 0.14) !important;
+}
+
+/* 7. CAPSTAN VARISPEED GROUP (SPEED -> OP-1 REELS + TRACK PITCH & SWELLS) */
+.av_chassis_panel[data-active-link="speed"] .av_op1_reel_window,
+.av_chassis_panel[data-active-link="speed"] .pot_speed,
+.av_chassis_panel[data-active-link="speed"] .av_track_pitch_ctrl,
+.av_chassis_panel[data-active-link="speed"] .av_track_swell_col {
+    border-color: #00ffa3 !important;
+    box-shadow:
+        0 0 14px rgba(0, 255, 163, 0.4),
+        inset 0 0 8px rgba(0, 255, 163, 0.14) !important;
+}
+
+/* 8. TAPE SATURATION GROUP (TAPE SAT -> TAPE AGE + MASTER BUS HP/LP) */
+.av_chassis_panel[data-active-link="saturation"] .pot_sat,
+.av_chassis_panel[data-active-link="saturation"] .pot_age,
+.av_chassis_panel[data-active-link="saturation"] .av_master_console {
+    border-color: #fb7185 !important;
+    box-shadow:
+        0 0 14px rgba(251, 113, 133, 0.42),
+        inset 0 0 8px rgba(251, 113, 133, 0.14) !important;
+}
+
+/* 9. dTAPE ECHO & REVERB CHAIN GROUP (TAPE AGE + FLUTTER -> EL CAP DELAY -> REVERB) */
+.av_chassis_panel[data-active-link="tape-echo"] .pot_age,
+.av_chassis_panel[data-active-link="tape-echo"] .pot_flutter,
+.av_chassis_panel[data-active-link="tape-echo"] .pot_delay,
+.av_chassis_panel[data-active-link="tape-echo"] .pot_reverb {
+    border-color: #ffb800 !important;
+    box-shadow:
+        0 0 14px rgba(255, 184, 0, 0.4),
+        inset 0 0 8px rgba(255, 184, 0, 0.14) !important;
+}
+

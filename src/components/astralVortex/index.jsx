@@ -1243,6 +1243,8 @@ function VortexTapeReelsDisplay({
   selectedTrackId,
   elapsedLoopSec,
   loopLengthSec,
+  onMouseEnter,
+  onMouseLeave,
 }) {
   const leftReelRef = useRef(null);
   const rightReelRef = useRef(null);
@@ -1279,6 +1281,9 @@ function VortexTapeReelsDisplay({
     <div
       className={`av_op1_reel_window ${isOverdubbing ? "is_overdubbing" : ""}`}
       aria-label="OP-1 Style Reel-to-Reel Tape Deck"
+      data-av-tooltip="OP-1 Reel-to-Reel Tape Deck — Displays live capstan speed, loop timer, direction (▶/◀), and active overdub target track"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <svg viewBox="0 0 158 56" className="av_op1_reel_svg" aria-hidden="true">
         {/* Magnetic Tape Path Connecting Supply Reel -> Guides -> Read/Write Head -> Take-Up Reel */}
@@ -1880,6 +1885,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [lastExportUrl, setLastExportUrl] = useState(null);
   const [lastExportName, setLastExportName] = useState("");
   const [micStatusMsg, setMicStatusMsg] = useState("");
+  const [hoveredTopInfo, setHoveredTopInfo] = useState(null);
 
   // Web Audio Graph Refs
   const audioCtxRef = useRef(null);
@@ -4017,7 +4023,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   });
 
   return (
-    <div className="soundlab_panel av_chassis_panel mb-4" id="astral-vortex-fo3">
+    <div
+      className="soundlab_panel av_chassis_panel mb-4"
+      id="astral-vortex-fo3"
+      data-active-link={hoveredTopInfo?.group || ""}
+    >
       {/* Top Recessed Hardware Ventilation Grille */}
       <div className="jx_vent_grille" aria-hidden="true">
         {Array.from({ length: 38 }).map((_, i) => (
@@ -4100,11 +4110,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       )}
 
       {/* =====================================================================
-          ROW 1: TOP TRANSPORT, 5-BUTTON REEL DECK, PRESETS/LENGTH BAR & 5-POT FX BANK
+          ROW 1: TOP TRANSPORT, 5-BUTTON REEL DECK, PRESETS/LENGTH BAR & 6-POT FX BANK
          ===================================================================== */}
-      <div className="av_top_transport_deck">
+      <div
+        className="av_top_transport_deck"
+        onMouseLeave={() => setHoveredTopInfo(null)}
+      >
         <div className="av_transport_main_row">
-          {/* LEFT STACK: COMPACT OP-1 REEL-TO-REEL WINDOW + TAPE LENGTH STRIP (8s–30s) + 5 TRANSPORT BUTTONS (PLAY / STOP / REC / LOOP / REV) */}
+          {/* LEFT STACK: COMPACT OP-1 REEL-TO-REEL WINDOW + TAPE LENGTH STRIP (8s–60s) + 5 TRANSPORT BUTTONS (PLAY / STOP / REC / LOOP / REV) */}
           <div className="av_left_tape_deck_stack">
             <VortexTapeReelsDisplay
               isPlaying={isPlaying}
@@ -4119,6 +4132,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               selectedTrackId={selectedTrackId}
               elapsedLoopSec={elapsedLoopSec}
               loopLengthSec={loopLengthSec}
+              onMouseEnter={() =>
+                setHoveredTopInfo({
+                  group: "transport",
+                  badge: `OP-1 TAPE DECK (${elapsedLoopSec.toFixed(1)}s / ${loopLengthSec}s)`,
+                  desc: "Live dual-reel magnetic tape monitor showing capstan speed, direction, and overdub target track.",
+                  links: "LEN (8s–60s) + PLAY/STOP/REV + Track 1–4 Waveforms",
+                })
+              }
+              onMouseLeave={() => setHoveredTopInfo(null)}
             />
 
             {/* Compact Flush Tape Length Strip (Exact 360px Width Between Reel Window & Transport Keys) */}
@@ -4127,7 +4149,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               role="group"
               aria-label="Tape Loop Length Toggles"
             >
-              <span className="av_deck_len_tag">LEN</span>
+              <span
+                className="av_deck_len_tag"
+                data-av-tooltip="Master Tape Loop Duration (8s to 60s) — Sets the reel cycle length for all 4 tracks"
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "transport",
+                    badge: `LEN: ${loopLengthSec}s TAPE LOOP`,
+                    desc: "Sets the total magnetic tape loop duration (8s–60s) across all 4 tracks.",
+                    links: "OP-1 Reel Timer + All 4 Track Waveform Canvases",
+                  })
+                }
+              >
+                LEN
+              </span>
               {TAPE_LENGTH_OPTIONS.map((sec) => (
                 <button
                   key={sec}
@@ -4137,6 +4172,24 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   }`}
                   onClick={() => setLoopLengthSec(sec)}
                   title={`Set Tape Loop Length to ${sec} Seconds`}
+                  data-av-tooltip={`Set Tape Loop Length to ${sec}s${
+                    sec >= 45
+                      ? " (Extended horizon for non-overlapping swells)"
+                      : ""
+                  } • Interacts with OP-1 Reel & Track 1–4 Waveforms`}
+                  onMouseEnter={() =>
+                    setHoveredTopInfo({
+                      group: "transport",
+                      badge: `LEN ${sec}s${
+                        loopLengthSec === sec ? " [ACTIVE]" : ""
+                      }`,
+                      desc:
+                        sec >= 45
+                          ? `${sec}-second extended ambient tape loop — gives long 8–30s swells room to breathe without overlapping.`
+                          : `${sec}-second magnetic tape loop cycle across all 4 tracks.`,
+                      links: "OP-1 Reel Window + Track 1–4 Loop Rulers",
+                    })
+                  }
                 >
                   {sec}s
                 </button>
@@ -4158,6 +4211,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   setIsPlaying(true);
                 }}
                 title="Start 4-Track Tape Loop Playback"
+                data-av-tooltip="PLAY — Starts the 4-track tape reels & playheads across all tracks"
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "transport",
+                    badge: isPlaying ? "PLAY [ROLLING]" : "PLAY TRANSPORT",
+                    desc: "Starts the 4-track magnetic tape capstan, moving playheads across all tracks.",
+                    links: "OP-1 Reels + LEN Strip + Track 1–4 Playheads (▶/◀)",
+                  })
+                }
               >
                 <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
                   <polygon
@@ -4184,6 +4246,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   if (isRecordingMaster) stopAndBounceWav();
                 }}
                 title="Stop Tape Playback & Rewind Playheads"
+                data-av-tooltip="STOP — Halts tape reels, rewinds all 4 track playheads to 0.0s, and finishes any active WAV bounce"
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "transport",
+                    badge: "STOP & REWIND",
+                    desc: "Stops all 4 tape reels and rewinds every track playhead back to the start (0.0s).",
+                    links: "OP-1 Reels + Track 1–4 Playheads + Master Bounce",
+                  })
+                }
               >
                 <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
                   <rect
@@ -4201,7 +4272,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
               <button
                 type="button"
-                className={`av_big_transport_btn ${
+                className={`av_big_transport_btn btn_rec_master ${
                   masterOverdubEnabled ? "is_recording" : ""
                 }`}
                 onClick={() => setMasterOverdubEnabled((v) => !v)}
@@ -4209,6 +4280,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   masterOverdubEnabled
                     ? "Tape Overdub Engaged: Holding keys prints onto the armed track's tape reel (Click to disengage and play live without recording)"
                     : "Tape Overdub Disengaged (Practice Mode): Click to engage tape recording"
+                }
+                data-av-tooltip={
+                  masterOverdubEnabled
+                    ? "MASTER REC [ON] — Holding keyboard keys prints swells onto any track with REC/OVERDUB armed (Click for Practice Mode)"
+                    : "MASTER REC [OFF] — Practice Mode: play keys live without printing onto tape (Click to arm recording)"
+                }
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "overdub",
+                    badge: masterOverdubEnabled
+                      ? "REC ON • MASTER OVERDUB ARMED"
+                      : "REC OFF • PRACTICE MODE",
+                    desc: masterOverdubEnabled
+                      ? "Master write head engaged: holding keyboard keys records directly onto any track with REC/OVERDUB armed."
+                      : "Master write head disengaged (Practice Mode): play the keyboard live without overwriting the tape reels.",
+                    links: `Track 1–4 REC/OVERDUB (TRK ${selectedTrackId} Armed) + ♻️ SOS + Bottom Keyboard`,
+                  })
                 }
               >
                 <svg viewBox="0 0 24 24" className="av_transport_icon_svg">
@@ -4231,6 +4319,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 }`}
                 onClick={() => setLoopEnabled((v) => !v)}
                 title="Toggle Continuous Tape Loop (ON / OFF)"
+                data-av-tooltip={
+                  loopEnabled
+                    ? "LOOP [ON] — Continuously wraps tape playback at the end of the LEN cycle (Click for one-shot pass)"
+                    : "LOOP [OFF] — One-shot pass: stops automatically when the tape reaches the end of LEN"
+                }
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "transport",
+                    badge: loopEnabled
+                      ? `LOOP ON (∞ ${loopLengthSec}s CYCLE)`
+                      : "LOOP OFF (ONE-SHOT PASS)",
+                    desc: loopEnabled
+                      ? "Endless reel-to-reel loop enabled: wraps seamlessly back to 0.0s at the end of the tape length."
+                      : "One-shot tape pass: transport stops automatically when the playhead reaches the end of the loop.",
+                    links: "LEN (8s–60s) Strip + OP-1 Reel Window + Track Playheads",
+                  })
+                }
               >
                 <span style={{ fontSize: "0.95rem", lineHeight: 1 }}>∞</span>
                 <span>{loopEnabled ? "LOOP ON" : "LOOP"}</span>
@@ -4238,7 +4343,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
               <button
                 type="button"
-                className={`av_big_transport_btn ${
+                className={`av_big_transport_btn btn_rev_master ${
                   globalReverse ? "is_rev_on" : ""
                 }`}
                 onClick={() => {
@@ -4248,6 +4353,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   if (isPlaying) triggerTapeCycle();
                 }}
                 title="Reverse Global Tape Reel Direction"
+                data-av-tooltip={
+                  globalReverse
+                    ? "MASTER REV [ON ◀] — Reverses global playhead & audio direction (right-to-left) across all 4 tracks"
+                    : "MASTER REV [OFF ▶] — Click to reverse global playhead & audio direction across all 4 tracks"
+                }
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "reverse",
+                    badge: globalReverse
+                      ? "REV ON ◀ • GLOBAL REVERSE"
+                      : "REV ▶ • FORWARD DIRECTION",
+                    desc: "Flips the master capstan direction so playheads move right-to-left (◀) and play WAVs/reels backward from their current spot.",
+                    links: "Per-Track REV Switches (TRACK 1–4) + OP-1 Reels + Track Playheads",
+                  })
+                }
               >
                 <span style={{ fontSize: "0.95rem", lineHeight: 1 }}>←</span>
                 <span>{globalReverse ? "REV ON" : "REV"}</span>
@@ -4256,8 +4376,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           </div>
 
           {/* RIGHT STRUCTURED 2-TIER CONTROL DECK:
-              1. Single-Line Non-Wrapping Top Bar: PRESETS
-              2. Symmetrical 5-Pot Bank: SPEED | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB */}
+              1. Single-Line Non-Wrapping Top Bar: PRESETS + COSMIC EAR CANDY (HALO | 3D | SOS)
+              2. Symmetrical 6-Pot Bank: SPEED | TAPE SAT | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB */}
           <div className="av_right_control_deck">
             {/* Tier 1: Single-Line Non-Wrapping Presets Bar + Cosmic Ear-Candy Strip (HALO | 3D ORBIT | SOS) */}
             <div className="av_right_top_bar">
@@ -4266,7 +4386,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 role="group"
                 aria-label="Tape Loop Presets"
               >
-                <span className="av_cosmic_lbl">PRESETS:</span>
+                <span
+                  className="av_cosmic_lbl"
+                  data-av-tooltip="Factory & Blank Tape Patches — Configures all 4 tracks, swell envelopes, loop length & FX"
+                >
+                  PRESETS:
+                </span>
                 {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => (
                   <button
                     key={p.id}
@@ -4276,6 +4401,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     }`}
                     onClick={() => handleSelectPreset(p)}
                     title={`${p.code} // ${p.name}`}
+                    data-av-tooltip={`${p.code} // ${p.name} — ${
+                      p.id === "blank-tape"
+                        ? "Clears all 4 tracks to blank magnetic tape ready for live keyboard overdubs or WAV drops"
+                        : `Loads 4-track ambient patch (${p.loopLengthSec}s loop, ${p.tapeSpeed}x speed)`
+                    }`}
+                    onMouseEnter={() =>
+                      setHoveredTopInfo({
+                        group: "presets",
+                        badge: `PRESET: ${p.code} // ${p.name}`,
+                        desc:
+                          p.id === "blank-tape"
+                            ? "Initializes all 4 tracks to blank magnetic tape so you can record from scratch or drop WAV files."
+                            : `Loads curated 4-track soundscape "${p.name}" (${p.loopLengthSec}s loop at ${p.tapeSpeed}x speed).`,
+                        links: "LEN Strip + All 4 Track Waveforms & Swells + SPEED / DELAY / REVERB",
+                      })
+                    }
                   >
                     <span className="av_preset_dot" />
                     <span>{p.code}</span>
@@ -4290,7 +4431,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   role="group"
                   aria-label="Astral Harmonic Shimmer and Sub-Octave Halo"
                 >
-                  <span className="av_cosmic_lbl">✨ HALO:</span>
+                  <span
+                    className="av_cosmic_lbl"
+                    data-av-tooltip="Astral Harmonic Shimmer & Sub-Octave Halo — Layers octave/fifth crystal harmonics onto synth voices"
+                  >
+                    ✨ HALO:
+                  </span>
                   {HALO_MODES.map((hm) => (
                     <button
                       key={hm.id}
@@ -4302,6 +4448,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setHaloMode(hm.id)}
                       title={hm.title}
+                      data-av-tooltip={`✨ HALO [${hm.label}] — ${hm.title} • Interacts with Track 1–4 Synth Voices & Keyboard`}
+                      onMouseEnter={() =>
+                        setHoveredTopInfo({
+                          group: "halo",
+                          badge: `✨ HALO: ${hm.label}${
+                            haloMode === hm.id ? " [ACTIVE]" : ""
+                          }`,
+                          desc: hm.title,
+                          links: "Track 1–4 Synth Waveforms + Bottom Keyboard & Ambient Chords",
+                        })
+                      }
                     >
                       {hm.label}
                     </button>
@@ -4313,7 +4470,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   role="group"
                   aria-label="Stereo Dimension Chorus and 3D Binaural Orbit"
                 >
-                  <span className="av_cosmic_lbl">🌀 3D:</span>
+                  <span
+                    className="av_cosmic_lbl"
+                    data-av-tooltip="3D Spatial Widener & Binaural Auto-Orbit — Expands stereo width across the master bus"
+                  >
+                    🌀 3D:
+                  </span>
                   {SPATIAL_MODES.map((spm) => (
                     <button
                       key={spm.id}
@@ -4325,6 +4487,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setSpatialMode(spm.id)}
                       title={spm.title}
+                      data-av-tooltip={`🌀 3D [${spm.label}] — ${spm.title} • Interacts with Track PAN Knobs & Master Stereo Bus`}
+                      onMouseEnter={() =>
+                        setHoveredTopInfo({
+                          group: "spatial",
+                          badge: `🌀 3D SPATIAL: ${spm.label}${
+                            spatialMode === spm.id ? " [ACTIVE]" : ""
+                          }`,
+                          desc: spm.title,
+                          links: "Track 1–4 PAN Knobs + Master Stereo Bus",
+                        })
+                      }
                     >
                       {spm.label}
                     </button>
@@ -4333,9 +4506,26 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
                 <button
                   type="button"
-                  className={`av_cosmic_pill ${sosDecay ? "active_sos" : ""}`}
+                  className={`av_cosmic_pill btn_sos_master ${
+                    sosDecay ? "active_sos" : ""
+                  }`}
                   onClick={() => setSosDecay((v) => !v)}
                   title="Frippertronics Sound-on-Sound (SOS) Tape Loop Decay — Gently fades older reel layers as new swells are recorded on top"
+                  data-av-tooltip={
+                    sosDecay
+                      ? "♻️ SOS [ON] — Frippertronics Sound-on-Sound Decay: older tape layers gently fade (88% retention) as you overdub new swells"
+                      : "♻️ SOS [OFF] — Infinite Overdub Retention: older tape layers stay at full volume when recording new swells"
+                  }
+                  onMouseEnter={() =>
+                    setHoveredTopInfo({
+                      group: "overdub",
+                      badge: sosDecay
+                        ? "♻️ SOS ON • FRIPPERTRONICS LOOP DECAY"
+                        : "♻️ SOS OFF • FULL OVERDUB RETENTION",
+                      desc: "Gently ages and fades older reel layers on each loop pass as new keyboard swells are overdubbed on top.",
+                      links: "Master REC Button + Track 1–4 REC/OVERDUB Reels",
+                    })
+                  }
                 >
                   ♻️ SOS
                 </button>
@@ -4345,7 +4535,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             {/* Tier 2: Symmetrical 6-Pot Bank (SPEED | TAPE SAT | TAPE AGE | FLUTTER | EL CAP DELAY | REVERB) */}
             <div className="av_top_fx_cluster">
               {/* Pot 1: SPEED + Quick Varispeed Micro-Switch */}
-              <div className="av_fx_pot_col">
+              <div
+                className="av_fx_pot_col pot_speed"
+                data-av-tooltip={`SPEED (${tapeSpeed.toFixed(
+                  2
+                )}x) — Master capstan varispeed (0.25x–2.0x). Scales reel speed, WAV pitch/speed & swell times`}
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "speed",
+                    badge: `SPEED: ${tapeSpeed.toFixed(2)}x CAPSTAN VARISPEED`,
+                    desc: "Controls master tape capstan speed (0.25x half-speed to 2.0x double-speed), scaling WAV playback & swell duration.",
+                    links: "OP-1 Reel RPM + Track 1–4 PITCH & Swell Envelopes",
+                  })
+                }
+              >
                 <VortexMiniKnob
                   label="SPEED"
                   subLabel=""
@@ -4365,9 +4568,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   aria-label="Quick Tape Speed Presets"
                 >
                   {[
-                    { val: 0.5, label: "0.5x" },
-                    { val: 1.0, label: "1.0x" },
-                    { val: 1.5, label: "1.5x" },
+                    {
+                      val: 0.5,
+                      label: "0.5x",
+                      title: "Half-Speed Tape (-1 Octave Deep Ambient Varispeed)",
+                    },
+                    {
+                      val: 1.0,
+                      label: "1.0x",
+                      title: "Standard 1.00x Studio Capstan Speed",
+                    },
+                    {
+                      val: 1.5,
+                      label: "1.5x",
+                      title: "1.50x High-Speed Capstan (+7st Fifth Shimmer Speed)",
+                    },
                   ].map((sp) => (
                     <button
                       key={sp.label}
@@ -4378,6 +4593,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                           : ""
                       }`}
                       onClick={() => setTapeSpeed(sp.val)}
+                      title={sp.title}
+                      data-av-tooltip={`SPEED [${sp.label}] — ${sp.title}`}
                     >
                       {sp.label}
                     </button>
@@ -4386,7 +4603,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
 
               {/* Pot 2: TAPE SATURATION (Hyperbolic Tangent tanh S-Curve + 4 Warmth Modes) */}
-              <div className="av_fx_pot_col">
+              <div
+                className="av_fx_pot_col pot_sat"
+                data-av-tooltip={`TAPE SAT (${Math.round(
+                  tapeSat * 100
+                )}%) — Analog tanh S-curve harmonic warmth + high-shelf velvet de-emphasis on the master tape bus`}
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "saturation",
+                    badge: `TAPE SAT: ${Math.round(
+                      tapeSat * 100
+                    )}% (${tapeSatMode.toUpperCase()})`,
+                    desc: "Studio hyperbolic tangent (tanh) S-curve tape saturation with low-mid analog head-bump and velvet high-frequency smoothing.",
+                    links: "Master Bus (MASTER HP / LP) + TAPE AGE Oxide Stage",
+                  })
+                }
+              >
                 <VortexMiniKnob
                   label="TAPE SAT"
                   subLabel=""
@@ -4414,6 +4646,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setTapeSatMode(sm.id)}
                       title={sm.title}
+                      data-av-tooltip={`TAPE SAT [${sm.label}] — ${sm.title}`}
                     >
                       {sm.label}
                     </button>
@@ -4422,7 +4655,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
 
               {/* Pot 3: TAPE AGE (Oxide High-Cut & Saturation Warmth) */}
-              <div className="av_fx_pot_col">
+              <div
+                className="av_fx_pot_col pot_age"
+                data-av-tooltip={`TAPE AGE (${Math.round(
+                  tapeAge * 100
+                )}%) — Rolls off harsh highs (6.8kHz down to 900Hz) inside the El Capistan dTape Delay feedback loop`}
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "tape-echo",
+                    badge: `TAPE AGE: ${Math.round(tapeAge * 100)}% OXIDE ROLL-OFF`,
+                    desc: "Simulates vintage magnetic oxide wear by darkening each successive echo inside the El Capistan Delay feedback loop.",
+                    links: "Feeds directly into EL CAP DELAY ↔ FLUTTER ↔ REVERB",
+                  })
+                }
+              >
                 <VortexMiniKnob
                   label="TAPE AGE"
                   subLabel=""
@@ -4442,9 +4688,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   aria-label="Tape Oxide Age Presets"
                 >
                   {[
-                    { val: 0.1, label: "CLN", title: "Clean Fresh Oxide Tape" },
-                    { val: 0.45, label: "WRM", title: "Warm Broken-In Reel" },
-                    { val: 0.85, label: "WRN", title: "Worn Vintage Oxide Roll-Off" },
+                    { val: 0.1, label: "CLN", title: "Clean Fresh Oxide Tape (Bright 6.2kHz Echoes)" },
+                    { val: 0.45, label: "WRM", title: "Warm Broken-In Reel (Smooth 4.2kHz Analog Echoes)" },
+                    { val: 0.85, label: "WRN", title: "Worn Vintage Oxide Roll-Off (Dark 1.8kHz Lo-Fi Echoes)" },
                   ].map((ag) => (
                     <button
                       key={ag.label}
@@ -4454,6 +4700,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setTapeAge(ag.val)}
                       title={ag.title}
+                      data-av-tooltip={`TAPE AGE [${ag.label}] — ${ag.title}`}
                     >
                       {ag.label}
                     </button>
@@ -4462,7 +4709,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
 
               {/* Pot 4: TAPE FLUTTER (Capstan Wow & Flutter Depth) */}
-              <div className="av_fx_pot_col">
+              <div
+                className="av_fx_pot_col pot_flutter"
+                data-av-tooltip={`FLUTTER (${Math.round(
+                  flutterDepth * 100
+                )}%) — Modulates mechanical pinch-roller pitch drift on the El Capistan dTape Delay heads`}
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "tape-echo",
+                    badge: `FLUTTER: ${Math.round(
+                      flutterDepth * 100
+                    )}% CAPSTAN WOW & DRIFT`,
+                    desc: "Adds organic mechanical capstan pitch modulation (wow & flutter) to the El Capistan dTape Delay repeats.",
+                    links: "Modulates EL CAP DELAY ↔ TAPE AGE ↔ REVERB",
+                  })
+                }
+              >
                 <VortexMiniKnob
                   label="FLUTTER"
                   subLabel=""
@@ -4484,7 +4746,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   {[
                     { val: 0.08, label: "SUB", title: "Subtle Studio Capstan Drift" },
                     { val: 0.35, label: "TPE", title: "Classic Analog Tape Flutter" },
-                    { val: 0.78, label: "WRP", title: "Warped pinch-roller pitch wobble" },
+                    { val: 0.78, label: "WRP", title: "Warped Pinch-Roller Pitch Wobble" },
                   ].map((fl) => (
                     <button
                       key={fl.label}
@@ -4496,6 +4758,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setFlutterDepth(fl.val)}
                       title={fl.title}
+                      data-av-tooltip={`FLUTTER [${fl.label}] — ${fl.title}`}
                     >
                       {fl.label}
                     </button>
@@ -4504,7 +4767,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
 
               {/* Pot 5: EL CAPISTAN dTAPE DELAY + Horizontal 3-Mode Micro-Switch */}
-              <div className="av_fx_pot_col">
+              <div
+                className="av_fx_pot_col pot_delay"
+                data-av-tooltip={`EL CAP DELAY (${Math.round(
+                  delayMix * 100
+                )}%) — Multi-head dTape echo shaped by TAPE AGE & FLUTTER, cascading into REVERB`}
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "tape-echo",
+                    badge: `EL CAP DELAY: ${Math.round(
+                      delayMix * 100
+                    )}% (${delayMode.toUpperCase()})`,
+                    desc: "Strymon El Capistan-inspired multi-head dTape echo. Its tone and pitch drift are shaped by TAPE AGE and FLUTTER.",
+                    links: "Shaped by TAPE AGE + FLUTTER → Cascades into REVERB",
+                  })
+                }
+              >
                 <VortexMiniKnob
                   label="EL CAP DELAY"
                   subLabel=""
@@ -4527,17 +4805,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     {
                       id: "warm",
                       label: "WRM",
-                      title: "Single-Head Warm dTape Echo",
+                      title: "Single-Head Warm dTape Echo (420ms, 50% feedback)",
                     },
                     {
                       id: "multi",
                       label: "MLT",
-                      title: "Dual-Head Dotted-8th + Quarter dTape Cascade",
+                      title: "Dual-Head Dotted-8th + Quarter dTape Cascade (380ms + 315ms)",
                     },
                     {
                       id: "drift",
                       label: "DRF",
-                      title: "Long Ambient Tape Feedback Wash",
+                      title: "Long Ambient Tape Feedback Wash (580ms, 74% self-oscillating feedback)",
                     },
                   ].map((m) => (
                     <button
@@ -4548,6 +4826,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setDelayMode(m.id)}
                       title={m.title}
+                      data-av-tooltip={`EL CAP DELAY [${m.label}] — ${m.title}`}
                     >
                       {m.label}
                     </button>
@@ -4556,7 +4835,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
 
               {/* Pot 6: 4-MODE REVERB + Horizontal 4-Mode Micro-Switch */}
-              <div className="av_fx_pot_col">
+              <div
+                className="av_fx_pot_col pot_reverb"
+                data-av-tooltip={`REVERB (${Math.round(
+                  reverbMix * 100
+                )}%) — 4-mode stereo convolution space (Plate, Spring, Hall, Mirage) receiving both Dry Tracks & El Cap Delay`}
+                onMouseEnter={() =>
+                  setHoveredTopInfo({
+                    group: "tape-echo",
+                    badge: `REVERB: ${Math.round(
+                      reverbMix * 100
+                    )}% (${reverbMode.toUpperCase()})`,
+                    desc: "Stereo ambient space tank receiving both the 4 tape tracks and the El Capistan dTape Delay echoes.",
+                    links: "Receives EL CAP DELAY + 🌀 3D Spatial + Track 1–4 Mix",
+                  })
+                }
+              >
                 <VortexMiniKnob
                   label="REVERB"
                   subLabel=""
@@ -4579,22 +4873,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     {
                       id: "plate",
                       label: "PLT",
-                      title: "EMT-140 Studio Gold-Foil Plate Reverb",
+                      title: "EMT-140 Studio Gold-Foil Plate Reverb (2.4s dense studio decay)",
                     },
                     {
                       id: "spring",
                       label: "SPR",
-                      title: "Vintage Dual-Spring Tank Reverb",
+                      title: "Vintage Dual-Spring Tank Reverb (1.9s resonant dispersion)",
                     },
                     {
                       id: "hall",
                       label: "HAL",
-                      title: "Wide Horizon Concert Hall Reverb",
+                      title: "Wide Horizon Concert Hall Reverb (3.6s lush stereo bloom)",
                     },
                     {
                       id: "mirage",
                       label: "MRG",
-                      title: "Endless Shimmering Mirage Cloud Reverb",
+                      title: "Endless Shimmering Mirage Cloud Reverb (4.6s modulated cathedral)",
                     },
                   ].map((rm) => (
                     <button
@@ -4605,6 +4899,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }`}
                       onClick={() => setReverbMode(rm.id)}
                       title={rm.title}
+                      data-av-tooltip={`REVERB [${rm.label}] — ${rm.title}`}
                     >
                       {rm.label}
                     </button>
@@ -4613,6 +4908,47 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* LIVE INTERACTIVE TOOLTIP & SIGNAL LINK HUD BAR */}
+        <div
+          className={`av_top_tooltip_hud ${
+            hoveredTopInfo ? "is_active_hud" : ""
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          {hoveredTopInfo ? (
+            <>
+              <span className="av_hud_badge">{hoveredTopInfo.badge}</span>
+              <span className="av_hud_desc">{hoveredTopInfo.desc}</span>
+              <span className="av_hud_link_pill">
+                🔗 INTERACTS WITH: <strong>{hoveredTopInfo.links}</strong>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="av_hud_badge av_hud_badge_idle">
+                💡 SIGNAL &amp; CONTROL GUIDE
+              </span>
+              <span className="av_hud_desc">
+                Hover any top tape button, mode pill, or knob to see what it
+                does and highlight the controls it interacts with.
+              </span>
+              <span className="av_hud_link_pill">
+                🔗 ACTIVE LINKS:{" "}
+                <strong>
+                  {masterOverdubEnabled
+                    ? `REC ON → TRK ${selectedTrackId}${
+                        sosDecay ? " + ♻️ SOS" : ""
+                      }`
+                    : "PRACTICE MODE"}{" "}
+                  • {globalReverse ? "◀ MASTER REV ON" : "▶ FORWARD"} • AGE+FLTR
+                  → DELAY → REVERB
+                </strong>
+              </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -5256,7 +5592,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 <span className="av_col_mini_label">REV</span>
                 <button
                   type="button"
-                  className={`av_switch_pill ${track.reverse ? "active" : ""}`}
+                  className={`av_switch_pill ${
+                    Boolean(track.reverse) !== Boolean(globalReverse)
+                      ? "active"
+                      : ""
+                  }`}
                   onClick={(e) => {
                     e.stopPropagation();
                     updateTrack(track.id, { reverse: !track.reverse });
@@ -5274,14 +5614,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     }
                   }}
                   title={`Reverse Track ${track.id} Playhead & Audio Direction`}
+                  data-av-tooltip={`Track ${track.id} REV — Flips this track's playhead & audio direction (${
+                    Boolean(track.reverse) !== Boolean(globalReverse)
+                      ? "Currently ◀ Reversed"
+                      : "Currently ▶ Forward"
+                  })`}
                 >
                   <span className="av_switch_thumb" />
                 </button>
                 <span
                   className="av_col_mini_label"
-                  style={{ fontSize: "0.48rem", opacity: 0.55 }}
+                  style={{
+                    fontSize: "0.48rem",
+                    opacity: globalReverse ? 0.9 : 0.55,
+                    color: globalReverse ? "#ffb800" : undefined,
+                  }}
                 >
-                  REVERSE
+                  {globalReverse ? "◀ MSTR" : "REVERSE"}
                 </span>
               </div>
 
@@ -5301,6 +5650,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     updateTrack(track.id, { recArmed: nextArmed });
                   }}
                   title="Arm Track for Keyboard Overdubbing onto the Tape Loop"
+                  data-av-tooltip={`Track ${track.id} REC/OVERDUB — ${
+                    track.recArmed
+                      ? masterOverdubEnabled
+                        ? "ARMED & LINKED TO MASTER REC: Hold keyboard keys below to record onto this track"
+                        : "ARMED (Master REC is in Practice Mode — click top REC button to record)"
+                      : "Click to arm this track for keyboard overdubbing"
+                  }`}
                 >
                   <span className="av_rec_circle_icon" />
                   <span>
