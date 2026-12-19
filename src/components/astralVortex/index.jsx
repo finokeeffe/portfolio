@@ -615,11 +615,27 @@ const BLACK_SEMITONES = new Set([1, 3, 6, 8, 10]);
 
 export const BLANK_TAPE_PRESET = {
   id: "blank-tape",
-  name: "Blank Tape",
+  name: "Blank Tape (Neutral / All FX Off)",
   code: "INIT",
   loopLengthSec: 16,
   tapeSpeed: 1.0,
-  reverbMix: 0.68,
+  reverbMix: 0,
+  reverbMode: "hall",
+  delayMix: 0,
+  delayMode: "warm",
+  tapeSat: 0,
+  tapeSatMode: "valve",
+  tapeAge: 0,
+  flutterDepth: 0,
+  haloMode: "off",
+  spatialMode: "off",
+  sosDecay: false,
+  asyncReels: false,
+  evolveHarmony: false,
+  masterVol: 0.85,
+  masterHp: 20,
+  masterLp: 18000,
+  masterSweep: 0,
   tracks: [
     {
       id: 1,
@@ -627,10 +643,10 @@ export const BLANK_TAPE_PRESET = {
       swellProfileId: "drone",
       attackSec: 5.0,
       swellEnabled: true,
-      volume: 0.82,
-      hp: 55,
-      lp: 4200,
-      pan: -0.2,
+      volume: 0.8,
+      hp: 20,
+      lp: 16000,
+      pan: 0,
       reverse: false,
       recArmed: true,
       droneNotes: [],
@@ -642,10 +658,10 @@ export const BLANK_TAPE_PRESET = {
       swellProfileId: "rising",
       attackSec: 7.5,
       swellEnabled: true,
-      volume: 0.78,
-      hp: 80,
-      lp: 3800,
-      pan: 0.22,
+      volume: 0.8,
+      hp: 20,
+      lp: 16000,
+      pan: 0,
       reverse: false,
       recArmed: false,
       droneNotes: [],
@@ -657,10 +673,10 @@ export const BLANK_TAPE_PRESET = {
       swellProfileId: "texture",
       attackSec: 2.0,
       swellEnabled: true,
-      volume: 0.56,
-      hp: 35,
-      lp: 3200,
-      pan: -0.15,
+      volume: 0.6,
+      hp: 20,
+      lp: 16000,
+      pan: 0,
       reverse: false,
       recArmed: false,
       droneNotes: [],
@@ -672,10 +688,10 @@ export const BLANK_TAPE_PRESET = {
       swellProfileId: "melodic",
       attackSec: 1.1,
       swellEnabled: true,
-      volume: 0.68,
-      hp: 150,
-      lp: 4200,
-      pan: 0.18,
+      volume: 0.75,
+      hp: 20,
+      lp: 16000,
+      pan: 0,
       reverse: false,
       recArmed: false,
       droneNotes: [],
@@ -1517,14 +1533,29 @@ function VortexMiniKnob({
   max,
   step = 1,
   defaultValue,
+  toggleValue,
   displayValue,
   onChange,
   accentColor = "#38bdf8",
   size = 46,
 }) {
   const dragRef = useRef({ active: false, startY: 0, startVal: value });
+  const lastActiveRef = useRef(toggleValue);
   const normalized = Math.min(1, Math.max(0, (value - min) / (max - min)));
   const angleDeg = -135 + normalized * 270;
+  const isBypassedOff = displayValue === "OFF" || displayValue === "MUTE";
+  const effectiveAccent = isBypassedOff
+    ? "rgba(255, 255, 255, 0.38)"
+    : accentColor;
+
+  useEffect(() => {
+    if (
+      defaultValue !== undefined &&
+      Math.abs(value - defaultValue) > 0.001
+    ) {
+      lastActiveRef.current = value;
+    }
+  }, [defaultValue, value]);
 
   const clampAndStep = useCallback(
     (raw) => {
@@ -1564,10 +1595,27 @@ function VortexMiniKnob({
     onChange(clampAndStep(value + ((max - min) / 36) * dir));
   };
 
+  const handleDoubleClick = () => {
+    if (defaultValue === undefined) return;
+    if (Math.abs(value - defaultValue) > 0.001) {
+      lastActiveRef.current = value;
+      onChange(defaultValue);
+    } else if (
+      lastActiveRef.current !== undefined &&
+      Math.abs(lastActiveRef.current - defaultValue) > 0.001
+    ) {
+      onChange(lastActiveRef.current);
+    } else if (toggleValue !== undefined) {
+      onChange(toggleValue);
+    } else {
+      onChange(defaultValue);
+    }
+  };
+
   const radius = 18;
   const circumference = 2 * Math.PI * radius;
   const arcLength = circumference * 0.75;
-  const activeArc = arcLength * normalized;
+  const activeArc = isBypassedOff ? 0 : arcLength * normalized;
   const capSize = Math.round(size * 0.65);
 
   return (
@@ -1587,8 +1635,8 @@ function VortexMiniKnob({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onWheel={handleWheel}
-        onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)}
-        title="Drag up/down or scroll • Double-click to reset"
+        onDoubleClick={handleDoubleClick}
+        title="Drag up/down or scroll • Double-click to toggle OFF / Neutral"
       >
         <svg className="av_mini_knob_svg" viewBox="0 0 46 46">
           <circle
@@ -1607,7 +1655,7 @@ function VortexMiniKnob({
             cy="23"
             r={radius}
             fill="none"
-            stroke={accentColor}
+            stroke={effectiveAccent}
             strokeWidth="2.4"
             strokeDasharray={`${activeArc} ${circumference}`}
             transform="rotate(135 23 23)"
@@ -1624,11 +1672,14 @@ function VortexMiniKnob({
         >
           <span
             className="av_mini_knob_pointer"
-            style={{ background: accentColor, boxShadow: `0 0 5px ${accentColor}` }}
+            style={{
+              background: effectiveAccent,
+              boxShadow: isBypassedOff ? "none" : `0 0 5px ${accentColor}`,
+            }}
           />
         </div>
       </div>
-      <span className="av_col_mini_val" style={{ color: accentColor }}>
+      <span className="av_col_mini_val" style={{ color: effectiveAccent }}>
         {displayValue}
       </span>
       {subLabel && (
@@ -2312,31 +2363,36 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const selectedTrackIdRef = useRef(selectedTrackId);
 
   // Master Console, Cosmic Ear Candy (Halo / 3D Orbit / SOS / Async / Evolve), Tape Saturation, Tape Age, Flutter, Delay, Reverb & Bounce
+  // All FX default to OFF / Neutral on INIT unless explicitly enabled by a preset or user
   const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
-  const [haloMode, setHaloMode] = useState(initialPreset.haloMode || "abyss"); // "off" | "oct" | "fifth" | "abyss"
-  const [spatialMode, setSpatialMode] = useState("orbit"); // "off" | "dim" | "orbit"
-  const [sosDecay, setSosDecay] = useState(true); // Frippertronics Sound-on-Sound gentle loop evolution
+  const [haloMode, setHaloMode] = useState(initialPreset.haloMode || "off"); // "off" | "oct" | "fifth" | "abyss"
+  const [spatialMode, setSpatialMode] = useState(
+    initialPreset.spatialMode || "off"
+  ); // "off" | "dim" | "orbit"
+  const [sosDecay, setSosDecay] = useState(Boolean(initialPreset.sosDecay)); // Frippertronics Sound-on-Sound gentle loop evolution
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
   const [evolveHarmony, setEvolveHarmony] = useState(
     Boolean(initialPreset.evolveHarmony)
   ); // ✨ EVOLVE Silent zero-crossing chord progression drift
-  const [tapeSat, setTapeSat] = useState(0.32); // 0..1 Hyperbolic Tangent (tanh) S-Curve Drive
+  const [tapeSat, setTapeSat] = useState(initialPreset.tapeSat ?? 0); // 0..1 Hyperbolic Tangent (tanh) S-Curve Drive (0 = OFF)
   const [tapeSatMode, setTapeSatMode] = useState(
     initialPreset.tapeSatMode || "valve"
   ); // "silk" | "valve" | "oxide" | "vintage"
-  const [tapeAge, setTapeAge] = useState(0.25); // 0..1 (Clean -> Warm -> Worn Oxide)
-  const [flutterDepth, setFlutterDepth] = useState(0.22); // 0..1 (Subtle -> Tape -> Warped Capstan)
-  const [delayMix, setDelayMix] = useState(initialPreset.delayMix ?? 0.38);
+  const [tapeAge, setTapeAge] = useState(initialPreset.tapeAge ?? 0); // 0..1 (0 = OFF)
+  const [flutterDepth, setFlutterDepth] = useState(
+    initialPreset.flutterDepth ?? 0
+  ); // 0..1 (0 = OFF)
+  const [delayMix, setDelayMix] = useState(initialPreset.delayMix ?? 0); // 0..0.95 (0 = OFF)
   const [delayMode, setDelayMode] = useState(initialPreset.delayMode || "warm"); // "warm" | "multi" | "drift"
-  const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix || 0.68);
+  const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix ?? 0); // 0..1 (0 = OFF)
   const [reverbMode, setReverbMode] = useState(
     initialPreset.reverbMode || "hall"
   ); // "plate" | "spring" | "hall" | "mirage"
-  const [masterVol, setMasterVol] = useState(0.84);
-  const [masterHp, setMasterHp] = useState(30);
-  const [masterLp, setMasterLp] = useState(14500);
+  const [masterVol, setMasterVol] = useState(initialPreset.masterVol ?? 0.85);
+  const [masterHp, setMasterHp] = useState(initialPreset.masterHp ?? 20);
+  const [masterLp, setMasterLp] = useState(initialPreset.masterLp ?? 18000);
   const [masterSweep, setMasterSweep] = useState(
     initialPreset.masterSweep ?? 0
   ); // 0..1 Master Slow-Evolving Auto-Sweep Depth (Defaults to OFF / 0 unless preset or user enables it)
@@ -4677,7 +4733,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     document.body.removeChild(a);
   }, [lastExportUrl, loopLengthSec, startMasterWavRecord]);
 
-  // Load Preset
+  // Load Preset (INIT resets all Master, FX, Cosmic & Track controls to 100% Neutral / OFF; musical presets V1–V7 engage their signature space)
   const handleSelectPreset = useCallback(
     (preset) => {
       stopAllLoopVoices();
@@ -4685,16 +4741,33 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       Object.values(tapeReelsRef.current).forEach((reel) => reel.fill(0));
       tapeHeadPosRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
       trackChordStepRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const isInit = preset.id === "blank-tape";
       setActivePresetId(preset.id);
       setLoopLengthSec(preset.loopLengthSec);
-      setTapeSpeed(preset.tapeSpeed);
-      setReverbMix(preset.reverbMix);
-      if (preset.reverbMode) setReverbMode(preset.reverbMode);
-      if (preset.delayMix !== undefined) setDelayMix(preset.delayMix);
-      if (preset.delayMode) setDelayMode(preset.delayMode);
-      if (preset.tapeSatMode) setTapeSatMode(preset.tapeSatMode);
-      if (preset.haloMode) setHaloMode(preset.haloMode);
+      setTapeSpeed(preset.tapeSpeed ?? 1.0);
+      globalReverseRef.current = false;
+      setGlobalReverse(false);
+
+      // Reset or apply Top FX & Master Console parameters
+      setReverbMix(preset.reverbMix ?? (isInit ? 0 : 0.68));
+      setReverbMode(preset.reverbMode || "hall");
+      setDelayMix(preset.delayMix ?? (isInit ? 0 : 0.36));
+      setDelayMode(preset.delayMode || "warm");
+      setTapeSat(preset.tapeSat ?? (isInit ? 0 : 0.28));
+      setTapeSatMode(preset.tapeSatMode || "valve");
+      setTapeAge(preset.tapeAge ?? (isInit ? 0 : 0.22));
+      setFlutterDepth(preset.flutterDepth ?? (isInit ? 0 : 0.18));
+      setHaloMode(preset.haloMode || (isInit ? "off" : "oct"));
+      setSpatialMode(preset.spatialMode || (isInit ? "off" : "orbit"));
+      const nextSos = preset.sosDecay ?? !isInit;
+      sosDecayRef.current = nextSos;
+      setSosDecay(nextSos);
+
+      setMasterVol(preset.masterVol ?? 0.85);
+      setMasterHp(preset.masterHp ?? 20);
+      setMasterLp(preset.masterLp ?? 18000);
       setMasterSweep(preset.masterSweep ?? 0);
+
       const nextAsync = Boolean(preset.asyncReels);
       const nextEvolve = Boolean(preset.evolveHarmony);
       asyncReelsRef.current = nextAsync;
@@ -5467,16 +5540,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               {/* Pot 2: TAPE SATURATION (Hyperbolic Tangent tanh S-Curve + 4 Warmth Modes) */}
               <div
                 className="av_fx_pot_col pot_sat"
-                data-av-tooltip={`TAPE SAT (${Math.round(
-                  tapeSat * 100
-                )}%) — Analog tanh S-curve harmonic warmth + high-shelf velvet de-emphasis on the master tape bus`}
+                data-av-tooltip={`TAPE SAT (${
+                  tapeSat < 0.01 ? "OFF" : `${Math.round(tapeSat * 100)}%`
+                }) — Analog tanh S-curve harmonic warmth + high-shelf velvet de-emphasis (Double-click knob to toggle ON/OFF)`}
                 onMouseEnter={() =>
                   setHoveredTopInfo({
                     group: "saturation",
-                    badge: `TAPE SAT: ${Math.round(
-                      tapeSat * 100
-                    )}% (${tapeSatMode.toUpperCase()})`,
-                    desc: "Studio hyperbolic tangent (tanh) S-curve tape saturation with low-mid analog head-bump and velvet high-frequency smoothing.",
+                    badge: `TAPE SAT: ${
+                      tapeSat < 0.01
+                        ? "OFF (BYPASSED)"
+                        : `${Math.round(tapeSat * 100)}% (${tapeSatMode.toUpperCase()})`
+                    }`,
+                    desc: "Studio hyperbolic tangent (tanh) S-curve tape saturation with low-mid analog head-bump and velvet high-frequency smoothing. Double-click to toggle OFF.",
                     links: "Master Bus (MASTER HP / LP) + TAPE AGE Oxide Stage",
                   })
                 }
@@ -5488,8 +5563,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   min={0}
                   max={1}
                   step={0.01}
-                  defaultValue={0.32}
-                  displayValue={`${Math.round(tapeSat * 100)}%`}
+                  defaultValue={0}
+                  toggleValue={0.32}
+                  displayValue={
+                    tapeSat < 0.01 ? "OFF" : `${Math.round(tapeSat * 100)}%`
+                  }
                   onChange={setTapeSat}
                   accentColor="#fb7185"
                   size={42}
@@ -5504,11 +5582,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       key={sm.id}
                       type="button"
                       className={`av_fx_mode_pill ${
-                        tapeSatMode === sm.id ? "active_sat" : ""
+                        tapeSat > 0.01 && tapeSatMode === sm.id
+                          ? "active_sat"
+                          : ""
                       }`}
-                      onClick={() => setTapeSatMode(sm.id)}
+                      onClick={() => {
+                        if (tapeSat > 0.01 && tapeSatMode === sm.id) {
+                          setTapeSat(0);
+                        } else {
+                          setTapeSatMode(sm.id);
+                          if (tapeSat < 0.01) setTapeSat(0.32);
+                        }
+                      }}
                       title={sm.title}
-                      data-av-tooltip={`TAPE SAT [${sm.label}] — ${sm.title}`}
+                      data-av-tooltip={`TAPE SAT [${sm.label}] — ${sm.title} (Click active mode to turn OFF)`}
                     >
                       {sm.label}
                     </button>
@@ -5519,14 +5606,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               {/* Pot 3: TAPE AGE (Oxide High-Cut & Saturation Warmth) */}
               <div
                 className="av_fx_pot_col pot_age"
-                data-av-tooltip={`TAPE AGE (${Math.round(
-                  tapeAge * 100
-                )}%) — Rolls off harsh highs (6.8kHz down to 900Hz) inside the El Capistan dTape Delay feedback loop`}
+                data-av-tooltip={`TAPE AGE (${
+                  tapeAge < 0.01 ? "OFF" : `${Math.round(tapeAge * 100)}%`
+                }) — Rolls off harsh highs inside the El Capistan dTape Delay feedback loop (Double-click knob to toggle ON/OFF)`}
                 onMouseEnter={() =>
                   setHoveredTopInfo({
                     group: "tape-echo",
-                    badge: `TAPE AGE: ${Math.round(tapeAge * 100)}% OXIDE ROLL-OFF`,
-                    desc: "Simulates vintage magnetic oxide wear by darkening each successive echo inside the El Capistan Delay feedback loop.",
+                    badge: `TAPE AGE: ${
+                      tapeAge < 0.01
+                        ? "OFF (CLEAN)"
+                        : `${Math.round(tapeAge * 100)}% OXIDE ROLL-OFF`
+                    }`,
+                    desc: "Simulates vintage magnetic oxide wear by darkening each successive echo inside the El Capistan Delay feedback loop. Double-click to toggle OFF.",
                     links: "Feeds directly into EL CAP DELAY ↔ FLUTTER ↔ REVERB",
                   })
                 }
@@ -5538,8 +5629,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   min={0}
                   max={1}
                   step={0.01}
-                  defaultValue={0.25}
-                  displayValue={`${Math.round(tapeAge * 100)}%`}
+                  defaultValue={0}
+                  toggleValue={0.25}
+                  displayValue={
+                    tapeAge < 0.01 ? "OFF" : `${Math.round(tapeAge * 100)}%`
+                  }
                   onChange={setTapeAge}
                   accentColor="#f97316"
                   size={42}
@@ -5558,11 +5652,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       key={ag.label}
                       type="button"
                       className={`av_fx_mode_pill ${
-                        Math.abs(tapeAge - ag.val) < 0.12 ? "active_age" : ""
+                        tapeAge > 0.01 && Math.abs(tapeAge - ag.val) < 0.12
+                          ? "active_age"
+                          : ""
                       }`}
-                      onClick={() => setTapeAge(ag.val)}
+                      onClick={() => {
+                        if (
+                          tapeAge > 0.01 &&
+                          Math.abs(tapeAge - ag.val) < 0.12
+                        ) {
+                          setTapeAge(0);
+                        } else {
+                          setTapeAge(ag.val);
+                        }
+                      }}
                       title={ag.title}
-                      data-av-tooltip={`TAPE AGE [${ag.label}] — ${ag.title}`}
+                      data-av-tooltip={`TAPE AGE [${ag.label}] — ${ag.title} (Click active preset to turn OFF)`}
                     >
                       {ag.label}
                     </button>
@@ -5573,16 +5678,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               {/* Pot 4: TAPE FLUTTER (Capstan Wow & Flutter Depth) */}
               <div
                 className="av_fx_pot_col pot_flutter"
-                data-av-tooltip={`FLUTTER (${Math.round(
-                  flutterDepth * 100
-                )}%) — Modulates mechanical pinch-roller pitch drift on the El Capistan dTape Delay heads`}
+                data-av-tooltip={`FLUTTER (${
+                  flutterDepth < 0.01
+                    ? "OFF"
+                    : `${Math.round(flutterDepth * 100)}%`
+                }) — Modulates mechanical pinch-roller pitch drift on the El Capistan dTape Delay heads (Double-click knob to toggle ON/OFF)`}
                 onMouseEnter={() =>
                   setHoveredTopInfo({
                     group: "tape-echo",
-                    badge: `FLUTTER: ${Math.round(
-                      flutterDepth * 100
-                    )}% CAPSTAN WOW & DRIFT`,
-                    desc: "Adds organic mechanical capstan pitch modulation (wow & flutter) to the El Capistan dTape Delay repeats.",
+                    badge: `FLUTTER: ${
+                      flutterDepth < 0.01
+                        ? "OFF (STEADY CAPSTAN)"
+                        : `${Math.round(flutterDepth * 100)}% CAPSTAN WOW & DRIFT`
+                    }`,
+                    desc: "Adds organic mechanical capstan pitch modulation (wow & flutter) to the El Capistan dTape Delay repeats. Double-click to toggle OFF.",
                     links: "Modulates EL CAP DELAY ↔ TAPE AGE ↔ REVERB",
                   })
                 }
@@ -5594,8 +5703,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   min={0}
                   max={1}
                   step={0.01}
-                  defaultValue={0.22}
-                  displayValue={`${Math.round(flutterDepth * 100)}%`}
+                  defaultValue={0}
+                  toggleValue={0.22}
+                  displayValue={
+                    flutterDepth < 0.01
+                      ? "OFF"
+                      : `${Math.round(flutterDepth * 100)}%`
+                  }
                   onChange={setFlutterDepth}
                   accentColor="#38bdf8"
                   size={42}
@@ -5614,13 +5728,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       key={fl.label}
                       type="button"
                       className={`av_fx_mode_pill ${
+                        flutterDepth > 0.01 &&
                         Math.abs(flutterDepth - fl.val) < 0.12
                           ? "active_flutter"
                           : ""
                       }`}
-                      onClick={() => setFlutterDepth(fl.val)}
+                      onClick={() => {
+                        if (
+                          flutterDepth > 0.01 &&
+                          Math.abs(flutterDepth - fl.val) < 0.12
+                        ) {
+                          setFlutterDepth(0);
+                        } else {
+                          setFlutterDepth(fl.val);
+                        }
+                      }}
                       title={fl.title}
-                      data-av-tooltip={`FLUTTER [${fl.label}] — ${fl.title}`}
+                      data-av-tooltip={`FLUTTER [${fl.label}] — ${fl.title} (Click active preset to turn OFF)`}
                     >
                       {fl.label}
                     </button>
@@ -5631,16 +5755,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               {/* Pot 5: EL CAPISTAN dTAPE DELAY + Horizontal 3-Mode Micro-Switch */}
               <div
                 className="av_fx_pot_col pot_delay"
-                data-av-tooltip={`EL CAP DELAY (${Math.round(
-                  delayMix * 100
-                )}%) — Multi-head dTape echo shaped by TAPE AGE & FLUTTER, cascading into REVERB`}
+                data-av-tooltip={`EL CAP DELAY (${
+                  delayMix < 0.01 ? "OFF" : `${Math.round(delayMix * 100)}%`
+                }) — Multi-head dTape echo shaped by TAPE AGE & FLUTTER, cascading into REVERB (Double-click knob to toggle ON/OFF)`}
                 onMouseEnter={() =>
                   setHoveredTopInfo({
                     group: "tape-echo",
-                    badge: `EL CAP DELAY: ${Math.round(
-                      delayMix * 100
-                    )}% (${delayMode.toUpperCase()})`,
-                    desc: "Strymon El Capistan-inspired multi-head dTape echo. Its tone and pitch drift are shaped by TAPE AGE and FLUTTER.",
+                    badge: `EL CAP DELAY: ${
+                      delayMix < 0.01
+                        ? "OFF (BYPASSED)"
+                        : `${Math.round(delayMix * 100)}% (${delayMode.toUpperCase()})`
+                    }`,
+                    desc: "Strymon El Capistan-inspired multi-head dTape echo. Double-click the knob (or click the active mode pill) to toggle OFF.",
                     links: "Shaped by TAPE AGE + FLUTTER → Cascades into REVERB",
                   })
                 }
@@ -5652,8 +5778,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   min={0}
                   max={0.95}
                   step={0.01}
-                  defaultValue={0.38}
-                  displayValue={`${Math.round(delayMix * 100)}%`}
+                  defaultValue={0}
+                  toggleValue={0.38}
+                  displayValue={
+                    delayMix < 0.01 ? "OFF" : `${Math.round(delayMix * 100)}%`
+                  }
                   onChange={setDelayMix}
                   accentColor="#ffb800"
                   size={42}
@@ -5684,11 +5813,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       key={m.id}
                       type="button"
                       className={`av_fx_mode_pill ${
-                        delayMode === m.id ? "active_delay" : ""
+                        delayMix > 0.01 && delayMode === m.id
+                          ? "active_delay"
+                          : ""
                       }`}
-                      onClick={() => setDelayMode(m.id)}
+                      onClick={() => {
+                        if (delayMix > 0.01 && delayMode === m.id) {
+                          setDelayMix(0);
+                        } else {
+                          setDelayMode(m.id);
+                          if (delayMix < 0.01) setDelayMix(0.38);
+                        }
+                      }}
                       title={m.title}
-                      data-av-tooltip={`EL CAP DELAY [${m.label}] — ${m.title}`}
+                      data-av-tooltip={`EL CAP DELAY [${m.label}] — ${m.title} (Click active mode to turn OFF)`}
                     >
                       {m.label}
                     </button>
@@ -5699,16 +5837,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               {/* Pot 6: 4-MODE REVERB + Horizontal 4-Mode Micro-Switch */}
               <div
                 className="av_fx_pot_col pot_reverb"
-                data-av-tooltip={`REVERB (${Math.round(
-                  reverbMix * 100
-                )}%) — 4-mode stereo convolution space (Plate, Spring, Hall, Mirage) receiving both Dry Tracks & El Cap Delay`}
+                data-av-tooltip={`REVERB (${
+                  reverbMix < 0.01 ? "OFF" : `${Math.round(reverbMix * 100)}%`
+                }) — 4-mode stereo convolution space (Plate, Spring, Hall, Mirage) (Double-click knob to toggle ON/OFF)`}
                 onMouseEnter={() =>
                   setHoveredTopInfo({
                     group: "tape-echo",
-                    badge: `REVERB: ${Math.round(
-                      reverbMix * 100
-                    )}% (${reverbMode.toUpperCase()})`,
-                    desc: "Stereo ambient space tank receiving both the 4 tape tracks and the El Capistan dTape Delay echoes.",
+                    badge: `REVERB: ${
+                      reverbMix < 0.01
+                        ? "OFF (DRY)"
+                        : `${Math.round(reverbMix * 100)}% (${reverbMode.toUpperCase()})`
+                    }`,
+                    desc: "Stereo ambient space tank receiving both the 4 tape tracks and the El Capistan dTape Delay echoes. Double-click to toggle OFF.",
                     links: "Receives EL CAP DELAY + 🌀 3D Spatial + Track 1–4 Mix",
                   })
                 }
@@ -5720,8 +5860,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   min={0}
                   max={1}
                   step={0.01}
-                  defaultValue={0.68}
-                  displayValue={`${Math.round(reverbMix * 100)}%`}
+                  defaultValue={0}
+                  toggleValue={0.68}
+                  displayValue={
+                    reverbMix < 0.01 ? "OFF" : `${Math.round(reverbMix * 100)}%`
+                  }
                   onChange={setReverbMix}
                   accentColor="#c084fc"
                   size={42}
@@ -5757,11 +5900,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       key={rm.id}
                       type="button"
                       className={`av_fx_mode_pill ${
-                        reverbMode === rm.id ? "active_reverb" : ""
+                        reverbMix > 0.01 && reverbMode === rm.id
+                          ? "active_reverb"
+                          : ""
                       }`}
-                      onClick={() => setReverbMode(rm.id)}
+                      onClick={() => {
+                        if (reverbMix > 0.01 && reverbMode === rm.id) {
+                          setReverbMix(0);
+                        } else {
+                          setReverbMode(rm.id);
+                          if (reverbMix < 0.01) setReverbMix(0.68);
+                        }
+                      }}
                       title={rm.title}
-                      data-av-tooltip={`REVERB [${rm.label}] — ${rm.title}`}
+                      data-av-tooltip={`REVERB [${rm.label}] — ${rm.title} (Click active mode to turn OFF)`}
                     >
                       {rm.label}
                     </button>
@@ -6402,8 +6554,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         min={20}
                         max={2000}
                         step={10}
-                        defaultValue={50}
-                        displayValue={`${Math.round(shownHp)}Hz`}
+                        defaultValue={20}
+                        toggleValue={120}
+                        displayValue={
+                          shownHp <= 20 ? "OFF" : `${Math.round(shownHp)}Hz`
+                        }
                         onChange={(val) => updateTrack(track.id, { hp: val })}
                         accentColor="#38bdf8"
                         size={38}
@@ -6415,9 +6570,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         min={200}
                         max={16000}
                         step={50}
-                        defaultValue={4500}
+                        defaultValue={16000}
+                        toggleValue={4200}
                         displayValue={
-                          shownLp >= 1000
+                          shownLp >= 15950
+                            ? "OFF"
+                            : shownLp >= 1000
                             ? `${(shownLp / 1000).toFixed(1)}k`
                             : `${Math.round(shownLp)}Hz`
                         }
@@ -6909,8 +7067,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               min={0}
               max={1}
               step={0.01}
-              defaultValue={0.84}
-              displayValue={`${Math.round(masterVol * 100)}%`}
+              defaultValue={0.85}
+              toggleValue={0}
+              displayValue={
+                masterVol < 0.01 ? "MUTE" : `${Math.round(masterVol * 100)}%`
+              }
               onChange={setMasterVol}
               accentColor="#f8fafc"
               size={44}
@@ -6922,8 +7083,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               min={20}
               max={1200}
               step={10}
-              defaultValue={30}
-              displayValue={`${Math.round(masterHp)}Hz`}
+              defaultValue={20}
+              toggleValue={120}
+              displayValue={
+                masterHp <= 20 ? "OFF" : `${Math.round(masterHp)}Hz`
+              }
               onChange={setMasterHp}
               accentColor="#38bdf8"
               size={44}
@@ -6935,8 +7099,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               min={400}
               max={18000}
               step={100}
-              defaultValue={14500}
-              displayValue={`${(masterLp / 1000).toFixed(1)}k`}
+              defaultValue={18000}
+              toggleValue={4500}
+              displayValue={
+                masterLp >= 17900 ? "OFF" : `${(masterLp / 1000).toFixed(1)}k`
+              }
               onChange={setMasterLp}
               accentColor="#00ffa3"
               size={44}
@@ -6950,7 +7117,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 max={1}
                 step={0.01}
                 defaultValue={0}
-                displayValue={`${Math.round(masterSweep * 100)}%`}
+                toggleValue={0.42}
+                displayValue={
+                  masterSweep < 0.01
+                    ? "OFF"
+                    : `${Math.round(masterSweep * 100)}%`
+                }
                 onChange={setMasterSweep}
                 accentColor="#2dd4bf"
                 size={44}
