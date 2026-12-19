@@ -885,9 +885,9 @@
     border-radius: 8px;
     padding: 10px 11px;
     display: grid;
-    grid-template-columns: 72px minmax(170px, 1.5fr) minmax(140px, 0.95fr) 42px 188px 48px 88px 48px;
+    grid-template-columns: 70px minmax(160px, 1.5fr) minmax(136px, 0.95fr) 68px 186px 46px 86px 46px;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     position: relative;
     box-sizing: border-box;
@@ -1510,20 +1510,30 @@
     cursor: pointer;
 }
 
-/* Col 4: Vertical Track Volume Fader */
+/* Col 4: Dual Vertical Faders (Track VOL + Master FX Send) */
 .av_track_vol_col {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    padding: 0 4px;
+    gap: 4px;
+    padding: 0 3px;
     border-left: 1px solid rgba(255, 255, 255, 0.1);
     border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.av_single_fader_strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+}
+
 .av_vol_fader_wrap {
     position: relative;
-    width: 34px;
+    width: 28px;
     height: 54px;
     display: flex;
     align-items: center;
@@ -1532,7 +1542,7 @@
 
 .av_vol_ticks {
     position: absolute;
-    inset: 2px 4px;
+    inset: 2px 3px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1549,7 +1559,7 @@
 .av_vol_vertical_input {
     writing-mode: vertical-lr;
     direction: rtl;
-    width: 24px;
+    width: 22px;
     height: 52px;
     accent-color: #38bdf8;
     cursor: ns-resize;
@@ -1557,22 +1567,42 @@
     z-index: 2;
 }
 
+.av_vol_vertical_input.fx_vertical_input {
+    accent-color: #c084fc;
+}
+
+.av_single_fader_strip.is_fx_off .fx_vertical_input {
+    opacity: 0.55;
+}
+
 .av_col_mini_label {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.52rem;
+    font-size: 0.48rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: rgba(255, 255, 255, 0.65);
     text-transform: uppercase;
     margin-bottom: 2px;
 }
 
+.av_col_mini_label.fx_label {
+    color: #d8b4fe;
+}
+
 .av_col_mini_val {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.52rem;
+    font-size: 0.48rem;
     font-weight: 700;
     color: #38bdf8;
     margin-top: 2px;
+}
+
+.av_col_mini_val.fx_val {
+    color: #c084fc;
+}
+
+.av_single_fader_strip.is_fx_off .av_col_mini_val.fx_val {
+    color: rgba(255, 255, 255, 0.38);
 }
 
 /* Col 5: PITCH, HP, LP, PAN Mini Knobs Group + Amigo Sampler & Auto-Sweep Strip */

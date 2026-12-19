@@ -644,6 +644,7 @@ export const BLANK_TAPE_PRESET = {
       attackSec: 5.0,
       swellEnabled: true,
       volume: 0.8,
+      fxSend: 0,
       hp: 20,
       lp: 16000,
       pan: 0,
@@ -659,6 +660,7 @@ export const BLANK_TAPE_PRESET = {
       attackSec: 7.5,
       swellEnabled: true,
       volume: 0.8,
+      fxSend: 0,
       hp: 20,
       lp: 16000,
       pan: 0,
@@ -674,6 +676,7 @@ export const BLANK_TAPE_PRESET = {
       attackSec: 2.0,
       swellEnabled: true,
       volume: 0.6,
+      fxSend: 0,
       hp: 20,
       lp: 16000,
       pan: 0,
@@ -689,6 +692,7 @@ export const BLANK_TAPE_PRESET = {
       attackSec: 1.1,
       swellEnabled: true,
       volume: 0.75,
+      fxSend: 0,
       hp: 20,
       lp: 16000,
       pan: 0,
@@ -2309,6 +2313,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
       return {
         ...t,
+        fxSend: t.fxSend ?? 0,
         pitchSemitones: t.pitchSemitones ?? 0,
         autoSweepMode: t.autoSweepMode ?? "off",
         autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
@@ -2928,13 +2933,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const volGain = ctx.createGain();
       volGain.gain.value = trk.volume;
 
-      // Signal Chain: Synth/Mic Input -> Reel-to-Reel Tape Head -> HP -> LP -> Pan -> Volume -> Master
+      const fxSendLevel = Math.min(1, Math.max(0, trk.fxSend ?? 0));
+      const fxSendGain = ctx.createGain();
+      fxSendGain.gain.value = fxSendLevel;
+
+      const dryBypassGain = ctx.createGain();
+      dryBypassGain.gain.value = 1 - fxSendLevel;
+
+      // Signal Chain: Synth/Mic Input -> Reel-to-Reel Tape Head -> HP -> LP -> Pan -> Volume -> [Dry Direct + Master FX Send]
       inputGain.connect(tapeHead);
       tapeHead.connect(hpFilter);
       hpFilter.connect(lpFilter);
       lpFilter.connect(panner);
       panner.connect(volGain);
-      volGain.connect(masterHpNode);
+      volGain.connect(fxSendGain);
+      fxSendGain.connect(masterHpNode);
+      volGain.connect(dryBypassGain);
+      dryBypassGain.connect(subSonicGuard);
 
       trackNodesRef.current[tid] = {
         inputGain,
@@ -2943,6 +2958,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         lpFilter,
         panner,
         volGain,
+        fxSendGain,
+        dryBypassGain,
       };
     });
 
@@ -3001,7 +3018,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     [ensureAudioEngine]
   );
 
-  // Sync Per-Track Mute/Solo/Volume/HP/LP/Pan with Web Audio Nodes
+  // Sync Per-Track Mute/Solo/Volume/FX Send/HP/LP/Pan with Web Audio Nodes
   useEffect(() => {
     const ctx = audioCtxRef.current;
     if (!ctx) return;
@@ -3012,6 +3029,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const audible = anySolo ? t.soloed && !t.muted : !t.muted;
       const targetVol = audible ? t.volume : 0;
       nodes.volGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.03);
+      const fxSendLevel = Math.min(1, Math.max(0, t.fxSend ?? 0));
+      if (nodes.fxSendGain) {
+        nodes.fxSendGain.gain.setTargetAtTime(
+          fxSendLevel,
+          ctx.currentTime,
+          0.03
+        );
+      }
+      if (nodes.dryBypassGain) {
+        nodes.dryBypassGain.gain.setTargetAtTime(
+          1 - fxSendLevel,
+          ctx.currentTime,
+          0.03
+        );
+      }
       if (!t.autoSweepMode || t.autoSweepMode === "off") {
         nodes.hpFilter.frequency.setTargetAtTime(t.hp, ctx.currentTime, 0.03);
         nodes.lpFilter.frequency.setTargetAtTime(t.lp, ctx.currentTime, 0.03);
@@ -3742,8 +3774,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             sources.push(osc);
           }
 
-          // Cosmic Ear Candy: Astral Harmonic Shimmer & Sub-Octave Halo Generator
-          if (haloMode !== "off") {
+          // Cosmic Ear Candy: Astral Harmonic Shimmer & Sub-Octave Halo Generator (Scaled by Track FX Send)
+          const trkFxSend = Math.min(1, Math.max(0, track.fxSend ?? 0));
+          if (haloMode !== "off" && trkFxSend > 0.01) {
             const haloFilter = ctx.createBiquadFilter();
             haloFilter.type = "lowpass";
             haloFilter.frequency.value = 1950; // Velvet high-cut so shimmer is angelic and never shrill
@@ -3755,7 +3788,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               hOsc.frequency.value = Math.min(12000, Math.max(46, freq * ratio));
               hOsc.detune.value = detune;
               const hGain = ctx.createGain();
-              hGain.gain.value = level / Math.sqrt(midiNotes.length);
+              hGain.gain.value =
+                (level * trkFxSend) / Math.sqrt(midiNotes.length);
               hOsc.connect(hGain);
               hGain.connect(haloFilter);
               hOsc.start(now);
@@ -4015,6 +4049,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   sampleName: file.name,
                   samplePeaks: peaks,
                   swellEnabled: false,
+                  fxSend: 0,
                   recordedSegments: [],
                   droneNotes: t.droneNotes.length ? t.droneNotes : [60],
                 }
@@ -4083,6 +4118,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     sampleName: `Mic Take (${durationLabel})`,
                     samplePeaks: peaks,
                     swellEnabled: false,
+                    fxSend: 0,
                     recordedSegments: [],
                     droneNotes: [60],
                   }
@@ -4212,7 +4248,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             ? {
                 ...t,
                 samplePlayMode: "sampler",
-                swellEnabled: true,
                 recArmed: true,
                 droneNotes: [],
                 recordedSegments: [],
@@ -4242,6 +4277,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               samplePlayMode: "stem",
               sampleName: "",
               samplePeaks: null,
+              fxSend: 0,
               droneNotes: [],
               recordedSegments: [],
               overdubEvents: [],
@@ -4778,6 +4814,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
         return {
           ...t,
+          fxSend: t.fxSend ?? (isInit ? 0 : 0.85),
           pitchSemitones: t.pitchSemitones ?? 0,
           autoSweepMode: t.autoSweepMode ?? "off",
           autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
@@ -6162,7 +6199,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         }
                         updateTrack(track.id, {
                           samplePlayMode: nextMode,
-                          swellEnabled: nextMode === "sampler",
                           recArmed:
                             nextMode === "sampler" ? true : track.recArmed,
                           droneNotes: nextMode === "sampler" ? [] : [60],
@@ -6479,33 +6515,92 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 )}
               </div>
 
-              {/* 4. VERTICAL TRACK VOLUME FADER */}
-              <div className="av_track_vol_col">
-                <span className="av_col_mini_label">VOLUME</span>
-                <div className="av_vol_fader_wrap">
-                  <div className="av_vol_ticks" aria-hidden="true">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <span key={i} className="av_vol_tick" />
-                    ))}
+              {/* 4. DUAL VERTICAL FADERS: TRACK VOLUME + MASTER FX SEND */}
+              <div
+                className="av_track_vol_col"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div
+                  className="av_single_fader_strip"
+                  title={`Track ${track.id} Output Volume: ${Math.round(
+                    track.volume * 100
+                  )}% (Double-click to reset to 80%)`}
+                >
+                  <span className="av_col_mini_label">VOL</span>
+                  <div className="av_vol_fader_wrap">
+                    <div className="av_vol_ticks" aria-hidden="true">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <span key={i} className="av_vol_tick" />
+                      ))}
+                    </div>
+                    <input
+                      type="range"
+                      className="av_vol_vertical_input"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={track.volume}
+                      aria-label={`Track ${track.id} Volume`}
+                      onDoubleClick={() =>
+                        updateTrack(track.id, { volume: 0.8 })
+                      }
+                      onChange={(e) =>
+                        updateTrack(track.id, {
+                          volume: parseFloat(e.target.value),
+                        })
+                      }
+                    />
                   </div>
-                  <input
-                    type="range"
-                    className="av_vol_vertical_input"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={track.volume}
-                    aria-label={`Track ${track.id} Volume`}
-                    onChange={(e) =>
-                      updateTrack(track.id, {
-                        volume: parseFloat(e.target.value),
-                      })
-                    }
-                  />
+                  <span className="av_col_mini_val">
+                    {Math.round(track.volume * 100)}%
+                  </span>
                 </div>
-                <span className="av_col_mini_val">
-                  {Math.round(track.volume * 100)}%
-                </span>
+
+                <div
+                  className={`av_single_fader_strip is_fx_fader ${
+                    (track.fxSend ?? 0) === 0 ? "is_fx_off" : ""
+                  }`}
+                  title={
+                    (track.fxSend ?? 0) === 0
+                      ? `Track ${track.id} Master FX Send: OFF (0% — Track plays 100% dry without Master Delay/Reverb/Saturation • Drag up or double-click to send to Master FX)`
+                      : `Track ${track.id} Master FX Send: ${Math.round(
+                          (track.fxSend ?? 0) * 100
+                        )}% routed to Master FX (Double-click to turn OFF)`
+                  }
+                >
+                  <span className="av_col_mini_label fx_label">FX</span>
+                  <div className="av_vol_fader_wrap">
+                    <div className="av_vol_ticks" aria-hidden="true">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <span key={i} className="av_vol_tick" />
+                      ))}
+                    </div>
+                    <input
+                      type="range"
+                      className="av_vol_vertical_input fx_vertical_input"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={track.fxSend ?? 0}
+                      aria-label={`Track ${track.id} Master FX Send Volume`}
+                      onDoubleClick={() =>
+                        updateTrack(track.id, {
+                          fxSend: (track.fxSend ?? 0) > 0 ? 0 : 0.85,
+                        })
+                      }
+                      onChange={(e) =>
+                        updateTrack(track.id, {
+                          fxSend: parseFloat(e.target.value),
+                        })
+                      }
+                    />
+                  </div>
+                  <span className="av_col_mini_val fx_val">
+                    {(track.fxSend ?? 0) === 0
+                      ? "OFF"
+                      : `${Math.round((track.fxSend ?? 0) * 100)}%`}
+                  </span>
+                </div>
               </div>
 
               {/* 5. GRANULAR PITCH, HP, LP & PAN ROTARY KNOBS + AMIGO SAMPLER & AUTO-SWEEP STRIP */}
