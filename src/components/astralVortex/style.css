@@ -379,6 +379,20 @@
     box-shadow: 0 0 8px rgba(0, 255, 163, 0.32);
 }
 
+.av_cosmic_pill.active_async {
+    background: linear-gradient(180deg, #332712 0%, #1d1609 100%);
+    border-color: #fbbf24;
+    color: #fde047;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+}
+
+.av_cosmic_pill.active_evolve {
+    background: linear-gradient(180deg, #381832 0%, #200d1d 100%);
+    border-color: #f472b6;
+    color: #fbcfe8;
+    box-shadow: 0 0 8px rgba(244, 114, 182, 0.35);
+}
+
 /* Symmetrical 6-Column Tape & Space Pot Bank (SPEED | TAPE SAT | TAPE AGE | FLUTTER | DELAY | REVERB) */
 .av_top_fx_cluster {
     display: grid;

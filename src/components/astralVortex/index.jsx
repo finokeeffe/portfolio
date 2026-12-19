@@ -358,32 +358,32 @@ function getTapeWarmthEqParams(drive = 0.32, mode = "valve") {
   const d = Math.min(1, Math.max(0, drive));
   if (mode === "silk") {
     return {
-      bodyFreq: 110,
-      bodyGainDb: d * 2.0,
+      bodyFreq: 115,
+      bodyGainDb: d * 1.1,
       deEmpFreq: 4200,
       deEmpGainDb: -d * 2.5,
     };
   }
   if (mode === "oxide") {
     return {
-      bodyFreq: 135,
-      bodyGainDb: d * 2.8,
+      bodyFreq: 140,
+      bodyGainDb: d * 1.4,
       deEmpFreq: 2400,
       deEmpGainDb: -d * 6.5,
     };
   }
   if (mode === "vintage") {
     return {
-      bodyFreq: 150,
-      bodyGainDb: d * 3.4,
+      bodyFreq: 155,
+      bodyGainDb: d * 1.5,
       deEmpFreq: 1850,
       deEmpGainDb: -d * 8.5,
     };
   }
   // Default "valve" (15 IPS Valve Console)
   return {
-    bodyFreq: 125,
-    bodyGainDb: d * 3.0,
+    bodyFreq: 130,
+    bodyGainDb: d * 1.3,
     deEmpFreq: 3000,
     deEmpGainDb: -d * 4.5,
   };
@@ -499,6 +499,9 @@ function buildLehleFilterCurve(startHz, targetHz, taperMode = "lehle") {
 }
 
 export const WAVEFORM_OPTIONS = [
+  { id: "ambguitar", label: "Ambient Guitar Swell" },
+  { id: "ebow", label: "E-Bow Infinite String" },
+  { id: "glassbell", label: "Crystal Glass Bell" },
   { id: "supersaw", label: "Super Saw" },
   { id: "sawtooth", label: "Saw" },
   { id: "square", label: "Square" },
@@ -515,6 +518,23 @@ export const WAVEFORM_OPTIONS = [
 ];
 
 export const TAPE_LENGTH_OPTIONS = [8, 16, 24, 30, 45, 60];
+
+/**
+ * Incommensurable Prime Loop Multipliers for ∞ ASYNC Polyrhythmic Reels
+ * Prevents the 4 tracks from aligning at the same repeat seam (Eno / Perry Frank technique)
+ */
+export const ASYNC_TRACK_RATIOS = {
+  1: 1.0, // Anchor foundation (100% of Master LEN)
+  2: 0.79, // Golden counter-swell (79% of Master LEN)
+  3: 1.17, // Extended horizon (117% of Master LEN)
+  4: 0.62, // Fibonacci melodic cycle (62% of Master LEN)
+};
+
+export function getTrackEffectiveLoopSec(trackId, baseLoopSec, isAsync) {
+  if (!isAsync) return baseLoopSec;
+  const ratio = ASYNC_TRACK_RATIOS[trackId] || 1.0;
+  return Number((baseLoopSec * ratio).toFixed(1));
+}
 
 export const CHORD_TYPES = [
   { id: "single", label: "1-Note", intervals: [0] },
@@ -855,6 +875,397 @@ export const VORTEX_PRESETS = [
         pan: 0.3,
         reverse: false,
         droneNotes: [69, 72],
+      },
+    ],
+  },
+  {
+    id: "vortex-4",
+    name: "Perry Frank Horizon (Async Guitar Swells)",
+    code: "V4",
+    loopLengthSec: 30,
+    tapeSpeed: 0.95,
+    reverbMix: 0.76,
+    reverbMode: "mirage",
+    delayMix: 0.46,
+    delayMode: "multi",
+    haloMode: "abyss",
+    asyncReels: true,
+    evolveHarmony: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "ambguitar",
+        swellProfileId: "mega",
+        attackSec: 11.5,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.84,
+        hp: 55,
+        lp: 3800,
+        pan: -0.24,
+        reverse: false,
+        droneNotes: [50, 57, 64], // D5 add9
+        evolveChords: [
+          [50, 57, 64], // Dm(add9)
+          [46, 53, 62], // Bbmaj7
+          [53, 60, 67], // Fmaj9
+          [45, 52, 57], // Asus4
+        ],
+      },
+      {
+        id: 2,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 8.5,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.72,
+        hp: 110,
+        lp: 3400,
+        pan: 0.28,
+        reverse: false,
+        droneNotes: [62, 69],
+        evolveChords: [
+          [62, 69], // D4 + A4
+          [65, 72], // F4 + C5
+          [60, 67], // C4 + G4
+          [64, 69], // E4 + A4
+        ],
+      },
+      {
+        id: 3,
+        waveform: "whiterain",
+        swellProfileId: "texture",
+        attackSec: 2.5,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 28,
+        volume: 0.46,
+        hp: 45,
+        lp: 2600,
+        pan: -0.12,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "glassbell",
+        swellProfileId: "melodic",
+        attackSec: 1.6,
+        swellEnabled: true,
+        autoSweepMode: "deep",
+        autoSweepSec: 14,
+        volume: 0.62,
+        hp: 180,
+        lp: 4600,
+        pan: 0.22,
+        reverse: true,
+        droneNotes: [74, 81],
+        evolveChords: [
+          [74, 81],
+          [72, 79],
+          [69, 76],
+          [76, 81],
+        ],
+      },
+    ],
+  },
+  {
+    id: "vortex-5",
+    name: "Eno Airports (45s Asynchronous Tape Loops)",
+    code: "V5",
+    loopLengthSec: 45,
+    tapeSpeed: 0.85,
+    reverbMix: 0.82,
+    reverbMode: "mirage",
+    delayMix: 0.42,
+    delayMode: "drift",
+    haloMode: "oct",
+    asyncReels: true,
+    evolveHarmony: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "glassbell",
+        swellProfileId: "mega",
+        attackSec: 14.0,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "slow",
+        autoSweepSec: 28,
+        volume: 0.8,
+        hp: 65,
+        lp: 4200,
+        pan: -0.28,
+        reverse: false,
+        droneNotes: [53, 64], // F3 + E4
+        evolveChords: [
+          [53, 64], // Fmaj7 dyad
+          [56, 63], // Ab5 dyad
+          [49, 60], // Dbmaj7 dyad
+          [51, 62], // Eb6 dyad
+        ],
+      },
+      {
+        id: 2,
+        waveform: "supersaw",
+        swellProfileId: "mega",
+        attackSec: 16.0,
+        swellEnabled: true,
+        taperMode: "whisper",
+        autoSweepMode: "xfade",
+        autoSweepSec: 28,
+        volume: 0.74,
+        hp: 45,
+        lp: 2900,
+        pan: 0.3,
+        reverse: false,
+        droneNotes: [41, 48, 57],
+        evolveChords: [
+          [41, 48, 57], // F2 C3 A3
+          [44, 51, 60], // Ab2 Eb3 C4
+          [37, 44, 53], // Db2 Ab2 F3
+          [39, 46, 55], // Eb2 Bb2 G3
+        ],
+      },
+      {
+        id: 3,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 10.0,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.66,
+        hp: 120,
+        lp: 3500,
+        pan: -0.18,
+        reverse: false,
+        droneNotes: [65, 72],
+        evolveChords: [
+          [65, 72],
+          [68, 75],
+          [63, 70],
+          [60, 67],
+        ],
+      },
+      {
+        id: 4,
+        waveform: "triangle",
+        swellProfileId: "drone",
+        attackSec: 6.5,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 14,
+        volume: 0.6,
+        hp: 160,
+        lp: 3800,
+        pan: 0.25,
+        reverse: true,
+        droneNotes: [72, 77],
+        evolveChords: [
+          [72, 77],
+          [68, 75],
+          [70, 77],
+          [65, 72],
+        ],
+      },
+    ],
+  },
+  {
+    id: "vortex-6",
+    name: "Deep Ocean Sleep (60s Ultra-Slow Horizon)",
+    code: "V6",
+    loopLengthSec: 60,
+    tapeSpeed: 0.65,
+    reverbMix: 0.78,
+    reverbMode: "hall",
+    delayMix: 0.34,
+    delayMode: "drift",
+    tapeSatMode: "vintage",
+    haloMode: "oct",
+    asyncReels: true,
+    evolveHarmony: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "sine",
+        swellProfileId: "mega",
+        attackSec: 18.0,
+        swellEnabled: true,
+        taperMode: "whisper",
+        autoSweepMode: "slow",
+        autoSweepSec: 28,
+        volume: 0.7,
+        hp: 65,
+        lp: 1800,
+        pan: -0.15,
+        reverse: false,
+        droneNotes: [55, 62],
+        evolveChords: [
+          [55, 62], // G3 + D4 (Warm 127Hz–191Hz Cello Register at 0.65x Speed)
+          [53, 60], // F3 + C4
+          [51, 58], // Eb3 + Bb3
+          [50, 57], // D3 + A3
+        ],
+      },
+      {
+        id: 2,
+        waveform: "ambguitar",
+        swellProfileId: "mega",
+        attackSec: 15.0,
+        swellEnabled: true,
+        taperMode: "whisper",
+        autoSweepMode: "xfade",
+        autoSweepSec: 28,
+        volume: 0.76,
+        hp: 65,
+        lp: 2600,
+        pan: 0.24,
+        reverse: false,
+        droneNotes: [55, 62, 67],
+        evolveChords: [
+          [55, 62, 67],
+          [53, 60, 65],
+          [51, 58, 63],
+          [50, 57, 62],
+        ],
+      },
+      {
+        id: 3,
+        waveform: "noise",
+        swellProfileId: "texture",
+        attackSec: 3.0,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 28,
+        volume: 0.48,
+        hp: 30,
+        lp: 1600,
+        pan: -0.1,
+        reverse: false,
+        droneNotes: [55],
+      },
+      {
+        id: 4,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 11.0,
+        swellEnabled: true,
+        autoSweepMode: "deep",
+        autoSweepSec: 28,
+        volume: 0.64,
+        hp: 110,
+        lp: 2800,
+        pan: 0.2,
+        reverse: true,
+        droneNotes: [63, 70],
+        evolveChords: [
+          [63, 70],
+          [62, 69],
+          [60, 67],
+          [58, 65],
+        ],
+      },
+    ],
+  },
+  {
+    id: "vortex-7",
+    name: "Forest Sanctuary (Nature MP3 + Guitar Swells)",
+    code: "V7",
+    loopLengthSec: 30,
+    tapeSpeed: 0.9,
+    reverbMix: 0.72,
+    reverbMode: "hall",
+    delayMix: 0.4,
+    delayMode: "warm",
+    haloMode: "fifth",
+    asyncReels: true,
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "ambguitar",
+        swellProfileId: "mega",
+        attackSec: 10.5,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.82,
+        hp: 60,
+        lp: 3900,
+        pan: -0.22,
+        reverse: false,
+        droneNotes: [52, 59, 66], // Em9
+        evolveChords: [
+          [52, 59, 66], // Em9
+          [48, 55, 64], // Cmaj7
+          [55, 62, 69], // Gmaj9
+          [50, 57, 66], // Dadd9
+        ],
+      },
+      {
+        id: 2,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 8.5,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.7,
+        hp: 110,
+        lp: 3500,
+        pan: 0.25,
+        reverse: false,
+        droneNotes: [64, 71],
+        evolveChords: [
+          [64, 71],
+          [67, 74],
+          [62, 69],
+          [66, 71],
+        ],
+      },
+      {
+        id: 3,
+        waveform: "forest",
+        builtInUrl: forestMp3,
+        builtInName: "Primeval Forest.mp3",
+        swellProfileId: "texture",
+        attackSec: 2.0,
+        swellEnabled: false,
+        volume: 0.56,
+        hp: 90,
+        lp: 5800,
+        pan: -0.15,
+        reverse: false,
+        droneNotes: [60],
+      },
+      {
+        id: 4,
+        waveform: "glassbell",
+        swellProfileId: "melodic",
+        attackSec: 1.4,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 14,
+        volume: 0.62,
+        hp: 180,
+        lp: 4800,
+        pan: 0.22,
+        reverse: true,
+        droneNotes: [71, 78],
+        evolveChords: [
+          [71, 78],
+          [74, 79],
+          [69, 76],
+          [71, 76],
+        ],
       },
     ],
   },
@@ -1520,6 +1931,12 @@ function TrackWaveformCanvas({
         c.lineWidth = 1.8;
         c.strokeStyle = track.muted
           ? "rgba(255,255,255,0.25)"
+          : track.waveform === "ambguitar"
+          ? "#fbbf24"
+          : track.waveform === "ebow"
+          ? "#2dd4bf"
+          : track.waveform === "glassbell"
+          ? "#f472b6"
           : track.waveform === "supersaw"
           ? "#38bdf8"
           : track.waveform === "sawtooth"
@@ -1569,7 +1986,22 @@ function TrackWaveformCanvas({
 
           const t = x * 0.09 + phaseRef.current;
           let sample;
-          if (track.waveform === "supersaw") {
+          if (track.waveform === "ambguitar") {
+            sample =
+              (Math.sin(t) +
+                0.52 * Math.sin(t * 2.0 + 0.35) +
+                0.28 * Math.cos(t * 3.0 + 0.8)) /
+              1.8;
+          } else if (track.waveform === "ebow") {
+            sample =
+              (0.6 * Math.sin(t) +
+                0.55 * Math.sin(t * 2.0) +
+                0.35 * Math.sin(t * 3.0 + 0.4)) /
+              1.5;
+          } else if (track.waveform === "glassbell") {
+            sample =
+              (0.75 * Math.sin(t) + 0.38 * Math.sin(t * 3.0 + 0.2)) / 1.13;
+          } else if (track.waveform === "supersaw") {
             sample =
               (Math.sin(t) +
                 0.65 * Math.sin(t * 1.98 + 0.5) +
@@ -1862,19 +2294,29 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const midiLedTimerRef = useRef(null);
   const selectedTrackIdRef = useRef(selectedTrackId);
 
-  // Master Console, Cosmic Ear Candy (Halo / 3D Orbit / SOS), Tape Saturation, Tape Age, Flutter, Delay, Reverb & Bounce
+  // Master Console, Cosmic Ear Candy (Halo / 3D Orbit / SOS / Async / Evolve), Tape Saturation, Tape Age, Flutter, Delay, Reverb & Bounce
   const [masterOverdubEnabled, setMasterOverdubEnabled] = useState(true);
-  const [haloMode, setHaloMode] = useState("abyss"); // "off" | "oct" | "fifth" | "abyss"
+  const [haloMode, setHaloMode] = useState(initialPreset.haloMode || "abyss"); // "off" | "oct" | "fifth" | "abyss"
   const [spatialMode, setSpatialMode] = useState("orbit"); // "off" | "dim" | "orbit"
   const [sosDecay, setSosDecay] = useState(true); // Frippertronics Sound-on-Sound gentle loop evolution
+  const [asyncReels, setAsyncReels] = useState(
+    Boolean(initialPreset.asyncReels)
+  ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
+  const [evolveHarmony, setEvolveHarmony] = useState(
+    Boolean(initialPreset.evolveHarmony)
+  ); // ✨ EVOLVE Silent zero-crossing chord progression drift
   const [tapeSat, setTapeSat] = useState(0.32); // 0..1 Hyperbolic Tangent (tanh) S-Curve Drive
-  const [tapeSatMode, setTapeSatMode] = useState("valve"); // "silk" | "valve" | "oxide" | "vintage"
+  const [tapeSatMode, setTapeSatMode] = useState(
+    initialPreset.tapeSatMode || "valve"
+  ); // "silk" | "valve" | "oxide" | "vintage"
   const [tapeAge, setTapeAge] = useState(0.25); // 0..1 (Clean -> Warm -> Worn Oxide)
   const [flutterDepth, setFlutterDepth] = useState(0.22); // 0..1 (Subtle -> Tape -> Warped Capstan)
-  const [delayMix, setDelayMix] = useState(0.38);
-  const [delayMode, setDelayMode] = useState("warm"); // "warm" | "multi" | "drift"
+  const [delayMix, setDelayMix] = useState(initialPreset.delayMix ?? 0.38);
+  const [delayMode, setDelayMode] = useState(initialPreset.delayMode || "warm"); // "warm" | "multi" | "drift"
   const [reverbMix, setReverbMix] = useState(initialPreset.reverbMix || 0.68);
-  const [reverbMode, setReverbMode] = useState("hall"); // "plate" | "spring" | "hall" | "mirage"
+  const [reverbMode, setReverbMode] = useState(
+    initialPreset.reverbMode || "hall"
+  ); // "plate" | "spring" | "hall" | "mirage"
   const [masterVol, setMasterVol] = useState(0.84);
   const [masterHp, setMasterHp] = useState(30);
   const [masterLp, setMasterLp] = useState(14500);
@@ -1918,6 +2360,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const trackNodesRef = useRef({});
   const trackBuffersRef = useRef({});
   const activeLoopSourcesRef = useRef({});
+  const trackLoopTimersRef = useRef({});
+  const trackChordStepRef = useRef({ 1: 0, 2: 0, 3: 0, 4: 0 });
   const heldVoicesRef = useRef([]);
   const isRecordingRef = useRef(false);
   const recordedChunksRef = useRef([]);
@@ -1938,6 +2382,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const globalReverseRef = useRef(globalReverse);
   const masterOverdubRef = useRef(masterOverdubEnabled);
   const sosDecayRef = useRef(sosDecay);
+  const asyncReelsRef = useRef(asyncReels);
+  const evolveHarmonyRef = useRef(evolveHarmony);
 
   useEffect(() => {
     tracksRef.current = tracks;
@@ -1966,6 +2412,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   useEffect(() => {
     sosDecayRef.current = sosDecay;
   }, [sosDecay]);
+
+  useEffect(() => {
+    asyncReelsRef.current = asyncReels;
+  }, [asyncReels]);
+
+  useEffect(() => {
+    evolveHarmonyRef.current = evolveHarmony;
+  }, [evolveHarmony]);
 
   useEffect(() => {
     selectedTrackIdRef.current = selectedTrackId;
@@ -2164,25 +2618,47 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dimensionWet.gain.value = spatialMode === "off" ? 0.0 : 0.44;
     dimensionWetRef.current = dimensionWet;
 
-    sweepFilter.connect(dimDelayL);
-    sweepFilter.connect(dimDelayR);
+    // 140 Hz Wet-Space High-Pass Filter (Prevents sub-bass from multiplying inside Chorus & Reverb tanks)
+    const wetSpaceHp = ctx.createBiquadFilter();
+    wetSpaceHp.type = "highpass";
+    wetSpaceHp.frequency.value = 140;
+    wetSpaceHp.Q.value = 0.54;
+
+    sweepFilter.connect(wetSpaceHp);
+    wetSpaceHp.connect(dimDelayL);
+    wetSpaceHp.connect(dimDelayR);
     dimMerger.connect(orbitPanner);
     orbitPanner.connect(dimensionWet);
 
-    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Dimension/Orbit + Delay + Reverb -> Master Vol
+    // 42 Hz Sub-Sonic Rumble Guard + Transparent Studio Soft-Knee Master Limiter (Prevents laptop speaker clipping)
+    const subSonicGuard = ctx.createBiquadFilter();
+    subSonicGuard.type = "highpass";
+    subSonicGuard.frequency.value = 42;
+    subSonicGuard.Q.value = 0.54;
+
+    const masterLimiter = ctx.createDynamicsCompressor();
+    masterLimiter.threshold.value = -5.5;
+    masterLimiter.knee.value = 12;
+    masterLimiter.ratio.value = 6;
+    masterLimiter.attack.value = 0.003;
+    masterLimiter.release.value = 0.18;
+
+    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Wet-HP Dimension/Orbit + Delay + Reverb -> Sub-Sonic Guard -> Studio Limiter -> Master Vol
     masterHpNode.connect(headBumpFilter);
     headBumpFilter.connect(tapeSatShaper);
     tapeSatShaper.connect(tapeDeEmphasis);
     tapeDeEmphasis.connect(masterLpNode);
     masterLpNode.connect(sweepFilter);
-    sweepFilter.connect(masterGain);
-    dimensionWet.connect(masterGain);
+    sweepFilter.connect(subSonicGuard);
+    dimensionWet.connect(subSonicGuard);
     dimensionWet.connect(convolver);
-    delayWet.connect(masterGain);
+    delayWet.connect(subSonicGuard);
     delayWet.connect(convolver);
-    sweepFilter.connect(convolver);
+    wetSpaceHp.connect(convolver);
     convolver.connect(reverbWet);
-    reverbWet.connect(masterGain);
+    reverbWet.connect(subSonicGuard);
+    subSonicGuard.connect(masterLimiter);
+    masterLimiter.connect(masterGain);
     masterGain.connect(ctx.destination);
 
     // Master PCM WAV Recorder Tap
@@ -2248,11 +2724,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           2,
           (currentTrk?.pitchSemitones || 0) / 12
         );
+        const trkLoopSec = getTrackEffectiveLoopSec(
+          tid,
+          loopLengthRef.current,
+          asyncReelsRef.current
+        );
         const activeLoopSamples = isSampleSource
           ? Math.max(1, sampleBuf.length)
           : Math.min(
               reel.length,
-              Math.max(1, Math.floor(loopLengthRef.current * ctx.sampleRate))
+              Math.max(1, Math.floor(trkLoopSec * ctx.sampleRate))
             );
         const sampleRateScale = isSampleSource
           ? sampleBuf.sampleRate / ctx.sampleRate
@@ -3038,10 +3519,94 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           sources.push(vinylSrc);
         }
       } else {
-        // Polyphonic Synth Waveform Voices (Super Saw, Saw, Square, Triangle, Sine)
+        // Polyphonic Synth & Organic Ambient Voices (Ambient Guitar, E-Bow, Crystal Glass, Super Saw, Saw, Square, Triangle, Sine)
         midiNotes.forEach((midi) => {
           const freq = midiToFreq(midi) * tapeSpeed * trackPitchRatio;
-          if (track.waveform === "supersaw") {
+          if (track.waveform === "ambguitar") {
+            // Perry Frank Style Neck-Pickup Electric Guitar Swell (Warm Fundamental + 2nd/3rd Tube Harmonics + Chorus Detune)
+            const guitarBody = ctx.createBiquadFilter();
+            guitarBody.type = "lowpass";
+            guitarBody.frequency.value = Math.min(3400, Math.max(650, freq * 5.2));
+            guitarBody.Q.value = 0.75;
+            guitarBody.connect(voiceInput);
+
+            [
+              { ratio: 1.0, type: "triangle", detune: -5, level: 0.44 },
+              { ratio: 1.0, type: "sine", detune: 5, level: 0.38 },
+              { ratio: 2.0, type: "sine", detune: -3, level: 0.22 },
+              { ratio: 3.0, type: "triangle", detune: 4, level: 0.09 },
+            ].forEach((part) => {
+              const osc = ctx.createOscillator();
+              osc.type = part.type;
+              osc.frequency.value = Math.min(12000, freq * part.ratio);
+              osc.detune.value = part.detune;
+              const g = ctx.createGain();
+              g.gain.value = part.level / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(guitarBody);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else if (track.waveform === "ebow") {
+            // E-Bow Infinite Magnetic Bowed String (Singing 1st/2nd/3rd/5th Harmonics + Gentle Expressive Vibrato)
+            const ebowBody = ctx.createBiquadFilter();
+            ebowBody.type = "peaking";
+            ebowBody.frequency.value = Math.min(2800, Math.max(400, freq * 2.0));
+            ebowBody.Q.value = 1.1;
+            ebowBody.gain.value = 3.2;
+            ebowBody.connect(voiceInput);
+
+            const vibLfo = ctx.createOscillator();
+            vibLfo.type = "sine";
+            vibLfo.frequency.value = 4.1;
+            const vibGain = ctx.createGain();
+            vibGain.gain.value = 5.5;
+            vibLfo.connect(vibGain);
+            vibLfo.start(now);
+            if (durationSec) vibLfo.stop(now + durationSec + 0.1);
+            sources.push(vibLfo);
+
+            [
+              { ratio: 1.0, type: "sine", detune: 0, level: 0.42 },
+              { ratio: 2.0, type: "triangle", detune: 4, level: 0.34 },
+              { ratio: 3.0, type: "sine", detune: -4, level: 0.18 },
+              { ratio: 5.0, type: "sine", detune: 2, level: 0.05 },
+            ].forEach((part) => {
+              const osc = ctx.createOscillator();
+              osc.type = part.type;
+              osc.frequency.value = Math.min(12000, freq * part.ratio);
+              osc.detune.value = part.detune;
+              vibGain.connect(osc.detune);
+              const g = ctx.createGain();
+              g.gain.value = part.level / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(ebowBody);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else if (track.waveform === "glassbell") {
+            // Crystal Glass Rhodes / Celesta Harmonics (Pure Sine/Triangle + Shimmering Overtone Chime)
+            [
+              { ratio: 1.0, type: "sine", detune: -3, level: 0.48 },
+              { ratio: 1.0, type: "triangle", detune: 3, level: 0.26 },
+              { ratio: 2.0, type: "sine", detune: 5, level: 0.2 },
+              { ratio: 3.0, type: "sine", detune: -5, level: 0.09 },
+            ].forEach((part) => {
+              const osc = ctx.createOscillator();
+              osc.type = part.type;
+              osc.frequency.value = Math.min(12000, freq * part.ratio);
+              osc.detune.value = part.detune;
+              const g = ctx.createGain();
+              g.gain.value = part.level / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(voiceInput);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else if (track.waveform === "supersaw") {
             [-14, 0, 14].forEach((detuneCents) => {
               const osc = ctx.createOscillator();
               osc.type = "sawtooth";
@@ -3055,12 +3620,35 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               if (durationSec) osc.stop(now + durationSec + 0.1);
               sources.push(osc);
             });
-          } else {
+          } else if (track.waveform === "sine") {
+            // Calibrated Sine / Sub with subtle 2nd-harmonic warmth so low bass notes translate cleanly on laptop speakers without cone rattle
             const osc = ctx.createOscillator();
-            osc.type = track.waveform === "sine" ? "sine" : track.waveform;
+            osc.type = "sine";
             osc.frequency.value = freq;
             const g = ctx.createGain();
-            g.gain.value = 0.65 / Math.sqrt(midiNotes.length);
+            g.gain.value = 0.36 / Math.sqrt(midiNotes.length);
+            osc.connect(g);
+            g.connect(voiceInput);
+            osc.start(now);
+            if (durationSec) osc.stop(now + durationSec + 0.1);
+            sources.push(osc);
+
+            const warmOvertone = ctx.createOscillator();
+            warmOvertone.type = "sine";
+            warmOvertone.frequency.value = Math.min(12000, freq * 2.0);
+            const wg = ctx.createGain();
+            wg.gain.value = 0.075 / Math.sqrt(midiNotes.length);
+            warmOvertone.connect(wg);
+            wg.connect(voiceInput);
+            warmOvertone.start(now);
+            if (durationSec) warmOvertone.stop(now + durationSec + 0.1);
+            sources.push(warmOvertone);
+          } else {
+            const osc = ctx.createOscillator();
+            osc.type = track.waveform;
+            osc.frequency.value = freq;
+            const g = ctx.createGain();
+            g.gain.value = 0.48 / Math.sqrt(midiNotes.length);
             osc.connect(g);
             g.connect(voiceInput);
             osc.start(now);
@@ -3078,7 +3666,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             const spawnHaloOsc = (ratio, type, level, detune = 6) => {
               const hOsc = ctx.createOscillator();
               hOsc.type = type;
-              hOsc.frequency.value = Math.min(12000, Math.max(24, freq * ratio));
+              hOsc.frequency.value = Math.min(12000, Math.max(46, freq * ratio));
               hOsc.detune.value = detune;
               const hGain = ctx.createGain();
               hGain.gain.value = level / Math.sqrt(midiNotes.length);
@@ -3096,7 +3684,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               spawnHaloOsc(1.4983, "triangle", 0.17, 5); // +7st Perfect Fifth
               spawnHaloOsc(2.9966, "sine", 0.09, -6); // +19st Twelfth
             } else if (haloMode === "abyss") {
-              spawnHaloOsc(0.5, "sine", 0.26, -4); // -12st Deep Sub-Octave Foundation
+              // Frequency-aware sub-octave taper: reduces -12st sub level when fundamental is already low (<160 Hz) so laptop speakers never clip
+              const subScale = Math.min(1.0, Math.max(0.18, (freq - 75) / 110));
+              spawnHaloOsc(0.5, "sine", 0.16 * subScale, -4); // -12st Deep Sub-Octave Foundation
               spawnHaloOsc(2.0, "triangle", 0.16, 8); // +12st Crystal Shimmer Halo
             }
           }
@@ -3108,8 +3698,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     [ensureAudioEngine, haloMode, tapeSpeed]
   );
 
-  // Stop all active tape loop voices
+  // Stop all active tape loop voices and per-track asynchronous timers
   const stopAllLoopVoices = useCallback(() => {
+    Object.values(trackLoopTimersRef.current).forEach((tmr) =>
+      clearInterval(tmr)
+    );
+    trackLoopTimersRef.current = {};
     Object.values(activeLoopSourcesRef.current).forEach((voiceList) => {
       voiceList.forEach((v) => {
         try {
@@ -3123,24 +3717,87 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     activeLoopSourcesRef.current = {};
   }, []);
 
-  // Trigger a full tape loop cycle across all 4 tracks (for pre-loaded Synth Drone presets; WAV/Mic/Forest sample tracks are streamed sample-by-sample by tapeHead)
+  // Compute the next evolved chord voicing for a track when ✨ EVOLVE is active
+  const getEvolvedNotesForTrack = useCallback((trk, stepIdx) => {
+    if (Array.isArray(trk.evolveChords) && trk.evolveChords.length > 0) {
+      return trk.evolveChords[stepIdx % trk.evolveChords.length];
+    }
+    const base = trk.droneNotes || [];
+    if (base.length <= 1) return base;
+    // Gentle 4-step ambient diatonic/modal drift for any user or preset chord
+    const shifts = [0, -2, 3, -4];
+    const shift = shifts[stepIdx % shifts.length];
+    return base.map((m) => m + shift);
+  }, []);
+
+  // Trigger a full tape loop cycle across all 4 tracks (supports ∞ ASYNC per-track prime loop lengths & ✨ EVOLVE chord drift)
   const triggerTapeCycle = useCallback(() => {
     stopAllLoopVoices();
-    const cycleDuration = loopLengthSec;
+    const isAsync = asyncReelsRef.current;
+
     tracksRef.current.forEach((trk) => {
       const isSampleSource =
         trk.waveform === "wav" ||
         trk.waveform === "mic" ||
         trk.waveform === "forest";
       if (!isSampleSource && trk.droneNotes && trk.droneNotes.length > 0) {
+        const trkDur = getTrackEffectiveLoopSec(
+          trk.id,
+          loopLengthSec,
+          isAsync
+        );
+        const stepIdx = trackChordStepRef.current[trk.id] || 0;
+        const notesToPlay = evolveHarmonyRef.current
+          ? getEvolvedNotesForTrack(trk, stepIdx)
+          : trk.droneNotes;
+
         activeLoopSourcesRef.current[trk.id] = triggerTrackVoice(
           trk,
-          trk.droneNotes,
-          cycleDuration
+          notesToPlay,
+          trkDur
         );
+
+        // When ∞ ASYNC is active, each track runs its own independent polyrhythmic loop timer so tracks never align at the same seam
+        if (isAsync) {
+          trackLoopTimersRef.current[trk.id] = setInterval(() => {
+            if (!isPlayingRef.current) return;
+            const prevVoices = activeLoopSourcesRef.current[trk.id] || [];
+            prevVoices.forEach((v) => {
+              try {
+                v.sources.forEach((s) => s.stop());
+                v.voiceEnv.disconnect();
+              } catch {
+                // ignore
+              }
+            });
+
+            const latestTrk = tracksRef.current.find((t) => t.id === trk.id);
+            if (!latestTrk || !latestTrk.droneNotes?.length) return;
+
+            if (evolveHarmonyRef.current) {
+              trackChordStepRef.current[trk.id] =
+                ((trackChordStepRef.current[trk.id] || 0) + 1) % 4;
+            }
+            const nextStep = trackChordStepRef.current[trk.id] || 0;
+            const nextNotes = evolveHarmonyRef.current
+              ? getEvolvedNotesForTrack(latestTrk, nextStep)
+              : latestTrk.droneNotes;
+
+            activeLoopSourcesRef.current[trk.id] = triggerTrackVoice(
+              latestTrk,
+              nextNotes,
+              trkDur
+            );
+          }, trkDur * 1000);
+        }
       }
     });
-  }, [loopLengthSec, stopAllLoopVoices, triggerTrackVoice]);
+  }, [
+    getEvolvedNotesForTrack,
+    loopLengthSec,
+    stopAllLoopVoices,
+    triggerTrackVoice,
+  ]);
 
   // Transport Play / Stop Loop Engine (Tape Read/Write Head handles audio playback of recorded keys & WAV/Mic buffers!)
   useEffect(() => {
@@ -3194,7 +3851,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           loopStartTimestampRef.current = nowMs;
           elapsedRef.current = 0;
           setElapsedLoopSec(0);
-          triggerTapeCycle();
+          if (!asyncReelsRef.current) {
+            if (evolveHarmonyRef.current) {
+              [1, 2, 3, 4].forEach((tid) => {
+                trackChordStepRef.current[tid] =
+                  ((trackChordStepRef.current[tid] || 0) + 1) % 4;
+              });
+            }
+            triggerTapeCycle();
+          }
         } else {
           setIsPlaying(false);
           elapsedRef.current = 0;
@@ -3932,40 +4597,57 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       releaseKeyboardVoices();
       Object.values(tapeReelsRef.current).forEach((reel) => reel.fill(0));
       tapeHeadPosRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      trackChordStepRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
       setActivePresetId(preset.id);
       setLoopLengthSec(preset.loopLengthSec);
       setTapeSpeed(preset.tapeSpeed);
       setReverbMix(preset.reverbMix);
-      setTracks(
-        preset.tracks.map((t) => {
-          const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
-          return {
-            ...t,
-            pitchSemitones: t.pitchSemitones ?? 0,
-            autoSweepMode:
-              t.autoSweepMode ??
-              (t.id === 1 ? "slow" : t.id === 2 ? "xfade" : "off"),
-            autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
-            decaySec: t.decaySec ?? prof.decaySec,
-            sustainLevel: t.sustainLevel ?? prof.sustainLevel,
-            releaseSec: t.releaseSec ?? prof.releaseSec,
-            taperMode: t.taperMode ?? "lehle",
-            showAdsr: false,
-            muted: false,
-            soloed: false,
-            recArmed: Boolean(t.recArmed),
-            isMicRecording: false,
-            sampleName: t.builtInName || "",
-            samplePeaks: null,
-            recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
-            overdubEvents: [],
-          };
-        })
-      );
+      if (preset.reverbMode) setReverbMode(preset.reverbMode);
+      if (preset.delayMix !== undefined) setDelayMix(preset.delayMix);
+      if (preset.delayMode) setDelayMode(preset.delayMode);
+      if (preset.tapeSatMode) setTapeSatMode(preset.tapeSatMode);
+      if (preset.haloMode) setHaloMode(preset.haloMode);
+      const nextAsync = Boolean(preset.asyncReels);
+      const nextEvolve = Boolean(preset.evolveHarmony);
+      asyncReelsRef.current = nextAsync;
+      evolveHarmonyRef.current = nextEvolve;
+      setAsyncReels(nextAsync);
+      setEvolveHarmony(nextEvolve);
+      const nextTracks = preset.tracks.map((t) => {
+        const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
+        return {
+          ...t,
+          pitchSemitones: t.pitchSemitones ?? 0,
+          autoSweepMode:
+            t.autoSweepMode ??
+            (t.id === 1 ? "slow" : t.id === 2 ? "xfade" : "off"),
+          autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
+          decaySec: t.decaySec ?? prof.decaySec,
+          sustainLevel: t.sustainLevel ?? prof.sustainLevel,
+          releaseSec: t.releaseSec ?? prof.releaseSec,
+          taperMode: t.taperMode ?? "lehle",
+          showAdsr: false,
+          muted: false,
+          soloed: false,
+          recArmed: Boolean(t.recArmed),
+          isMicRecording: false,
+          sampleName: t.builtInName || "",
+          samplePeaks: null,
+          recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
+          overdubEvents: [],
+        };
+      });
+      tracksRef.current = nextTracks;
+      setTracks(nextTracks);
       if (preset.useBuiltInStems) {
         preset.tracks.forEach((t) => {
           if (t.builtInUrl) {
-            loadBuiltInWavForTrack(t.id, t.builtInUrl, t.builtInName);
+            loadBuiltInWavForTrack(
+              t.id,
+              t.builtInUrl,
+              t.builtInName,
+              t.waveform || "wav"
+            );
           }
         });
       }
@@ -4528,6 +5210,100 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   }
                 >
                   ♻️ SOS
+                </button>
+
+                <button
+                  type="button"
+                  className={`av_cosmic_pill ${
+                    asyncReels ? "active_async" : ""
+                  }`}
+                  onClick={() => {
+                    const nextAsync = !asyncReels;
+                    asyncReelsRef.current = nextAsync;
+                    setAsyncReels(nextAsync);
+                    if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                  }}
+                  title="Asynchronous Polyrhythmic Reels (Eno / Perry Frank Mode) — Runs Tracks 1–4 at prime loop ratios (1.0x, 0.79x, 1.17x, 0.62x) so loops never repeat at the same seam"
+                  data-av-tooltip={
+                    asyncReels
+                      ? `∞ ASYNC [ON] — Tracks 1–4 run at prime loop lengths (${getTrackEffectiveLoopSec(
+                          1,
+                          loopLengthSec,
+                          true
+                        )}s / ${getTrackEffectiveLoopSec(
+                          2,
+                          loopLengthSec,
+                          true
+                        )}s / ${getTrackEffectiveLoopSec(
+                          3,
+                          loopLengthSec,
+                          true
+                        )}s / ${getTrackEffectiveLoopSec(
+                          4,
+                          loopLengthSec,
+                          true
+                        )}s) so the soundscape never repeats`
+                      : "∞ ASYNC [OFF] — Click to run Tracks 1–4 at asynchronous prime loop ratios (Eno / Perry Frank non-repeating loop technique)"
+                  }
+                  onMouseEnter={() =>
+                    setHoveredTopInfo({
+                      group: "transport",
+                      badge: asyncReels
+                        ? `∞ ASYNC ON • POLYRHYTHMIC REELS (${getTrackEffectiveLoopSec(
+                            1,
+                            loopLengthSec,
+                            true
+                          )}s / ${getTrackEffectiveLoopSec(
+                            2,
+                            loopLengthSec,
+                            true
+                          )}s / ${getTrackEffectiveLoopSec(
+                            3,
+                            loopLengthSec,
+                            true
+                          )}s / ${getTrackEffectiveLoopSec(
+                            4,
+                            loopLengthSec,
+                            true
+                          )}s)`
+                        : "∞ ASYNC • POLYRHYTHMIC NON-REPEATING REELS",
+                      desc: "Sets each track to an incommensurable prime loop ratio (1.00×, 0.79×, 1.17×, 0.62×) so the 4 tracks phase continuously and never repeat the same overlap.",
+                      links: "LEN Strip + Track 1–4 Playheads & Swell Cycles",
+                    })
+                  }
+                >
+                  ∞ ASYNC
+                </button>
+
+                <button
+                  type="button"
+                  className={`av_cosmic_pill ${
+                    evolveHarmony ? "active_evolve" : ""
+                  }`}
+                  onClick={() => {
+                    const nextEv = !evolveHarmony;
+                    evolveHarmonyRef.current = nextEv;
+                    setEvolveHarmony(nextEv);
+                    if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+                  }}
+                  title="Silent Zero-Crossing Chord Evolution — Gently morphs each track's chord voicing at its silent -94 dB loop boundary so the harmony evolves continuously"
+                  data-av-tooltip={
+                    evolveHarmony
+                      ? "✨ EVOLVE [ON] — Advances each track's ambient chord voicing at its silent -94 dB loop wrap so you always hear new harmonic movement"
+                      : "✨ EVOLVE [OFF] — Click to enable automatic zero-crossing chord progression drift on each loop pass"
+                  }
+                  onMouseEnter={() =>
+                    setHoveredTopInfo({
+                      group: "halo",
+                      badge: evolveHarmony
+                        ? "✨ EVOLVE ON • GENERATIVE HARMONIC DRIFT"
+                        : "✨ EVOLVE • SILENT ZERO-CROSSING CHORD DRIFT",
+                      desc: "Automatically advances each track through complimentary ambient chord voicings right at its silent -94 dB loop wrap boundary.",
+                      links: "Track 1–4 Waveforms & Swell Cycles + ∞ ASYNC Reels",
+                    })
+                  }
+                >
+                  ✨ EVOLVE
                 </button>
               </div>
             </div>
@@ -5166,7 +5942,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         (!tracks.some((t) => t.recArmed) &&
                           selectedTrackId === track.id))
                     }
-                    tapeLoopSec={loopLengthSec}
+                    tapeLoopSec={getTrackEffectiveLoopSec(
+                      track.id,
+                      loopLengthSec,
+                      asyncReels
+                    )}
                     globalReverse={globalReverse}
                     tapeHeadPosRef={tapeHeadPosRef}
                     trackBuffersRef={trackBuffersRef}
@@ -5180,10 +5960,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       : (track.recordedSegments &&
                           track.recordedSegments.length > 0) ||
                         (track.droneNotes && track.droneNotes.length > 0)
-                      ? `RECORDED TAPE (${
-                          track.recordedSegments?.length || 1
-                        } LAYER${
-                          (track.recordedSegments?.length || 1) > 1 ? "S" : ""
+                      ? `RECORDED TAPE (${getTrackEffectiveLoopSec(
+                          track.id,
+                          loopLengthSec,
+                          asyncReels
+                        )}s${asyncReels ? " ASYNC" : ""}${
+                          evolveHarmony ? " • ✨ EVOLVING" : ""
                         }) • HOLD KEYS TO OVERDUB`
                       : track.recArmed
                       ? "BLANK TAPE (ARMED) — HOLD KEYS BELOW TO RECORD"
