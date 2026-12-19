@@ -1078,7 +1078,7 @@
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 4px;
 }
 
 .av_wave_select {
@@ -1087,12 +1087,12 @@
     border-radius: 5px;
     color: #f8fafc;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.6rem;
+    font-size: 0.56rem;
     font-weight: 700;
-    padding: 3px 6px;
+    padding: 3px 5px;
     cursor: pointer;
-    min-width: 112px;
-    max-width: 145px;
+    min-width: 100px;
+    max-width: 132px;
 }
 
 .av_wave_select:focus {
@@ -1100,7 +1100,7 @@
     border-color: #38bdf8;
 }
 
-/* Per-Track Pitch / Tone Control in Waveform Toolbar */
+/* Per-Track Pitch / Tone Control in Waveform Toolbar (Strictly bounded so slider never bleeds into 📁 .WAV) */
 .av_track_pitch_ctrl {
     display: inline-flex;
     align-items: center;
@@ -1109,34 +1109,38 @@
     border: 1px solid rgba(56, 189, 248, 0.28);
     border-radius: 4px;
     padding: 2px 5px;
-    flex: 1;
-    min-width: 72px;
-    max-width: 118px;
+    flex: 0 1 auto;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
 .av_track_pitch_lbl {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.44rem;
+    font-size: 0.42rem;
     font-weight: 800;
     color: rgba(255, 255, 255, 0.58);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     white-space: nowrap;
 }
 
 .av_track_pitch_slider {
-    flex: 1;
-    min-width: 28px;
+    width: 34px;
+    min-width: 34px;
+    max-width: 34px;
     height: 3px;
+    margin: 0;
+    padding: 0;
     accent-color: #38bdf8;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .av_track_pitch_val {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.45rem;
+    font-size: 0.44rem;
     font-weight: 800;
     color: #38bdf8;
-    min-width: 22px;
+    min-width: 20px;
     text-align: right;
     white-space: nowrap;
     cursor: pointer;
@@ -1145,7 +1149,8 @@
 .av_source_action_btns {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 
 .av_mini_src_btn {
@@ -1154,14 +1159,14 @@
     border-radius: 4px;
     color: rgba(255, 255, 255, 0.82);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.56rem;
+    font-size: 0.52rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    padding: 3px 7px;
+    letter-spacing: 0.04em;
+    padding: 3px 6px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     transition: all 0.15s ease;
     white-space: nowrap;
 }
@@ -1182,6 +1187,44 @@
     color: #ff2a85;
     background: rgba(255, 42, 133, 0.16);
     animation: recBlink 0.7s ease-in-out infinite alternate;
+}
+
+/* Ultra-Compact Single-Pill Corner Micro-Badge: [🔁 STEM] <-> [🎹 KEY] */
+.av_sample_mode_badge {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 5px;
+    height: 15px;
+    border-radius: 3px;
+    background: rgba(4, 8, 14, 0.78);
+    border: 1px solid rgba(0, 255, 163, 0.48);
+    color: #00ffa3;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+}
+
+.av_sample_mode_badge:hover {
+    background: rgba(12, 22, 34, 0.95);
+    color: #ffffff;
+    border-color: #38bdf8;
+}
+
+.av_sample_mode_badge.is_key_mode {
+    background: rgba(34, 24, 6, 0.85);
+    border-color: #fbbf24;
+    color: #fde047;
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.35);
 }
 
 .av_waveform_box {

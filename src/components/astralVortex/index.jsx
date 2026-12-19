@@ -1846,12 +1846,14 @@ function TrackWaveformCanvas({
     const effectiveReverse = Boolean(track.reverse) !== Boolean(globalReverse);
     const segments = track.recordedSegments || [];
     const hasFullDrone = track.droneNotes && track.droneNotes.length > 0;
-    const hasWavOrMic =
+    const isSamplerKeyMode = track.samplePlayMode === "sampler";
+    const hasLoadedSamplePeaks =
       (track.waveform === "wav" ||
         track.waveform === "mic" ||
         track.waveform === "forest") &&
       track.samplePeaks &&
       track.samplePeaks.length > 0;
+    const hasWavOrMic = !isSamplerKeyMode && hasLoadedSamplePeaks;
     const hasRecordedSynth = hasFullDrone || segments.length > 0;
 
     const render = () => {
@@ -1877,7 +1879,22 @@ function TrackWaveformCanvas({
         phaseRef.current += effectiveReverse ? -0.09 : 0.09;
       }
 
-      // 1. Stationary WAV or Live Mic Sample Peaks (Waveform stays fixed; playhead changes direction on REV)
+      // If in Playable Key-Sampler Mode (🎹 KEY), draw a subtle ghost silhouette of the loaded sample behind the tape reel
+      if (isSamplerKeyMode && hasLoadedSamplePeaks) {
+        const peaks = track.samplePeaks;
+        const barW = w / peaks.length;
+        c.fillStyle =
+          track.waveform === "mic"
+            ? "rgba(255, 42, 133, 0.14)"
+            : "rgba(0, 255, 163, 0.14)";
+        for (let i = 0; i < peaks.length; i++) {
+          const amp = peaks[i] * (h * 0.36);
+          const x = i * barW;
+          c.fillRect(x, h / 2 - amp, Math.max(1.5, barW - 1), amp * 2);
+        }
+      }
+
+      // 1. Stationary WAV or Live Mic Sample Peaks in Continuous Stem Mode (Waveform stays fixed; playhead changes direction on REV)
       if (hasWavOrMic) {
         const peaks = track.samplePeaks;
         const barW = w / peaks.length;
@@ -2055,6 +2072,7 @@ function TrackWaveformCanvas({
       if (isPlaying) {
         const sr = audioCtxRef?.current?.sampleRate || 44100;
         const sampleBuf =
+          !isSamplerKeyMode &&
           (track.waveform === "wav" ||
             track.waveform === "mic" ||
             track.waveform === "forest") &&
@@ -2117,6 +2135,7 @@ function TrackWaveformCanvas({
     track.recordedSegments,
     track.reverse,
     track.samplePeaks,
+    track.samplePlayMode,
     track.swellEnabled,
     track.swellProfileId,
     track.waveform,
@@ -2706,7 +2725,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
         const currentTrk = tracksRef.current.find((t) => t.id === tid);
         const bufEntry = trackBuffersRef.current[tid];
+        const isSamplerKeyMode = currentTrk?.samplePlayMode === "sampler";
         const sampleBuf =
+          !isSamplerKeyMode &&
           (currentTrk?.waveform === "wav" ||
             currentTrk?.waveform === "mic" ||
             currentTrk?.waveform === "forest") &&
@@ -3324,6 +3345,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const trackPitchRatio = Math.pow(2, (track.pitchSemitones || 0) / 12);
 
       // If track is in WAV, Mic Sample, or Primeval Forest MP3 mode and has a decoded buffer
+      // Voices polyphonically across all notes in midiNotes so chords/dyads play lush pitched sample harmonies!
       const bufEntry = trackBuffersRef.current[track.id];
       if (
         (track.waveform === "wav" ||
@@ -3332,18 +3354,26 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         bufEntry &&
         bufEntry.forward
       ) {
-        const src = ctx.createBufferSource();
-        src.buffer = effectiveReverse ? bufEntry.reversed : bufEntry.forward;
-        const rootMidi = midiNotes[0] || 60;
-        const semitoneRatio = Math.pow(2, (rootMidi - 60) / 12);
-        src.playbackRate.value = tapeSpeed * semitoneRatio * trackPitchRatio;
-        src.loop = true;
-        src.connect(voiceInput);
-        src.start(now);
-        if (durationSec) {
-          src.stop(now + durationSec + 0.1);
-        }
-        sources.push(src);
+        const noteList =
+          Array.isArray(midiNotes) && midiNotes.length > 0 ? midiNotes : [60];
+        noteList.forEach((midi) => {
+          const src = ctx.createBufferSource();
+          src.buffer = effectiveReverse ? bufEntry.reversed : bufEntry.forward;
+          const semitoneRatio = Math.pow(2, (midi - 60) / 12);
+          src.playbackRate.value = tapeSpeed * semitoneRatio * trackPitchRatio;
+          src.loop = true;
+
+          const sampleNoteGain = ctx.createGain();
+          sampleNoteGain.gain.value = 0.85 / Math.sqrt(noteList.length);
+
+          src.connect(sampleNoteGain);
+          sampleNoteGain.connect(voiceInput);
+          src.start(now);
+          if (durationSec) {
+            src.stop(now + durationSec + 0.1);
+          }
+          sources.push(src);
+        });
       } else if (
         track.waveform === "noise" ||
         track.waveform === "whitenoise" ||
@@ -3925,9 +3955,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               ? {
                   ...t,
                   waveform: "wav",
+                  samplePlayMode: "stem",
                   sampleName: file.name,
                   samplePeaks: peaks,
                   swellEnabled: false,
+                  recordedSegments: [],
                   droneNotes: t.droneNotes.length ? t.droneNotes : [60],
                 }
               : t
@@ -3991,9 +4023,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     ...t,
                     isMicRecording: false,
                     waveform: "mic",
+                    samplePlayMode: "stem",
                     sampleName: `Mic Take (${durationLabel})`,
                     samplePeaks: peaks,
                     swellEnabled: false,
+                    recordedSegments: [],
                     droneNotes: [60],
                   }
                 : t
@@ -4073,13 +4107,28 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
   }, []);
 
-  // Clear a Track's Tape Loop / Overdubs / Sample
+  // Clear a Track's Tape Loop / Overdubs (Smart Clear: on a WAV/Mic track, 1st click erases the loop & switches to Playable Key-Sampler Mode while keeping your sample loaded!)
   const handleClearTrack = useCallback((trackId) => {
-    delete trackBuffersRef.current[trackId];
+    const targetTrk = tracksRef.current.find((t) => t.id === trackId);
+    const hasLoadedSample =
+      (targetTrk?.waveform === "wav" ||
+        targetTrk?.waveform === "mic" ||
+        targetTrk?.waveform === "forest") &&
+      Boolean(trackBuffersRef.current[trackId]?.forward);
+    const hasRecordedLoopOnSampler =
+      targetTrk?.samplePlayMode === "sampler" &&
+      ((targetTrk?.recordedSegments &&
+        targetTrk.recordedSegments.length > 0) ||
+        (targetTrk?.droneNotes && targetTrk.droneNotes.length > 0));
+
     delete activeKeyRecRef.current[trackId];
     tapeHeadPosRef.current[trackId] = 0;
     if (tapeReelsRef.current[trackId]) {
       tapeReelsRef.current[trackId].fill(0);
+    }
+    if (trackLoopTimersRef.current[trackId]) {
+      clearInterval(trackLoopTimersRef.current[trackId]);
+      delete trackLoopTimersRef.current[trackId];
     }
     if (activeLoopSourcesRef.current[trackId]) {
       activeLoopSourcesRef.current[trackId].forEach((v) => {
@@ -4092,11 +4141,49 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       });
       delete activeLoopSourcesRef.current[trackId];
     }
+
+    // If a WAV/Mic sample is loaded and either in continuous "stem" mode OR has recorded keyboard overdubs,
+    // erase the tape reel and switch into Playable Key-Sampler Mode (🎹 KEY) while keeping the sample loaded!
+    if (
+      hasLoadedSample &&
+      (targetTrk?.samplePlayMode !== "sampler" || hasRecordedLoopOnSampler)
+    ) {
+      setSelectedTrackId(trackId);
+      setMasterOverdubEnabled(true);
+      setTracks((prev) => {
+        const next = prev.map((t) =>
+          t.id === trackId
+            ? {
+                ...t,
+                samplePlayMode: "sampler",
+                swellEnabled: true,
+                recArmed: true,
+                droneNotes: [],
+                recordedSegments: [],
+                overdubEvents: [],
+              }
+            : t
+        );
+        tracksRef.current = next;
+        return next;
+      });
+      return;
+    }
+
+    // Otherwise (blank synth track, or 2nd CLEAR click on an already-blank Key-Sampler track), unload sample completely
+    delete trackBuffersRef.current[trackId];
     setTracks((prev) => {
       const next = prev.map((t) =>
         t.id === trackId
           ? {
               ...t,
+              waveform:
+                t.waveform === "wav" ||
+                t.waveform === "mic" ||
+                t.waveform === "forest"
+                  ? "ambguitar"
+                  : t.waveform,
+              samplePlayMode: "stem",
               sampleName: "",
               samplePeaks: null,
               droneNotes: [],
@@ -5921,9 +6008,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   onClick={() => {
                     ensureAudioEngine();
                     const isSampleSource =
-                      track.waveform === "wav" ||
-                      track.waveform === "mic" ||
-                      track.waveform === "forest";
+                      (track.waveform === "wav" ||
+                        track.waveform === "mic" ||
+                        track.waveform === "forest") &&
+                      track.samplePlayMode !== "sampler";
                     if (isPlaying && isSampleSource) return;
                     const notes =
                       track.droneNotes && track.droneNotes.length > 0
@@ -5933,6 +6021,56 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   }}
                   title="Click waveform to audition track swell • Drag & drop any .WAV file here"
                 >
+                  {(track.waveform === "wav" ||
+                    track.waveform === "mic" ||
+                    track.waveform === "forest" ||
+                    Boolean(track.samplePeaks)) && (
+                    <button
+                      type="button"
+                      className={`av_sample_mode_badge ${
+                        track.samplePlayMode === "sampler"
+                          ? "is_key_mode"
+                          : "is_stem_mode"
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const nextMode =
+                          track.samplePlayMode === "sampler"
+                            ? "stem"
+                            : "sampler";
+                        tapeHeadPosRef.current[track.id] = 0;
+                        if (
+                          nextMode === "sampler" &&
+                          tapeReelsRef.current[track.id]
+                        ) {
+                          tapeReelsRef.current[track.id].fill(0);
+                          setSelectedTrackId(track.id);
+                          setMasterOverdubEnabled(true);
+                        }
+                        updateTrack(track.id, {
+                          samplePlayMode: nextMode,
+                          swellEnabled: nextMode === "sampler",
+                          recArmed:
+                            nextMode === "sampler" ? true : track.recArmed,
+                          droneNotes: nextMode === "sampler" ? [] : [60],
+                          recordedSegments:
+                            nextMode === "sampler"
+                              ? []
+                              : track.recordedSegments,
+                        });
+                      }}
+                      title={
+                        track.samplePlayMode === "sampler"
+                          ? "🎹 KEY SAMPLER MODE (Active) — Click to switch back to 🔁 LOOP STEM Mode"
+                          : "🔁 LOOP STEM MODE (Active) — Click to switch to 🎹 KEY SAMPLER Mode (erases stem, keeps sample for keyboard recording)"
+                      }
+                    >
+                      {track.samplePlayMode === "sampler"
+                        ? "🎹 KEY"
+                        : "🔁 STEM"}
+                    </button>
+                  )}
+
                   <TrackWaveformCanvas
                     track={track}
                     isPlaying={isPlaying}
@@ -5955,8 +6093,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   <span className="av_waveform_overlay_tag">
                     {track.isMicRecording
                       ? "● RECORDING LIVE MICROPHONE..."
+                      : track.sampleName && track.samplePlayMode === "sampler"
+                      ? track.recordedSegments &&
+                        track.recordedSegments.length > 0
+                        ? `🎹 SAMPLER TAPE (${track.sampleName}) • HOLD KEYS TO OVERDUB`
+                        : `🎹 KEY SAMPLER (${track.sampleName}) — HOLD KEYS BELOW TO RECORD`
                       : track.sampleName
-                      ? `SAMPLE: ${track.sampleName}`
+                      ? `🔁 STEM: ${track.sampleName}`
                       : (track.recordedSegments &&
                           track.recordedSegments.length > 0) ||
                         (track.droneNotes && track.droneNotes.length > 0)
