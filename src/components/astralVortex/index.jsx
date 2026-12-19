@@ -2252,16 +2252,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   );
   const [elapsedLoopSec, setElapsedLoopSec] = useState(0);
 
-  // 4-Track State (Starts with Blank Tape by default!)
+  // 4-Track State (Starts with Blank Tape by default; sweeps default to OFF unless specified by preset!)
   const [tracks, setTracks] = useState(() =>
     initialPreset.tracks.map((t) => {
       const prof = SWELL_PROFILES[t.swellProfileId] || SWELL_PROFILES.drone;
       return {
         ...t,
         pitchSemitones: t.pitchSemitones ?? 0,
-        autoSweepMode:
-          t.autoSweepMode ??
-          (t.id === 1 ? "slow" : t.id === 2 ? "xfade" : "off"),
+        autoSweepMode: t.autoSweepMode ?? "off",
         autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
         decaySec: t.decaySec ?? prof.decaySec,
         sustainLevel: t.sustainLevel ?? prof.sustainLevel,
@@ -2339,7 +2337,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [masterVol, setMasterVol] = useState(0.84);
   const [masterHp, setMasterHp] = useState(30);
   const [masterLp, setMasterLp] = useState(14500);
-  const [masterSweep, setMasterSweep] = useState(0.42); // 0..1 Master Slow-Evolving Auto-Sweep Depth
+  const [masterSweep, setMasterSweep] = useState(
+    initialPreset.masterSweep ?? 0
+  ); // 0..1 Master Slow-Evolving Auto-Sweep Depth (Defaults to OFF / 0 unless preset or user enables it)
   const [masterSweepMode, setMasterSweepMode] = useState("tidal"); // "tidal" | "vortex" | "harmonic"
   const [isRecordingMaster, setIsRecordingMaster] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -4694,6 +4694,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       if (preset.delayMode) setDelayMode(preset.delayMode);
       if (preset.tapeSatMode) setTapeSatMode(preset.tapeSatMode);
       if (preset.haloMode) setHaloMode(preset.haloMode);
+      setMasterSweep(preset.masterSweep ?? 0);
       const nextAsync = Boolean(preset.asyncReels);
       const nextEvolve = Boolean(preset.evolveHarmony);
       asyncReelsRef.current = nextAsync;
@@ -4705,9 +4706,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         return {
           ...t,
           pitchSemitones: t.pitchSemitones ?? 0,
-          autoSweepMode:
-            t.autoSweepMode ??
-            (t.id === 1 ? "slow" : t.id === 2 ? "xfade" : "off"),
+          autoSweepMode: t.autoSweepMode ?? "off",
           autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
           decaySec: t.decaySec ?? prof.decaySec,
           sustainLevel: t.sustainLevel ?? prof.sustainLevel,
@@ -5922,44 +5921,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     ))}
                   </select>
 
-                  <div
-                    className="av_track_pitch_ctrl"
-                    onClick={(e) => e.stopPropagation()}
-                    title="Track Pitch / Spectral Tone Shift (-24 to +24 semitones • Double-click to reset to 0st)"
-                  >
-                    <span className="av_track_pitch_lbl">PITCH</span>
-                    <input
-                      type="range"
-                      className="av_track_pitch_slider"
-                      min={-24}
-                      max={24}
-                      step={1}
-                      value={track.pitchSemitones || 0}
-                      aria-label={`Track ${track.id} Pitch Shift in Semitones`}
-                      onDoubleClick={() => {
-                        updateTrack(track.id, { pitchSemitones: 0 });
-                        if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
-                      }}
-                      onChange={(e) => {
-                        const nextPitch = parseInt(e.target.value, 10);
-                        updateTrack(track.id, { pitchSemitones: nextPitch });
-                        if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
-                      }}
-                    />
-                    <span
-                      className="av_track_pitch_val"
-                      onClick={() => {
-                        updateTrack(track.id, { pitchSemitones: 0 });
-                        if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
-                      }}
-                      title="Click to reset pitch to 0st"
-                    >
-                      {(track.pitchSemitones || 0) > 0
-                        ? `+${track.pitchSemitones}st`
-                        : `${track.pitchSemitones || 0}st`}
-                    </span>
-                  </div>
-
                   <div className="av_source_action_btns">
                     <input
                       ref={(el) => {
@@ -6395,8 +6356,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 </span>
               </div>
 
-              {/* 5. HP, LP & PAN ROTARY KNOBS + PER-TRACK AUTO-SWEEP STRIP */}
-              <div className="av_track_pots_group">
+              {/* 5. GRANULAR PITCH, HP, LP & PAN ROTARY KNOBS + AMIGO SAMPLER & AUTO-SWEEP STRIP */}
+              <div
+                className="av_track_pots_group"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {(() => {
                   const isSweeping =
                     track.autoSweepMode && track.autoSweepMode !== "off";
@@ -6408,11 +6372,32 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     isSweeping && liveTrackFilters[track.id]?.lp !== undefined
                       ? liveTrackFilters[track.id].lp
                       : track.lp;
+                  const pitchVal = Number(track.pitchSemitones || 0);
                   return (
                     <div className="av_track_pots_knobs">
                       <VortexMiniKnob
+                        label="PITCH"
+                        subLabel=""
+                        value={pitchVal}
+                        min={-24}
+                        max={24}
+                        step={0.1}
+                        defaultValue={0}
+                        displayValue={`${
+                          pitchVal > 0 ? "+" : ""
+                        }${pitchVal.toFixed(1)}st`}
+                        onChange={(val) => {
+                          updateTrack(track.id, { pitchSemitones: val });
+                          if (isPlaying) {
+                            setTimeout(() => triggerTapeCycle(), 30);
+                          }
+                        }}
+                        accentColor="#fbbf24"
+                        size={38}
+                      />
+                      <VortexMiniKnob
                         label="HP"
-                        subLabel="HIGH-PASS"
+                        subLabel=""
                         value={shownHp}
                         min={20}
                         max={2000}
@@ -6421,10 +6406,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         displayValue={`${Math.round(shownHp)}Hz`}
                         onChange={(val) => updateTrack(track.id, { hp: val })}
                         accentColor="#38bdf8"
+                        size={38}
                       />
                       <VortexMiniKnob
                         label="LP"
-                        subLabel="LOW-PASS"
+                        subLabel=""
                         value={shownLp}
                         min={200}
                         max={16000}
@@ -6437,10 +6423,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         }
                         onChange={(val) => updateTrack(track.id, { lp: val })}
                         accentColor="#00ffa3"
+                        size={38}
                       />
                       <VortexMiniKnob
                         label="PAN"
-                        subLabel="L   R"
+                        subLabel=""
                         value={track.pan}
                         min={-1}
                         max={1}
@@ -6455,12 +6442,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         }
                         onChange={(val) => updateTrack(track.id, { pan: val })}
                         accentColor="#c084fc"
+                        size={38}
                       />
                     </div>
                   );
                 })()}
 
-                {/* Per-Track Auto-Sweep Mode & Cycle Time Selector */}
+                {/* Per-Track Auto-Sweep Mode & Cycle Time Selector (Defaults to OFF unless preset or user enables it) */}
                 <div
                   className="av_track_sweep_row"
                   role="group"
@@ -6961,7 +6949,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 min={0}
                 max={1}
                 step={0.01}
-                defaultValue={0.42}
+                defaultValue={0}
                 displayValue={`${Math.round(masterSweep * 100)}%`}
                 onChange={setMasterSweep}
                 accentColor="#2dd4bf"
@@ -6977,9 +6965,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     key={sw.id}
                     type="button"
                     className={`av_fx_mode_pill ${
-                      masterSweepMode === sw.id ? "active_sweep" : ""
+                      masterSweep > 0.01 && masterSweepMode === sw.id
+                        ? "active_sweep"
+                        : ""
                     }`}
-                    onClick={() => setMasterSweepMode(sw.id)}
+                    onClick={() => {
+                      if (masterSweep > 0.01 && masterSweepMode === sw.id) {
+                        setMasterSweep(0);
+                      } else {
+                        setMasterSweepMode(sw.id);
+                        if (masterSweep < 0.05) setMasterSweep(0.42);
+                      }
+                    }}
                     title={sw.title}
                   >
                     {sw.label}

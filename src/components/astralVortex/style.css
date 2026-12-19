@@ -885,9 +885,9 @@
     border-radius: 8px;
     padding: 10px 11px;
     display: grid;
-    grid-template-columns: 74px minmax(165px, 1.55fr) minmax(145px, 1fr) 44px 150px 50px 94px 50px;
+    grid-template-columns: 72px minmax(170px, 1.5fr) minmax(140px, 0.95fr) 42px 188px 48px 88px 48px;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     position: relative;
     box-sizing: border-box;
@@ -1089,10 +1089,11 @@
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.56rem;
     font-weight: 700;
-    padding: 3px 5px;
+    padding: 3px 6px;
     cursor: pointer;
-    min-width: 100px;
-    max-width: 132px;
+    flex: 1;
+    min-width: 90px;
+    max-width: 175px;
 }
 
 .av_wave_select:focus {
@@ -1574,7 +1575,7 @@
     margin-top: 2px;
 }
 
-/* Col 5: HP, LP, PAN Mini Knobs Group + Per-Track Auto-Sweep Strip */
+/* Col 5: PITCH, HP, LP, PAN Mini Knobs Group + Amigo Sampler & Auto-Sweep Strip */
 .av_track_pots_group {
     display: flex;
     flex-direction: column;
@@ -1584,8 +1585,8 @@
 
 .av_track_pots_knobs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
     align-items: center;
 }
 
@@ -1593,11 +1594,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2.5px;
+    gap: 2px;
     background: rgba(6, 9, 15, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 4px;
-    padding: 2px 3.5px;
+    padding: 2px 3px;
+}
+
+.av_track_sweep_sep {
+    width: 1px;
+    height: 11px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 0 1px;
+    flex-shrink: 0;
 }
 
 .av_track_sweep_btn {
@@ -1607,10 +1616,10 @@
     border-radius: 3px;
     color: rgba(255, 255, 255, 0.7);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.43rem;
+    font-size: 0.4rem;
     font-weight: 800;
-    letter-spacing: 0.03em;
-    padding: 1.5px 2px;
+    letter-spacing: 0.02em;
+    padding: 1.5px 1.5px;
     cursor: pointer;
     text-align: center;
     transition: all 0.12s ease;
@@ -1627,6 +1636,13 @@
     border-color: #2dd4bf;
     color: #5eead4;
     box-shadow: 0 0 6px rgba(45, 212, 191, 0.32);
+}
+
+.av_track_sweep_btn.active_amigo {
+    background: linear-gradient(180deg, #38280d 0%, #1f1606 100%);
+    border-color: #fbbf24;
+    color: #fde047;
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.35);
 }
 
 .av_track_sweep_btn.active_xfade {
