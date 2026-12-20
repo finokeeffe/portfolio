@@ -10,6 +10,9 @@ import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
 import forestMp3 from "../../assets/sounds/EuropeanPrimevalForest.mp3";
+import bukem808Wav from "../../assets/sounds/LTJ_Bukem_808_Sub_Boom_C.wav";
+import glrSubWav from "../../assets/sounds/Good_Looking_S1000_Sustained_808_C.wav";
+import bukemReeseWav from "../../assets/sounds/Bukem_Warm_Reese_Sub_Swell_C.wav";
 
 /**
  * Custom Wireframe Astral Vortex FO-3 Emblem SVG (Dual Tape Reels + Cosmic Vortex)
@@ -516,6 +519,9 @@ export const WAVEFORM_OPTIONS = [
   { id: "ambguitar", label: "Ambient Guitar Swell" },
   { id: "ebow", label: "E-Bow Infinite String" },
   { id: "glassbell", label: "Crystal Glass Bell" },
+  { id: "bukem808", label: "808 Sub Boom (LTJ Bukem .WAV)" },
+  { id: "glrsub", label: "Sustained 808 Sub (Good Looking .WAV)" },
+  { id: "bukemreese", label: "Warm Reese Sub (90s D&B .WAV)" },
   { id: "supersaw", label: "Super Saw" },
   { id: "sawtooth", label: "Saw" },
   { id: "square", label: "Square" },
@@ -530,6 +536,43 @@ export const WAVEFORM_OPTIONS = [
   { id: "wav", label: "WAV Sample (Disk)" },
   { id: "mic", label: "Live Mic Recording" },
 ];
+
+export const BUILT_IN_SAMPLE_MAP = {
+  forest: { url: forestMp3, name: "Primeval Forest.mp3", isSub: false },
+  bukem808: {
+    url: bukem808Wav,
+    name: "LTJ Bukem 808 Boom (C).wav",
+    isSub: true,
+  },
+  glrsub: {
+    url: glrSubWav,
+    name: "Good Looking S1000 Sub (C).wav",
+    isSub: true,
+  },
+  bukemreese: {
+    url: bukemReeseWav,
+    name: "Bukem Warm Reese Sub (C).wav",
+    isSub: true,
+  },
+};
+
+export function isStemWaveform(waveform) {
+  return (
+    waveform === "wav" || waveform === "mic" || waveform === "forest"
+  );
+}
+
+export function is808WavInstrument(waveform) {
+  return (
+    waveform === "bukem808" ||
+    waveform === "glrsub" ||
+    waveform === "bukemreese"
+  );
+}
+
+export function isSampleWaveform(waveform) {
+  return isStemWaveform(waveform) || is808WavInstrument(waveform);
+}
 
 export const TAPE_LENGTH_OPTIONS = [8, 16, 24, 30, 45, 60];
 
@@ -1415,6 +1458,100 @@ export const VORTEX_PRESETS = [
       },
     ],
   },
+  {
+    id: "vortex-9",
+    name: "Good Looking 808 (LTJ Bukem Sub + JV1080)",
+    code: "V9",
+    loopLengthSec: 24,
+    tapeSpeed: 1.0,
+    reverbMix: 0.78,
+    reverbMode: "mirage",
+    delayMix: 0.42,
+    delayMode: "multi",
+    tapeSat: 0.22,
+    tapeSatMode: "valve",
+    haloMode: "fifth",
+    spatialMode: "orbit",
+    asyncReels: true,
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "wav",
+        builtInUrl: jv1080Wav,
+        builtInName: "JV1080 Pad (D Min).wav",
+        swellProfileId: "drone",
+        attackSec: 4.0,
+        swellEnabled: false,
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.84,
+        fxSend: 0.9,
+        hp: 95,
+        lp: 6800,
+        pan: -0.18,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 2,
+        waveform: "bukem808",
+        builtInUrl: bukem808Wav,
+        builtInName: "LTJ Bukem 808 Boom (C).wav",
+        swellProfileId: "drone",
+        attackSec: 0.4,
+        swellEnabled: false,
+        pitchSemitones: 2.0, // Tuned +2st from C to D to lock with JV1080 D Minor Pad
+        volume: 0.88,
+        fxSend: 0, // 100% Dry Sub-Bass (Bypasses Master Reverb/Delay)
+        hp: 20,
+        lp: 420,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 3,
+        waveform: "glrsub",
+        builtInUrl: glrSubWav,
+        builtInName: "Good Looking S1000 Sub (C).wav",
+        swellProfileId: "rising",
+        attackSec: 3.5,
+        swellEnabled: true,
+        pitchSemitones: 2.0, // Tuned +2st from C to D
+        volume: 0.74,
+        fxSend: 0, // 100% Dry Sustained Sub Glide
+        hp: 20,
+        lp: 360,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "glassbell",
+        swellProfileId: "melodic",
+        attackSec: 1.2,
+        swellEnabled: true,
+        autoSweepMode: "harm",
+        autoSweepSec: 14,
+        volume: 0.64,
+        fxSend: 0.9,
+        hp: 180,
+        lp: 5200,
+        pan: 0.25,
+        reverse: false,
+        droneNotes: [62, 69, 76], // D4 + A4 + E5 Rhodes/Bell Motif
+        evolveChords: [
+          [62, 69, 76], // Dm9
+          [58, 65, 72], // Bbmaj9
+          [65, 72, 79], // Fmaj9
+          [60, 67, 74], // Cadd9
+        ],
+      },
+    ],
+  },
 ];
 
 function midiToFreq(midi) {
@@ -1522,6 +1659,84 @@ function createVinylDustBuffer(ctx, durationSec = 8) {
     crackleEnv *= 0.965;
     const dust = white * crackleEnv;
     out[i] = (warmAir * 0.42 + dust * 0.38) * 0.55;
+  }
+  return buffer;
+}
+
+/**
+ * Synchronous Zero-Latency 808 Sub-Bass Buffer Generator (Ensures instant 0ms playback for bukem808, glrsub & bukemreese)
+ */
+function createBuiltIn808Buffer(ctx, mode = "bukem808", durationSec = 4.0) {
+  const sr = ctx.sampleRate;
+  const length = Math.floor(sr * durationSec);
+  const buffer = ctx.createBuffer(1, length, sr);
+  const out = buffer.getChannelData(0);
+  const fBase = 65.4064; // C2 fundamental
+
+  if (mode === "bukem808") {
+    let phase = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / sr;
+      const fInst =
+        fBase * (1 - 0.018 * (t / durationSec)) + 88.0 * Math.exp(-t / 0.026);
+      phase += (2 * Math.PI * fInst) / sr;
+      const fundamental = Math.sin(phase);
+      const secondHarm = 0.22 * Math.sin(phase * 2 + 0.15) * Math.exp(-t / 1.8);
+      const thirdHarm = 0.075 * Math.sin(phase * 3) * Math.exp(-t / 0.75);
+      const punchClick = 0.14 * Math.sin(phase * 4.5) * Math.exp(-t / 0.011);
+      const atk = 1 - Math.exp(-t / 0.0035);
+      const dec = 0.22 * Math.exp(-t / 0.35) + 0.78 * Math.exp(-t / 1.95);
+      const tailFade = t > durationSec - 0.08 ? (durationSec - t) / 0.08 : 1.0;
+      const raw =
+        (fundamental * 0.84 + secondHarm + thirdHarm + punchClick) *
+        atk *
+        dec *
+        tailFade;
+      out[i] = (Math.tanh(raw * 1.3) / Math.tanh(1.3)) * 0.88;
+    }
+  } else if (mode === "glrsub") {
+    let phase = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / sr;
+      const fInst = fBase + 26.0 * Math.exp(-t / 0.018);
+      phase += (2 * Math.PI * fInst) / sr;
+      const breath = 1 + 0.1 * Math.sin(2 * Math.PI * 0.5 * t);
+      const h1 = Math.sin(phase) * 0.8;
+      const h2 = Math.sin(phase * 2 + 0.2) * 0.2 * breath;
+      const h3 = Math.sin(phase * 3) * 0.08 * breath;
+      const fadeIn = Math.min(1, t / 0.018);
+      const fadeOut = Math.min(1, (durationSec - t) / 0.035);
+      const raw = (h1 + h2 + h3) * fadeIn * fadeOut;
+      out[i] = (Math.tanh(raw * 1.2) / Math.tanh(1.2)) * 0.86;
+    }
+  } else {
+    // bukemreese: Warm low-passed Reese + 808 sub core
+    const f1 = fBase * Math.pow(2, -8 / 1200);
+    const f2 = fBase * Math.pow(2, 8 / 1200);
+    let p0 = 0,
+      p1 = 0,
+      p2 = 0,
+      lp1 = 0,
+      lp2 = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / sr;
+      p0 += (2 * Math.PI * fBase) / sr;
+      p1 += (2 * Math.PI * f1) / sr;
+      p2 += (2 * Math.PI * f2) / sr;
+      let sawPair = 0;
+      for (let k = 1; k <= 5; k++) {
+        sawPair +=
+          (Math.sin(p1 * k) + Math.sin(p2 * k)) * (0.5 / Math.pow(k, 1.4));
+      }
+      const cutoffHz = 160 + 65 * Math.sin(2 * Math.PI * 0.25 * t);
+      const alpha = Math.min(0.25, (2 * Math.PI * cutoffHz) / sr);
+      lp1 += alpha * (sawPair - lp1);
+      lp2 += alpha * (lp1 - lp2);
+      const fadeIn = Math.min(1, t / 0.025);
+      const fadeOut = Math.min(1, (durationSec - t) / 0.04);
+      const raw = (Math.sin(p0) * 0.65 + lp2 * 0.45) * fadeIn * fadeOut;
+      out[i] = (Math.tanh(raw * 1.25) / Math.tanh(1.25)) * 0.85;
+    }
   }
   return buffer;
 }
@@ -2027,11 +2242,10 @@ function TrackWaveformCanvas({
     const effectiveReverse = Boolean(track.reverse) !== Boolean(globalReverse);
     const segments = track.recordedSegments || [];
     const hasFullDrone = track.droneNotes && track.droneNotes.length > 0;
-    const isSamplerKeyMode = track.samplePlayMode === "sampler";
+    const isSamplerKeyMode =
+      track.samplePlayMode === "sampler" || is808WavInstrument(track.waveform);
     const hasLoadedSamplePeaks =
-      (track.waveform === "wav" ||
-        track.waveform === "mic" ||
-        track.waveform === "forest") &&
+      isSampleWaveform(track.waveform) &&
       track.samplePeaks &&
       track.samplePeaks.length > 0;
     const hasWavOrMic = !isSamplerKeyMode && hasLoadedSamplePeaks;
@@ -2564,6 +2778,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const whiteBufferRef = useRef(null);
   const thunderBufferRef = useRef(null);
   const vinylBufferRef = useRef(null);
+  const builtIn808BuffersRef = useRef({});
   const trackNodesRef = useRef({});
   const trackBuffersRef = useRef({});
   const activeLoopSourcesRef = useRef({});
@@ -2632,15 +2847,19 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     selectedTrackIdRef.current = selectedTrackId;
   }, [selectedTrackId]);
 
-  // Select a track and automatically arm its REC / OVERDUB head + Master Overdub so holding keys records onto it
+  // Select a track and exclusively arm its REC / OVERDUB head so holding keys only plays & records onto this selected track
   const selectAndArmTrack = useCallback((trackId) => {
+    selectedTrackIdRef.current = trackId;
     setSelectedTrackId(trackId);
     setMasterOverdubEnabled(true);
-    setTracks((prev) =>
-      prev.map((t) =>
-        t.id === trackId ? { ...t, recArmed: true } : t
-      )
-    );
+    setTracks((prev) => {
+      const next = prev.map((t) => ({
+        ...t,
+        recArmed: t.id === trackId,
+      }));
+      tracksRef.current = next;
+      return next;
+    });
   }, []);
 
   // Initialize Web Audio Context, 4 Track Strips & Master Bus
@@ -2661,6 +2880,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     whiteBufferRef.current = createWhiteNoiseBuffer(ctx, 8);
     thunderBufferRef.current = createThunderRumbleBuffer(ctx, 10);
     vinylBufferRef.current = createVinylDustBuffer(ctx, 8);
+
+    ["bukem808", "glrsub", "bukemreese"].forEach((subMode) => {
+      const fwd = createBuiltIn808Buffer(ctx, subMode, 4.0);
+      builtIn808BuffersRef.current[subMode] = {
+        forward: fwd,
+        reversed: cloneAndReverseBuffer(ctx, fwd),
+        peaks: extractWaveformPeaks(fwd),
+      };
+    });
 
     const masterHpNode = ctx.createBiquadFilter();
     masterHpNode.type = "highpass";
@@ -2946,13 +3174,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         }
 
         const currentTrk = tracksRef.current.find((t) => t.id === tid);
-        const bufEntry = trackBuffersRef.current[tid];
-        const isSamplerKeyMode = currentTrk?.samplePlayMode === "sampler";
+        const bufEntry =
+          trackBuffersRef.current[tid] ||
+          builtIn808BuffersRef.current[currentTrk?.waveform];
+        const isSamplerKeyMode =
+          currentTrk?.samplePlayMode === "sampler" ||
+          is808WavInstrument(currentTrk?.waveform);
         const sampleBuf =
           !isSamplerKeyMode &&
-          (currentTrk?.waveform === "wav" ||
-            currentTrk?.waveform === "mic" ||
-            currentTrk?.waveform === "forest") &&
+          isStemWaveform(currentTrk?.waveform) &&
           bufEntry?.forward
             ? bufEntry.forward
             : null;
@@ -3040,7 +3270,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               wavSample *= env;
             }
 
-            outChan[i] = wavSample + (inChan[i] || 0);
+            const liveIn = inChan[i] || 0;
+            outChan[i] = Math.abs(liveIn) > 0.0005 ? liveIn : wavSample;
           }
         } else {
           for (let i = 0; i < inChan.length; i++) {
@@ -3175,7 +3406,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   sampleName: fileName,
                   samplePeaks: peaks,
                   droneNotes:
-                    t.droneNotes && t.droneNotes.length ? t.droneNotes : [60],
+                    t.samplePlayMode === "sampler"
+                      ? t.droneNotes || []
+                      : t.droneNotes && t.droneNotes.length
+                      ? t.droneNotes
+                      : [60],
                 }
               : t
           );
@@ -3651,18 +3886,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const sources = [];
       const trackPitchRatio = Math.pow(2, (track.pitchSemitones || 0) / 12);
 
-      // If track is in WAV, Mic Sample, or Primeval Forest MP3 mode and has a decoded buffer
-      // Voices polyphonically across all notes in midiNotes so chords/dyads play lush pitched sample harmonies!
-      const bufEntry = trackBuffersRef.current[track.id];
-      if (
-        (track.waveform === "wav" ||
-          track.waveform === "mic" ||
-          track.waveform === "forest") &&
-        bufEntry &&
-        bufEntry.forward
-      ) {
+      // If track is in WAV, Mic Sample, Built-In 808 Sub WAV, or Primeval Forest MP3 mode and has a decoded buffer
+      // 808 Sub-Basses (bukem808, glrsub, bukemreese) voice monophonically on the root note so basslines stay pure & tight!
+      const bufEntry =
+        trackBuffersRef.current[track.id] ||
+        builtIn808BuffersRef.current[track.waveform];
+      if (isSampleWaveform(track.waveform) && bufEntry && bufEntry.forward) {
+        const is808Sub =
+          track.waveform === "bukem808" ||
+          track.waveform === "glrsub" ||
+          track.waveform === "bukemreese";
         const noteList =
-          Array.isArray(midiNotes) && midiNotes.length > 0 ? midiNotes : [60];
+          Array.isArray(midiNotes) && midiNotes.length > 0
+            ? is808Sub
+              ? [midiNotes[0]]
+              : midiNotes
+            : [60];
         noteList.forEach((midi) => {
           const src = ctx.createBufferSource();
           src.buffer = effectiveReverse ? bufEntry.reversed : bufEntry.forward;
@@ -3855,7 +4094,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           if (durationSec) vinylSrc.stop(now + durationSec + 0.1);
           sources.push(vinylSrc);
         }
-      } else {
+      } else if (!isSampleWaveform(track.waveform)) {
         // Polyphonic Synth & Organic Ambient Voices (Ambient Guitar, E-Bow, Crystal Glass, Super Saw, Saw, Square, Triangle, Sine)
         midiNotes.forEach((midi) => {
           const freq = midiToFreq(midi) * tapeSpeed * trackPitchRatio;
@@ -4081,11 +4320,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     const isAsync = asyncReelsRef.current;
 
     tracksRef.current.forEach((trk) => {
-      const isSampleSource =
-        trk.waveform === "wav" ||
-        trk.waveform === "mic" ||
-        trk.waveform === "forest";
-      if (!isSampleSource && trk.droneNotes && trk.droneNotes.length > 0) {
+      const isContinuousStem =
+        isStemWaveform(trk.waveform) && trk.samplePlayMode !== "sampler";
+      if (!isContinuousStem && trk.droneNotes && trk.droneNotes.length > 0) {
         const trkDur = getTrackEffectiveLoopSec(
           trk.id,
           loopLengthSec,
@@ -4424,13 +4661,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
   }, []);
 
-  // Clear a Track's Tape Loop / Overdubs (Smart Clear: on a WAV/Mic track, 1st click erases the loop & switches to Playable Key-Sampler Mode while keeping your sample loaded!)
+  // Clear a Track's Tape Loop / Overdubs (Smart Clear: on a WAV/Mic stem track, 1st click erases the loop & switches to Playable Key-Sampler Mode while keeping your sample loaded!)
   const handleClearTrack = useCallback((trackId) => {
     const targetTrk = tracksRef.current.find((t) => t.id === trackId);
-    const hasLoadedSample =
-      (targetTrk?.waveform === "wav" ||
-        targetTrk?.waveform === "mic" ||
-        targetTrk?.waveform === "forest") &&
+    const hasLoadedStemSample =
+      isStemWaveform(targetTrk?.waveform) &&
       Boolean(trackBuffersRef.current[trackId]?.forward);
     const hasRecordedLoopOnSampler =
       targetTrk?.samplePlayMode === "sampler" &&
@@ -4459,10 +4694,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       delete activeLoopSourcesRef.current[trackId];
     }
 
-    // If a WAV/Mic sample is loaded and either in continuous "stem" mode OR has recorded keyboard overdubs,
+    // If an external WAV/Mic/Forest stem is loaded and either in continuous "stem" mode OR has recorded keyboard overdubs,
     // erase the tape reel and switch into Playable Key-Sampler Mode (🎹 KEY) while keeping the sample loaded!
     if (
-      hasLoadedSample &&
+      hasLoadedStemSample &&
       (targetTrk?.samplePlayMode !== "sampler" || hasRecordedLoopOnSampler)
     ) {
       setSelectedTrackId(trackId);
@@ -4486,6 +4721,28 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       return;
     }
 
+    // For built-in 808 WAV instruments (bukem808, glrsub, bukemreese), keep the 808 instrument selected & wipe the recorded loop
+    if (is808WavInstrument(targetTrk?.waveform)) {
+      setSelectedTrackId(trackId);
+      setMasterOverdubEnabled(true);
+      setTracks((prev) => {
+        const next = prev.map((t) =>
+          t.id === trackId
+            ? {
+                ...t,
+                recArmed: true,
+                droneNotes: [],
+                recordedSegments: [],
+                overdubEvents: [],
+              }
+            : t
+        );
+        tracksRef.current = next;
+        return next;
+      });
+      return;
+    }
+
     // Otherwise (blank synth track, or 2nd CLEAR click on an already-blank Key-Sampler track), unload sample completely
     delete trackBuffersRef.current[trackId];
     setTracks((prev) => {
@@ -4493,12 +4750,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         t.id === trackId
           ? {
               ...t,
-              waveform:
-                t.waveform === "wav" ||
-                t.waveform === "mic" ||
-                t.waveform === "forest"
-                  ? "ambguitar"
-                  : t.waveform,
+              waveform: isStemWaveform(t.waveform) ? "ambguitar" : t.waveform,
               samplePlayMode: "stem",
               sampleName: "",
               samplePeaks: null,
@@ -6321,17 +6573,94 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     className="av_wave_select"
                     value={track.waveform}
                     aria-label={`Track ${track.id} Waveform or Audio Source`}
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectAndArmTrack(track.id);
+                    }}
                     onChange={(e) => {
                       const nextWave = e.target.value;
-                      updateTrack(track.id, { waveform: nextWave });
-                      if (nextWave === "forest") {
+                      ensureAudioEngine();
+                      releaseKeyboardVoices();
+                      if (activeLoopSourcesRef.current[track.id]) {
+                        activeLoopSourcesRef.current[track.id].forEach((v) => {
+                          try {
+                            v.sources.forEach((s) => s.stop());
+                            v.voiceEnv.disconnect();
+                          } catch {
+                            // ignore
+                          }
+                        });
+                        delete activeLoopSourcesRef.current[track.id];
+                      }
+                      if (tapeReelsRef.current[track.id]) {
+                        tapeReelsRef.current[track.id].fill(0);
+                      }
+                      tapeHeadPosRef.current[track.id] = 0;
+                      selectedTrackIdRef.current = track.id;
+                      setSelectedTrackId(track.id);
+
+                      const builtInSample = BUILT_IN_SAMPLE_MAP[nextWave];
+                      if (builtInSample) {
+                        const preBuf = builtIn808BuffersRef.current[nextWave];
+                        if (preBuf) {
+                          trackBuffersRef.current[track.id] = {
+                            forward: preBuf.forward,
+                            reversed: preBuf.reversed,
+                          };
+                        }
+                        setTracks((prev) => {
+                          const next = prev.map((t) =>
+                            t.id === track.id
+                              ? {
+                                  ...t,
+                                  waveform: nextWave,
+                                  recArmed: true,
+                                  samplePlayMode: builtInSample.isSub
+                                    ? "sampler"
+                                    : "stem",
+                                  sampleName: builtInSample.name,
+                                  samplePeaks: preBuf?.peaks || t.samplePeaks,
+                                  fxSend: builtInSample.isSub
+                                    ? 0
+                                    : t.fxSend ?? 0,
+                                  swellEnabled: builtInSample.isSub
+                                    ? false
+                                    : t.swellEnabled,
+                                  droneNotes: builtInSample.isSub
+                                    ? []
+                                    : t.droneNotes,
+                                  recordedSegments: [],
+                                }
+                              : { ...t, recArmed: false }
+                          );
+                          tracksRef.current = next;
+                          return next;
+                        });
                         loadBuiltInWavForTrack(
                           track.id,
-                          forestMp3,
-                          "Primeval Forest.mp3",
-                          "forest"
+                          builtInSample.url,
+                          builtInSample.name,
+                          nextWave
                         );
+                      } else {
+                        delete trackBuffersRef.current[track.id];
+                        setTracks((prev) => {
+                          const next = prev.map((t) =>
+                            t.id === track.id
+                              ? {
+                                  ...t,
+                                  waveform: nextWave,
+                                  recArmed: true,
+                                  samplePlayMode: "stem",
+                                  sampleName: "",
+                                  samplePeaks: null,
+                                  recordedSegments: [],
+                                }
+                              : { ...t, recArmed: false }
+                          );
+                          tracksRef.current = next;
+                          return next;
+                        });
                       }
                       if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
                     }}
@@ -6391,23 +6720,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   onClick={() => {
                     ensureAudioEngine();
                     const isSampleSource =
-                      (track.waveform === "wav" ||
-                        track.waveform === "mic" ||
-                        track.waveform === "forest") &&
+                      isStemWaveform(track.waveform) &&
                       track.samplePlayMode !== "sampler";
                     if (isPlaying && isSampleSource) return;
                     const notes =
                       track.droneNotes && track.droneNotes.length > 0
                         ? track.droneNotes
+                        : is808WavInstrument(track.waveform)
+                        ? [60]
                         : [60, 64, 67];
                     triggerTrackVoice(track, notes, 3.5);
                   }}
-                  title="Click waveform to audition track swell • Drag & drop any .WAV file here"
+                  title="Click waveform to audition track • Drag & drop any .WAV file here"
                 >
-                  {(track.waveform === "wav" ||
-                    track.waveform === "mic" ||
-                    track.waveform === "forest" ||
-                    Boolean(track.samplePeaks)) && (
+                  {isStemWaveform(track.waveform) && (
                     <button
                       type="button"
                       className={`av_sample_mode_badge ${
@@ -7015,10 +7341,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   onClick={(e) => {
                     e.stopPropagation();
                     updateTrack(track.id, { reverse: !track.reverse });
-                    const isSampleSource =
-                      track.waveform === "wav" ||
-                      track.waveform === "mic" ||
-                      track.waveform === "forest";
+                    const isSampleSource = isSampleWaveform(track.waveform);
                     if (
                       isPlaying &&
                       !isSampleSource &&
