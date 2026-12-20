@@ -1364,19 +1364,23 @@ export const VORTEX_PRESETS = [
     name: "Ambient Harmonics (Warm Overtone Bloom)",
     code: "V8",
     loopLengthSec: 45,
-    tapeSpeed: 0.9,
-    reverbMix: 0.82,
+    tapeSpeed: 0.95,
+    reverbMix: 0.76,
     reverbMode: "mirage",
-    delayMix: 0.4,
+    delayMix: 0.36,
     delayMode: "multi",
-    tapeSat: 0.22,
+    tapeSat: 0.14,
     tapeSatMode: "silk",
     haloMode: "pure",
     spatialMode: "orbit",
     asyncReels: true,
     evolveHarmony: true,
+    masterHp: 110,
     masterLp: 4200,
-    masterSweep: 0.3,
+    masterSweep: 0.26,
+    masterEqLow: -4.0,
+    masterEqMid: -3.5,
+    masterEqHigh: -1.0,
     tracks: [
       {
         id: 1,
@@ -1385,21 +1389,21 @@ export const VORTEX_PRESETS = [
         attackSec: 12.0,
         swellEnabled: true,
         taperMode: "whisper",
-        breathGapRatio: 0.28,
+        breathGapRatio: 0.3,
         autoSweepMode: "harm",
         autoSweepSec: 20,
-        volume: 0.8,
-        fxSend: 0.9,
-        hp: 60,
+        volume: 0.74,
+        fxSend: 0.85,
+        hp: 160,
         lp: 2400,
         pan: -0.24,
         reverse: false,
-        droneNotes: [50, 57, 64], // D3 + A3 + E4 (Warm Stacked Fifths)
+        droneNotes: [57, 64], // A3 + E4 (Open Airy Fifth)
         evolveChords: [
-          [50, 57, 64], // D5 add9
-          [48, 55, 62], // C5 add9
-          [53, 60, 67], // F5 add9
-          [45, 52, 59], // A5 add9
+          [57, 64], // A3 + E4
+          [55, 62], // G3 + D4
+          [60, 67], // C4 + G4
+          [52, 59], // E3 + B3
         ],
       },
       {
@@ -1409,40 +1413,16 @@ export const VORTEX_PRESETS = [
         attackSec: 10.5,
         swellEnabled: true,
         taperMode: "whisper",
-        breathGapRatio: 0.34,
+        breathGapRatio: 0.36,
         autoSweepMode: "harm",
         autoSweepSec: 28,
-        volume: 0.68,
-        fxSend: 0.88,
-        hp: 85,
+        volume: 0.64,
+        fxSend: 0.85,
+        hp: 190,
         lp: 2100,
         pan: 0.26,
         reverse: false,
-        droneNotes: [50, 57], // Warm Cello-Register Fifths (D3 + A3)
-        evolveChords: [
-          [50, 57],
-          [48, 55],
-          [53, 60],
-          [45, 52],
-        ],
-      },
-      {
-        id: 3,
-        waveform: "triangle",
-        swellProfileId: "drone",
-        attackSec: 8.5,
-        swellEnabled: true,
-        taperMode: "whisper",
-        breathGapRatio: 0.4,
-        autoSweepMode: "xfade",
-        autoSweepSec: 20,
-        volume: 0.6,
-        fxSend: 0.9,
-        hp: 110,
-        lp: 1950,
-        pan: -0.2,
-        reverse: true,
-        droneNotes: [62, 69], // Soft Middle-Register D4 + A4
+        droneNotes: [62, 69], // D4 + A4
         evolveChords: [
           [62, 69],
           [60, 67],
@@ -1451,57 +1431,82 @@ export const VORTEX_PRESETS = [
         ],
       },
       {
-        id: 4,
-        waveform: "supersaw",
-        swellProfileId: "mega",
-        attackSec: 15.0,
+        id: 3,
+        waveform: "feltpiano",
+        swellProfileId: "drone",
+        attackSec: 8.5,
         swellEnabled: true,
         taperMode: "whisper",
-        breathGapRatio: 0.25,
+        breathGapRatio: 0.42,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.58,
+        fxSend: 0.88,
+        hp: 210,
+        lp: 1950,
+        pan: -0.2,
+        reverse: true,
+        droneNotes: [64, 71], // E4 + B4
+        evolveChords: [
+          [64, 71],
+          [62, 69],
+          [67, 74],
+          [59, 66],
+        ],
+      },
+      {
+        id: 4,
+        waveform: "singingbowl",
+        swellProfileId: "mega",
+        attackSec: 14.0,
+        swellEnabled: true,
+        taperMode: "whisper",
+        breathGapRatio: 0.35,
         autoSweepMode: "harm",
         autoSweepSec: 28,
-        volume: 0.72,
-        fxSend: 0.84,
-        hp: 45,
-        lp: 2200,
+        volume: 0.62,
+        fxSend: 0.8,
+        hp: 140,
+        lp: 2000,
         pan: 0.18,
         reverse: false,
-        droneNotes: [38, 45, 57], // Deep D2 + A2 + A3 Harmonic Foundation
+        droneNotes: [50, 62], // Clean D3 + D4 Octave (No muddy low-fifths)
         evolveChords: [
-          [38, 45, 57],
-          [36, 43, 55],
-          [41, 48, 60],
-          [33, 40, 52],
+          [50, 62],
+          [48, 60],
+          [53, 65],
+          [45, 57],
         ],
       },
     ],
   },
   {
     id: "vortex-9",
-    name: "Yoga Sunrise (Singing Bowls, Felt Piano & Morning Birds)",
+    name: "Yoga Sunrise (Pure Sine, Singing Bowl & Morning Birds)",
     code: "V9",
     loopLengthSec: 45,
-    tapeSpeed: 0.85,
-    reverbMix: 0.84,
+    tapeSpeed: 0.9,
+    reverbMix: 0.78,
     reverbMode: "mirage",
-    delayMix: 0.36,
+    delayMix: 0.34,
     delayMode: "drift",
-    tapeSat: 0.18,
+    tapeSat: 0.12,
     tapeSatMode: "silk",
     haloMode: "pure",
     spatialMode: "orbit",
     asyncReels: true,
     evolveHarmony: true,
     useBuiltInStems: true,
-    masterLp: 3600,
-    masterSweep: 0.24,
-    masterEqLow: -3.5,
-    masterEqMid: -1.5,
-    masterEqHigh: -2.0,
+    masterHp: 65,
+    masterLp: 3800,
+    masterSweep: 0.22,
+    masterEqLow: -2.0,
+    masterEqMid: -3.5,
+    masterEqHigh: -1.5,
     tracks: [
       {
         id: 1,
-        waveform: "singingbowl",
+        waveform: "sine",
         swellProfileId: "mega",
         attackSec: 11.5,
         swellEnabled: true,
@@ -1509,13 +1514,13 @@ export const VORTEX_PRESETS = [
         breathGapRatio: 0.4, // Inhales & exhales softly, then leaves an 18s peaceful silence gap
         autoSweepMode: "harm",
         autoSweepSec: 28,
-        volume: 0.72,
-        fxSend: 0.9,
-        hp: 65,
+        volume: 0.7,
+        fxSend: 0.86,
+        hp: 75,
         lp: 1550,
-        pan: -0.2,
+        pan: -0.18,
         reverse: false,
-        droneNotes: [50, 57, 62], // Warm D3 + A3 + D4 Singing Bowl Fifth
+        droneNotes: [50, 57, 62], // Warm D3 + A3 + D4 Pure Sine Sunrise Open Fifth
         evolveChords: [
           [50, 57, 62], // D5 Sunrise
           [55, 62, 66], // Gmaj7 Warmth
@@ -1525,26 +1530,26 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 2,
-        waveform: "feltpiano",
+        waveform: "singingbowl",
         swellProfileId: "rising",
         attackSec: 10.0,
         swellEnabled: true,
         taperMode: "whisper",
-        breathGapRatio: 0.46, // Spacious 46% meditative breathing gap between felt piano swells
+        breathGapRatio: 0.46, // Spacious 46% meditative breathing gap between singing bowl swells
         autoSweepMode: "harm",
         autoSweepSec: 28,
-        volume: 0.68,
-        fxSend: 0.92,
-        hp: 80,
+        volume: 0.62,
+        fxSend: 0.88,
+        hp: 165,
         lp: 1750,
         pan: 0.24,
         reverse: false,
-        droneNotes: [54, 61], // F#3 + C#4 Velvet Felt-Piano Dyad
+        droneNotes: [57, 66], // A3 + F#4 Tibetan Singing Bowl Sixth
         evolveChords: [
-          [54, 61], // F#m / Dmaj7 upper dyad
-          [55, 62], // G + D
-          [52, 59], // E + B
-          [57, 64], // A + E
+          [57, 66], // A3 + F#4
+          [59, 67], // B3 + G4
+          [55, 64], // G3 + E4
+          [57, 64], // A3 + E4
         ],
       },
       {
@@ -1555,17 +1560,17 @@ export const VORTEX_PRESETS = [
         swellProfileId: "texture",
         attackSec: 2.5,
         swellEnabled: false,
-        volume: 0.46,
-        fxSend: 0.35,
-        hp: 140,
-        lp: 4800,
+        volume: 0.48,
+        fxSend: 0.3,
+        hp: 200,
+        lp: 5200,
         pan: -0.12,
         reverse: false,
         droneNotes: [60],
       },
       {
         id: 4,
-        waveform: "harmonium",
+        waveform: "feltpiano",
         swellProfileId: "mega",
         attackSec: 9.5,
         swellEnabled: true,
@@ -1574,17 +1579,17 @@ export const VORTEX_PRESETS = [
         autoSweepMode: "xfade",
         autoSweepSec: 20,
         volume: 0.56,
-        fxSend: 0.9,
-        hp: 95,
-        lp: 1650,
+        fxSend: 0.86,
+        hp: 175,
+        lp: 1700,
         pan: 0.22,
         reverse: true,
-        droneNotes: [57, 66], // A3 + F#4 Warm Shruti Reed Sixth
+        droneNotes: [62, 69], // D4 + A4 Warm Felt-Piano Fifth
         evolveChords: [
-          [57, 66], // A3 + F#4
-          [55, 64], // G3 + E4
-          [54, 62], // F#3 + D4
-          [52, 61], // E3 + C#4
+          [62, 69], // D4 + A4
+          [64, 71], // E4 + B4
+          [59, 66], // B3 + F#4
+          [61, 69], // C#4 + A4
         ],
       },
     ],
@@ -3030,8 +3035,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     delayWet.gain.value = delayMix;
     delayWetRef.current = delayWet;
 
-    sweepFilter.connect(delay1);
-    sweepFilter.connect(delay2);
+    // 260 Hz Wet-Space High-Pass Filter (Prevents sub-bass & 100–250 Hz low-mid boom from entering Delay feedback, Chorus & Reverb tanks)
+    const wetSpaceHp = ctx.createBiquadFilter();
+    wetSpaceHp.type = "highpass";
+    wetSpaceHp.frequency.value = 260;
+    wetSpaceHp.Q.value = 0.54;
+
+    sweepFilter.connect(wetSpaceHp);
+    wetSpaceHp.connect(delay1);
+    wetSpaceHp.connect(delay2);
     delay1.connect(tapeAgeFilter);
     tapeAgeFilter.connect(delayFeedback);
     delayFeedback.connect(delay1);
@@ -3102,19 +3114,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dimensionWet.gain.value = spatialMode === "off" ? 0.0 : 0.44;
     dimensionWetRef.current = dimensionWet;
 
-    // 140 Hz Wet-Space High-Pass Filter (Prevents sub-bass from multiplying inside Chorus & Reverb tanks)
-    const wetSpaceHp = ctx.createBiquadFilter();
-    wetSpaceHp.type = "highpass";
-    wetSpaceHp.frequency.value = 140;
-    wetSpaceHp.Q.value = 0.54;
-
-    sweepFilter.connect(wetSpaceHp);
     wetSpaceHp.connect(dimDelayL);
     wetSpaceHp.connect(dimDelayR);
     dimMerger.connect(orbitPanner);
     orbitPanner.connect(dimensionWet);
 
-    // Sympathetic Natural Overtone Resonator Bank (Lets dropped .WAV & MIC samples bloom with warm harmonics when HALO is active)
+    // Sympathetic Natural Overtone Resonator Bank (Strictly >= 440 Hz upper partials so 200–300 Hz low-mids never boom)
     const sympVelvetLp = ctx.createBiquadFilter();
     sympVelvetLp.type = "lowpass";
     sympVelvetLp.frequency.value = 1450;
@@ -3122,7 +3127,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
     const sympatheticWet = ctx.createGain();
     sympatheticWet.gain.value =
-      haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.16 : 0.11;
+      haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.14 : 0.09;
     sympatheticWetRef.current = sympatheticWet;
 
     const sympLfo = ctx.createOscillator();
@@ -3130,7 +3135,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     sympLfo.frequency.value = 0.095; // 10.5s slow overtone breathing
     sympLfo.start();
 
-    [220.0, 293.66, 440.0, 587.33, 880.0].forEach((freq, idx) => {
+    [440.0, 587.33, 880.0, 1174.66].forEach((freq, idx) => {
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
       bp.frequency.value = freq;
@@ -3146,7 +3151,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
     sympVelvetLp.connect(sympatheticWet);
 
-    // 42 Hz Sub-Sonic Rumble Guard + 3-Band Master Sculpting Equalizer (LOW 95Hz / MID 650Hz / AIR 4.2kHz) + Transparent Studio Soft-Knee Master Limiter
+    // 42 Hz Sub-Sonic Rumble Guard + 3-Band Master Sculpting Equalizer (LOW 105Hz / MID 230Hz Anti-Boom / AIR 4.2kHz) + Studio Master Limiter
     const subSonicGuard = ctx.createBiquadFilter();
     subSonicGuard.type = "highpass";
     subSonicGuard.frequency.value = 42;
@@ -3154,14 +3159,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
     const eqLowNode = ctx.createBiquadFilter();
     eqLowNode.type = "lowshelf";
-    eqLowNode.frequency.value = 95;
+    eqLowNode.frequency.value = 105;
     eqLowNode.gain.value = masterEqLow;
     masterEqLowRef.current = eqLowNode;
 
     const eqMidNode = ctx.createBiquadFilter();
     eqMidNode.type = "peaking";
-    eqMidNode.frequency.value = 650;
-    eqMidNode.Q.value = 0.85;
+    eqMidNode.frequency.value = 230;
+    eqMidNode.Q.value = 1.0;
     eqMidNode.gain.value = masterEqMid;
     masterEqMidRef.current = eqMidNode;
 
@@ -3610,16 +3615,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           );
           if (nodes.harmFilter) {
             if (mode === "harm") {
-              // Warm singing-bowl / cello overtone scan (220 Hz – 1550 Hz, avoiding the piercing 2.5–3.5 kHz zone)
+              // Upper overtone scan (440 Hz – 1600 Hz, avoiding both 200–350 Hz low-mid boom and 2.5–3.5 kHz piercing highs)
               const norm = (lfo + 1) * 0.5;
-              const harmFreq = 220 * Math.pow(1550 / 220, norm);
+              const harmFreq = 440 * Math.pow(1600 / 440, norm);
               nodes.harmFilter.frequency.setTargetAtTime(
                 harmFreq,
                 ctx.currentTime,
                 0.04
               );
               nodes.harmFilter.gain.setTargetAtTime(
-                3.2,
+                2.4,
                 ctx.currentTime,
                 0.05
               );
@@ -8187,8 +8192,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           &amp; SAMPLER • BUILT BY FIN O&apos;KEEFFE
         </span>
         <span>
-          4 SWELL PROFILES (3–8s • 4–12s • 1–3s • 0.5–2s) • 8s–30s TAPE RULER •
-          WAV DRAG-DROP &amp; LIVE MIC REC
+          8s–60s ∞ ASYNC REELS • VCA SWELLS • HARMONIC OVERTONES • WAV / MIC
+          SAMPLER &amp; USB MIDI
         </span>
       </div>
     </div>

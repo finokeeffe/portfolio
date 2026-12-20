@@ -30,6 +30,19 @@
     margin-top: 3px;
 }
 
+.About-header .portfolio_lead {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    letter-spacing: 0.02em;
+    color: rgba(226, 232, 240, 0.76);
+}
+
+.About-header .portfolio_lead strong {
+    color: #f8fafc;
+    font-weight: 700;
+}
+
 /* Custom Wireframe Event Horizon FO-2 Emblem SVG */
 .flux_osc_emblem {
     flex-shrink: 0;

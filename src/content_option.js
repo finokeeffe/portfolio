@@ -217,16 +217,16 @@ const dataportfolio = [
         placeholderType: "astralvortex",
         codeLabel: "PRODUCT // ASTRAL VORTEX FO-3 — 4-TRACK TAPE LOOPER",
         placeholderSub:
-            "4-Track Tape Looper • 4 Swell Profiles (3–8s to 0.5–2s) • 8s–30s Ruler • WAV Drop & Live Mic Rec",
+            "4-Track Tape Looper • 8s–60s Async Reels • VCA Swells • WAV/Mic Sampler & MIDI",
         internalLink: "/sound-lab/astral-vortex",
         internalLabel: "Launch ASTRAL VORTEX FO-3 →",
         description:
-            "A browser-based 4-track ambient tape looper, swell synthesizer, and sampler featuring an adjustable 8s–30s Tape Loop Ruler, 4 per-track Swell Envelope profiles (Soft Pad Drone 3–8s, Rising Swell 4–12s, Texture Noise 1–3s, Melodic Element 0.5–2s), drag-and-drop .WAV loading, live computer microphone recording into any track, a 2-octave keyboard with Dim (cheat mode) chord voicings, and 16-bit PCM .WAV Bounce.",
+            "4-track ambient tape looper, harmonic swell synthesizer, and .WAV/Mic sampler featuring 8s–60s asynchronous polyrhythmic loops, smooth VCA volume swells, evolving harmonic overtones, multi-head tape delay, 4-mode reverb, USB MIDI, and 16-bit .WAV master bounce.",
         tags: [
             "4-Track Ambient Tape Looper",
-            "4 Swell Envelope Profiles",
-            "8s–30s Tape Loop Ruler",
-            "WAV Drag-Drop & Live Mic Rec",
+            "8s–60s Async Polyrhythmic Reels",
+            "VCA Swells & Harmonics",
+            "WAV/Mic Sampler & USB MIDI",
             "16-Bit PCM WAV Bounce",
         ],
     },

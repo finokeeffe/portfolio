@@ -327,14 +327,14 @@ export const SoundLabPage = () => {
                     </div>
                   </div>
                   <p className="hub_card_desc mt-3 mb-3">
-                    A 4-track ambient tape looper, swell synthesizer, and sampler
-                    with an adjustable <strong>8s–30s Tape Loop Ruler</strong>,
-                    per-track <strong>Swell Envelope Toggles</strong> (Soft Pad
-                    Drone 3–8s, Rising Swell 4–12s, Texture Noise 1–3s, and
-                    Melodic Element 0.5–2s), <strong>drag-and-drop .WAV</strong>{" "}
-                    loading, <strong>live microphone recording</strong> into any
-                    track, a 2-octave keyboard with <strong>Dim (cheat mode)</strong>{" "}
-                    chord voicings, and <strong>16-bit .WAV Bounce</strong>.
+                    4-track ambient tape looper, harmonic swell synthesizer, and{" "}
+                    <strong>.WAV / Mic sampler</strong> featuring{" "}
+                    <strong>8s–60s asynchronous polyrhythmic reels</strong>,{" "}
+                    <strong>smooth VCA volume swells &amp; live ADSR</strong>,
+                    evolving harmonic overtones,{" "}
+                    <strong>multi-head tape delay &amp; 4-mode reverb</strong>,{" "}
+                    <strong>USB MIDI</strong>, and{" "}
+                    <strong>16-bit .WAV master bounce</strong>.
                   </p>
 
                   <div className="d-flex flex-wrap align-items-center gap-2">
@@ -364,20 +364,20 @@ export const SoundLabPage = () => {
                     </span>
                     <ul className="spec_list spec_list_purple mb-0">
                       <li>
-                        <span>4 SWELL MODES</span>
-                        <strong>3–8s • 4–12s • 1–3s • 0.5–2s</strong>
+                        <span>TAPE REELS</span>
+                        <strong>8s–60s + ∞ Async Polyrhythm</strong>
                       </li>
                       <li>
-                        <span>TAPE RULER</span>
-                        <strong>8s to 30s Loop + Varispeed</strong>
+                        <span>SWELL &amp; HARMONICS</span>
+                        <strong>VCA Swells • ADSR • Overtone Scan</strong>
                       </li>
                       <li>
                         <span>TRACK SOURCES</span>
-                        <strong>Synth Wave • Disk .WAV • Live Mic</strong>
+                        <strong>Synth • Guitar/Bowls • .WAV • Mic</strong>
                       </li>
                       <li>
-                        <span>CHORDS &amp; BOUNCE</span>
-                        <strong>Dim Cheat Mode + .WAV Bounce</strong>
+                        <span>STUDIO FX &amp; I/O</span>
+                        <strong>Tape Delay • Reverb • MIDI • .WAV</strong>
                       </li>
                     </ul>
                   </div>
@@ -628,13 +628,14 @@ export const AstralVortexPage = () => {
               </div>
             </div>
             <p className="portfolio_lead mb-0">
-              Four-track ambient tape looper and swell synthesizer with an{" "}
-              <strong>8s–30s Tape Loop Ruler</strong>, per-track{" "}
-              <strong>Swell Envelope Toggles</strong> (Soft Pad Drone 3–8s,
-              Rising Swell 4–12s, Texture Noise 1–3s, Melodic Element 0.5–2s),{" "}
-              <strong>drag-and-drop .WAV</strong> audio loading,{" "}
-              <strong>live computer microphone recording</strong> into any track,
-              and <strong>16-bit PCM .WAV Bounce</strong>.
+              4-track ambient tape looper, harmonic swell synthesizer, and{" "}
+              <strong>.WAV / Mic sampler</strong> with{" "}
+              <strong>8s–60s asynchronous polyrhythmic loops</strong>,{" "}
+              <strong>smooth VCA volume swells &amp; live ADSR</strong>, evolving
+              harmonic overtones,{" "}
+              <strong>multi-head tape delay &amp; 4-mode reverb</strong>,{" "}
+              <strong>USB MIDI</strong>, and{" "}
+              <strong>16-bit .WAV master bounce</strong>.
             </p>
           </Col>
         </Row>
