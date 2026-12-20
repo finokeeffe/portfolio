@@ -1668,7 +1668,8 @@
     box-shadow: 0 0 6px rgba(45, 212, 191, 0.32);
 }
 
-.av_track_sweep_btn.active_amigo {
+.av_track_sweep_btn.active_amigo,
+.av_track_sweep_btn.active_harm {
     background: linear-gradient(180deg, #38280d 0%, #1f1606 100%);
     border-color: #fbbf24;
     color: #fde047;

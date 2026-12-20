@@ -219,6 +219,12 @@ export const HALO_MODES = [
     label: "ABYSS",
     title: "Deep -1 Sub-Octave Foundation + +1 Octave Crystal Shimmer Halo",
   },
+  {
+    id: "pure",
+    label: "PURE",
+    title:
+      "Natural Overtone Series (2f Octave + 3f Pure Fifth + 5f Major 17th) — Acoustic harmonic partial bloom across synths & WAV samples",
+  },
 ];
 
 /**
@@ -300,6 +306,14 @@ export const TRACK_SWEEP_MODES = [
     hpCents: 380,
     title:
       "Counter-Phase Cross-Weave — Sweeps in opposite phase (180°) to SLW/DEP so layered tracks automatically trade places in the mix!",
+  },
+  {
+    id: "harm",
+    label: "HRM",
+    lpCents: 1200,
+    hpCents: -240,
+    title:
+      "Harmonic Overtone Scan — Gently sweeps a singing overtone resonator peak across the 2nd–6th natural harmonics (works on synths, guitar swells & WAV samples)",
   },
 ];
 
@@ -1285,6 +1299,118 @@ export const VORTEX_PRESETS = [
           [74, 79],
           [69, 76],
           [71, 76],
+        ],
+      },
+    ],
+  },
+  {
+    id: "vortex-8",
+    name: "Ambient Harmonics (Async Overtone Bloom)",
+    code: "V8",
+    loopLengthSec: 45,
+    tapeSpeed: 1.0,
+    reverbMix: 0.82,
+    reverbMode: "mirage",
+    delayMix: 0.44,
+    delayMode: "multi",
+    tapeSat: 0.24,
+    tapeSatMode: "silk",
+    haloMode: "pure",
+    spatialMode: "orbit",
+    asyncReels: true,
+    evolveHarmony: true,
+    masterSweep: 0.34,
+    tracks: [
+      {
+        id: 1,
+        waveform: "ambguitar",
+        swellProfileId: "mega",
+        attackSec: 12.0,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "harm",
+        autoSweepSec: 20,
+        volume: 0.82,
+        fxSend: 0.9,
+        hp: 65,
+        lp: 4600,
+        pan: -0.25,
+        reverse: false,
+        droneNotes: [50, 57, 64], // D3 + A3 + E4 (Stacked Pure Fifths)
+        evolveChords: [
+          [50, 57, 64], // D5 add9
+          [48, 55, 62], // C5 add9
+          [53, 60, 67], // F5 add9
+          [45, 52, 59], // A5 add9
+        ],
+      },
+      {
+        id: 2,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 9.5,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "harm",
+        autoSweepSec: 28,
+        volume: 0.72,
+        fxSend: 0.88,
+        hp: 120,
+        lp: 4200,
+        pan: 0.28,
+        reverse: false,
+        droneNotes: [62, 69, 76], // D4 + A4 + E5 (Upper Overtone Fifths)
+        evolveChords: [
+          [62, 69, 76],
+          [60, 67, 74],
+          [65, 72, 79],
+          [57, 64, 71],
+        ],
+      },
+      {
+        id: 3,
+        waveform: "glassbell",
+        swellProfileId: "drone",
+        attackSec: 6.5,
+        swellEnabled: true,
+        taperMode: "whisper",
+        autoSweepMode: "xfade",
+        autoSweepSec: 14,
+        volume: 0.64,
+        fxSend: 0.92,
+        hp: 190,
+        lp: 5400,
+        pan: -0.2,
+        reverse: true,
+        droneNotes: [74, 81], // D5 + A5 Crystal 12th Harmonics
+        evolveChords: [
+          [74, 81],
+          [72, 79],
+          [77, 84],
+          [69, 76],
+        ],
+      },
+      {
+        id: 4,
+        waveform: "supersaw",
+        swellProfileId: "mega",
+        attackSec: 15.0,
+        swellEnabled: true,
+        taperMode: "whisper",
+        autoSweepMode: "harm",
+        autoSweepSec: 28,
+        volume: 0.74,
+        fxSend: 0.84,
+        hp: 50,
+        lp: 3100,
+        pan: 0.18,
+        reverse: false,
+        droneNotes: [38, 45, 57], // Deep D2 + A2 + A3 Harmonic Foundation
+        evolveChords: [
+          [38, 45, 57],
+          [36, 43, 55],
+          [41, 48, 60],
+          [33, 40, 52],
         ],
       },
     ],
@@ -2422,6 +2548,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const tapeDeEmphasisRef = useRef(null);
   const dimensionWetRef = useRef(null);
   const orbitDepthRef = useRef(null);
+  const sympatheticWetRef = useRef(null);
   const tapeAgeFilterRef = useRef(null);
   const wowGainRef = useRef(null);
   const delayNode1Ref = useRef(null);
@@ -2710,6 +2837,38 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dimMerger.connect(orbitPanner);
     orbitPanner.connect(dimensionWet);
 
+    // Sympathetic Natural Overtone Resonator Bank (Lets dropped .WAV & MIC samples bloom with natural harmonics when HALO is active)
+    const sympVelvetLp = ctx.createBiquadFilter();
+    sympVelvetLp.type = "lowpass";
+    sympVelvetLp.frequency.value = 2600;
+    sympVelvetLp.Q.value = 0.55;
+
+    const sympatheticWet = ctx.createGain();
+    sympatheticWet.gain.value =
+      haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.24 : 0.14;
+    sympatheticWetRef.current = sympatheticWet;
+
+    const sympLfo = ctx.createOscillator();
+    sympLfo.type = "sine";
+    sympLfo.frequency.value = 0.095; // 10.5s slow overtone breathing
+    sympLfo.start();
+
+    [293.66, 440.0, 587.33, 880.0, 1174.66].forEach((freq, idx) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = freq;
+      bp.Q.value = 9.5;
+
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = (idx % 2 === 0 ? 1 : -1) * 140; // Gentle counter-phase partial breathing in cents
+      sympLfo.connect(lfoDepth);
+      lfoDepth.connect(bp.detune);
+
+      wetSpaceHp.connect(bp);
+      bp.connect(sympVelvetLp);
+    });
+    sympVelvetLp.connect(sympatheticWet);
+
     // 42 Hz Sub-Sonic Rumble Guard + Transparent Studio Soft-Knee Master Limiter (Prevents laptop speaker clipping)
     const subSonicGuard = ctx.createBiquadFilter();
     subSonicGuard.type = "highpass";
@@ -2723,7 +2882,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     masterLimiter.attack.value = 0.003;
     masterLimiter.release.value = 0.18;
 
-    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Wet-HP Dimension/Orbit + Delay + Reverb -> Sub-Sonic Guard -> Studio Limiter -> Master Vol
+    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Wet-HP Dimension/Orbit + Sympathetic Harmonics + Delay + Reverb -> Sub-Sonic Guard -> Studio Limiter -> Master Vol
     masterHpNode.connect(headBumpFilter);
     headBumpFilter.connect(tapeSatShaper);
     tapeSatShaper.connect(tapeDeEmphasis);
@@ -2732,6 +2891,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     sweepFilter.connect(subSonicGuard);
     dimensionWet.connect(subSonicGuard);
     dimensionWet.connect(convolver);
+    sympatheticWet.connect(subSonicGuard);
+    sympatheticWet.connect(convolver);
     delayWet.connect(subSonicGuard);
     delayWet.connect(convolver);
     wetSpaceHp.connect(convolver);
@@ -2920,6 +3081,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       hpFilter.frequency.value = trk.hp;
       hpFilter.Q.value = 0.68;
 
+      // Per-Track Harmonic Overtone Scanner (Flat 0dB unless HRM mode is active, where it scans 2nd–6th natural partials)
+      const harmFilter = ctx.createBiquadFilter();
+      harmFilter.type = "peaking";
+      harmFilter.frequency.value = 880;
+      harmFilter.Q.value = 2.6;
+      harmFilter.gain.value = trk.autoSweepMode === "harm" ? 5.2 : 0.0;
+
       const lpFilter = ctx.createBiquadFilter();
       lpFilter.type = "lowpass";
       lpFilter.frequency.value = trk.lp;
@@ -2940,10 +3108,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const dryBypassGain = ctx.createGain();
       dryBypassGain.gain.value = 1 - fxSendLevel;
 
-      // Signal Chain: Synth/Mic Input -> Reel-to-Reel Tape Head -> HP -> LP -> Pan -> Volume -> [Dry Direct + Master FX Send]
+      // Signal Chain: Synth/Mic Input -> Reel-to-Reel Tape Head -> HP -> Harmonic Overtone Scanner -> LP -> Pan -> Volume -> [Dry Direct + Master FX Send]
       inputGain.connect(tapeHead);
       tapeHead.connect(hpFilter);
-      hpFilter.connect(lpFilter);
+      hpFilter.connect(harmFilter);
+      harmFilter.connect(lpFilter);
       lpFilter.connect(panner);
       panner.connect(volGain);
       volGain.connect(fxSendGain);
@@ -2955,6 +3124,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         inputGain,
         tapeHead,
         hpFilter,
+        harmFilter,
         lpFilter,
         panner,
         volGain,
@@ -2968,6 +3138,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     delayMix,
     delayMode,
     flutterDepth,
+    haloMode,
     masterHp,
     masterLp,
     masterSweep,
@@ -3044,6 +3215,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           0.03
         );
       }
+      if (nodes.harmFilter && t.autoSweepMode !== "harm") {
+        nodes.harmFilter.gain.setTargetAtTime(0.0, ctx.currentTime, 0.04);
+      }
       if (!t.autoSweepMode || t.autoSweepMode === "off") {
         nodes.hpFilter.frequency.setTargetAtTime(t.hp, ctx.currentTime, 0.03);
         nodes.lpFilter.frequency.setTargetAtTime(t.lp, ctx.currentTime, 0.03);
@@ -3054,7 +3228,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
   }, [tracks]);
 
-  // Real-Time Animated HP & LP Pot Rotation + Direct Filter Cutoff Modulation for Per-Track Auto-Sweep
+  // Real-Time Animated HP & LP Pot Rotation + Direct Filter Cutoff / Harmonic Overtone Modulation for Per-Track Auto-Sweep
   useEffect(() => {
     const timer = setInterval(() => {
       const nowSec = performance.now() / 1000;
@@ -3085,9 +3259,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         const lfo = Math.sin((nowSec * 2 * Math.PI) / cycleSec + phaseOffset);
 
         const lpSpan =
-          mode === "deep" ? 6200 : mode === "xfade" ? 4500 : 3800;
+          mode === "deep"
+            ? 6200
+            : mode === "xfade"
+            ? 4500
+            : mode === "harm"
+            ? 2800
+            : 3800;
         const hpSpan =
-          mode === "deep" ? 640 : mode === "xfade" ? 420 : 340;
+          mode === "deep"
+            ? 640
+            : mode === "xfade"
+            ? 420
+            : mode === "harm"
+            ? 220
+            : 340;
 
         const modLp = Math.round(
           Math.min(15800, Math.max(240, t.lp + lfo * lpSpan))
@@ -3113,6 +3299,29 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             ctx.currentTime,
             0.04
           );
+          if (nodes.harmFilter) {
+            if (mode === "harm") {
+              // Exponential scan across the 2nd–6th natural harmonic partial zone (280 Hz – 3200 Hz)
+              const norm = (lfo + 1) * 0.5;
+              const harmFreq = 280 * Math.pow(3200 / 280, norm);
+              nodes.harmFilter.frequency.setTargetAtTime(
+                harmFreq,
+                ctx.currentTime,
+                0.04
+              );
+              nodes.harmFilter.gain.setTargetAtTime(
+                5.4,
+                ctx.currentTime,
+                0.05
+              );
+            } else {
+              nodes.harmFilter.gain.setTargetAtTime(
+                0.0,
+                ctx.currentTime,
+                0.05
+              );
+            }
+          }
         }
       });
 
@@ -3245,6 +3454,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.04
       );
     }
+    if (sympatheticWetRef.current) {
+      const targetSymp =
+        haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.24 : 0.14;
+      sympatheticWetRef.current.gain.setTargetAtTime(
+        targetSymp,
+        ctx.currentTime,
+        0.05
+      );
+    }
     const sweepParams = getSweepModeParams(masterSweep, masterSweepMode);
     if (sweepFilterRef.current) {
       if (sweepFilterRef.current.type !== sweepParams.type) {
@@ -3284,6 +3502,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     delayMix,
     delayMode,
     flutterDepth,
+    haloMode,
     masterHp,
     masterLp,
     masterSweep,
@@ -3808,6 +4027,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               const subScale = Math.min(1.0, Math.max(0.18, (freq - 75) / 110));
               spawnHaloOsc(0.5, "sine", 0.16 * subScale, -4); // -12st Deep Sub-Octave Foundation
               spawnHaloOsc(2.0, "triangle", 0.16, 8); // +12st Crystal Shimmer Halo
+            } else if (haloMode === "pure") {
+              // Pure Natural Overtone Series (Just Intonation: 2f Octave, 3f Pure Twelfth, 4f Double Octave, 5f Pure Major 17th)
+              spawnHaloOsc(2.0, "sine", 0.16, 4);
+              spawnHaloOsc(3.0, "triangle", 0.12, -5);
+              spawnHaloOsc(4.0, "sine", 0.08, 6);
+              spawnHaloOsc(5.0, "sine", 0.055, -4);
             }
           }
         });
@@ -5543,17 +5768,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     {
                       val: 0.5,
                       label: "0.5x",
-                      title: "Half-Speed Tape (-1 Octave Deep Ambient Varispeed)",
+                      title:
+                        "0.50x Half-Speed Tape (-12st Sub-Octave Cello Harmonic Speed)",
                     },
                     {
                       val: 1.0,
                       label: "1.0x",
-                      title: "Standard 1.00x Studio Capstan Speed",
+                      title: "1.00x Standard Unison Capstan Speed",
                     },
                     {
                       val: 1.5,
                       label: "1.5x",
-                      title: "1.50x High-Speed Capstan (+7st Fifth Shimmer Speed)",
+                      title:
+                        "1.50x Pure Fifth Capstan (+7st 3:2 Natural Fifth Harmonic Speed)",
+                    },
+                    {
+                      val: 2.0,
+                      label: "2.0x",
+                      title:
+                        "2.00x Double-Speed Capstan (+12st 2:1 Octave Shimmer Harmonic Speed)",
                     },
                   ].map((sp) => (
                     <button
@@ -6525,6 +6758,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   title={`Track ${track.id} Output Volume: ${Math.round(
                     track.volume * 100
                   )}% (Double-click to reset to 80%)`}
+                  data-av-tooltip={`TRK ${track.id} VOL (${Math.round(
+                    track.volume * 100
+                  )}%) — Track output level (Double-click to reset to 80%)`}
                 >
                   <span className="av_col_mini_label">VOL</span>
                   <div className="av_vol_fader_wrap">
@@ -6566,6 +6802,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       : `Track ${track.id} Master FX Send: ${Math.round(
                           (track.fxSend ?? 0) * 100
                         )}% routed to Master FX (Double-click to turn OFF)`
+                  }
+                  data-av-tooltip={
+                    (track.fxSend ?? 0) === 0
+                      ? `TRK ${track.id} FX SEND [OFF] — Track plays 100% dry (bypasses Master Delay, Reverb, Halo & Saturation). Drag up or double-click to send to Master FX`
+                      : `TRK ${track.id} FX SEND [${Math.round(
+                          (track.fxSend ?? 0) * 100
+                        )}%] — Sends track to Master Delay, Reverb, Halo & Saturation (Double-click to turn OFF)`
                   }
                 >
                   <span className="av_col_mini_label fx_label">FX</span>
@@ -6716,6 +6959,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         (track.autoSweepMode || "off") === swm.id
                           ? swm.id === "xfade"
                             ? "active_xfade"
+                            : swm.id === "harm"
+                            ? "active_harm"
                             : swm.id !== "off"
                             ? "active"
                             : ""
@@ -6725,6 +6970,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         updateTrack(track.id, { autoSweepMode: swm.id })
                       }
                       title={swm.title}
+                      data-av-tooltip={`TRK ${track.id} SWEEP [${swm.label}] — ${swm.title}`}
                     >
                       {swm.label}
                     </button>
@@ -6747,6 +6993,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       });
                     }}
                     title="Click to cycle this track's Auto-Sweep Speed (8s -> 14s -> 20s -> 28s)"
+                    data-av-tooltip={`TRK ${track.id} SWEEP CYCLE (${
+                      track.autoSweepSec || 14
+                    }s) — Click to cycle sweep speed (8s → 14s → 20s → 28s)`}
                   >
                     {track.autoSweepSec || 14}s
                   </button>
