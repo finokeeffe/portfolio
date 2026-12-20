@@ -10,6 +10,7 @@ import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
 import forestMp3 from "../../assets/sounds/EuropeanPrimevalForest.mp3";
+import birdsWav from "../../assets/sounds/birds-chirping-ambience.wav";
 import bukem808Wav from "../../assets/sounds/LTJ_Bukem_808_Sub_Boom_C.wav";
 import glrSubWav from "../../assets/sounds/Good_Looking_S1000_Sustained_808_C.wav";
 import bukemReeseWav from "../../assets/sounds/Bukem_Warm_Reese_Sub_Swell_C.wav";
@@ -519,6 +520,9 @@ export const WAVEFORM_OPTIONS = [
   { id: "ambguitar", label: "Ambient Guitar Swell" },
   { id: "ebow", label: "E-Bow Infinite String" },
   { id: "glassbell", label: "Crystal Glass Bell" },
+  { id: "singingbowl", label: "Tibetan Singing Bowl (Yoga)" },
+  { id: "feltpiano", label: "Warm Felt Piano / Rhodes" },
+  { id: "harmonium", label: "Shruti Reed Drone (Yoga)" },
   { id: "bukem808", label: "808 Sub Boom (LTJ Bukem .WAV)" },
   { id: "glrsub", label: "Sustained 808 Sub (Good Looking .WAV)" },
   { id: "bukemreese", label: "Warm Reese Sub (90s D&B .WAV)" },
@@ -532,12 +536,18 @@ export const WAVEFORM_OPTIONS = [
   { id: "whiterain", label: "Pink Rain (Soft Wash)" },
   { id: "storm", label: "Distant Storm (Subtle)" },
   { id: "vinyl", label: "Vinyl & Tape Dust" },
+  { id: "birds", label: "Morning Birds (Ambience .WAV)" },
   { id: "forest", label: "Primeval Forest (MP3)" },
   { id: "wav", label: "WAV Sample (Disk)" },
   { id: "mic", label: "Live Mic Recording" },
 ];
 
 export const BUILT_IN_SAMPLE_MAP = {
+  birds: {
+    url: birdsWav,
+    name: "Morning Birds Ambience.wav",
+    isSub: false,
+  },
   forest: { url: forestMp3, name: "Primeval Forest.mp3", isSub: false },
   bukem808: {
     url: bukem808Wav,
@@ -558,7 +568,10 @@ export const BUILT_IN_SAMPLE_MAP = {
 
 export function isStemWaveform(waveform) {
   return (
-    waveform === "wav" || waveform === "mic" || waveform === "forest"
+    waveform === "wav" ||
+    waveform === "mic" ||
+    waveform === "forest" ||
+    waveform === "birds"
   );
 }
 
@@ -1348,21 +1361,22 @@ export const VORTEX_PRESETS = [
   },
   {
     id: "vortex-8",
-    name: "Ambient Harmonics (Async Overtone Bloom)",
+    name: "Ambient Harmonics (Warm Overtone Bloom)",
     code: "V8",
     loopLengthSec: 45,
-    tapeSpeed: 1.0,
+    tapeSpeed: 0.9,
     reverbMix: 0.82,
     reverbMode: "mirage",
-    delayMix: 0.44,
+    delayMix: 0.4,
     delayMode: "multi",
-    tapeSat: 0.24,
+    tapeSat: 0.22,
     tapeSatMode: "silk",
     haloMode: "pure",
     spatialMode: "orbit",
     asyncReels: true,
     evolveHarmony: true,
-    masterSweep: 0.34,
+    masterLp: 4200,
+    masterSweep: 0.3,
     tracks: [
       {
         id: 1,
@@ -1370,16 +1384,17 @@ export const VORTEX_PRESETS = [
         swellProfileId: "mega",
         attackSec: 12.0,
         swellEnabled: true,
-        taperMode: "lehle",
+        taperMode: "whisper",
+        breathGapRatio: 0.28,
         autoSweepMode: "harm",
         autoSweepSec: 20,
-        volume: 0.82,
+        volume: 0.8,
         fxSend: 0.9,
-        hp: 65,
-        lp: 4600,
-        pan: -0.25,
+        hp: 60,
+        lp: 2400,
+        pan: -0.24,
         reverse: false,
-        droneNotes: [50, 57, 64], // D3 + A3 + E4 (Stacked Pure Fifths)
+        droneNotes: [50, 57, 64], // D3 + A3 + E4 (Warm Stacked Fifths)
         evolveChords: [
           [50, 57, 64], // D5 add9
           [48, 55, 62], // C5 add9
@@ -1391,46 +1406,48 @@ export const VORTEX_PRESETS = [
         id: 2,
         waveform: "ebow",
         swellProfileId: "rising",
-        attackSec: 9.5,
+        attackSec: 10.5,
         swellEnabled: true,
-        taperMode: "lehle",
+        taperMode: "whisper",
+        breathGapRatio: 0.34,
         autoSweepMode: "harm",
         autoSweepSec: 28,
-        volume: 0.72,
+        volume: 0.68,
         fxSend: 0.88,
-        hp: 120,
-        lp: 4200,
-        pan: 0.28,
+        hp: 85,
+        lp: 2100,
+        pan: 0.26,
         reverse: false,
-        droneNotes: [62, 69, 76], // D4 + A4 + E5 (Upper Overtone Fifths)
+        droneNotes: [50, 57], // Warm Cello-Register Fifths (D3 + A3)
         evolveChords: [
-          [62, 69, 76],
-          [60, 67, 74],
-          [65, 72, 79],
-          [57, 64, 71],
+          [50, 57],
+          [48, 55],
+          [53, 60],
+          [45, 52],
         ],
       },
       {
         id: 3,
-        waveform: "glassbell",
+        waveform: "triangle",
         swellProfileId: "drone",
-        attackSec: 6.5,
+        attackSec: 8.5,
         swellEnabled: true,
         taperMode: "whisper",
+        breathGapRatio: 0.4,
         autoSweepMode: "xfade",
-        autoSweepSec: 14,
-        volume: 0.64,
-        fxSend: 0.92,
-        hp: 190,
-        lp: 5400,
+        autoSweepSec: 20,
+        volume: 0.6,
+        fxSend: 0.9,
+        hp: 110,
+        lp: 1950,
         pan: -0.2,
         reverse: true,
-        droneNotes: [74, 81], // D5 + A5 Crystal 12th Harmonics
+        droneNotes: [62, 69], // Soft Middle-Register D4 + A4
         evolveChords: [
-          [74, 81],
-          [72, 79],
-          [77, 84],
-          [69, 76],
+          [62, 69],
+          [60, 67],
+          [65, 72],
+          [57, 64],
         ],
       },
       {
@@ -1440,12 +1457,13 @@ export const VORTEX_PRESETS = [
         attackSec: 15.0,
         swellEnabled: true,
         taperMode: "whisper",
+        breathGapRatio: 0.25,
         autoSweepMode: "harm",
         autoSweepSec: 28,
-        volume: 0.74,
+        volume: 0.72,
         fxSend: 0.84,
-        hp: 50,
-        lp: 3100,
+        hp: 45,
+        lp: 2200,
         pan: 0.18,
         reverse: false,
         droneNotes: [38, 45, 57], // Deep D2 + A2 + A3 Harmonic Foundation
@@ -1460,94 +1478,113 @@ export const VORTEX_PRESETS = [
   },
   {
     id: "vortex-9",
-    name: "Good Looking 808 (LTJ Bukem Sub + JV1080)",
+    name: "Yoga Sunrise (Singing Bowls, Felt Piano & Morning Birds)",
     code: "V9",
-    loopLengthSec: 24,
-    tapeSpeed: 1.0,
-    reverbMix: 0.78,
+    loopLengthSec: 45,
+    tapeSpeed: 0.85,
+    reverbMix: 0.84,
     reverbMode: "mirage",
-    delayMix: 0.42,
-    delayMode: "multi",
-    tapeSat: 0.22,
-    tapeSatMode: "valve",
-    haloMode: "fifth",
+    delayMix: 0.36,
+    delayMode: "drift",
+    tapeSat: 0.18,
+    tapeSatMode: "silk",
+    haloMode: "pure",
     spatialMode: "orbit",
     asyncReels: true,
     evolveHarmony: true,
     useBuiltInStems: true,
+    masterLp: 3600,
+    masterSweep: 0.24,
+    masterEqLow: -3.5,
+    masterEqMid: -1.5,
+    masterEqHigh: -2.0,
     tracks: [
       {
         id: 1,
-        waveform: "wav",
-        builtInUrl: jv1080Wav,
-        builtInName: "JV1080 Pad (D Min).wav",
-        swellProfileId: "drone",
-        attackSec: 4.0,
-        swellEnabled: false,
-        autoSweepMode: "slow",
-        autoSweepSec: 20,
-        volume: 0.84,
+        waveform: "singingbowl",
+        swellProfileId: "mega",
+        attackSec: 11.5,
+        swellEnabled: true,
+        taperMode: "whisper",
+        breathGapRatio: 0.4, // Inhales & exhales softly, then leaves an 18s peaceful silence gap
+        autoSweepMode: "harm",
+        autoSweepSec: 28,
+        volume: 0.72,
         fxSend: 0.9,
-        hp: 95,
-        lp: 6800,
-        pan: -0.18,
+        hp: 65,
+        lp: 1550,
+        pan: -0.2,
         reverse: false,
-        droneNotes: [62],
+        droneNotes: [50, 57, 62], // Warm D3 + A3 + D4 Singing Bowl Fifth
+        evolveChords: [
+          [50, 57, 62], // D5 Sunrise
+          [55, 62, 66], // Gmaj7 Warmth
+          [47, 54, 62], // Bm7 Calm
+          [45, 52, 57], // Asus4 Breath
+        ],
       },
       {
         id: 2,
-        waveform: "bukem808",
-        builtInUrl: bukem808Wav,
-        builtInName: "LTJ Bukem 808 Boom (C).wav",
-        swellProfileId: "drone",
-        attackSec: 0.4,
-        swellEnabled: false,
-        pitchSemitones: 2.0, // Tuned +2st from C to D to lock with JV1080 D Minor Pad
-        volume: 0.88,
-        fxSend: 0, // 100% Dry Sub-Bass (Bypasses Master Reverb/Delay)
-        hp: 20,
-        lp: 420,
-        pan: 0,
+        waveform: "feltpiano",
+        swellProfileId: "rising",
+        attackSec: 10.0,
+        swellEnabled: true,
+        taperMode: "whisper",
+        breathGapRatio: 0.46, // Spacious 46% meditative breathing gap between felt piano swells
+        autoSweepMode: "harm",
+        autoSweepSec: 28,
+        volume: 0.68,
+        fxSend: 0.92,
+        hp: 80,
+        lp: 1750,
+        pan: 0.24,
         reverse: false,
-        droneNotes: [62],
+        droneNotes: [54, 61], // F#3 + C#4 Velvet Felt-Piano Dyad
+        evolveChords: [
+          [54, 61], // F#m / Dmaj7 upper dyad
+          [55, 62], // G + D
+          [52, 59], // E + B
+          [57, 64], // A + E
+        ],
       },
       {
         id: 3,
-        waveform: "glrsub",
-        builtInUrl: glrSubWav,
-        builtInName: "Good Looking S1000 Sub (C).wav",
-        swellProfileId: "rising",
-        attackSec: 3.5,
-        swellEnabled: true,
-        pitchSemitones: 2.0, // Tuned +2st from C to D
-        volume: 0.74,
-        fxSend: 0, // 100% Dry Sustained Sub Glide
-        hp: 20,
-        lp: 360,
-        pan: 0,
+        waveform: "birds",
+        builtInUrl: birdsWav,
+        builtInName: "Morning Birds Ambience.wav",
+        swellProfileId: "texture",
+        attackSec: 2.5,
+        swellEnabled: false,
+        volume: 0.46,
+        fxSend: 0.35,
+        hp: 140,
+        lp: 4800,
+        pan: -0.12,
         reverse: false,
-        droneNotes: [62],
+        droneNotes: [60],
       },
       {
         id: 4,
-        waveform: "glassbell",
-        swellProfileId: "melodic",
-        attackSec: 1.2,
+        waveform: "harmonium",
+        swellProfileId: "mega",
+        attackSec: 9.5,
         swellEnabled: true,
-        autoSweepMode: "harm",
-        autoSweepSec: 14,
-        volume: 0.64,
+        taperMode: "whisper",
+        breathGapRatio: 0.5, // Sounds for half the cycle, then rests in morning birdsong
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.56,
         fxSend: 0.9,
-        hp: 180,
-        lp: 5200,
-        pan: 0.25,
-        reverse: false,
-        droneNotes: [62, 69, 76], // D4 + A4 + E5 Rhodes/Bell Motif
+        hp: 95,
+        lp: 1650,
+        pan: 0.22,
+        reverse: true,
+        droneNotes: [57, 66], // A3 + F#4 Warm Shruti Reed Sixth
         evolveChords: [
-          [62, 69, 76], // Dm9
-          [58, 65, 72], // Bbmaj9
-          [65, 72, 79], // Fmaj9
-          [60, 67, 74], // Cadd9
+          [57, 66], // A3 + F#4
+          [55, 64], // G3 + E4
+          [54, 62], // F#3 + D4
+          [52, 61], // E3 + C#4
         ],
       },
     ],
@@ -2742,6 +2779,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     initialPreset.masterSweep ?? 0
   ); // 0..1 Master Slow-Evolving Auto-Sweep Depth (Defaults to OFF / 0 unless preset or user enables it)
   const [masterSweepMode, setMasterSweepMode] = useState("tidal"); // "tidal" | "vortex" | "harmonic"
+  const [masterEqLow, setMasterEqLow] = useState(
+    initialPreset.masterEqLow ?? 0
+  ); // -12..+6 dB Low Shelf @ 95Hz (0 = Flat/OFF)
+  const [masterEqMid, setMasterEqMid] = useState(
+    initialPreset.masterEqMid ?? 0
+  ); // -12..+6 dB Mid Bell @ 650Hz (0 = Flat/OFF)
+  const [masterEqHigh, setMasterEqHigh] = useState(
+    initialPreset.masterEqHigh ?? 0
+  ); // -12..+6 dB Air Shelf @ 4.2kHz (0 = Flat/OFF)
   const [isRecordingMaster, setIsRecordingMaster] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [lastExportUrl, setLastExportUrl] = useState(null);
@@ -2754,6 +2800,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const masterGainRef = useRef(null);
   const masterHpRef = useRef(null);
   const masterLpRef = useRef(null);
+  const masterEqLowRef = useRef(null);
+  const masterEqMidRef = useRef(null);
+  const masterEqHighRef = useRef(null);
   const sweepFilterRef = useRef(null);
   const sweepLfoRef = useRef(null);
   const sweepDepthGainRef = useRef(null);
@@ -3065,15 +3114,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dimMerger.connect(orbitPanner);
     orbitPanner.connect(dimensionWet);
 
-    // Sympathetic Natural Overtone Resonator Bank (Lets dropped .WAV & MIC samples bloom with natural harmonics when HALO is active)
+    // Sympathetic Natural Overtone Resonator Bank (Lets dropped .WAV & MIC samples bloom with warm harmonics when HALO is active)
     const sympVelvetLp = ctx.createBiquadFilter();
     sympVelvetLp.type = "lowpass";
-    sympVelvetLp.frequency.value = 2600;
-    sympVelvetLp.Q.value = 0.55;
+    sympVelvetLp.frequency.value = 1450;
+    sympVelvetLp.Q.value = 0.5;
 
     const sympatheticWet = ctx.createGain();
     sympatheticWet.gain.value =
-      haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.24 : 0.14;
+      haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.16 : 0.11;
     sympatheticWetRef.current = sympatheticWet;
 
     const sympLfo = ctx.createOscillator();
@@ -3081,14 +3130,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     sympLfo.frequency.value = 0.095; // 10.5s slow overtone breathing
     sympLfo.start();
 
-    [293.66, 440.0, 587.33, 880.0, 1174.66].forEach((freq, idx) => {
+    [220.0, 293.66, 440.0, 587.33, 880.0].forEach((freq, idx) => {
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
       bp.frequency.value = freq;
-      bp.Q.value = 9.5;
+      bp.Q.value = 6.5;
 
       const lfoDepth = ctx.createGain();
-      lfoDepth.gain.value = (idx % 2 === 0 ? 1 : -1) * 140; // Gentle counter-phase partial breathing in cents
+      lfoDepth.gain.value = (idx % 2 === 0 ? 1 : -1) * 110; // Gentle counter-phase partial breathing in cents
       sympLfo.connect(lfoDepth);
       lfoDepth.connect(bp.detune);
 
@@ -3097,20 +3146,39 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
     sympVelvetLp.connect(sympatheticWet);
 
-    // 42 Hz Sub-Sonic Rumble Guard + Transparent Studio Soft-Knee Master Limiter (Prevents laptop speaker clipping)
+    // 42 Hz Sub-Sonic Rumble Guard + 3-Band Master Sculpting Equalizer (LOW 95Hz / MID 650Hz / AIR 4.2kHz) + Transparent Studio Soft-Knee Master Limiter
     const subSonicGuard = ctx.createBiquadFilter();
     subSonicGuard.type = "highpass";
     subSonicGuard.frequency.value = 42;
     subSonicGuard.Q.value = 0.54;
 
+    const eqLowNode = ctx.createBiquadFilter();
+    eqLowNode.type = "lowshelf";
+    eqLowNode.frequency.value = 95;
+    eqLowNode.gain.value = masterEqLow;
+    masterEqLowRef.current = eqLowNode;
+
+    const eqMidNode = ctx.createBiquadFilter();
+    eqMidNode.type = "peaking";
+    eqMidNode.frequency.value = 650;
+    eqMidNode.Q.value = 0.85;
+    eqMidNode.gain.value = masterEqMid;
+    masterEqMidRef.current = eqMidNode;
+
+    const eqHighNode = ctx.createBiquadFilter();
+    eqHighNode.type = "highshelf";
+    eqHighNode.frequency.value = 4200;
+    eqHighNode.gain.value = masterEqHigh;
+    masterEqHighRef.current = eqHighNode;
+
     const masterLimiter = ctx.createDynamicsCompressor();
-    masterLimiter.threshold.value = -5.5;
-    masterLimiter.knee.value = 12;
-    masterLimiter.ratio.value = 6;
+    masterLimiter.threshold.value = -7.5;
+    masterLimiter.knee.value = 16;
+    masterLimiter.ratio.value = 8;
     masterLimiter.attack.value = 0.003;
     masterLimiter.release.value = 0.18;
 
-    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Wet-HP Dimension/Orbit + Sympathetic Harmonics + Delay + Reverb -> Sub-Sonic Guard -> Studio Limiter -> Master Vol
+    // Master Routing: Tracks -> Master HP -> Analog Body -> Parallel tanh S-Curve -> Velvet De-Emphasis -> Master LP -> Auto-Sweep -> Dry + Wet-HP Dimension/Orbit + Sympathetic Harmonics + Delay + Reverb -> Sub-Sonic Guard -> 3-Band Master EQ -> Studio Limiter -> Master Vol
     masterHpNode.connect(headBumpFilter);
     headBumpFilter.connect(tapeSatShaper);
     tapeSatShaper.connect(tapeDeEmphasis);
@@ -3126,7 +3194,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     wetSpaceHp.connect(convolver);
     convolver.connect(reverbWet);
     reverbWet.connect(subSonicGuard);
-    subSonicGuard.connect(masterLimiter);
+    subSonicGuard.connect(eqLowNode);
+    eqLowNode.connect(eqMidNode);
+    eqMidNode.connect(eqHighNode);
+    eqHighNode.connect(masterLimiter);
     masterLimiter.connect(masterGain);
     masterGain.connect(ctx.destination);
 
@@ -3312,12 +3383,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       hpFilter.frequency.value = trk.hp;
       hpFilter.Q.value = 0.68;
 
-      // Per-Track Harmonic Overtone Scanner (Flat 0dB unless HRM mode is active, where it scans 2nd–6th natural partials)
+      // Per-Track Harmonic Overtone Scanner (Flat 0dB unless HRM mode is active, where it scans warm 220–1550 Hz partials)
       const harmFilter = ctx.createBiquadFilter();
       harmFilter.type = "peaking";
-      harmFilter.frequency.value = 880;
-      harmFilter.Q.value = 2.6;
-      harmFilter.gain.value = trk.autoSweepMode === "harm" ? 5.2 : 0.0;
+      harmFilter.frequency.value = 660;
+      harmFilter.Q.value = 1.35;
+      harmFilter.gain.value = trk.autoSweepMode === "harm" ? 3.2 : 0.0;
 
       const lpFilter = ctx.createBiquadFilter();
       lpFilter.type = "lowpass";
@@ -3370,6 +3441,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     delayMode,
     flutterDepth,
     haloMode,
+    masterEqHigh,
+    masterEqLow,
+    masterEqMid,
     masterHp,
     masterLp,
     masterSweep,
@@ -3499,7 +3573,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             : mode === "xfade"
             ? 4500
             : mode === "harm"
-            ? 2800
+            ? 1100
             : 3800;
         const hpSpan =
           mode === "deep"
@@ -3507,7 +3581,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             : mode === "xfade"
             ? 420
             : mode === "harm"
-            ? 220
+            ? 140
             : 340;
 
         const modLp = Math.round(
@@ -3516,7 +3590,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         const modHp = Math.round(
           Math.min(
             Math.max(80, modLp - 220),
-            Math.max(20, t.hp + 260 - lfo * hpSpan)
+            Math.max(20, t.hp + 160 - lfo * hpSpan)
           )
         );
 
@@ -3536,16 +3610,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           );
           if (nodes.harmFilter) {
             if (mode === "harm") {
-              // Exponential scan across the 2nd–6th natural harmonic partial zone (280 Hz – 3200 Hz)
+              // Warm singing-bowl / cello overtone scan (220 Hz – 1550 Hz, avoiding the piercing 2.5–3.5 kHz zone)
               const norm = (lfo + 1) * 0.5;
-              const harmFreq = 280 * Math.pow(3200 / 280, norm);
+              const harmFreq = 220 * Math.pow(1550 / 220, norm);
               nodes.harmFilter.frequency.setTargetAtTime(
                 harmFreq,
                 ctx.currentTime,
                 0.04
               );
               nodes.harmFilter.gain.setTargetAtTime(
-                5.4,
+                3.2,
                 ctx.currentTime,
                 0.05
               );
@@ -3691,7 +3765,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
     if (sympatheticWetRef.current) {
       const targetSymp =
-        haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.24 : 0.14;
+        haloMode === "off" ? 0.0 : haloMode === "pure" ? 0.16 : 0.11;
       sympatheticWetRef.current.gain.setTargetAtTime(
         targetSymp,
         ctx.currentTime,
@@ -3733,11 +3807,35 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         0.06
       );
     }
+    if (masterEqLowRef.current) {
+      masterEqLowRef.current.gain.setTargetAtTime(
+        masterEqLow,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (masterEqMidRef.current) {
+      masterEqMidRef.current.gain.setTargetAtTime(
+        masterEqMid,
+        ctx.currentTime,
+        0.04
+      );
+    }
+    if (masterEqHighRef.current) {
+      masterEqHighRef.current.gain.setTargetAtTime(
+        masterEqHigh,
+        ctx.currentTime,
+        0.04
+      );
+    }
   }, [
     delayMix,
     delayMode,
     flutterDepth,
     haloMode,
+    masterEqHigh,
+    masterEqLow,
+    masterEqMid,
     masterHp,
     masterLp,
     masterSweep,
@@ -3830,14 +3928,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         );
         voiceEnv.gain.linearRampToValueAtTime(0.0001, now + durationSec + 0.04);
       } else if (durationSec) {
-        // Scheduled loop voice with Swell ON: use Lehle VCA Curve across Attack + Decay, then smooth release at loop end
-        const effectiveAtk = Math.min(atk, durationSec * 0.65);
-        const effectiveDec = Math.min(dec, durationSec * 0.22);
+        // Scheduled loop voice with Swell ON: supports meditative breathing gaps (track.breathGapRatio) so swells inhale, exhale, and rest in silence
+        const gapRatio = Math.min(0.65, Math.max(0, track.breathGapRatio || 0));
+        const activeSpanSec = Math.max(1.5, durationSec * (1 - gapRatio));
+        const effectiveAtk = Math.min(atk, activeSpanSec * 0.55);
+        const effectiveDec = Math.min(dec, activeSpanSec * 0.2);
         const curveDur = Math.max(0.15, effectiveAtk + effectiveDec);
         const vcaCurve = buildLehleVcaGainCurve(
           effectiveAtk,
           effectiveDec,
-          0.38,
+          0.28,
           sus,
           taperMode
         );
@@ -3845,23 +3945,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           voiceEnv.gain.setValueCurveAtTime(vcaCurve, now, curveDur);
           const releaseStart = Math.max(
             now + curveDur + 0.02,
-            now + durationSec - Math.min(rel * 0.45, durationSec * 0.22)
+            now +
+              activeSpanSec -
+              Math.min(Math.max(2.0, rel * 0.7), activeSpanSec * 0.35)
           );
-          voiceEnv.gain.setValueAtTime(0.38 * sus, releaseStart);
+          voiceEnv.gain.setValueAtTime(0.28 * sus, releaseStart);
           voiceEnv.gain.exponentialRampToValueAtTime(
             0.00002,
-            now + durationSec + 0.05
+            now + activeSpanSec
           );
         } catch {
           voiceEnv.gain.setValueAtTime(0.00002, now);
-          voiceEnv.gain.exponentialRampToValueAtTime(0.38, now + effectiveAtk);
+          voiceEnv.gain.exponentialRampToValueAtTime(0.28, now + effectiveAtk);
         }
       } else if (track.swellEnabled) {
         // Live Lehle VCA Volume Pedal Swell: starts at -94 dB (0.00002) silence and sweeps along the 96-point VCA dB curve
         const vcaCurve = buildLehleVcaGainCurve(
           atk,
           dec,
-          0.38,
+          0.28,
           sus,
           taperMode
         );
@@ -3873,7 +3975,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           );
         } catch {
           voiceEnv.gain.setValueAtTime(0.00002, now);
-          voiceEnv.gain.exponentialRampToValueAtTime(0.38, now + atk);
+          voiceEnv.gain.exponentialRampToValueAtTime(0.28, now + atk);
         }
       } else {
         voiceEnv.gain.setValueAtTime(0.32, now);
@@ -4095,10 +4197,97 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           sources.push(vinylSrc);
         }
       } else if (!isSampleWaveform(track.waveform)) {
-        // Polyphonic Synth & Organic Ambient Voices (Ambient Guitar, E-Bow, Crystal Glass, Super Saw, Saw, Square, Triangle, Sine)
+        // Polyphonic Synth & Organic Ambient Voices (Ambient Guitar, E-Bow, Crystal Glass, Singing Bowl, Felt Piano, Shruti Harmonium, Super Saw, Saw, Square, Triangle, Sine)
         midiNotes.forEach((midi) => {
           const freq = midiToFreq(midi) * tapeSpeed * trackPitchRatio;
-          if (track.waveform === "ambguitar") {
+          // Gentle low-end headroom contour (<155 Hz) so rising sub/bass swells stay pillowy & relaxing without booming
+          const lowFreqScale =
+            freq < 155
+              ? 0.68 + 0.32 * Math.max(0, (freq - 45) / 110)
+              : 1.0;
+
+          if (track.waveform === "singingbowl") {
+            // Tibetan Singing Bowl (Yoga Sound Bath): Pure rounded sine fundamental + slowly undulating 0.6Hz rim harmonics through a warm 900Hz filter
+            const bowlFilter = ctx.createBiquadFilter();
+            bowlFilter.type = "lowpass";
+            bowlFilter.frequency.value = Math.min(1150, Math.max(380, freq * 3.4));
+            bowlFilter.Q.value = 0.55;
+            bowlFilter.connect(voiceInput);
+
+            [
+              { ratio: 1.0, type: "sine", detune: -2.2, level: 0.38 },
+              { ratio: 1.0, type: "sine", detune: 2.2, level: 0.34 },
+              { ratio: 2.0, type: "sine", detune: 3.5, level: 0.14 },
+              { ratio: 2.756, type: "sine", detune: -3.5, level: 0.065 }, // Classic singing-bowl rim overtone
+            ].forEach((part) => {
+              const osc = ctx.createOscillator();
+              osc.type = part.type;
+              osc.frequency.value = Math.min(8000, freq * part.ratio);
+              osc.detune.value = part.detune;
+              const g = ctx.createGain();
+              g.gain.value =
+                (part.level * lowFreqScale) / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(bowlFilter);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else if (track.waveform === "feltpiano") {
+            // Warm Felt Piano / Velvet Rhodes: Wool-damped sine & soft triangle overtones with zero harshness
+            const feltFilter = ctx.createBiquadFilter();
+            feltFilter.type = "lowpass";
+            feltFilter.frequency.value = Math.min(1250, Math.max(420, freq * 3.8));
+            feltFilter.Q.value = 0.5;
+            feltFilter.connect(voiceInput);
+
+            [
+              { ratio: 1.0, type: "sine", detune: -3, level: 0.4 },
+              { ratio: 1.0, type: "triangle", detune: 3, level: 0.18 },
+              { ratio: 2.0, type: "sine", detune: 2, level: 0.12 },
+              { ratio: 3.0, type: "sine", detune: -2, level: 0.045 },
+            ].forEach((part) => {
+              const osc = ctx.createOscillator();
+              osc.type = part.type;
+              osc.frequency.value = Math.min(8000, freq * part.ratio);
+              osc.detune.value = part.detune;
+              const g = ctx.createGain();
+              g.gain.value =
+                (part.level * lowFreqScale) / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(feltFilter);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else if (track.waveform === "harmonium") {
+            // Shruti Box / Warm Yoga Reed Harmonium: Soft wooden-bellows fifth (1.5f) & octave (2.0f) harmonic warmth
+            const reedFilter = ctx.createBiquadFilter();
+            reedFilter.type = "lowpass";
+            reedFilter.frequency.value = Math.min(1100, Math.max(360, freq * 3.2));
+            reedFilter.Q.value = 0.6;
+            reedFilter.connect(voiceInput);
+
+            [
+              { ratio: 1.0, type: "triangle", detune: -4, level: 0.34 },
+              { ratio: 1.0, type: "sine", detune: 4, level: 0.34 },
+              { ratio: 1.4983, type: "sine", detune: -2, level: 0.13 }, // Pure 5th reed partial
+              { ratio: 2.0, type: "sine", detune: 3, level: 0.14 },
+            ].forEach((part) => {
+              const osc = ctx.createOscillator();
+              osc.type = part.type;
+              osc.frequency.value = Math.min(8000, freq * part.ratio);
+              osc.detune.value = part.detune;
+              const g = ctx.createGain();
+              g.gain.value =
+                (part.level * lowFreqScale) / Math.sqrt(midiNotes.length);
+              osc.connect(g);
+              g.connect(reedFilter);
+              osc.start(now);
+              if (durationSec) osc.stop(now + durationSec + 0.1);
+              sources.push(osc);
+            });
+          } else if (track.waveform === "ambguitar") {
             // Perry Frank Style Neck-Pickup Electric Guitar Swell (Warm Fundamental + 2nd/3rd Tube Harmonics + Chorus Detune)
             const guitarBody = ctx.createBiquadFilter();
             guitarBody.type = "lowpass";
@@ -4117,7 +4306,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               osc.frequency.value = Math.min(12000, freq * part.ratio);
               osc.detune.value = part.detune;
               const g = ctx.createGain();
-              g.gain.value = part.level / Math.sqrt(midiNotes.length);
+              g.gain.value =
+                (part.level * lowFreqScale) / Math.sqrt(midiNotes.length);
               osc.connect(g);
               g.connect(guitarBody);
               osc.start(now);
@@ -4155,7 +4345,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               osc.detune.value = part.detune;
               vibGain.connect(osc.detune);
               const g = ctx.createGain();
-              g.gain.value = part.level / Math.sqrt(midiNotes.length);
+              g.gain.value =
+                (part.level * lowFreqScale) / Math.sqrt(midiNotes.length);
               osc.connect(g);
               g.connect(ebowBody);
               osc.start(now);
@@ -4175,7 +4366,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               osc.frequency.value = Math.min(12000, freq * part.ratio);
               osc.detune.value = part.detune;
               const g = ctx.createGain();
-              g.gain.value = part.level / Math.sqrt(midiNotes.length);
+              g.gain.value =
+                (part.level * lowFreqScale) / Math.sqrt(midiNotes.length);
               osc.connect(g);
               g.connect(voiceInput);
               osc.start(now);
@@ -4189,7 +4381,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               osc.frequency.value = freq;
               osc.detune.value = detuneCents;
               const g = ctx.createGain();
-              g.gain.value = 0.36 / Math.sqrt(midiNotes.length);
+              g.gain.value =
+                (0.32 * lowFreqScale) / Math.sqrt(midiNotes.length);
               osc.connect(g);
               g.connect(voiceInput);
               osc.start(now);
@@ -4202,7 +4395,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             osc.type = "sine";
             osc.frequency.value = freq;
             const g = ctx.createGain();
-            g.gain.value = 0.36 / Math.sqrt(midiNotes.length);
+            g.gain.value =
+              (0.32 * lowFreqScale) / Math.sqrt(midiNotes.length);
             osc.connect(g);
             g.connect(voiceInput);
             osc.start(now);
@@ -4213,7 +4407,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             warmOvertone.type = "sine";
             warmOvertone.frequency.value = Math.min(12000, freq * 2.0);
             const wg = ctx.createGain();
-            wg.gain.value = 0.075 / Math.sqrt(midiNotes.length);
+            wg.gain.value =
+              (0.065 * lowFreqScale) / Math.sqrt(midiNotes.length);
             warmOvertone.connect(wg);
             wg.connect(voiceInput);
             warmOvertone.start(now);
@@ -4224,7 +4419,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             osc.type = track.waveform;
             osc.frequency.value = freq;
             const g = ctx.createGain();
-            g.gain.value = 0.48 / Math.sqrt(midiNotes.length);
+            g.gain.value =
+              (0.42 * lowFreqScale) / Math.sqrt(midiNotes.length);
             osc.connect(g);
             g.connect(voiceInput);
             osc.start(now);
@@ -4237,7 +4433,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           if (haloMode !== "off" && trkFxSend > 0.01) {
             const haloFilter = ctx.createBiquadFilter();
             haloFilter.type = "lowpass";
-            haloFilter.frequency.value = 1950; // Velvet high-cut so shimmer is angelic and never shrill
+            haloFilter.frequency.value = 1350; // Warm velvet high-cut so shimmer is soft, rounded, and never piercing
             haloFilter.connect(voiceInput);
 
             const spawnHaloOsc = (ratio, type, level, detune = 6) => {
@@ -4256,22 +4452,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             };
 
             if (haloMode === "oct") {
-              spawnHaloOsc(2.0, "triangle", 0.19, 7);
-              spawnHaloOsc(2.0, "sine", 0.14, -7);
+              spawnHaloOsc(2.0, "sine", 0.16, 6);
+              spawnHaloOsc(2.0, "sine", 0.12, -6);
             } else if (haloMode === "fifth") {
-              spawnHaloOsc(1.4983, "triangle", 0.17, 5); // +7st Perfect Fifth
-              spawnHaloOsc(2.9966, "sine", 0.09, -6); // +19st Twelfth
+              spawnHaloOsc(1.4983, "sine", 0.15, 5); // +7st Perfect Fifth
+              spawnHaloOsc(2.9966, "sine", 0.075, -5); // +19st Twelfth
             } else if (haloMode === "abyss") {
               // Frequency-aware sub-octave taper: reduces -12st sub level when fundamental is already low (<160 Hz) so laptop speakers never clip
               const subScale = Math.min(1.0, Math.max(0.18, (freq - 75) / 110));
               spawnHaloOsc(0.5, "sine", 0.16 * subScale, -4); // -12st Deep Sub-Octave Foundation
-              spawnHaloOsc(2.0, "triangle", 0.16, 8); // +12st Crystal Shimmer Halo
+              spawnHaloOsc(2.0, "sine", 0.14, 6); // +12st Warm Shimmer Halo
             } else if (haloMode === "pure") {
-              // Pure Natural Overtone Series (Just Intonation: 2f Octave, 3f Pure Twelfth, 4f Double Octave, 5f Pure Major 17th)
-              spawnHaloOsc(2.0, "sine", 0.16, 4);
-              spawnHaloOsc(3.0, "triangle", 0.12, -5);
-              spawnHaloOsc(4.0, "sine", 0.08, 6);
-              spawnHaloOsc(5.0, "sine", 0.055, -4);
+              // Soft Singing-Bowl Natural Overtone Series (Just Intonation Pure Sines: 1.5f Fifth, 2f Octave, 3f Twelfth)
+              spawnHaloOsc(1.5, "sine", 0.14, -4);
+              spawnHaloOsc(2.0, "sine", 0.13, 4);
+              spawnHaloOsc(3.0, "sine", 0.075, -5);
             }
           }
         });
@@ -5280,6 +5475,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       setMasterHp(preset.masterHp ?? 20);
       setMasterLp(preset.masterLp ?? 18000);
       setMasterSweep(preset.masterSweep ?? 0);
+      setMasterEqLow(preset.masterEqLow ?? 0);
+      setMasterEqMid(preset.masterEqMid ?? 0);
+      setMasterEqHigh(preset.masterEqHigh ?? 0);
 
       const nextAsync = Boolean(preset.asyncReels);
       const nextEvolve = Boolean(preset.evolveHarmony);
@@ -7822,6 +8020,139 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* 3-Band Master Sculpting Equalizer (LOW 95Hz | MID 650Hz | AIR 4.2kHz) */}
+          <div
+            className="av_master_eq_strip"
+            role="group"
+            aria-label="Master 3-Band Equalizer"
+          >
+            <div className="av_master_eq_top">
+              <span className="av_master_eq_title">MASTER 3-BAND EQ</span>
+              <button
+                type="button"
+                className={`av_master_eq_flat_btn ${
+                  Math.abs(masterEqLow) < 0.1 &&
+                  Math.abs(masterEqMid) < 0.1 &&
+                  Math.abs(masterEqHigh) < 0.1
+                    ? "is_flat"
+                    : ""
+                }`}
+                onClick={() => {
+                  setMasterEqLow(0);
+                  setMasterEqMid(0);
+                  setMasterEqHigh(0);
+                }}
+                title="Reset all 3 Master EQ bands (LOW, MID, AIR) to 0.0 dB Flat"
+                data-av-tooltip="EQ FLAT — Resets LOW (95Hz), MID (650Hz), and AIR (4.2kHz) to 0.0 dB neutral"
+              >
+                FLAT 0dB
+              </button>
+            </div>
+
+            <div className="av_master_eq_bands">
+              <label
+                className="av_master_eq_band"
+                title={`Master LOW Shelf (95Hz): ${
+                  masterEqLow > 0 ? "+" : ""
+                }${masterEqLow.toFixed(
+                  1
+                )} dB — Tames rising sub/bass buildup or boosts warmth (Double-click to reset to 0dB)`}
+                data-av-tooltip={`MASTER EQ LOW (95Hz): ${
+                  masterEqLow > 0 ? "+" : ""
+                }${masterEqLow.toFixed(
+                  1
+                )} dB — Controls sub & bass weight (Double-click to reset to 0dB)`}
+              >
+                <div className="av_master_eq_lbl_row">
+                  <span className="av_master_eq_lbl">LOW</span>
+                  <span className="av_master_eq_val">
+                    {Math.abs(masterEqLow) < 0.1
+                      ? "0dB"
+                      : `${masterEqLow > 0 ? "+" : ""}${masterEqLow.toFixed(1)}dB`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="av_master_eq_slider eq_low"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={masterEqLow}
+                  onDoubleClick={() => setMasterEqLow(0)}
+                  onChange={(e) => setMasterEqLow(parseFloat(e.target.value))}
+                />
+              </label>
+
+              <label
+                className="av_master_eq_band"
+                title={`Master MID Bell (650Hz): ${
+                  masterEqMid > 0 ? "+" : ""
+                }${masterEqMid.toFixed(
+                  1
+                )} dB — Scoops boxy low-mids or adds warm body (Double-click to reset to 0dB)`}
+                data-av-tooltip={`MASTER EQ MID (650Hz): ${
+                  masterEqMid > 0 ? "+" : ""
+                }${masterEqMid.toFixed(
+                  1
+                )} dB — Shapes midrange warmth & clarity (Double-click to reset to 0dB)`}
+              >
+                <div className="av_master_eq_lbl_row">
+                  <span className="av_master_eq_lbl">MID</span>
+                  <span className="av_master_eq_val">
+                    {Math.abs(masterEqMid) < 0.1
+                      ? "0dB"
+                      : `${masterEqMid > 0 ? "+" : ""}${masterEqMid.toFixed(1)}dB`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="av_master_eq_slider eq_mid"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={masterEqMid}
+                  onDoubleClick={() => setMasterEqMid(0)}
+                  onChange={(e) => setMasterEqMid(parseFloat(e.target.value))}
+                />
+              </label>
+
+              <label
+                className="av_master_eq_band"
+                title={`Master AIR High-Shelf (4.2kHz): ${
+                  masterEqHigh > 0 ? "+" : ""
+                }${masterEqHigh.toFixed(
+                  1
+                )} dB — Softens sharp highs or adds silky air (Double-click to reset to 0dB)`}
+                data-av-tooltip={`MASTER EQ AIR (4.2kHz): ${
+                  masterEqHigh > 0 ? "+" : ""
+                }${masterEqHigh.toFixed(
+                  1
+                )} dB — Softens high frequencies or adds shimmer (Double-click to reset to 0dB)`}
+              >
+                <div className="av_master_eq_lbl_row">
+                  <span className="av_master_eq_lbl">AIR</span>
+                  <span className="av_master_eq_val">
+                    {Math.abs(masterEqHigh) < 0.1
+                      ? "0dB"
+                      : `${masterEqHigh > 0 ? "+" : ""}${masterEqHigh.toFixed(
+                          1
+                        )}dB`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="av_master_eq_slider eq_air"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={masterEqHigh}
+                  onDoubleClick={() => setMasterEqHigh(0)}
+                  onChange={(e) => setMasterEqHigh(parseFloat(e.target.value))}
+                />
+              </label>
             </div>
           </div>
 

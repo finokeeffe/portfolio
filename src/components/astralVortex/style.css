@@ -2336,6 +2336,112 @@
     box-shadow: 0 0 8px rgba(45, 212, 191, 0.35);
 }
 
+/* 3-Band Master Sculpting Equalizer in Bounce Console */
+.av_master_eq_strip {
+    width: 100%;
+    background: rgba(6, 9, 14, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 6px;
+    padding: 5px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.av_master_eq_top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.av_master_eq_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(226, 232, 240, 0.72);
+}
+
+.av_master_eq_flat_btn {
+    background: #0d121a;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.65);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 1px 5px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_master_eq_flat_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.av_master_eq_flat_btn.is_flat {
+    border-color: rgba(0, 255, 163, 0.45);
+    color: #00ffa3;
+}
+
+.av_master_eq_bands {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.av_master_eq_band {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.av_master_eq_lbl_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+}
+
+.av_master_eq_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.72);
+    letter-spacing: 0.05em;
+}
+
+.av_master_eq_val {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 700;
+    color: #38bdf8;
+}
+
+.av_master_eq_slider {
+    width: 100%;
+    height: 4px;
+    cursor: pointer;
+    accent-color: #38bdf8;
+}
+
+.av_master_eq_slider.eq_low {
+    accent-color: #f59e0b;
+}
+
+.av_master_eq_slider.eq_mid {
+    accent-color: #38bdf8;
+}
+
+.av_master_eq_slider.eq_air {
+    accent-color: #c084fc;
+}
+
 .av_bounce_btn {
     width: 100%;
     height: 44px;
