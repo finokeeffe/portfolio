@@ -1190,32 +1190,46 @@
     animation: recBlink 0.7s ease-in-out infinite alternate;
 }
 
-/* Ultra-Compact Single-Pill Corner Micro-Badge: [🔁 STEM] <-> [🎹 KEY] */
-.av_sample_mode_badge {
+/* Top-Left Waveform Micro-Control Strip: [🔁 STEM / 🎹 KEY] + [🔗 SYNC] + [◀] [▶] + [|▶ %] */
+.av_wave_top_badges {
     position: absolute;
     top: 3px;
     left: 5px;
     z-index: 6;
     display: inline-flex;
     align-items: center;
+    gap: 3px;
+}
+
+.av_sample_mode_badge,
+.av_wave_micro_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 2px;
     padding: 1px 5px;
     height: 15px;
     border-radius: 3px;
-    background: rgba(4, 8, 14, 0.78);
-    border: 1px solid rgba(0, 255, 163, 0.48);
-    color: #00ffa3;
+    background: rgba(4, 8, 14, 0.82);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: rgba(255, 255, 255, 0.78);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
     font-size: 0.44rem;
     font-weight: 800;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     line-height: 1;
     cursor: pointer;
     transition: all 0.12s ease;
     white-space: nowrap;
 }
 
-.av_sample_mode_badge:hover {
+.av_sample_mode_badge {
+    border-color: rgba(0, 255, 163, 0.48);
+    color: #00ffa3;
+}
+
+.av_sample_mode_badge:hover,
+.av_wave_micro_btn:hover {
     background: rgba(12, 22, 34, 0.95);
     color: #ffffff;
     border-color: #38bdf8;
@@ -1226,6 +1240,320 @@
     border-color: #fbbf24;
     color: #fde047;
     box-shadow: 0 0 6px rgba(251, 191, 36, 0.35);
+}
+
+.av_wave_micro_btn.is_sync_on {
+    background: rgba(6, 30, 42, 0.92);
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 0 7px rgba(56, 189, 248, 0.42);
+}
+
+.av_wave_micro_btn.is_offset_active {
+    background: rgba(38, 22, 4, 0.9);
+    border-color: #f59e0b;
+    color: #fbbf24;
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.35);
+}
+
+.av_wave_micro_btn.is_close_exp {
+    border-color: rgba(251, 113, 133, 0.55);
+    color: #fda4af;
+}
+
+.av_wave_micro_btn.is_close_exp:hover {
+    border-color: #fb7185;
+    color: #ffffff;
+}
+
+/* Top-Right Expand / Collapse Waveform Editor Button (⤢ / ⤡) */
+.av_wave_expand_btn {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    z-index: 7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 15px;
+    padding: 0;
+    border-radius: 3px;
+    background: rgba(4, 8, 14, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #38bdf8;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_wave_expand_btn:hover,
+.av_wave_expand_btn.is_expanded {
+    background: rgba(14, 38, 56, 0.95);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
+/* Draggable Start (|▶) and End (◀|) Marker Lines on Compact Waveform */
+.av_wave_marker_handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    transform: translateX(-50%);
+    z-index: 5;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.av_wave_marker_handle.is_start {
+    transform: translateX(0);
+    border-left: 1.5px solid rgba(251, 191, 36, 0.78);
+}
+
+.av_wave_marker_handle.is_end {
+    transform: translateX(-100%);
+    border-right: 1.5px solid rgba(251, 113, 133, 0.78);
+}
+
+.av_wave_marker_handle.is_start:hover {
+    border-left: 2px solid #fde047;
+    background: rgba(251, 191, 36, 0.14);
+}
+
+.av_wave_marker_handle.is_end:hover {
+    border-right: 2px solid #fda4af;
+    background: rgba(251, 113, 133, 0.14);
+}
+
+/* Full-Width Expanded Waveform & Precision Loop Region Editor Drawer (grid-column: 1 / -1) */
+.av_expanded_wave_drawer {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    background: linear-gradient(180deg, #070d16 0%, #04070c 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.48);
+    border-radius: 7px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.av_expanded_wave_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.av_expanded_wave_title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.av_exp_trk_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.54rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.av_exp_src_name {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: rgba(248, 250, 252, 0.85);
+    letter-spacing: 0.04em;
+}
+
+.av_expanded_wave_controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.av_exp_marker_ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+}
+
+.av_exp_marker_ctrl.is_start_ctrl {
+    border-color: rgba(251, 191, 36, 0.48);
+}
+
+.av_exp_marker_ctrl.is_end_ctrl {
+    border-color: rgba(251, 113, 133, 0.48);
+}
+
+.av_exp_ctrl_lbl {
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.av_exp_marker_ctrl.is_start_ctrl .av_exp_ctrl_lbl {
+    color: #fbbf24;
+}
+
+.av_exp_marker_ctrl.is_end_ctrl .av_exp_ctrl_lbl {
+    color: #fb7185;
+}
+
+.av_exp_ctrl_val {
+    font-size: 0.5rem;
+    font-weight: 700;
+    color: #f8fafc;
+    min-width: 72px;
+    text-align: center;
+}
+
+.av_exp_nudge_btn {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 3px;
+    color: #e2e8f0;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.46rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_exp_nudge_btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+    background: rgba(14, 116, 144, 0.45);
+}
+
+.av_exp_loop_summary {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    color: #7dd3fc;
+    background: rgba(2, 132, 199, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 4px;
+    padding: 2px 7px;
+}
+
+.av_expanded_wave_stage {
+    position: relative;
+    height: 136px;
+    background: radial-gradient(circle at 50% 50%, #071622 0%, #03060b 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.42);
+    border-radius: 6px;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+}
+
+/* Top Draggable Active Loop Window Slip Bar */
+.av_exp_region_bridge {
+    position: absolute;
+    top: 0;
+    height: 16px;
+    z-index: 6;
+    background: linear-gradient(
+        90deg,
+        rgba(251, 191, 36, 0.24) 0%,
+        rgba(56, 189, 248, 0.28) 50%,
+        rgba(251, 113, 133, 0.24) 100%
+    );
+    border-bottom: 1px solid rgba(56, 189, 248, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.46rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #e0f2fe;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.av_exp_region_bridge:active {
+    cursor: grabbing;
+    background: rgba(56, 189, 248, 0.36);
+}
+
+/* Draggable Full-Height |▶ START & ◀| END Marker Lines in Expanded Editor */
+.av_exp_marker_line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    transform: translateX(-50%);
+    z-index: 8;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.av_exp_marker_line::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+}
+
+.av_exp_marker_line.is_start::before {
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+}
+
+.av_exp_marker_line.is_end::before {
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.75);
+}
+
+.av_exp_marker_flag {
+    position: absolute;
+    top: 18px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.av_exp_marker_flag.is_start_flag {
+    left: 8px;
+    background: rgba(38, 24, 4, 0.92);
+    border: 1px solid #fbbf24;
+    color: #fde047;
+}
+
+.av_exp_marker_flag.is_end_flag {
+    right: 8px;
+    background: rgba(44, 10, 20, 0.92);
+    border: 1px solid #fb7185;
+    color: #fda4af;
 }
 
 .av_waveform_box {

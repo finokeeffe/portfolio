@@ -1858,7 +1858,7 @@ function cloneAndReverseBuffer(ctx, srcBuffer) {
   return rev;
 }
 
-function extractWaveformPeaks(audioBuffer, numBins = 120) {
+function extractWaveformPeaks(audioBuffer, numBins = 180) {
   if (!audioBuffer) return null;
   const data = audioBuffer.getChannelData(0);
   const step = Math.max(1, Math.floor(data.length / numBins));
@@ -2269,6 +2269,9 @@ function TrackWaveformCanvas({
   tapeHeadPosRef,
   trackBuffersRef,
   audioCtxRef,
+  canvasWidth = 360,
+  canvasHeight = 54,
+  showTimeRuler = false,
 }) {
   const canvasRef = useRef(null);
   const phaseRef = useRef(0);
@@ -2504,26 +2507,121 @@ function TrackWaveformCanvas({
         c.setLineDash([]);
       }
 
+      // Draw Loop Start (|▶) & End (◀|) Trim Curtains + Marker Lines
+      const startOffsetFrac = Math.min(
+        0.9,
+        Math.max(0, track.startOffset || 0)
+      );
+      const endOffsetFrac = Math.max(
+        startOffsetFrac + 0.05,
+        Math.min(1, track.endOffset ?? 1)
+      );
+      const startX = startOffsetFrac * w;
+      const endX = endOffsetFrac * w;
+
+      if (showTimeRuler) {
+        // Highlight active loop window band along the top edge
+        c.fillStyle = "rgba(56, 189, 248, 0.14)";
+        c.fillRect(startX, 0, Math.max(2, endX - startX), 5);
+      }
+
+      if (startOffsetFrac > 0.002 || showTimeRuler) {
+        if (startOffsetFrac > 0.002) {
+          c.fillStyle = "rgba(2, 6, 23, 0.68)";
+          c.fillRect(0, 0, startX, h);
+        }
+
+        const lineX = Math.max(1, startX);
+        c.strokeStyle = "#fbbf24";
+        c.lineWidth = showTimeRuler ? 2 : 1.5;
+        c.setLineDash([3, 2]);
+        c.beginPath();
+        c.moveTo(lineX, 0);
+        c.lineTo(lineX, h);
+        c.stroke();
+        c.setLineDash([]);
+
+        c.fillStyle = "#fbbf24";
+        c.beginPath();
+        c.moveTo(lineX, 0);
+        c.lineTo(Math.min(w, lineX + 7), 4);
+        c.lineTo(lineX, 8);
+        c.closePath();
+        c.fill();
+      }
+
+      if (endOffsetFrac < 0.998 || showTimeRuler) {
+        if (endOffsetFrac < 0.998) {
+          c.fillStyle = "rgba(2, 6, 23, 0.68)";
+          c.fillRect(endX, 0, Math.max(0, w - endX), h);
+        }
+
+        const lineX = Math.min(w - 1, endX);
+        c.strokeStyle = "#fb7185";
+        c.lineWidth = showTimeRuler ? 2 : 1.5;
+        c.setLineDash([3, 2]);
+        c.beginPath();
+        c.moveTo(lineX, 0);
+        c.lineTo(lineX, h);
+        c.stroke();
+        c.setLineDash([]);
+
+        c.fillStyle = "#fb7185";
+        c.beginPath();
+        c.moveTo(lineX, 0);
+        c.lineTo(Math.max(0, lineX - 7), 4);
+        c.lineTo(lineX, 8);
+        c.closePath();
+        c.fill();
+      }
+
+      // Optional Calibrated Time Ruler along the bottom edge (Expanded Waveform Editor)
+      if (showTimeRuler) {
+        const sampleBufForRuler =
+          !isSamplerKeyMode &&
+          isStemWaveform(track.waveform) &&
+          trackBuffersRef?.current?.[track.id]?.forward
+            ? trackBuffersRef.current[track.id].forward
+            : null;
+        const totalDurSec = sampleBufForRuler
+          ? Math.max(0.5, sampleBufForRuler.duration)
+          : Math.max(1, tapeLoopSec);
+        const tickCount = 10;
+        c.font = "700 9px Menlo, Monaco, Consolas, monospace";
+        c.textBaseline = "bottom";
+        for (let tIdx = 0; tIdx <= tickCount; tIdx++) {
+          const frac = tIdx / tickCount;
+          const tx = frac * w;
+          c.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          c.lineWidth = 1;
+          c.beginPath();
+          c.moveTo(tx, h - 12);
+          c.lineTo(tx, h);
+          c.stroke();
+          if (tIdx < tickCount) {
+            c.fillStyle = "rgba(226, 232, 240, 0.68)";
+            c.fillText(`${(frac * totalDurSec).toFixed(1)}s`, tx + 3, h - 2);
+          }
+        }
+      }
+
       // Playhead line: driven by the track's live sample-by-sample tape head position
       // Moves left-to-right when forward, and immediately reverses to move right-to-left when REV is active
       if (isPlaying) {
         const sr = audioCtxRef?.current?.sampleRate || 44100;
         const sampleBuf =
           !isSamplerKeyMode &&
-          (track.waveform === "wav" ||
-            track.waveform === "mic" ||
-            track.waveform === "forest") &&
+          isStemWaveform(track.waveform) &&
           trackBuffersRef?.current?.[track.id]?.forward
             ? trackBuffersRef.current[track.id].forward
             : null;
-        const activeLoopSamples = sampleBuf
+        const totalSamples = sampleBuf
           ? Math.max(1, sampleBuf.length)
           : Math.max(1, Math.floor(tapeLoopSec * sr));
         const rawHead = tapeHeadPosRef?.current?.[track.id] || 0;
         const normPos =
-          (((rawHead % activeLoopSamples) + activeLoopSamples) %
-            activeLoopSamples) /
-          activeLoopSamples;
+          (((rawHead % totalSamples) + totalSamples) % totalSamples) /
+          totalSamples;
         const playheadX = normPos * w;
         const headColor = effectiveReverse ? "#ffb800" : "#00ffa3";
 
@@ -2559,13 +2657,17 @@ function TrackWaveformCanvas({
     };
   }, [
     audioCtxRef,
+    canvasHeight,
+    canvasWidth,
     globalReverse,
     isAuditioning,
     isPlaying,
+    showTimeRuler,
     tapeHeadPosRef,
     tapeLoopSec,
     track.attackSec,
     track.droneNotes,
+    track.endOffset,
     track.id,
     track.muted,
     track.recArmed,
@@ -2573,6 +2675,7 @@ function TrackWaveformCanvas({
     track.reverse,
     track.samplePeaks,
     track.samplePlayMode,
+    track.startOffset,
     track.swellEnabled,
     track.swellProfileId,
     track.waveform,
@@ -2582,8 +2685,8 @@ function TrackWaveformCanvas({
   return (
     <canvas
       ref={canvasRef}
-      width={360}
-      height={54}
+      width={canvasWidth}
+      height={canvasHeight}
       className="av_waveform_canvas"
     />
   );
@@ -2697,6 +2800,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         ...t,
         fxSend: t.fxSend ?? 0,
         pitchSemitones: t.pitchSemitones ?? 0,
+        startOffset: t.startOffset ?? 0,
+        endOffset: t.endOffset ?? 1,
+        waveExpanded: false,
+        syncLocked: Boolean(t.syncLocked),
         autoSweepMode: t.autoSweepMode ?? "off",
         autoSweepSec: t.autoSweepSec ?? (t.id <= 2 ? 14 : 20),
         decaySec: t.decaySec ?? prof.decaySec,
@@ -3278,20 +3385,93 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           loopLengthRef.current,
           asyncReelsRef.current
         );
-        const activeLoopSamples = isSampleSource
+        const totalSamples = isSampleSource
           ? Math.max(1, sampleBuf.length)
           : Math.min(
               reel.length,
               Math.max(1, Math.floor(trkLoopSec * ctx.sampleRate))
             );
+        const startOffsetFrac = Math.min(
+          0.9,
+          Math.max(0, currentTrk?.startOffset || 0)
+        );
+        const endOffsetFrac = Math.max(
+          startOffsetFrac + 0.05,
+          Math.min(1, currentTrk?.endOffset ?? 1)
+        );
+        const startSample = Math.floor(startOffsetFrac * totalSamples);
+        const endSample = Math.max(
+          startSample + 256,
+          Math.min(totalSamples, Math.floor(endOffsetFrac * totalSamples))
+        );
+        const activeLoopSamples = Math.max(256, endSample - startSample);
+
         const sampleRateScale = isSampleSource
           ? sampleBuf.sampleRate / ctx.sampleRate
           : 1;
+
+        // Beat-Match Loop Sync (🔗 SYNC): scales step rate so this track's active [startOffset, endOffset] loop matches the anchor track's loop cycle
+        let syncRateScale = 1.0;
+        if (currentTrk?.syncLocked) {
+          const thisDurSec = isSampleSource
+            ? activeLoopSamples / sampleBuf.sampleRate
+            : activeLoopSamples / ctx.sampleRate;
+          const anchorTrk = tracksRef.current.find(
+            (t) =>
+              t.id !== tid &&
+              t.samplePlayMode !== "sampler" &&
+              isStemWaveform(t.waveform) &&
+              trackBuffersRef.current[t.id]?.forward
+          );
+          let anchorDurSec = Math.max(0.5, loopLengthRef.current);
+          if (anchorTrk && trackBuffersRef.current[anchorTrk.id]?.forward) {
+            const aBuf = trackBuffersRef.current[anchorTrk.id].forward;
+            const aStartFrac = Math.min(
+              0.9,
+              Math.max(0, anchorTrk.startOffset || 0)
+            );
+            const aEndFrac = Math.max(
+              aStartFrac + 0.05,
+              Math.min(1, anchorTrk.endOffset ?? 1)
+            );
+            const aStartSample = Math.floor(aStartFrac * aBuf.length);
+            const aEndSample = Math.max(
+              aStartSample + 256,
+              Math.min(aBuf.length, Math.floor(aEndFrac * aBuf.length))
+            );
+            const aActiveSamples = Math.max(256, aEndSample - aStartSample);
+            anchorDurSec = Math.max(0.25, aActiveSamples / aBuf.sampleRate);
+          }
+          let bestMult = 1;
+          let bestDiff = Infinity;
+          [0.125, 0.25, 0.5, 1, 2, 4, 8].forEach((m) => {
+            const candidate = anchorDurSec * m;
+            const diff = Math.abs(thisDurSec - candidate) / candidate;
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestMult = m;
+            }
+          });
+          const targetDurSec = anchorDurSec * bestMult;
+          syncRateScale = Math.min(
+            2.5,
+            Math.max(0.4, thisDurSec / Math.max(0.2, targetDurSec))
+          );
+        }
+
         const step =
           (effectiveRev ? -tapeSpeedRef.current : tapeSpeedRef.current) *
           pitchRatio *
-          sampleRateScale;
-        let headPos = tapeHeadPosRef.current[tid] || 0;
+          sampleRateScale *
+          syncRateScale;
+        let headPos = tapeHeadPosRef.current[tid] ?? startSample;
+        if (headPos < startSample || headPos >= endSample) {
+          headPos =
+            startSample +
+            ((((headPos - startSample) % activeLoopSamples) +
+              activeLoopSamples) %
+              activeLoopSamples);
+        }
 
         if (isSampleSource) {
           const ch0 = sampleBuf.getChannelData(0);
@@ -3312,26 +3492,28 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const useSwell = Boolean(currentTrk?.swellEnabled);
 
           for (let i = 0; i < inChan.length; i++) {
-            headPos =
-              ((headPos + step) % activeLoopSamples + activeLoopSamples) %
+            const relPos =
+              (((headPos - startSample + step) % activeLoopSamples) +
+                activeLoopSamples) %
               activeLoopSamples;
-            const idx0 = Math.floor(headPos);
+            headPos = startSample + relPos;
+            const idx0 = Math.min(endSample - 1, Math.floor(headPos));
             const frac = headPos - idx0;
-            const idx1 = (idx0 + 1) % activeLoopSamples;
+            const idx1 = idx0 + 1 >= endSample ? startSample : idx0 + 1;
             const s0 = ch1 ? (ch0[idx0] + ch1[idx0]) * 0.5 : ch0[idx0];
             const s1 = ch1 ? (ch0[idx1] + ch1[idx1]) * 0.5 : ch0[idx1];
             let wavSample = (s0 + frac * (s1 - s0)) * 0.72;
 
-            // Seamless 64-sample zero-crossing de-click at loop wrap boundaries
-            const edgeDist = Math.min(idx0, activeLoopSamples - 1 - idx0);
+            // Seamless 64-sample zero-crossing de-click at both startSample and endSample loop boundaries
+            const edgeDist = Math.min(relPos, activeLoopSamples - 1 - relPos);
             if (edgeDist < 64) {
-              wavSample *= edgeDist / 64;
+              wavSample *= Math.max(0, edgeDist / 64);
             }
 
             if (useSwell) {
               const normProgress = effectiveRev
-                ? 1 - headPos / activeLoopSamples
-                : headPos / activeLoopSamples;
+                ? 1 - relPos / activeLoopSamples
+                : relPos / activeLoopSamples;
               let env;
               if (normProgress < atkFrac) {
                 const u = normProgress / Math.max(0.001, atkFrac);
@@ -3351,11 +3533,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           }
         } else {
           for (let i = 0; i < inChan.length; i++) {
-            headPos =
-              ((headPos + step) % activeLoopSamples + activeLoopSamples) %
+            const relPos =
+              (((headPos - startSample + step) % activeLoopSamples) +
+                activeLoopSamples) %
               activeLoopSamples;
-            const idx0 = Math.floor(headPos);
-            const idx1 = (idx0 + 1) % activeLoopSamples;
+            headPos = startSample + relPos;
+            const idx0 = Math.min(endSample - 1, Math.floor(headPos));
+            const idx1 = idx0 + 1 >= endSample ? startSample : idx0 + 1;
             const frac = headPos - idx0;
             const recordedSample =
               (reel[idx0] || 0) * (1 - frac) + (reel[idx1] || 0) * frac;
@@ -3484,6 +3668,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   waveform: waveformType,
                   sampleName: fileName,
                   samplePeaks: peaks,
+                  sampleDurationSec: decoded.duration,
                   droneNotes:
                     t.samplePlayMode === "sampler"
                       ? t.droneNotes || []
@@ -4710,8 +4895,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   samplePlayMode: "stem",
                   sampleName: file.name,
                   samplePeaks: peaks,
+                  sampleDurationSec: decoded.duration,
                   swellEnabled: false,
                   fxSend: 0,
+                  startOffset: 0,
+                  endOffset: 1,
+                  syncLocked: false,
                   recordedSegments: [],
                   droneNotes: t.droneNotes.length ? t.droneNotes : [60],
                 }
@@ -4779,8 +4968,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     samplePlayMode: "stem",
                     sampleName: `Mic Take (${durationLabel})`,
                     samplePeaks: peaks,
+                    sampleDurationSec: audioBuf.duration,
                     swellEnabled: false,
                     fxSend: 0,
+                    startOffset: 0,
+                    endOffset: 1,
+                    syncLocked: false,
                     recordedSegments: [],
                     droneNotes: [60],
                   }
@@ -4860,6 +5053,282 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       return next;
     });
   }, []);
+
+  // Snap a track's playhead phase (0..1 within its active [startOffset, endOffset] loop window) to match the anchor stem track (or Master LEN clock)
+  const alignTrackPlayheadToAnchor = useCallback(
+    (trackId, overrideStartOffset = null, overrideEndOffset = null) => {
+      const sr = audioCtxRef.current?.sampleRate || 44100;
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+
+      const isSamplerKeyMode =
+        trk.samplePlayMode === "sampler" || is808WavInstrument(trk.waveform);
+      const sampleBuf =
+        !isSamplerKeyMode &&
+        isStemWaveform(trk.waveform) &&
+        trackBuffersRef.current[trackId]?.forward
+          ? trackBuffersRef.current[trackId].forward
+          : null;
+      const trkLoopSec = getTrackEffectiveLoopSec(
+        trackId,
+        loopLengthRef.current,
+        asyncReelsRef.current
+      );
+      const totalSamples = sampleBuf
+        ? Math.max(1, sampleBuf.length)
+        : Math.max(1, Math.floor(trkLoopSec * sr));
+      const startFrac = Math.min(
+        0.9,
+        Math.max(0, overrideStartOffset ?? trk.startOffset ?? 0)
+      );
+      const endFrac = Math.max(
+        startFrac + 0.05,
+        Math.min(1, overrideEndOffset ?? trk.endOffset ?? 1)
+      );
+      const startSample = Math.floor(startFrac * totalSamples);
+      const endSample = Math.max(
+        startSample + 256,
+        Math.min(totalSamples, Math.floor(endFrac * totalSamples))
+      );
+      const activeLoopSamples = Math.max(256, endSample - startSample);
+
+      // Find anchor track normalized progress (0..1)
+      const anchorTrk = tracksRef.current.find(
+        (t) =>
+          t.id !== trackId &&
+          t.samplePlayMode !== "sampler" &&
+          isStemWaveform(t.waveform) &&
+          trackBuffersRef.current[t.id]?.forward
+      );
+      let anchorProgress =
+        (elapsedRef.current % Math.max(0.5, loopLengthRef.current)) /
+        Math.max(0.5, loopLengthRef.current);
+
+      if (anchorTrk && trackBuffersRef.current[anchorTrk.id]?.forward) {
+        const aBuf = trackBuffersRef.current[anchorTrk.id].forward;
+        const aStartFrac = Math.min(
+          0.9,
+          Math.max(0, anchorTrk.startOffset || 0)
+        );
+        const aEndFrac = Math.max(
+          aStartFrac + 0.05,
+          Math.min(1, anchorTrk.endOffset ?? 1)
+        );
+        const aStartSample = Math.floor(aStartFrac * aBuf.length);
+        const aEndSample = Math.max(
+          aStartSample + 256,
+          Math.min(aBuf.length, Math.floor(aEndFrac * aBuf.length))
+        );
+        const aActive = Math.max(256, aEndSample - aStartSample);
+        const aHead = tapeHeadPosRef.current[anchorTrk.id] ?? aStartSample;
+        anchorProgress =
+          (((aHead - aStartSample) % aActive) + aActive) % aActive / aActive;
+      }
+
+      tapeHeadPosRef.current[trackId] =
+        startSample + Math.floor(anchorProgress * activeLoopSamples);
+    },
+    []
+  );
+
+  // Nudge a track's loop start offset (|▶) & live playhead phase forward/backward
+  const nudgeTrackLoopStart = useCallback(
+    (trackId, deltaFrac) => {
+      const sr = audioCtxRef.current?.sampleRate || 44100;
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+      const curStart = trk.startOffset || 0;
+      const curEnd = trk.endOffset ?? 1;
+      const maxStart = Math.max(0, Math.min(0.9, curEnd - 0.05));
+      const nextStart = Number(
+        Math.min(maxStart, Math.max(0, curStart + deltaFrac)).toFixed(3)
+      );
+      updateTrack(trackId, { startOffset: nextStart });
+
+      const isSamplerKeyMode =
+        trk.samplePlayMode === "sampler" || is808WavInstrument(trk.waveform);
+      const sampleBuf =
+        !isSamplerKeyMode &&
+        isStemWaveform(trk.waveform) &&
+        trackBuffersRef.current[trackId]?.forward
+          ? trackBuffersRef.current[trackId].forward
+          : null;
+      const trkLoopSec = getTrackEffectiveLoopSec(
+        trackId,
+        loopLengthRef.current,
+        asyncReelsRef.current
+      );
+      const totalSamples = sampleBuf
+        ? Math.max(1, sampleBuf.length)
+        : Math.max(1, Math.floor(trkLoopSec * sr));
+      const nextStartSample = Math.floor(nextStart * totalSamples);
+      const endSample = Math.max(
+        nextStartSample + 256,
+        Math.min(totalSamples, Math.floor(curEnd * totalSamples))
+      );
+      const activeSamples = Math.max(256, endSample - nextStartSample);
+      const curHead = tapeHeadPosRef.current[trackId] ?? nextStartSample;
+      const nudged =
+        nextStartSample +
+        ((((curHead - nextStartSample + deltaFrac * totalSamples) %
+          activeSamples) +
+          activeSamples) %
+          activeSamples);
+      tapeHeadPosRef.current[trackId] = nudged;
+    },
+    [updateTrack]
+  );
+
+  // Nudge a track's loop end offset (◀|) earlier or later
+  const nudgeTrackLoopEnd = useCallback(
+    (trackId, deltaFrac) => {
+      const sr = audioCtxRef.current?.sampleRate || 44100;
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+      const curStart = trk.startOffset || 0;
+      const curEnd = trk.endOffset ?? 1;
+      const minEnd = Math.min(1, curStart + 0.05);
+      const nextEnd = Number(
+        Math.min(1, Math.max(minEnd, curEnd + deltaFrac)).toFixed(3)
+      );
+      updateTrack(trackId, { endOffset: nextEnd });
+
+      const isSamplerKeyMode =
+        trk.samplePlayMode === "sampler" || is808WavInstrument(trk.waveform);
+      const sampleBuf =
+        !isSamplerKeyMode &&
+        isStemWaveform(trk.waveform) &&
+        trackBuffersRef.current[trackId]?.forward
+          ? trackBuffersRef.current[trackId].forward
+          : null;
+      const trkLoopSec = getTrackEffectiveLoopSec(
+        trackId,
+        loopLengthRef.current,
+        asyncReelsRef.current
+      );
+      const totalSamples = sampleBuf
+        ? Math.max(1, sampleBuf.length)
+        : Math.max(1, Math.floor(trkLoopSec * sr));
+      const startSample = Math.floor(curStart * totalSamples);
+      const nextEndSample = Math.max(
+        startSample + 256,
+        Math.min(totalSamples, Math.floor(nextEnd * totalSamples))
+      );
+      const curHead = tapeHeadPosRef.current[trackId] ?? startSample;
+      if (curHead >= nextEndSample) {
+        const activeSamples = Math.max(256, nextEndSample - startSample);
+        tapeHeadPosRef.current[trackId] =
+          startSample + ((curHead - startSample) % activeSamples);
+      }
+      if (trk.syncLocked) {
+        alignTrackPlayheadToAnchor(trackId, curStart, nextEnd);
+      }
+    },
+    [alignTrackPlayheadToAnchor, updateTrack]
+  );
+
+  // Interactive Pointer Dragging for Loop Start (|▶), Loop End (◀|), or Full Loop Window Slip
+  const startLoopMarkerDrag = useCallback(
+    (e, trackId, mode) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const stageEl = e.currentTarget.closest(
+        ".av_waveform_box, .av_expanded_wave_stage"
+      );
+      if (!stageEl) return;
+      const rect = stageEl.getBoundingClientRect();
+      const trk0 = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk0) return;
+
+      const initStart = trk0.startOffset || 0;
+      const initEnd = trk0.endOffset ?? 1;
+      const spanLen = Math.max(0.05, initEnd - initStart);
+      const initClientX = e.clientX;
+
+      const onPointerMove = (moveEvt) => {
+        const curTrk = tracksRef.current.find((t) => t.id === trackId);
+        if (!curTrk) return;
+        const sr = audioCtxRef.current?.sampleRate || 44100;
+        const isSamplerKeyMode =
+          curTrk.samplePlayMode === "sampler" ||
+          is808WavInstrument(curTrk.waveform);
+        const sampleBuf =
+          !isSamplerKeyMode &&
+          isStemWaveform(curTrk.waveform) &&
+          trackBuffersRef.current[trackId]?.forward
+            ? trackBuffersRef.current[trackId].forward
+            : null;
+        const trkLoopSec = getTrackEffectiveLoopSec(
+          trackId,
+          loopLengthRef.current,
+          asyncReelsRef.current
+        );
+        const totalSamples = sampleBuf
+          ? Math.max(1, sampleBuf.length)
+          : Math.max(1, Math.floor(trkLoopSec * sr));
+
+        if (mode === "start") {
+          const curEnd = curTrk.endOffset ?? 1;
+          const rawFrac =
+            (moveEvt.clientX - rect.left) / Math.max(1, rect.width);
+          const nextStart = Number(
+            Math.min(
+              Math.min(0.9, curEnd - 0.05),
+              Math.max(0, rawFrac)
+            ).toFixed(3)
+          );
+          updateTrack(trackId, { startOffset: nextStart });
+          const nextStartSample = Math.floor(nextStart * totalSamples);
+          if ((tapeHeadPosRef.current[trackId] ?? 0) < nextStartSample) {
+            tapeHeadPosRef.current[trackId] = nextStartSample;
+          }
+          if (curTrk.syncLocked) {
+            alignTrackPlayheadToAnchor(trackId, nextStart, curEnd);
+          }
+        } else if (mode === "end") {
+          const curStart = curTrk.startOffset || 0;
+          const rawFrac =
+            (moveEvt.clientX - rect.left) / Math.max(1, rect.width);
+          const nextEnd = Number(
+            Math.min(1, Math.max(curStart + 0.05, rawFrac)).toFixed(3)
+          );
+          updateTrack(trackId, { endOffset: nextEnd });
+          const nextEndSample = Math.floor(nextEnd * totalSamples);
+          if ((tapeHeadPosRef.current[trackId] ?? 0) >= nextEndSample) {
+            tapeHeadPosRef.current[trackId] = Math.floor(
+              curStart * totalSamples
+            );
+          }
+          if (curTrk.syncLocked) {
+            alignTrackPlayheadToAnchor(trackId, curStart, nextEnd);
+          }
+        } else if (mode === "window") {
+          const deltaFrac =
+            (moveEvt.clientX - initClientX) / Math.max(1, rect.width);
+          const nextStart = Number(
+            Math.min(1 - spanLen, Math.max(0, initStart + deltaFrac)).toFixed(3)
+          );
+          const nextEnd = Number(Math.min(1, nextStart + spanLen).toFixed(3));
+          updateTrack(trackId, {
+            startOffset: nextStart,
+            endOffset: nextEnd,
+          });
+          if (curTrk.syncLocked) {
+            alignTrackPlayheadToAnchor(trackId, nextStart, nextEnd);
+          }
+        }
+      };
+
+      const onPointerUp = () => {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+      };
+
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+    },
+    [alignTrackPlayheadToAnchor, updateTrack]
+  );
 
   // Clear a Track's Tape Loop / Overdubs (Smart Clear: on a WAV/Mic stem track, 1st click erases the loop & switches to Playable Key-Sampler Mode while keeping your sample loaded!)
   const handleClearTrack = useCallback((trackId) => {
@@ -4955,6 +5424,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               sampleName: "",
               samplePeaks: null,
               fxSend: 0,
+              startOffset: 0,
+              endOffset: 1,
+              syncLocked: false,
               droneNotes: [],
               recordedSegments: [],
               overdubEvents: [],
@@ -5507,6 +5979,10 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           soloed: false,
           recArmed: Boolean(t.recArmed),
           isMicRecording: false,
+          startOffset: t.startOffset ?? 0,
+          endOffset: t.endOffset ?? 1,
+          waveExpanded: false,
+          syncLocked: Boolean(t.syncLocked),
           sampleName: t.builtInName || "",
           samplePeaks: null,
           recordedSegments: t.recordedSegments ? [...t.recordedSegments] : [],
@@ -6699,6 +7175,30 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const isSelected = selectedTrackId === track.id;
           const profile =
             SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
+          const isSamplerKeyMode =
+            track.samplePlayMode === "sampler" ||
+            is808WavInstrument(track.waveform);
+          const totalWaveSec =
+            !isSamplerKeyMode &&
+            isStemWaveform(track.waveform) &&
+            track.sampleDurationSec
+              ? Math.max(0.25, track.sampleDurationSec)
+              : getTrackEffectiveLoopSec(track.id, loopLengthSec, asyncReels);
+          const waveLabel = (
+            WAVEFORM_OPTIONS.find((w) => w.id === track.waveform) ||
+            WAVEFORM_OPTIONS[0]
+          ).label;
+          const startFrac = Math.min(
+            0.9,
+            Math.max(0, track.startOffset || 0)
+          );
+          const endFrac = Math.max(
+            startFrac + 0.05,
+            Math.min(1, track.endOffset ?? 1)
+          );
+          const startSec = startFrac * totalWaveSec;
+          const endSec = endFrac * totalWaveSec;
+          const activeWinSec = Math.max(0.05, endSec - startSec);
 
           return (
             <div
@@ -6920,8 +7420,39 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
                 <div
                   className="av_waveform_box"
-                  onClick={() => {
+                  onClick={(e) => {
                     ensureAudioEngine();
+                    if (e.shiftKey) {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const curEnd = track.endOffset ?? 1;
+                      const clickFrac = Math.max(
+                        0,
+                        Math.min(
+                          Math.min(0.9, curEnd - 0.05),
+                          (e.clientX - rect.left) / Math.max(1, rect.width)
+                        )
+                      );
+                      const roundedOffset = Math.round(clickFrac * 200) / 200;
+                      updateTrack(track.id, { startOffset: roundedOffset });
+                      const buf = trackBuffersRef.current[track.id]?.forward;
+                      if (buf) {
+                        tapeHeadPosRef.current[track.id] = Math.floor(
+                          roundedOffset * buf.length
+                        );
+                      } else if (tapeReelsRef.current[track.id]) {
+                        tapeHeadPosRef.current[track.id] = Math.floor(
+                          roundedOffset * tapeReelsRef.current[track.id].length
+                        );
+                      }
+                      if (track.syncLocked) {
+                        alignTrackPlayheadToAnchor(
+                          track.id,
+                          roundedOffset,
+                          curEnd
+                        );
+                      }
+                      return;
+                    }
                     const isSampleSource =
                       isStemWaveform(track.waveform) &&
                       track.samplePlayMode !== "sampler";
@@ -6934,53 +7465,232 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         : [60, 64, 67];
                     triggerTrackVoice(track, notes, 3.5);
                   }}
-                  title="Click waveform to audition track • Drag & drop any .WAV file here"
+                  title="Click waveform to audition track • Drag |▶ Start (left) or ◀| End (right) lines to trim loop • Click ⤢ (top-right) to expand full-width Loop Region Editor"
                 >
-                  {isStemWaveform(track.waveform) && (
+                  <div
+                    className="av_wave_top_badges"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {isStemWaveform(track.waveform) && (
+                      <button
+                        type="button"
+                        className={`av_sample_mode_badge ${
+                          track.samplePlayMode === "sampler"
+                            ? "is_key_mode"
+                            : "is_stem_mode"
+                        }`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const nextMode =
+                            track.samplePlayMode === "sampler"
+                              ? "stem"
+                              : "sampler";
+                          tapeHeadPosRef.current[track.id] = 0;
+                          if (
+                            nextMode === "sampler" &&
+                            tapeReelsRef.current[track.id]
+                          ) {
+                            tapeReelsRef.current[track.id].fill(0);
+                            setSelectedTrackId(track.id);
+                            setMasterOverdubEnabled(true);
+                          }
+                          updateTrack(track.id, {
+                            samplePlayMode: nextMode,
+                            recArmed:
+                              nextMode === "sampler" ? true : track.recArmed,
+                            droneNotes: nextMode === "sampler" ? [] : [60],
+                            recordedSegments:
+                              nextMode === "sampler"
+                                ? []
+                                : track.recordedSegments,
+                          });
+                        }}
+                        title={
+                          track.samplePlayMode === "sampler"
+                            ? "🎹 KEY SAMPLER MODE (Active) — Click to switch back to 🔁 LOOP STEM Mode"
+                            : "🔁 LOOP STEM MODE (Active) — Click to switch to 🎹 KEY SAMPLER Mode (erases stem, keeps sample for keyboard recording)"
+                        }
+                      >
+                        {track.samplePlayMode === "sampler"
+                          ? "🎹 KEY"
+                          : "🔁 STEM"}
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      className={`av_sample_mode_badge ${
-                        track.samplePlayMode === "sampler"
-                          ? "is_key_mode"
-                          : "is_stem_mode"
+                      className={`av_wave_micro_btn ${
+                        track.syncLocked ? "is_sync_on" : ""
                       }`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        const nextMode =
-                          track.samplePlayMode === "sampler"
-                            ? "stem"
-                            : "sampler";
-                        tapeHeadPosRef.current[track.id] = 0;
-                        if (
-                          nextMode === "sampler" &&
-                          tapeReelsRef.current[track.id]
-                        ) {
-                          tapeReelsRef.current[track.id].fill(0);
-                          setSelectedTrackId(track.id);
-                          setMasterOverdubEnabled(true);
+                        const nextSync = !track.syncLocked;
+                        updateTrack(track.id, { syncLocked: nextSync });
+                        if (nextSync) {
+                          alignTrackPlayheadToAnchor(track.id);
                         }
-                        updateTrack(track.id, {
-                          samplePlayMode: nextMode,
-                          recArmed:
-                            nextMode === "sampler" ? true : track.recArmed,
-                          droneNotes: nextMode === "sampler" ? [] : [60],
-                          recordedSegments:
-                            nextMode === "sampler"
-                              ? []
-                              : track.recordedSegments,
-                        });
                       }}
                       title={
-                        track.samplePlayMode === "sampler"
-                          ? "🎹 KEY SAMPLER MODE (Active) — Click to switch back to 🔁 LOOP STEM Mode"
-                          : "🔁 LOOP STEM MODE (Active) — Click to switch to 🎹 KEY SAMPLER Mode (erases stem, keeps sample for keyboard recording)"
+                        track.syncLocked
+                          ? "🔗 BEAT-MATCH & PHASE LOCK (ON) — Automatically scales this loop's speed to beat-match Track 1 / Master LEN and locks playhead phase. Click to unlock free speed."
+                          : "🔗 BEAT-MATCH & PHASE LOCK (OFF) — Click to beat-match this track's loop length & lock its playhead phase in time with Track 1 / Master LEN."
                       }
                     >
-                      {track.samplePlayMode === "sampler"
-                        ? "🎹 KEY"
-                        : "🔁 STEM"}
+                      🔗 SYNC
                     </button>
-                  )}
+
+                    <button
+                      type="button"
+                      className="av_wave_micro_btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        nudgeTrackLoopStart(
+                          track.id,
+                          e.shiftKey ? -0.05 : -0.01
+                        );
+                      }}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        updateTrack(track.id, { startOffset: 0, endOffset: 1 });
+                        if (track.syncLocked) {
+                          alignTrackPlayheadToAnchor(track.id, 0, 1);
+                        } else {
+                          tapeHeadPosRef.current[track.id] = 0;
+                        }
+                      }}
+                      title="◀ NUDGE LOOP START EARLIER (-1%, Shift+Click -5%) — Shifts the |▶ Loop Start cue point & slips playhead timing (Double-click to reset loop to 0%–100%)"
+                    >
+                      ◀
+                    </button>
+
+                    <button
+                      type="button"
+                      className="av_wave_micro_btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        nudgeTrackLoopStart(
+                          track.id,
+                          e.shiftKey ? 0.05 : 0.01
+                        );
+                      }}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        updateTrack(track.id, { startOffset: 0, endOffset: 1 });
+                        if (track.syncLocked) {
+                          alignTrackPlayheadToAnchor(track.id, 0, 1);
+                        } else {
+                          tapeHeadPosRef.current[track.id] = 0;
+                        }
+                      }}
+                      title="▶ NUDGE LOOP START LATER (+1%, Shift+Click +5%) — Trims leading silence / shifts beat 1 start & slips playhead timing (Double-click to reset loop to 0%–100%)"
+                    >
+                      ▶
+                    </button>
+
+                    {((track.startOffset || 0) > 0.002 ||
+                      (track.endOffset ?? 1) < 0.998) && (
+                      <button
+                        type="button"
+                        className="av_wave_micro_btn is_offset_active"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          updateTrack(track.id, {
+                            startOffset: 0,
+                            endOffset: 1,
+                          });
+                          if (track.syncLocked) {
+                            alignTrackPlayheadToAnchor(track.id, 0, 1);
+                          } else {
+                            tapeHeadPosRef.current[track.id] = 0;
+                          }
+                        }}
+                        title="|▶ LOOP REGION TRIM ACTIVE — Click to reset Loop Start & End back to 0%–100% (or click ⤢ to open the full-width Loop Region Editor)"
+                      >
+                        |▶ {Math.round((track.startOffset || 0) * 100)}%–
+                        {Math.round((track.endOffset ?? 1) * 100)}% ◀|
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Top-Right Expand / Collapse Full-Width Waveform Loop Editor Button */}
+                  <button
+                    type="button"
+                    className={`av_wave_expand_btn ${
+                      track.waveExpanded ? "is_expanded" : ""
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, {
+                        waveExpanded: !track.waveExpanded,
+                      });
+                    }}
+                    title={
+                      track.waveExpanded
+                        ? "⤡ COLLAPSE WAVEFORM EDITOR — Close the expanded full-width loop editor"
+                        : "⤢ EXPAND WAVEFORM & LOOP EDITOR — Open large full-width waveform view to drag |▶ Start and ◀| End loop lines with precision"
+                    }
+                  >
+                    {track.waveExpanded ? "⤡" : "⤢"}
+                  </button>
+
+                  {/* Draggable |▶ Start and ◀| End Loop Marker Lines on Compact Waveform */}
+                  <div
+                    className="av_wave_marker_handle is_start"
+                    style={{
+                      left: `${Math.min(
+                        90,
+                        Math.max(0, (track.startOffset || 0) * 100)
+                      )}%`,
+                    }}
+                    onPointerDown={(e) =>
+                      startLoopMarkerDrag(e, track.id, "start")
+                    }
+                    onClick={(e) => e.stopPropagation()}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, { startOffset: 0 });
+                      if (track.syncLocked) {
+                        alignTrackPlayheadToAnchor(
+                          track.id,
+                          0,
+                          track.endOffset ?? 1
+                        );
+                      } else {
+                        tapeHeadPosRef.current[track.id] = 0;
+                      }
+                    }}
+                    title={`|▶ LOOP START (${Math.round(
+                      (track.startOffset || 0) * 100
+                    )}%) — Drag left/right to set loop start point • Double-click to reset to 0%`}
+                  />
+
+                  <div
+                    className="av_wave_marker_handle is_end"
+                    style={{
+                      left: `${Math.min(
+                        100,
+                        Math.max(5, (track.endOffset ?? 1) * 100)
+                      )}%`,
+                    }}
+                    onPointerDown={(e) =>
+                      startLoopMarkerDrag(e, track.id, "end")
+                    }
+                    onClick={(e) => e.stopPropagation()}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      updateTrack(track.id, { endOffset: 1 });
+                      if (track.syncLocked) {
+                        alignTrackPlayheadToAnchor(
+                          track.id,
+                          track.startOffset || 0,
+                          1
+                        );
+                      }
+                    }}
+                    title={`◀| LOOP END (${Math.round(
+                      (track.endOffset ?? 1) * 100
+                    )}%) — Drag left/right to trim loop end point • Double-click to reset to 100%`}
+                  />
 
                   <TrackWaveformCanvas
                     track={track}
@@ -7632,6 +8342,220 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   <span>CLEAR</span>
                 </button>
               </div>
+
+              {/* FULL-WIDTH EXPANDED WAVEFORM & PRECISION LOOP REGION EDITOR (⤢) */}
+              {track.waveExpanded && (
+                <div
+                  className="av_expanded_wave_drawer"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="av_expanded_wave_header">
+                    <div className="av_expanded_wave_title">
+                      <span className="av_exp_trk_badge">
+                        TRK {track.id} LOOP EDITOR
+                      </span>
+                      <span className="av_exp_src_name">
+                        {track.sampleName || waveLabel} (
+                        {totalWaveSec.toFixed(2)}s total)
+                      </span>
+                    </div>
+
+                    <div className="av_expanded_wave_controls">
+                      {/* START (|▶) Precision Controls */}
+                      <div className="av_exp_marker_ctrl is_start_ctrl">
+                        <span className="av_exp_ctrl_lbl">|▶ START</span>
+                        <button
+                          type="button"
+                          className="av_exp_nudge_btn"
+                          onClick={() => nudgeTrackLoopStart(track.id, -0.005)}
+                          title="Nudge |▶ Start earlier (-0.5%)"
+                        >
+                          ◀
+                        </button>
+                        <span className="av_exp_ctrl_val">
+                          {startSec.toFixed(2)}s ({Math.round(startFrac * 100)}
+                          %)
+                        </span>
+                        <button
+                          type="button"
+                          className="av_exp_nudge_btn"
+                          onClick={() => nudgeTrackLoopStart(track.id, 0.005)}
+                          title="Nudge |▶ Start later (+0.5%)"
+                        >
+                          ▶
+                        </button>
+                      </div>
+
+                      {/* END (◀|) Precision Controls */}
+                      <div className="av_exp_marker_ctrl is_end_ctrl">
+                        <span className="av_exp_ctrl_lbl">END ◀|</span>
+                        <button
+                          type="button"
+                          className="av_exp_nudge_btn"
+                          onClick={() => nudgeTrackLoopEnd(track.id, -0.005)}
+                          title="Nudge ◀| End earlier (-0.5%)"
+                        >
+                          ◀
+                        </button>
+                        <span className="av_exp_ctrl_val">
+                          {endSec.toFixed(2)}s ({Math.round(endFrac * 100)}%)
+                        </span>
+                        <button
+                          type="button"
+                          className="av_exp_nudge_btn"
+                          onClick={() => nudgeTrackLoopEnd(track.id, 0.005)}
+                          title="Nudge ◀| End later (+0.5%)"
+                        >
+                          ▶
+                        </button>
+                      </div>
+
+                      {/* ACTIVE LOOP WINDOW DURATION */}
+                      <div className="av_exp_loop_summary">
+                        LOOP: <strong>{activeWinSec.toFixed(2)}s</strong> (
+                        {Math.round((endFrac - startFrac) * 100)}%)
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`av_wave_micro_btn ${
+                          track.syncLocked ? "is_sync_on" : ""
+                        }`}
+                        onClick={() => {
+                          const nextSync = !track.syncLocked;
+                          updateTrack(track.id, { syncLocked: nextSync });
+                          if (nextSync) {
+                            alignTrackPlayheadToAnchor(track.id);
+                          }
+                        }}
+                        title="🔗 Beat-Match & Lock Phase of this trimmed [Start → End] loop region to Track 1 / Master LEN"
+                      >
+                        🔗 SYNC
+                      </button>
+
+                      <button
+                        type="button"
+                        className="av_wave_micro_btn"
+                        onClick={() => {
+                          updateTrack(track.id, {
+                            startOffset: 0,
+                            endOffset: 1,
+                          });
+                          if (track.syncLocked) {
+                            alignTrackPlayheadToAnchor(track.id, 0, 1);
+                          } else {
+                            tapeHeadPosRef.current[track.id] = 0;
+                          }
+                        }}
+                        title="Reset Loop Start to 0% and Loop End to 100%"
+                      >
+                        ↺ RESET 0–100%
+                      </button>
+
+                      <button
+                        type="button"
+                        className="av_wave_micro_btn is_close_exp"
+                        onClick={() =>
+                          updateTrack(track.id, { waveExpanded: false })
+                        }
+                        title="Collapse Expanded Waveform Loop Editor"
+                      >
+                        ⤡ CLOSE
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    className="av_expanded_wave_stage"
+                    onPointerDown={(e) => {
+                      if (e.shiftKey || e.altKey) {
+                        startLoopMarkerDrag(e, track.id, "window");
+                      }
+                    }}
+                    title="Drag the amber |▶ START line or coral ◀| END line to set loop points • Drag top blue bar (or Alt/Shift+Drag) to slip the entire loop window"
+                  >
+                    {/* Top Draggable Loop Region Bridge Bar (Slips both Start and End together while keeping loop length locked) */}
+                    <div
+                      className="av_exp_region_bridge"
+                      style={{
+                        left: `${startFrac * 100}%`,
+                        width: `${Math.max(5, (endFrac - startFrac) * 100)}%`,
+                      }}
+                      onPointerDown={(e) =>
+                        startLoopMarkerDrag(e, track.id, "window")
+                      }
+                      title="⇄ DRAG ACTIVE LOOP WINDOW — Slides both |▶ Start and ◀| End together while keeping the loop length fixed"
+                    >
+                      <span>⇄ SLIP LOOP ({activeWinSec.toFixed(2)}s)</span>
+                    </div>
+
+                    {/* Draggable |▶ START Line + Flag */}
+                    <div
+                      className="av_exp_marker_line is_start"
+                      style={{ left: `${startFrac * 100}%` }}
+                      onPointerDown={(e) =>
+                        startLoopMarkerDrag(e, track.id, "start")
+                      }
+                      onDoubleClick={() => {
+                        updateTrack(track.id, { startOffset: 0 });
+                        if (track.syncLocked) {
+                          alignTrackPlayheadToAnchor(track.id, 0, endFrac);
+                        } else {
+                          tapeHeadPosRef.current[track.id] = 0;
+                        }
+                      }}
+                      title="Drag |▶ START Line left or right to set loop start point (Double-click to reset to 0%)"
+                    >
+                      <span className="av_exp_marker_flag is_start_flag">
+                        |▶ {startSec.toFixed(2)}s
+                      </span>
+                    </div>
+
+                    {/* Draggable ◀| END Line + Flag */}
+                    <div
+                      className="av_exp_marker_line is_end"
+                      style={{ left: `${endFrac * 100}%` }}
+                      onPointerDown={(e) =>
+                        startLoopMarkerDrag(e, track.id, "end")
+                      }
+                      onDoubleClick={() => {
+                        updateTrack(track.id, { endOffset: 1 });
+                        if (track.syncLocked) {
+                          alignTrackPlayheadToAnchor(track.id, startFrac, 1);
+                        }
+                      }}
+                      title="Drag ◀| END Line left or right to set loop end point (Double-click to reset to 100%)"
+                    >
+                      <span className="av_exp_marker_flag is_end_flag">
+                        {endSec.toFixed(2)}s ◀|
+                      </span>
+                    </div>
+
+                    <TrackWaveformCanvas
+                      track={track}
+                      isPlaying={isPlaying}
+                      isAuditioning={
+                        activeKeyMidis.length > 0 &&
+                        (track.recArmed ||
+                          (!tracks.some((t) => t.recArmed) &&
+                            selectedTrackId === track.id))
+                      }
+                      tapeLoopSec={getTrackEffectiveLoopSec(
+                        track.id,
+                        loopLengthSec,
+                        asyncReels
+                      )}
+                      globalReverse={globalReverse}
+                      tapeHeadPosRef={tapeHeadPosRef}
+                      trackBuffersRef={trackBuffersRef}
+                      audioCtxRef={audioCtxRef}
+                      canvasWidth={960}
+                      canvasHeight={136}
+                      showTimeRuler={true}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
