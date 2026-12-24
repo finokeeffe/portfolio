@@ -1249,6 +1249,13 @@
     box-shadow: 0 0 7px rgba(56, 189, 248, 0.42);
 }
 
+.av_wave_micro_btn.is_stutter_on {
+    background: rgba(46, 16, 62, 0.94);
+    border-color: #e879f9;
+    color: #f5d0fe;
+    box-shadow: 0 0 7px rgba(232, 121, 249, 0.45);
+}
+
 .av_wave_micro_btn.is_offset_active {
     background: rgba(38, 22, 4, 0.9);
     border-color: #f59e0b;
@@ -1456,6 +1463,148 @@
     padding: 2px 7px;
 }
 
+/* Breakbeat Turnaround Stutter Selector + Momentary Hold Chop */
+.av_exp_stutter_group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(24, 10, 36, 0.78);
+    border: 1px solid rgba(192, 132, 252, 0.38);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+}
+
+.av_exp_sttr_lbl {
+    font-size: 0.46rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #e879f9;
+    margin-right: 2px;
+}
+
+.av_exp_sttr_pill {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_exp_sttr_pill:hover {
+    border-color: #e879f9;
+    color: #ffffff;
+}
+
+.av_exp_sttr_pill.active_off {
+    background: rgba(51, 65, 85, 0.85);
+    border-color: rgba(148, 163, 184, 0.55);
+    color: #f8fafc;
+}
+
+.av_exp_sttr_pill.active_on {
+    background: linear-gradient(180deg, #a21caf 0%, #701a75 100%);
+    border-color: #f0abfc;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(232, 121, 249, 0.45);
+}
+
+.av_exp_sttr_pill.active_grid {
+    background: rgba(8, 47, 73, 0.92);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.35);
+}
+
+.av_exp_sttr_pill.active_fit {
+    background: rgba(6, 56, 42, 0.92);
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 7px rgba(0, 255, 163, 0.38);
+}
+
+.av_exp_var_ctrl.is_sens_ctrl {
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.av_exp_var_ctrl.is_sens_ctrl .av_exp_var_lbl {
+    color: #7dd3fc;
+}
+
+.av_exp_var_ctrl.is_sens_ctrl .av_exp_var_slider {
+    accent-color: #38bdf8;
+}
+
+.av_exp_sttr_sep {
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 0.5rem;
+    margin: 0 2px;
+}
+
+.av_exp_var_ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 3px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(232, 121, 249, 0.35);
+    cursor: pointer;
+}
+
+.av_exp_var_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    color: #f0abfc;
+    min-width: 44px;
+}
+
+.av_exp_var_slider {
+    width: 46px;
+    height: 3px;
+    margin: 0;
+    padding: 0;
+    accent-color: #e879f9;
+    cursor: pointer;
+}
+
+.av_exp_hold_chop_btn {
+    background: rgba(45, 12, 60, 0.92);
+    border: 1px solid rgba(232, 121, 249, 0.55);
+    border-radius: 3px;
+    color: #f5d0fe;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.46rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    margin-left: 3px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition: all 0.1s ease;
+}
+
+.av_exp_hold_chop_btn:hover {
+    border-color: #f0abfc;
+    color: #ffffff;
+}
+
+.av_exp_hold_chop_btn.is_holding {
+    background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
+    border-color: #fbcfe8;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(236, 72, 153, 0.65);
+    transform: scale(0.98);
+}
+
 .av_expanded_wave_stage {
     position: relative;
     height: 136px;
@@ -1496,6 +1645,40 @@
 .av_exp_region_bridge:active {
     cursor: grabbing;
     background: rgba(56, 189, 248, 0.36);
+}
+
+/* Interactive Draggable / Deletable Slice Marker Handles (▼) in Expanded Editor */
+.av_exp_slice_handle {
+    position: absolute;
+    top: 16px;
+    bottom: 12px;
+    width: 10px;
+    transform: translateX(-50%);
+    z-index: 7;
+    cursor: ew-resize;
+    touch-action: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.av_exp_slice_handle:hover {
+    background: rgba(232, 121, 249, 0.16);
+}
+
+.av_exp_slice_diamond {
+    font-size: 0.46rem;
+    line-height: 1;
+    color: #f0abfc;
+    text-shadow: 0 0 6px rgba(232, 121, 249, 0.9);
+    transform: translateY(-2px);
+    transition: transform 0.1s ease, color 0.1s ease;
+    pointer-events: none;
+}
+
+.av_exp_slice_handle:hover .av_exp_slice_diamond {
+    color: #ffffff;
+    transform: translateY(-1px) scale(1.25);
 }
 
 /* Draggable Full-Height |▶ START & ◀| END Marker Lines in Expanded Editor */

@@ -324,6 +324,77 @@ export const TRACK_SWEEP_MODES = [
 export const TRACK_SWEEP_TIMES = [8, 14, 20, 28];
 
 /**
+ * Per-Track Slice Grid & Auto-Transient Detection Modes (Amigo / Modern Break Sampler Slicing)
+ */
+export const TRACK_SLICE_GRID_MODES = [
+  {
+    id: "trans",
+    label: "⚡ TRANS",
+    title:
+      "Auto-Transient Slicing (Amigo Style) — Automatically detects drum transient attacks (kicks, snares, hats) so slice switches & stutters land on real drum hits",
+  },
+  {
+    id: "16",
+    label: "16 SEG",
+    title:
+      "16-Segment Slice Grid — Divides the active [Start → End] loop region into 16 rhythmic 16th-note slices",
+  },
+  {
+    id: "32",
+    label: "32 SEG",
+    title:
+      "32-Segment Slice Grid — Divides the active [Start → End] loop region into 32 fine 32nd-note micro-slices",
+  },
+];
+
+/**
+ * Per-Track Jungle Break Slicer, Transient Switcher & Turnaround Roll Modes
+ */
+export const TRACK_STUTTER_MODES = [
+  {
+    id: "off",
+    label: "OFF",
+    shortBadge: "⚡ SLICER",
+    title: "Break Slicer Off — Loop plays straight from Start to End",
+  },
+  {
+    id: "turn",
+    label: "TURN",
+    shortBadge: "⚡ TURN",
+    title:
+      "Turnaround Roll — Plays straight for 87.5%, then triggers an accelerating 1/8 → 1/16 → 1/32 stutter roll (+1.5st pitch lift) on the final turnaround",
+  },
+  {
+    id: "amen",
+    label: "AMEN",
+    shortBadge: "⚡ AMEN",
+    title:
+      "Classic 90s Jungle / LTJ Bukem Break Chop — Rearranges transient/grid slices (displaced snare, ghost-shuffle repeat on beat 3, and pitched 1/16 → 1/32 turnaround roll)",
+  },
+  {
+    id: "chop",
+    label: "CHOP",
+    shortBadge: "⚡ CHOP",
+    title:
+      "Transient Slice Switcher — Jumps between detected drum transients on beats 2–4 with 1/8 & 1/16 micro-stutters and occasional reversed slices (◀ REV)",
+  },
+  {
+    id: "drill",
+    label: "DRILL",
+    shortBadge: "⚡ DRILL",
+    title:
+      "Tracker / Akai S1000 Retrig — Fast 1/16 & 1/32 slice retriggers with stepped pitch-up rolls",
+  },
+  {
+    id: "shuf",
+    label: "SHUF",
+    shortBadge: "⚡ SHUF",
+    title:
+      "Evolving Groove Generator — Keeps Beat 1 Kick & Backbeat Snares locked in pocket while evolving inner shuffle slices & micro-stutters every bar",
+  },
+];
+
+/**
  * Compute Distortion-Free Master Auto-Sweep Filter & LFO Parameters (Modulates detune in cents for exponential octave sweep)
  */
 function getSweepModeParams(depth = 0.42, mode = "tidal") {
@@ -1875,6 +1946,193 @@ function extractWaveformPeaks(audioBuffer, numBins = 180) {
   return peaks;
 }
 
+/**
+ * Auto-Transient Onset Detector (Amigo / Breakbeat Sampler Style)
+ * Scans an AudioBuffer using an onset flux envelope to locate drum transient attacks (kicks, snares, hats)
+ */
+function detectBufferTransients(audioBuffer, maxCandidates = 36) {
+  if (!audioBuffer) return null;
+  const data = audioBuffer.getChannelData(0);
+  const numFrames = 400;
+  const frameLen = Math.max(64, Math.floor(data.length / numFrames));
+  const rms = new Float32Array(numFrames);
+
+  for (let i = 0; i < numFrames; i++) {
+    let sumSq = 0;
+    const start = i * frameLen;
+    let count = 0;
+    for (let j = 0; j < frameLen && start + j < data.length; j++) {
+      const s = data[start + j];
+      sumSq += s * s;
+      count++;
+    }
+    rms[i] = count > 0 ? Math.sqrt(sumSq / count) : 0;
+  }
+
+  // Positive onset energy flux
+  const flux = new Float32Array(numFrames);
+  let maxFlux = 0.0001;
+  for (let i = 1; i < numFrames; i++) {
+    const d = Math.max(0, rms[i] - rms[i - 1] * 1.1);
+    flux[i] = d;
+    if (d > maxFlux) maxFlux = d;
+  }
+
+  // Collect ranked local onset peaks (normalized score 0..1) for live SENS% filtering
+  const candidates = [];
+  for (let i = 2; i < numFrames - 2; i++) {
+    if (
+      flux[i] > maxFlux * 0.035 &&
+      flux[i] >= flux[i - 1] &&
+      flux[i] >= flux[i + 1]
+    ) {
+      candidates.push({
+        pos: Number((i / numFrames).toFixed(4)),
+        score: Number((flux[i] / maxFlux).toFixed(4)),
+      });
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score);
+
+  const filtered = [];
+  for (const cand of candidates) {
+    if (filtered.length >= maxCandidates) break;
+    if (cand.pos < 0.025 || cand.pos > 0.975) continue;
+    if (filtered.every((c) => Math.abs(c.pos - cand.pos) >= 0.022)) {
+      filtered.push(cand);
+    }
+  }
+  return filtered;
+}
+
+/**
+ * Returns normalized slice boundary fractions [0, s1, s2, ..., 1] within the track's active [startOffset, endOffset] loop window.
+ * Respects user-edited customSlices (deleted/dragged/added markers) and live Transient Sensitivity (transientSens).
+ */
+function getActiveLoopSlices(track) {
+  if (
+    Array.isArray(track?.customSlices) &&
+    track.customSlices.length >= 2
+  ) {
+    return track.customSlices;
+  }
+
+  const mode = track?.sliceGridMode || "trans";
+  const startFrac = Math.min(0.9, Math.max(0, track?.startOffset || 0));
+  const endFrac = Math.max(
+    startFrac + 0.05,
+    Math.min(1, track?.endOffset ?? 1)
+  );
+  const span = Math.max(0.05, endFrac - startFrac);
+
+  if (mode === "trans") {
+    const sens = Math.min(1, Math.max(0.1, track?.transientSens ?? 0.55));
+    const maxSlices = Math.round(4 + sens * 26); // 6 slices at 10% SENS up to 30 slices at 100% SENS
+    const minScore = Math.max(0.04, 0.54 - sens * 0.5);
+    const minGap = Math.max(0.024, 0.085 - sens * 0.058);
+
+    if (
+      Array.isArray(track?.sampleTransients) &&
+      track.sampleTransients.length > 0
+    ) {
+      const chosen = [0];
+      for (const item of track.sampleTransients) {
+        if (chosen.length >= maxSlices) break;
+        const pos = typeof item === "number" ? item : item.pos;
+        const score = typeof item === "number" ? 0.5 : item.score;
+        if (score < minScore) continue;
+        if (pos <= startFrac + span * 0.03 || pos >= endFrac - span * 0.03) {
+          continue;
+        }
+        const normPos = Number(((pos - startFrac) / span).toFixed(4));
+        if (
+          normPos > minGap &&
+          normPos < 1 - minGap &&
+          chosen.every((p) => Math.abs(p - normPos) >= minGap)
+        ) {
+          chosen.push(normPos);
+        }
+      }
+
+      if (chosen.length >= 3) {
+        chosen.push(1);
+        chosen.sort((a, b) => a - b);
+        return chosen;
+      }
+    }
+
+    // Fallback when no sample is loaded yet or smooth pad has no sharp transients: sensitivity-scaled grid (4..24 slices)
+    const fallbackSegs = Math.max(4, Math.min(24, Math.round(4 + sens * 20)));
+    const fallback = [];
+    for (let i = 0; i <= fallbackSegs; i++) {
+      fallback.push(Number((i / fallbackSegs).toFixed(4)));
+    }
+    return fallback;
+  }
+
+  const numSegs = mode === "32" ? 32 : 16;
+  const bounds = [];
+  for (let i = 0; i <= numSegs; i++) {
+    bounds.push(Number((i / numSegs).toFixed(4)));
+  }
+  return bounds;
+}
+
+/**
+ * Snaps a sample index to the nearest zero-crossing in an audio channel buffer within +/- searchRadius samples
+ */
+function snapSampleToZeroCrossing(channelData, targetIdx, searchRadius = 256) {
+  if (!channelData || channelData.length === 0) return targetIdx;
+  const len = channelData.length;
+  const center = Math.min(len - 2, Math.max(1, Math.floor(targetIdx)));
+  let bestIdx = center;
+  let minAbs = Math.abs(channelData[center]);
+
+  for (let d = 0; d <= searchRadius; d++) {
+    const i1 = center - d;
+    if (i1 >= 1 && i1 < len - 1) {
+      const s0 = channelData[i1 - 1];
+      const s1 = channelData[i1];
+      if ((s0 <= 0 && s1 >= 0) || (s0 >= 0 && s1 <= 0)) {
+        return Math.abs(s1) < Math.abs(s0) ? i1 : i1 - 1;
+      }
+      if (Math.abs(s1) < minAbs) {
+        minAbs = Math.abs(s1);
+        bestIdx = i1;
+      }
+    }
+    const i2 = center + d;
+    if (i2 >= 1 && i2 < len - 1) {
+      const s0 = channelData[i2 - 1];
+      const s1 = channelData[i2];
+      if ((s0 <= 0 && s1 >= 0) || (s0 >= 0 && s1 <= 0)) {
+        return Math.abs(s1) < Math.abs(s0) ? i2 : i2 - 1;
+      }
+      if (Math.abs(s1) < minAbs) {
+        minAbs = Math.abs(s1);
+        bestIdx = i2;
+      }
+    }
+  }
+  return bestIdx;
+}
+
+/**
+ * Smooth Raised-Cosine Slice Window (Fast 1.2ms attack to preserve drum transient crack + smooth 5.4ms cosine tail fade to prevent wrap clicks)
+ */
+function computeSmoothSliceEnvelope(localOff, sliceLen) {
+  const atkSamples = Math.min(56, Math.floor(sliceLen * 0.15));
+  const relSamples = Math.min(240, Math.floor(sliceLen * 0.25));
+  if (localOff < atkSamples && atkSamples > 4) {
+    return 0.5 - 0.5 * Math.cos(Math.PI * (localOff / atkSamples));
+  }
+  const rem = sliceLen - 1 - localOff;
+  if (rem < relSamples && relSamples > 4) {
+    return 0.5 - 0.5 * Math.cos(Math.PI * (Math.max(0, rem) / relSamples));
+  }
+  return 1.0;
+}
+
 function encodeFloat32ChunksToWavBlob(chunks, sampleRate = 44100) {
   const totalSamples = chunks.reduce((acc, c) => acc + c.length, 0);
   const buffer = new ArrayBuffer(44 + totalSamples * 2);
@@ -2267,6 +2525,8 @@ function TrackWaveformCanvas({
   tapeLoopSec,
   globalReverse,
   tapeHeadPosRef,
+  stutterDisplayPosRef,
+  activeSliceDisplayRef,
   trackBuffersRef,
   audioCtxRef,
   canvasWidth = 360,
@@ -2525,6 +2785,61 @@ function TrackWaveformCanvas({
         c.fillRect(startX, 0, Math.max(2, endX - startX), 5);
       }
 
+      // Draw Slice Grid (16 / 32) or Auto-Detected Transient Markers (⚡ TRANS) + Active Slice Highlight
+      const slicerActive = track.stutterMode && track.stutterMode !== "off";
+      if (slicerActive || showTimeRuler) {
+        const activeW = Math.max(4, endX - startX);
+        const sliceBounds = getActiveLoopSlices(track);
+        const isTransGrid = (track.sliceGridMode || "trans") === "trans";
+
+        // Highlight currently active / stuttering / jumping slice in real time
+        const activeSliceInfo = activeSliceDisplayRef?.current?.[track.id];
+        if (activeSliceInfo && isPlaying) {
+          const sx0 = startX + activeSliceInfo.startNorm * activeW;
+          const sx1 = startX + activeSliceInfo.endNorm * activeW;
+          c.fillStyle = activeSliceInfo.isStuttering
+            ? "rgba(232, 121, 249, 0.25)"
+            : "rgba(56, 189, 248, 0.14)";
+          c.fillRect(sx0, 0, Math.max(2, sx1 - sx0), h);
+        } else if (slicerActive && track.stutterMode === "turn") {
+          const sttrW = activeW * 0.125;
+          const sttrX = effectiveReverse ? startX : endX - sttrW;
+          c.fillStyle = "rgba(192, 132, 252, 0.18)";
+          c.fillRect(sttrX, 0, sttrW, h);
+        }
+
+        // Draw vertical slice / transient markers across the active loop region
+        for (let sIdx = 1; sIdx < sliceBounds.length - 1; sIdx++) {
+          const bNorm = sliceBounds[sIdx];
+          const sx = startX + bNorm * activeW;
+          const isMajorBeat = !isTransGrid && sIdx % 4 === 0;
+          c.strokeStyle = isTransGrid
+            ? "rgba(232, 121, 249, 0.48)"
+            : isMajorBeat
+            ? "rgba(56, 189, 248, 0.45)"
+            : "rgba(148, 163, 184, 0.22)";
+          c.lineWidth = isMajorBeat ? 1.2 : 1;
+          c.setLineDash(isTransGrid ? [2, 2] : [3, 3]);
+          c.beginPath();
+          c.moveTo(sx, showTimeRuler ? 16 : 0);
+          c.lineTo(sx, showTimeRuler ? h - 12 : h);
+          c.stroke();
+          c.setLineDash([]);
+
+          // Draw top transient tick diamond in Expanded Editor (or when ⚡ TRANS is active)
+          if (isTransGrid && (showTimeRuler || slicerActive)) {
+            c.fillStyle = "#e879f9";
+            c.beginPath();
+            const topY = showTimeRuler ? 16 : 1;
+            c.moveTo(sx - 3, topY);
+            c.lineTo(sx + 3, topY);
+            c.lineTo(sx, topY + 5);
+            c.closePath();
+            c.fill();
+          }
+        }
+      }
+
       if (startOffsetFrac > 0.002 || showTimeRuler) {
         if (startOffsetFrac > 0.002) {
           c.fillStyle = "rgba(2, 6, 23, 0.68)";
@@ -2618,12 +2933,22 @@ function TrackWaveformCanvas({
         const totalSamples = sampleBuf
           ? Math.max(1, sampleBuf.length)
           : Math.max(1, Math.floor(tapeLoopSec * sr));
-        const rawHead = tapeHeadPosRef?.current?.[track.id] || 0;
+        const rawHead =
+          stutterDisplayPosRef?.current?.[track.id] ??
+          tapeHeadPosRef?.current?.[track.id] ??
+          0;
+        const isStutteringNow =
+          stutterDisplayPosRef?.current?.[track.id] !== null &&
+          stutterDisplayPosRef?.current?.[track.id] !== undefined;
         const normPos =
           (((rawHead % totalSamples) + totalSamples) % totalSamples) /
           totalSamples;
         const playheadX = normPos * w;
-        const headColor = effectiveReverse ? "#ffb800" : "#00ffa3";
+        const headColor = isStutteringNow
+          ? "#e879f9"
+          : effectiveReverse
+          ? "#ffb800"
+          : "#00ffa3";
 
         c.strokeStyle = headColor;
         c.lineWidth = 2;
@@ -2657,28 +2982,17 @@ function TrackWaveformCanvas({
     };
   }, [
     audioCtxRef,
+    activeSliceDisplayRef,
     canvasHeight,
     canvasWidth,
     globalReverse,
     isAuditioning,
     isPlaying,
     showTimeRuler,
+    stutterDisplayPosRef,
     tapeHeadPosRef,
     tapeLoopSec,
-    track.attackSec,
-    track.droneNotes,
-    track.endOffset,
-    track.id,
-    track.muted,
-    track.recArmed,
-    track.recordedSegments,
-    track.reverse,
-    track.samplePeaks,
-    track.samplePlayMode,
-    track.startOffset,
-    track.swellEnabled,
-    track.swellProfileId,
-    track.waveform,
+    track,
     trackBuffersRef,
   ]);
 
@@ -2802,6 +3116,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         pitchSemitones: t.pitchSemitones ?? 0,
         startOffset: t.startOffset ?? 0,
         endOffset: t.endOffset ?? 1,
+        sliceGridMode: t.sliceGridMode || "trans",
+        transientSens: t.transientSens ?? 0.55,
+        customSlices: null,
+        sliceStretchFit: Boolean(t.sliceStretchFit),
+        stutterMode: t.stutterMode || "off",
+        stutterDensity: t.stutterDensity ?? 0.55,
+        sampleTransients: null,
         waveExpanded: false,
         syncLocked: Boolean(t.syncLocked),
         autoSweepMode: t.autoSweepMode ?? "off",
@@ -2959,6 +3280,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const activeKeyRecRef = useRef({});
   const tapeReelsRef = useRef({});
   const tapeHeadPosRef = useRef({ 1: 0, 2: 0, 3: 0, 4: 0 });
+  const stutterHoldRef = useRef({ 1: null, 2: null, 3: null, 4: null });
+  const stutterDisplayPosRef = useRef({ 1: null, 2: null, 3: null, 4: null });
+  const activeSliceDisplayRef = useRef({ 1: null, 2: null, 3: null, 4: null });
+  const barPassCountRef = useRef({ 1: 0, 2: 0, 3: 0, 4: 0 });
+  const lastNormProgRef = useRef({ 1: 0, 2: 0, 3: 0, 4: 0 });
+  const [stutterHoldingTrackId, setStutterHoldingTrackId] = useState(null);
   const isPlayingRef = useRef(isPlaying);
   const loopLengthRef = useRef(loopLengthSec);
   const tapeSpeedRef = useRef(tapeSpeed);
@@ -3473,6 +3800,348 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               activeLoopSamples);
         }
 
+        const sttrMode = currentTrk?.stutterMode || "off";
+        const sttrDensity = Math.min(
+          1,
+          Math.max(0.1, currentTrk?.stutterDensity ?? 0.55)
+        );
+        const stretchFit = Boolean(currentTrk?.sliceStretchFit);
+        const holdState = stutterHoldRef.current[tid];
+        const sliceBounds =
+          sttrMode !== "off" || stretchFit || (holdState && holdState.active)
+            ? getActiveLoopSlices(currentTrk)
+            : null;
+        const numSlices = sliceBounds
+          ? Math.max(1, sliceBounds.length - 1)
+          : 16;
+
+        // Track continuous multi-bar pass count (0..63) each time the track's playhead wraps around its loop
+        const curNormBlock =
+          (((headPos - startSample) % activeLoopSamples) + activeLoopSamples) %
+          activeLoopSamples /
+          activeLoopSamples;
+        const prevNormBlock = lastNormProgRef.current[tid] ?? 0;
+        if (
+          (!effectiveRev && prevNormBlock > 0.72 && curNormBlock < 0.28) ||
+          (effectiveRev && prevNormBlock < 0.28 && curNormBlock > 0.72)
+        ) {
+          barPassCountRef.current[tid] =
+            ((barPassCountRef.current[tid] || 0) + 1) % 64;
+        }
+        lastNormProgRef.current[tid] = curNormBlock;
+
+        const passCount = barPassCountRef.current[tid] || 0;
+        const phraseBar = passCount % 8; // 8-bar evolving phrase cycle (0..7)
+        let lastStutterReadPos = null;
+        let lastActiveSliceInfo = null;
+
+        // Compute Amigo / Jungle Break Slicer Read Position, Slice Time-Stretch (⇄ FIT), & Click-Free Raised-Cosine Slice Envelope
+        const ch0ForZeroSnap = isSampleSource
+          ? sampleBuf.getChannelData(0)
+          : null;
+        const absStep = Math.abs(step);
+
+        const computeStutterReadRel = (relPos) => {
+          // 1. Momentary Live Hold-to-Chop (either via ⚡ HOLD CHOP or clicking & holding a slice in the Expanded Editor)
+          // Loops the ENTIRE selected slice [s0 -> s1] from phase = 0 using a continuous monotonic accumulator so it never jumps or clicks!
+          if (holdState && holdState.active) {
+            const anchorRel = holdState.anchorRel ?? 0;
+            const sliceLen = Math.max(
+              1024,
+              holdState.sliceLen || Math.floor(activeLoopSamples / numSlices)
+            );
+            const curPhase = ((holdState.phase || 0) + absStep) % sliceLen;
+            holdState.phase = curPhase;
+
+            const readRel = effectiveRev
+              ? (((anchorRel + sliceLen - 1 - curPhase) % activeLoopSamples) +
+                  activeLoopSamples) %
+                activeLoopSamples
+              : (anchorRel + curPhase) % activeLoopSamples;
+            const gain = computeSmoothSliceEnvelope(curPhase, sliceLen);
+            const sNorm = Math.min(
+              0.96,
+              Math.max(0, anchorRel / activeLoopSamples)
+            );
+            const eNorm = Math.min(1, sNorm + sliceLen / activeLoopSamples);
+            lastActiveSliceInfo = {
+              startNorm: sNorm,
+              endNorm: eNorm,
+              isStuttering: true,
+            };
+            return { readRel, gain, isStuttering: true };
+          }
+
+          // 2. Multi-Bar Jungle Break Slicer & Slice Stretch-to-Grid (TURN / AMEN / CHOP / DRILL / SHUF + ⇄ FIT)
+          if ((sttrMode !== "off" || stretchFit) && sliceBounds) {
+            const loopProg = effectiveRev
+              ? 1 - relPos / activeLoopSamples
+              : relPos / activeLoopSamples;
+
+            // Step directly across the track's active slices (0 .. numSlices - 1) so deleted/added/transient slices map 1:1
+            const slotFloat = loopProg * numSlices;
+            const slotIdx = Math.min(
+              numSlices - 1,
+              Math.max(0, Math.floor(slotFloat))
+            );
+            const posInSlot = slotFloat - slotIdx; // 0..1 inside the current slice slot
+            const normSlot = slotIdx / Math.max(1, numSlices); // 0..1 bar position of this slot
+
+            // Deterministic hash per bar pass & slice slot so each bar in an 8-bar phrase evolves organically
+            const hash =
+              (((slotIdx * 41 + passCount * 29 + tid * 19) % 100) + 100) %
+              100 /
+              100;
+            // Phrase intensity builds across the 8-bar cycle (Bar 1 is cleaner pocket; Bars 2, 4, 6, 8 add more fills)
+            const barWeight =
+              phraseBar === 0
+                ? 0.45
+                : phraseBar === 3 || phraseBar === 7
+                ? 1.35
+                : phraseBar % 2 === 1
+                ? 1.12
+                : 0.78;
+            const effectiveDensity = Math.min(
+              0.98,
+              sttrDensity * barWeight
+            );
+
+            let action = "straight"; // "straight" | "jump" | "stutter2" | "stutter4" | "roll" | "rev"
+            let targetSliceIdx = slotIdx;
+
+            if (sttrMode === "turn") {
+              if (normSlot >= 0.85) {
+                action = "roll";
+                targetSliceIdx = Math.max(0, numSlices - 2);
+              } else if (
+                phraseBar % 2 === 1 &&
+                normSlot >= 0.42 &&
+                normSlot < 0.5 &&
+                hash < effectiveDensity
+              ) {
+                action = "stutter2";
+                targetSliceIdx = slotIdx;
+              }
+            } else if (sttrMode === "amen") {
+              // 8-Bar Evolving 90s Jungle / LTJ Bukem Break Re-Sequencer across actual custom/transient slices:
+              // Always locks Downbeat Kick (first 15% of bar) in pocket
+              if (normSlot >= 0.86 && (phraseBar % 2 === 1 || sttrDensity > 0.5)) {
+                action = phraseBar === 7 ? "roll" : "stutter2";
+                targetSliceIdx = Math.max(
+                  0,
+                  numSlices - (phraseBar === 3 ? 2 : 1)
+                );
+              } else if (normSlot >= 0.18 && hash < effectiveDensity) {
+                // Choose a musical slice jump relative to current slot & phraseBar
+                const amenShifts = [
+                  0,
+                  -1,
+                  2,
+                  -2,
+                  1,
+                  -3,
+                  3,
+                  -1,
+                ];
+                const shift =
+                  amenShifts[(slotIdx + phraseBar * 2) % amenShifts.length];
+                targetSliceIdx =
+                  (((slotIdx + shift) % numSlices) + numSlices) % numSlices;
+                if (
+                  (phraseBar === 3 || phraseBar === 7) &&
+                  normSlot >= 0.72
+                ) {
+                  action = "roll";
+                } else if ((slotIdx + phraseBar) % 4 === 2) {
+                  action = "stutter2";
+                } else {
+                  action = "jump";
+                }
+              }
+            } else if (sttrMode === "chop") {
+              // Transient Slice Switcher: hops between detected drum transients with micro-stutters & occasional reverse hits
+              if (normSlot >= 0.14 && hash < effectiveDensity) {
+                const jumpStep =
+                  ((slotIdx * 3 + phraseBar * 5 + 2) % Math.max(2, numSlices));
+                targetSliceIdx = jumpStep;
+                if (
+                  (phraseBar === 2 || phraseBar === 5 || phraseBar === 7) &&
+                  normSlot >= 0.68 &&
+                  normSlot < 0.82
+                ) {
+                  action = "rev";
+                } else if ((slotIdx + phraseBar) % 3 === 1) {
+                  action = "stutter2";
+                } else {
+                  action = "jump";
+                }
+              }
+            } else if (sttrMode === "drill") {
+              // Tracker / Akai S1000 Retrig: rapid 1/16 & 1/32 buzz retriggers + pitch-up rolls
+              if (normSlot >= 0.82 && phraseBar % 2 === 1) {
+                action = "roll";
+                targetSliceIdx = Math.max(0, numSlices - 2);
+              } else if (normSlot >= 0.15 && hash < effectiveDensity) {
+                action =
+                  (slotIdx + phraseBar) % 3 === 0 ? "stutter4" : "stutter2";
+                targetSliceIdx =
+                  (((slotIdx - (slotIdx % 2) + phraseBar) % numSlices) +
+                    numSlices) %
+                  numSlices;
+              }
+            } else if (sttrMode === "shuf") {
+              // Generative 8-Bar Evolving Groove: keeps Beat 1 & Backbeats anchored while evolving shuffle slices
+              const isAnchorBeat =
+                normSlot < 0.16 ||
+                Math.abs(normSlot - 0.25) < 0.05 ||
+                Math.abs(normSlot - 0.75) < 0.05;
+              if (!isAnchorBeat && hash < effectiveDensity) {
+                const shufOffsets = [1, -1, 2, -2, 3, -1, 2, -3];
+                const offset =
+                  shufOffsets[(slotIdx + phraseBar * 3) % shufOffsets.length];
+                targetSliceIdx =
+                  (((slotIdx + offset) % numSlices) + numSlices) % numSlices;
+                action =
+                  phraseBar % 4 === 3 && normSlot >= 0.85
+                    ? "roll"
+                    : (slotIdx + phraseBar) % 4 === 1
+                    ? "stutter2"
+                    : "jump";
+              }
+            }
+
+            const sNorm0 = sliceBounds[targetSliceIdx] ?? 0;
+            const sNorm1 = Math.max(
+              sNorm0 + 0.02,
+              sliceBounds[targetSliceIdx + 1] ?? 1
+            );
+            const rawStartSample =
+              startSample + Math.floor(sNorm0 * activeLoopSamples);
+            const rawEndSample =
+              startSample + Math.floor(sNorm1 * activeLoopSamples);
+            const snappedStart = ch0ForZeroSnap
+              ? snapSampleToZeroCrossing(ch0ForZeroSnap, rawStartSample, 220)
+              : rawStartSample;
+            const snappedEnd = ch0ForZeroSnap
+              ? snapSampleToZeroCrossing(ch0ForZeroSnap, rawEndSample, 220)
+              : rawEndSample;
+            const sliceStartSampleRel = Math.max(
+              0,
+              Math.min(activeLoopSamples - 512, snappedStart - startSample)
+            );
+            const fullSliceSamples = Math.max(
+              1024,
+              snappedEnd - snappedStart
+            );
+            const slotSamples = Math.max(
+              1024,
+              Math.floor(activeLoopSamples / numSlices)
+            );
+
+            // When action !== "straight", perform full-slice jump / micro-shuffle / turnaround roll / reverse chop
+            if (action !== "straight") {
+              let subLen;
+              let localOff;
+
+              if (action === "stutter2") {
+                // Classic Amen Micro-Shuffle: repeats the first half of the slice twice across the slot so you hear the full hit + ghost-note!
+                subLen = Math.max(
+                  1200,
+                  Math.floor(Math.min(fullSliceSamples, slotSamples) * 0.5)
+                );
+                localOff = (posInSlot * slotSamples) % subLen;
+              } else if (action === "stutter4") {
+                subLen = Math.max(
+                  800,
+                  Math.floor(Math.min(fullSliceSamples, slotSamples) * 0.25)
+                );
+                localOff = (posInSlot * slotSamples) % subLen;
+              } else if (action === "roll") {
+                const turnProg =
+                  normSlot >= 0.84
+                    ? (loopProg - 0.84) / 0.16
+                    : posInSlot;
+                const rateLift = turnProg >= 0.72 ? 1.08 : 1.0;
+                subLen =
+                  turnProg < 0.5
+                    ? Math.max(1200, Math.floor(fullSliceSamples * 0.5))
+                    : Math.max(720, Math.floor(fullSliceSamples * 0.25));
+                localOff = (posInSlot * slotSamples * rateLift) % subLen;
+              } else {
+                // "jump" or "rev": plays the whole target slice [sNorm0 -> sNorm1] cleanly!
+                subLen = fullSliceSamples;
+                localOff = stretchFit
+                  ? posInSlot * fullSliceSamples
+                  : Math.min(fullSliceSamples - 1, posInSlot * slotSamples);
+              }
+
+              const playReverseSlice =
+                action === "rev" ? !effectiveRev : effectiveRev;
+              const readRel = playReverseSlice
+                ? Math.max(
+                    0,
+                    Math.min(
+                      activeLoopSamples - 1,
+                      sliceStartSampleRel + subLen - 1 - localOff
+                    )
+                  )
+                : Math.max(
+                    0,
+                    Math.min(
+                      activeLoopSamples - 1,
+                      sliceStartSampleRel + localOff
+                    )
+                  );
+              const gain = computeSmoothSliceEnvelope(localOff, subLen);
+
+              lastActiveSliceInfo = {
+                startNorm: sNorm0,
+                endNorm: sNorm1,
+                isStuttering: true,
+              };
+              return { readRel, gain, isStuttering: true };
+            }
+
+            // Straight step: if ⇄ FIT (sliceStretchFit) is enabled, time-stretch each slice [sNorm0, sNorm1] to fit its rhythmic grid slot!
+            if (stretchFit) {
+              const warpedOff = posInSlot * fullSliceSamples;
+              const readRel = effectiveRev
+                ? Math.max(
+                    0,
+                    Math.min(
+                      activeLoopSamples - 1,
+                      sliceStartSampleRel + fullSliceSamples - 1 - warpedOff
+                    )
+                  )
+                : Math.max(
+                    0,
+                    Math.min(
+                      activeLoopSamples - 1,
+                      sliceStartSampleRel + warpedOff
+                    )
+                  );
+              const gain = computeSmoothSliceEnvelope(
+                warpedOff,
+                fullSliceSamples
+              );
+              lastActiveSliceInfo = {
+                startNorm: sNorm0,
+                endNorm: sNorm1,
+                isStuttering: false,
+              };
+              return { readRel, gain, isStuttering: false };
+            }
+
+            lastActiveSliceInfo = {
+              startNorm: sNorm0,
+              endNorm: sNorm1,
+              isStuttering: false,
+            };
+          }
+
+          return { readRel: relPos, gain: 1.0, isStuttering: false };
+        };
+
         if (isSampleSource) {
           const ch0 = sampleBuf.getChannelData(0);
           const ch1 =
@@ -3497,15 +4166,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 activeLoopSamples) %
               activeLoopSamples;
             headPos = startSample + relPos;
-            const idx0 = Math.min(endSample - 1, Math.floor(headPos));
-            const frac = headPos - idx0;
+
+            const { readRel, gain: sttrGain, isStuttering } =
+              computeStutterReadRel(relPos);
+            const readSamplePos = startSample + readRel;
+            if (isStuttering) {
+              lastStutterReadPos = readSamplePos;
+            }
+
+            const idx0 = Math.min(endSample - 1, Math.floor(readSamplePos));
+            const frac = readSamplePos - idx0;
             const idx1 = idx0 + 1 >= endSample ? startSample : idx0 + 1;
             const s0 = ch1 ? (ch0[idx0] + ch1[idx0]) * 0.5 : ch0[idx0];
             const s1 = ch1 ? (ch0[idx1] + ch1[idx1]) * 0.5 : ch0[idx1];
-            let wavSample = (s0 + frac * (s1 - s0)) * 0.72;
+            let wavSample = (s0 + frac * (s1 - s0)) * 0.72 * sttrGain;
 
             // Seamless 64-sample zero-crossing de-click at both startSample and endSample loop boundaries
-            const edgeDist = Math.min(relPos, activeLoopSamples - 1 - relPos);
+            const edgeDist = Math.min(readRel, activeLoopSamples - 1 - readRel);
             if (edgeDist < 64) {
               wavSample *= Math.max(0, edgeDist / 64);
             }
@@ -3538,11 +4215,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 activeLoopSamples) %
               activeLoopSamples;
             headPos = startSample + relPos;
-            const idx0 = Math.min(endSample - 1, Math.floor(headPos));
+
+            const { readRel, gain: sttrGain, isStuttering } =
+              computeStutterReadRel(relPos);
+            const readSamplePos = startSample + readRel;
+            if (isStuttering) {
+              lastStutterReadPos = readSamplePos;
+            }
+
+            const idx0 = Math.min(endSample - 1, Math.floor(readSamplePos));
             const idx1 = idx0 + 1 >= endSample ? startSample : idx0 + 1;
-            const frac = headPos - idx0;
+            const frac = readSamplePos - idx0;
             const recordedSample =
-              (reel[idx0] || 0) * (1 - frac) + (reel[idx1] || 0) * frac;
+              ((reel[idx0] || 0) * (1 - frac) + (reel[idx1] || 0) * frac) *
+              sttrGain;
             const liveSample = inChan[i] || 0;
 
             if (isArmed && Math.abs(liveSample) > 0.00001) {
@@ -3558,13 +4244,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               const agedSample = sosDecayRef.current
                 ? recordedSample * 0.999992
                 : recordedSample;
-              reel[idx0] = agedSample;
+              if (!isStuttering) {
+                reel[idx0] = agedSample;
+              }
               outChan[i] = agedSample + liveSample;
             }
           }
         }
 
         tapeHeadPosRef.current[tid] = headPos;
+        stutterDisplayPosRef.current[tid] = lastStutterReadPos;
+        activeSliceDisplayRef.current[tid] = lastActiveSliceInfo;
       };
 
       const hpFilter = ctx.createBiquadFilter();
@@ -3660,6 +4350,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         };
         tapeHeadPosRef.current[trackId] = 0;
         const peaks = extractWaveformPeaks(decoded);
+        const transients = detectBufferTransients(decoded);
         setTracks((prev) => {
           const next = prev.map((t) =>
             t.id === trackId
@@ -3668,6 +4359,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   waveform: waveformType,
                   sampleName: fileName,
                   samplePeaks: peaks,
+                  sampleTransients: transients,
                   sampleDurationSec: decoded.duration,
                   droneNotes:
                     t.samplePlayMode === "sampler"
@@ -4886,6 +5578,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           tapeReelsRef.current[trackId].fill(0);
         }
         const peaks = extractWaveformPeaks(decoded);
+        const transients = detectBufferTransients(decoded);
         setTracks((prev) => {
           const next = prev.map((t) =>
             t.id === trackId
@@ -4895,11 +5588,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   samplePlayMode: "stem",
                   sampleName: file.name,
                   samplePeaks: peaks,
+                  sampleTransients: transients,
                   sampleDurationSec: decoded.duration,
                   swellEnabled: false,
                   fxSend: 0,
                   startOffset: 0,
                   endOffset: 1,
+                  sliceGridMode: "trans",
+                  transientSens: 0.55,
+                  customSlices: null,
+                  sliceStretchFit: false,
+                  stutterMode: "off",
+                  stutterDensity: 0.55,
                   syncLocked: false,
                   recordedSegments: [],
                   droneNotes: t.droneNotes.length ? t.droneNotes : [60],
@@ -4957,6 +5657,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           };
           tapeHeadPosRef.current[trackId] = 0;
           const peaks = extractWaveformPeaks(audioBuf);
+          const transients = detectBufferTransients(audioBuf);
           const durationLabel = `${(totalLen / ctx.sampleRate).toFixed(1)}s`;
           setTracks((prev) => {
             const next = prev.map((t) =>
@@ -4968,11 +5669,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     samplePlayMode: "stem",
                     sampleName: `Mic Take (${durationLabel})`,
                     samplePeaks: peaks,
+                    sampleTransients: transients,
                     sampleDurationSec: audioBuf.duration,
                     swellEnabled: false,
                     fxSend: 0,
                     startOffset: 0,
                     endOffset: 1,
+                    sliceGridMode: "trans",
+                    transientSens: 0.55,
+                    customSlices: null,
+                    sliceStretchFit: false,
+                    stutterMode: "off",
+                    stutterDensity: 0.55,
                     syncLocked: false,
                     recordedSegments: [],
                     droneNotes: [60],
@@ -5330,6 +6038,194 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     [alignTrackPlayheadToAnchor, updateTrack]
   );
 
+  // Cycle a track's Breakbeat Turnaround Stutter Mode (OFF -> 1/8 -> 1/16 -> 1/32 -> ROLL -> OFF)
+  const cycleTrackStutterMode = useCallback(
+    (trackId) => {
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+      const curMode = trk.stutterMode || "off";
+      const idx = TRACK_STUTTER_MODES.findIndex((m) => m.id === curMode);
+      const nextObj =
+        TRACK_STUTTER_MODES[(idx + 1) % TRACK_STUTTER_MODES.length];
+      updateTrack(trackId, { stutterMode: nextObj.id });
+    },
+    [updateTrack]
+  );
+
+  // Momentary Live Break Stutter Hold (Freezes & repeats the current or clicked transient/grid slice while held)
+  const setTrackStutterHold = useCallback(
+    (trackId, active, clickRelNorm = null) => {
+      if (!active) {
+        stutterHoldRef.current[trackId] = null;
+        stutterDisplayPosRef.current[trackId] = null;
+        setStutterHoldingTrackId((prev) => (prev === trackId ? null : prev));
+        return;
+      }
+      const sr = audioCtxRef.current?.sampleRate || 44100;
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+      const isSamplerKeyMode =
+        trk.samplePlayMode === "sampler" || is808WavInstrument(trk.waveform);
+      const sampleBuf =
+        !isSamplerKeyMode &&
+        isStemWaveform(trk.waveform) &&
+        trackBuffersRef.current[trackId]?.forward
+          ? trackBuffersRef.current[trackId].forward
+          : null;
+      const trkLoopSec = getTrackEffectiveLoopSec(
+        trackId,
+        loopLengthRef.current,
+        asyncReelsRef.current
+      );
+      const totalSamples = sampleBuf
+        ? Math.max(1, sampleBuf.length)
+        : Math.max(1, Math.floor(trkLoopSec * sr));
+      const startFrac = Math.min(0.9, Math.max(0, trk.startOffset || 0));
+      const endFrac = Math.max(
+        startFrac + 0.05,
+        Math.min(1, trk.endOffset ?? 1)
+      );
+      const startSample = Math.floor(startFrac * totalSamples);
+      const endSample = Math.max(
+        startSample + 256,
+        Math.min(totalSamples, Math.floor(endFrac * totalSamples))
+      );
+      const activeLoopSamples = Math.max(256, endSample - startSample);
+
+      const sliceBounds = getActiveLoopSlices(trk);
+      let targetNorm = clickRelNorm;
+      if (targetNorm === null || targetNorm === undefined) {
+        const curHead = tapeHeadPosRef.current[trackId] ?? startSample;
+        const curRel =
+          (((curHead - startSample) % activeLoopSamples) + activeLoopSamples) %
+          activeLoopSamples;
+        targetNorm = curRel / activeLoopSamples;
+      }
+
+      // Snap to the slice boundary containing targetNorm
+      let sliceIdx = 0;
+      for (let i = 0; i < sliceBounds.length - 1; i++) {
+        if (targetNorm >= sliceBounds[i] && targetNorm <= sliceBounds[i + 1]) {
+          sliceIdx = i;
+          break;
+        }
+      }
+      const s0 = sliceBounds[sliceIdx] ?? 0;
+      const s1 = Math.max(s0 + 0.025, sliceBounds[sliceIdx + 1] ?? 1);
+      const ch0 = sampleBuf ? sampleBuf.getChannelData(0) : null;
+      const rawStartIdx = startSample + Math.floor(s0 * activeLoopSamples);
+      const rawEndIdx = startSample + Math.floor(s1 * activeLoopSamples);
+      const snappedStartIdx = ch0
+        ? snapSampleToZeroCrossing(ch0, rawStartIdx, 256)
+        : rawStartIdx;
+      const snappedEndIdx = ch0
+        ? snapSampleToZeroCrossing(ch0, rawEndIdx, 256)
+        : rawEndIdx;
+
+      const anchorRel = Math.max(
+        0,
+        Math.min(activeLoopSamples - 1024, snappedStartIdx - startSample)
+      );
+      // Repeat the ENTIRE selected slice [s0 -> s1] so you hear the full drum hit + micro-shuffle tail without cutting it short!
+      const sliceLen = Math.max(1024, snappedEndIdx - snappedStartIdx);
+
+      stutterHoldRef.current[trackId] = {
+        active: true,
+        anchorRel,
+        sliceLen,
+        phase: 0,
+      };
+      setStutterHoldingTrackId(trackId);
+    },
+    []
+  );
+
+  // Delete an interior slice marker (1 .. sliceBounds.length - 2) in any mode (⚡ TRANS, 16 SEG, or 32 SEG), merging the two adjacent slices
+  const deleteTrackSliceMarker = useCallback(
+    (trackId, markerIndex) => {
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+      const curBounds = [...getActiveLoopSlices(trk)];
+      if (
+        markerIndex <= 0 ||
+        markerIndex >= curBounds.length - 1 ||
+        curBounds.length <= 3
+      ) {
+        return;
+      }
+      curBounds.splice(markerIndex, 1);
+      updateTrack(trackId, { customSlices: curBounds });
+    },
+    [updateTrack]
+  );
+
+  // Insert a new slice marker at normalized loop position (0..1 within [startOffset, endOffset])
+  const addTrackSliceMarker = useCallback(
+    (trackId, normPosInLoop) => {
+      const trk = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk) return;
+      const clamped = Number(
+        Math.min(0.98, Math.max(0.02, normPosInLoop)).toFixed(4)
+      );
+      const curBounds = [...getActiveLoopSlices(trk)];
+      if (curBounds.some((p) => Math.abs(p - clamped) < 0.018)) return;
+      curBounds.push(clamped);
+      curBounds.sort((a, b) => a - b);
+      updateTrack(trackId, { customSlices: curBounds });
+    },
+    [updateTrack]
+  );
+
+  // Drag an interior slice marker left or right to align with a drum hit (and stretch/compress adjacent slices when ⇄ FIT is active)
+  const startSliceMarkerDrag = useCallback(
+    (e, trackId, markerIndex) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const stageEl = e.currentTarget.closest(".av_expanded_wave_stage");
+      if (!stageEl) return;
+      const rect = stageEl.getBoundingClientRect();
+      const trk0 = tracksRef.current.find((t) => t.id === trackId);
+      if (!trk0) return;
+
+      const initBounds = [...getActiveLoopSlices(trk0)];
+      if (markerIndex <= 0 || markerIndex >= initBounds.length - 1) return;
+      const minBound = Number((initBounds[markerIndex - 1] + 0.018).toFixed(4));
+      const maxBound = Number((initBounds[markerIndex + 1] - 0.018).toFixed(4));
+      if (minBound >= maxBound) return;
+
+      const onPointerMove = (moveEvt) => {
+        const curTrk = tracksRef.current.find((t) => t.id === trackId);
+        if (!curTrk) return;
+        const startFrac = Math.min(0.9, Math.max(0, curTrk.startOffset || 0));
+        const endFrac = Math.max(
+          startFrac + 0.05,
+          Math.min(1, curTrk.endOffset ?? 1)
+        );
+        const span = Math.max(0.05, endFrac - startFrac);
+        const rawStageFrac =
+          (moveEvt.clientX - rect.left) / Math.max(1, rect.width);
+        const rawLoopNorm = (rawStageFrac - startFrac) / span;
+        const nextVal = Number(
+          Math.min(maxBound, Math.max(minBound, rawLoopNorm)).toFixed(4)
+        );
+        const nextBounds = [...getActiveLoopSlices(curTrk)];
+        if (markerIndex > 0 && markerIndex < nextBounds.length - 1) {
+          nextBounds[markerIndex] = nextVal;
+          updateTrack(trackId, { customSlices: nextBounds });
+        }
+      };
+
+      const onPointerUp = () => {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+      };
+
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+    },
+    [updateTrack]
+  );
+
   // Clear a Track's Tape Loop / Overdubs (Smart Clear: on a WAV/Mic stem track, 1st click erases the loop & switches to Playable Key-Sampler Mode while keeping your sample loaded!)
   const handleClearTrack = useCallback((trackId) => {
     const targetTrk = tracksRef.current.find((t) => t.id === trackId);
@@ -5423,9 +6319,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               samplePlayMode: "stem",
               sampleName: "",
               samplePeaks: null,
+              sampleTransients: null,
               fxSend: 0,
               startOffset: 0,
               endOffset: 1,
+              sliceGridMode: "trans",
+              transientSens: 0.55,
+              customSlices: null,
+              sliceStretchFit: false,
+              stutterMode: "off",
+              stutterDensity: 0.55,
               syncLocked: false,
               droneNotes: [],
               recordedSegments: [],
@@ -5981,6 +6884,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           isMicRecording: false,
           startOffset: t.startOffset ?? 0,
           endOffset: t.endOffset ?? 1,
+          sliceGridMode: t.sliceGridMode || "trans",
+          transientSens: t.transientSens ?? 0.55,
+          customSlices: null,
+          sliceStretchFit: Boolean(t.sliceStretchFit),
+          stutterMode: t.stutterMode || "off",
+          stutterDensity: t.stutterDensity ?? 0.55,
+          sampleTransients: null,
           waveExpanded: false,
           syncLocked: Boolean(t.syncLocked),
           sampleName: t.builtInName || "",
@@ -7199,6 +8109,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const startSec = startFrac * totalWaveSec;
           const endSec = endFrac * totalWaveSec;
           const activeWinSec = Math.max(0.05, endSec - startSec);
+          const activeSliceBounds = getActiveLoopSlices(track);
+          const activeSliceCount = Math.max(1, activeSliceBounds.length - 1);
 
           return (
             <div
@@ -7541,6 +8453,36 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
                     <button
                       type="button"
+                      className={`av_wave_micro_btn ${
+                        (track.stutterMode || "off") !== "off"
+                          ? "is_stutter_on"
+                          : ""
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        cycleTrackStutterMode(track.id);
+                      }}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        updateTrack(track.id, { stutterMode: "off" });
+                      }}
+                      title={
+                        (track.stutterMode || "off") === "off"
+                          ? "⚡ BREAK TURNAROUND STUTTER (OFF) — Click to cycle end-of-loop turnaround chop (OFF → 1/8 → 1/16 → 1/32 → ROLL) for Amen / drum breaks"
+                          : `⚡ BREAK TURNAROUND STUTTER (${track.stutterMode.toUpperCase()}) — Automatically stutters the final 12.5% turnaround before Beat 1 • Click to cycle mode, Double-click to turn OFF`
+                      }
+                    >
+                      {
+                        (
+                          TRACK_STUTTER_MODES.find(
+                            (m) => m.id === (track.stutterMode || "off")
+                          ) || TRACK_STUTTER_MODES[0]
+                        ).shortBadge
+                      }
+                    </button>
+
+                    <button
+                      type="button"
                       className="av_wave_micro_btn"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -7708,6 +8650,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     )}
                     globalReverse={globalReverse}
                     tapeHeadPosRef={tapeHeadPosRef}
+                    stutterDisplayPosRef={stutterDisplayPosRef}
+                    activeSliceDisplayRef={activeSliceDisplayRef}
                     trackBuffersRef={trackBuffersRef}
                     audioCtxRef={audioCtxRef}
                   />
@@ -8416,6 +9360,175 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         {Math.round((endFrac - startFrac) * 100)}%)
                       </div>
 
+                      {/* AMIGO / JUNGLE BREAK SLICER: SLICE GRID (⚡ TRANS / 16 / 32) + SENS% + STRETCH FIT + VARIATION MODES + DENSITY */}
+                      <div
+                        className="av_exp_stutter_group"
+                        role="group"
+                        aria-label="Breakbeat Slicer and Transient Stutter Controls"
+                      >
+                        <span className="av_exp_sttr_lbl">
+                          SLICES ({activeSliceCount}):
+                        </span>
+                        {TRACK_SLICE_GRID_MODES.map((sgm) => (
+                          <button
+                            key={sgm.id}
+                            type="button"
+                            className={`av_exp_sttr_pill ${
+                              (track.sliceGridMode || "trans") === sgm.id
+                                ? "active_grid"
+                                : ""
+                            }`}
+                            onClick={() =>
+                              updateTrack(track.id, {
+                                sliceGridMode: sgm.id,
+                                customSlices: null,
+                              })
+                            }
+                            title={sgm.title}
+                          >
+                            {sgm.label}
+                          </button>
+                        ))}
+
+                        {(track.sliceGridMode || "trans") === "trans" && (
+                          <label
+                            className="av_exp_var_ctrl is_sens_ctrl"
+                            title="Transient Chop Sensitivity (10%–100%) — Lower values slice only the loudest Kicks & Snares (4–7 slices); higher values slice ghost snares & hi-hats (up to 30 slices). Double-click to reset to 55%."
+                            onDoubleClick={() =>
+                              updateTrack(track.id, {
+                                transientSens: 0.55,
+                                customSlices: null,
+                              })
+                            }
+                          >
+                            <span className="av_exp_var_lbl">
+                              SENS{" "}
+                              {Math.round((track.transientSens ?? 0.55) * 100)}%
+                            </span>
+                            <input
+                              type="range"
+                              className="av_exp_var_slider"
+                              min={0.1}
+                              max={1.0}
+                              step={0.05}
+                              value={track.transientSens ?? 0.55}
+                              onChange={(e) =>
+                                updateTrack(track.id, {
+                                  transientSens: parseFloat(e.target.value),
+                                  customSlices: null,
+                                })
+                              }
+                            />
+                          </label>
+                        )}
+
+                        <button
+                          type="button"
+                          className={`av_exp_sttr_pill ${
+                            track.sliceStretchFit ? "active_fit" : ""
+                          }`}
+                          onClick={() =>
+                            updateTrack(track.id, {
+                              sliceStretchFit: !track.sliceStretchFit,
+                            })
+                          }
+                          title="⇄ STRETCH / FIT SLICES TO GRID — Automatically time-stretches or compresses each slice so uneven or manually aligned drum hits lock dead onto the beat grid!"
+                        >
+                          ⇄ FIT
+                        </button>
+
+                        {Array.isArray(track.customSlices) && (
+                          <button
+                            type="button"
+                            className="av_exp_sttr_pill"
+                            onClick={() =>
+                              updateTrack(track.id, { customSlices: null })
+                            }
+                            title="↺ RESTORE SLICES — Reset any deleted, moved, or added slice markers back to the clean grid/transient detection"
+                          >
+                            ↺ SLICES
+                          </button>
+                        )}
+
+                        <span className="av_exp_sttr_sep">|</span>
+                        <span className="av_exp_sttr_lbl">8-BAR BREAK:</span>
+                        {TRACK_STUTTER_MODES.map((stm) => (
+                          <button
+                            key={stm.id}
+                            type="button"
+                            className={`av_exp_sttr_pill ${
+                              (track.stutterMode || "off") === stm.id
+                                ? stm.id === "off"
+                                  ? "active_off"
+                                  : "active_on"
+                                : ""
+                            }`}
+                            onClick={() =>
+                              updateTrack(track.id, { stutterMode: stm.id })
+                            }
+                            title={stm.title}
+                          >
+                            {stm.label}
+                          </button>
+                        ))}
+
+                        <label
+                          className="av_exp_var_ctrl"
+                          title="Variation & Stutter Density (10%–100%) — Controls how often the 8-bar slicer switches between drum slices, micro-stutters, rolls & reverse chops (Double-click to reset to 55%)"
+                          onDoubleClick={() =>
+                            updateTrack(track.id, { stutterDensity: 0.55 })
+                          }
+                        >
+                          <span className="av_exp_var_lbl">
+                            VAR {Math.round((track.stutterDensity ?? 0.55) * 100)}%
+                          </span>
+                          <input
+                            type="range"
+                            className="av_exp_var_slider"
+                            min={0.1}
+                            max={1.0}
+                            step={0.05}
+                            value={track.stutterDensity ?? 0.55}
+                            onChange={(e) =>
+                              updateTrack(track.id, {
+                                stutterDensity: parseFloat(e.target.value),
+                              })
+                            }
+                          />
+                        </label>
+
+                        <button
+                          type="button"
+                          className={`av_exp_hold_chop_btn ${
+                            stutterHoldingTrackId === track.id
+                              ? "is_holding"
+                              : ""
+                          }`}
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            setTrackStutterHold(track.id, true);
+                          }}
+                          onPointerUp={(e) => {
+                            e.stopPropagation();
+                            try {
+                              e.currentTarget.releasePointerCapture(
+                                e.pointerId
+                              );
+                            } catch {
+                              // ignore
+                            }
+                            setTrackStutterHold(track.id, false);
+                          }}
+                          onPointerCancel={() =>
+                            setTrackStutterHold(track.id, false)
+                          }
+                          title="⚡ HOLD TO CHOP — Press and hold to freeze-stutter the current break slice on demand; release to drop back into the synced loop phase!"
+                        >
+                          ⚡ HOLD CHOP
+                        </button>
+                      </div>
+
                       <button
                         type="button"
                         className={`av_wave_micro_btn ${
@@ -8468,11 +9581,43 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   <div
                     className="av_expanded_wave_stage"
                     onPointerDown={(e) => {
-                      if (e.shiftKey || e.altKey) {
+                      if (e.altKey) {
                         startLoopMarkerDrag(e, track.id, "window");
+                        return;
+                      }
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const clickXFrac =
+                        (e.clientX - rect.left) / Math.max(1, rect.width);
+                      if (clickXFrac >= startFrac && clickXFrac <= endFrac) {
+                        const relNorm =
+                          (clickXFrac - startFrac) /
+                          Math.max(0.05, endFrac - startFrac);
+                        // Shift+Click inserts a new slice marker at the clicked position!
+                        if (e.shiftKey) {
+                          addTrackSliceMarker(track.id, relNorm);
+                          return;
+                        }
+                        // Normal click & hold freeze-stutters that specific drum slice!
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        setTrackStutterHold(track.id, true, relNorm);
                       }
                     }}
-                    title="Drag the amber |▶ START line or coral ◀| END line to set loop points • Drag top blue bar (or Alt/Shift+Drag) to slip the entire loop window"
+                    onPointerUp={(e) => {
+                      if (stutterHoldingTrackId === track.id) {
+                        try {
+                          e.currentTarget.releasePointerCapture(e.pointerId);
+                        } catch {
+                          // ignore
+                        }
+                        setTrackStutterHold(track.id, false);
+                      }
+                    }}
+                    onPointerCancel={() => {
+                      if (stutterHoldingTrackId === track.id) {
+                        setTrackStutterHold(track.id, false);
+                      }
+                    }}
+                    title="Drag ▼ slice markers to align/stretch slices • Double-click or Right-click a ▼ slice marker to DELETE it • Shift+Click waveform to ADD a slice marker • Click & hold any slice to freeze-chop live"
                   >
                     {/* Top Draggable Loop Region Bridge Bar (Slips both Start and End together while keeping loop length locked) */}
                     <div
@@ -8486,8 +9631,47 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }
                       title="⇄ DRAG ACTIVE LOOP WINDOW — Slides both |▶ Start and ◀| End together while keeping the loop length fixed"
                     >
-                      <span>⇄ SLIP LOOP ({activeWinSec.toFixed(2)}s)</span>
+                      <span>
+                        ⇄ SLIP LOOP ({activeWinSec.toFixed(2)}s •{" "}
+                        {activeSliceCount} SLICES — DRAG ▼ TO ALIGN, DBL-CLICK ▼
+                        TO DELETE, SHIFT+CLICK TO ADD)
+                      </span>
                     </div>
+
+                    {/* Interactive Editable Slice Marker Handles (Drag to Move/Stretch, Double-Click or Right-Click to Delete) */}
+                    {activeSliceBounds.slice(1, -1).map((bNorm, idx) => {
+                      const markerIndex = idx + 1;
+                      const stageLeftPct =
+                        (startFrac + bNorm * (endFrac - startFrac)) * 100;
+                      return (
+                        <div
+                          key={`slice-mk-${markerIndex}`}
+                          className="av_exp_slice_handle"
+                          style={{ left: `${stageLeftPct}%` }}
+                          onPointerDown={(e) => {
+                            if (e.button === 2) return;
+                            startSliceMarkerDrag(e, track.id, markerIndex);
+                          }}
+                          onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            deleteTrackSliceMarker(track.id, markerIndex);
+                          }}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            deleteTrackSliceMarker(track.id, markerIndex);
+                          }}
+                          title={`Slice #${markerIndex} (${(
+                            (startFrac + bNorm * (endFrac - startFrac)) *
+                            totalWaveSec
+                          ).toFixed(
+                            2
+                          )}s) — Drag left/right to align slice (or stretch with ⇄ FIT) • Double-click or Right-click to DELETE this slice`}
+                        >
+                          <span className="av_exp_slice_diamond">▼</span>
+                        </div>
+                      );
+                    })}
 
                     {/* Draggable |▶ START Line + Flag */}
                     <div
@@ -8547,6 +9731,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       )}
                       globalReverse={globalReverse}
                       tapeHeadPosRef={tapeHeadPosRef}
+                      stutterDisplayPosRef={stutterDisplayPosRef}
+                      activeSliceDisplayRef={activeSliceDisplayRef}
                       trackBuffersRef={trackBuffersRef}
                       audioCtxRef={audioCtxRef}
                       canvasWidth={960}
