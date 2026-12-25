@@ -1528,6 +1528,20 @@
     box-shadow: 0 0 7px rgba(0, 255, 163, 0.38);
 }
 
+.av_exp_sttr_pill.active_draw {
+    background: rgba(68, 38, 4, 0.94);
+    border-color: #fbbf24;
+    color: #fde047;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+}
+
+.av_exp_sttr_pill.active_dac {
+    background: rgba(58, 22, 12, 0.94);
+    border-color: #fb923c;
+    color: #fdba74;
+    box-shadow: 0 0 7px rgba(251, 146, 60, 0.42);
+}
+
 .av_exp_var_ctrl.is_sens_ctrl {
     border-color: rgba(56, 189, 248, 0.45);
 }
@@ -1607,13 +1621,58 @@
 
 .av_expanded_wave_stage {
     position: relative;
-    height: 136px;
+    height: 146px;
     background: radial-gradient(circle at 50% 50%, #071622 0%, #03060b 100%);
     border: 1.5px solid rgba(56, 189, 248, 0.42);
     border-radius: 6px;
     overflow: hidden;
     user-select: none;
     touch-action: none;
+}
+
+.av_expanded_wave_stage.is_draw_slice_mode {
+    cursor: crosshair;
+    border-color: #fbbf24;
+}
+
+/* Interactive Numbered Slice Selection Pads (1..N) below the top region bridge */
+.av_exp_slice_pad_btn {
+    position: absolute;
+    top: 16px;
+    height: 15px;
+    z-index: 6;
+    background: rgba(15, 23, 42, 0.72);
+    border: none;
+    border-right: 1px solid rgba(148, 163, 184, 0.28);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.32);
+    color: rgba(226, 232, 240, 0.75);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.42rem;
+    font-weight: 800;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.12s ease;
+}
+
+.av_exp_slice_pad_btn:hover {
+    background: rgba(56, 189, 248, 0.28);
+    color: #ffffff;
+}
+
+.av_exp_slice_pad_btn.is_targeted {
+    background: linear-gradient(180deg, rgba(168, 85, 247, 0.85) 0%, rgba(126, 34, 206, 0.85) 100%);
+    border-bottom-color: #f0abfc;
+    color: #ffffff;
+    box-shadow: inset 0 0 6px rgba(240, 171, 252, 0.55);
+}
+
+.av_exp_slice_pad_btn.is_dimmed {
+    background: rgba(2, 6, 23, 0.82);
+    color: rgba(148, 163, 184, 0.38);
 }
 
 /* Top Draggable Active Loop Window Slip Bar */
@@ -1650,7 +1709,7 @@
 /* Interactive Draggable / Deletable Slice Marker Handles (▼) in Expanded Editor */
 .av_exp_slice_handle {
     position: absolute;
-    top: 16px;
+    top: 31px;
     bottom: 12px;
     width: 10px;
     transform: translateX(-50%);
