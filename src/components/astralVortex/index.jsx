@@ -7,6 +7,7 @@ import React, {
 import "../eventHorizon/style.css";
 import "./style.css";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
+import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
 import forestMp3 from "../../assets/sounds/EuropeanPrimevalForest.mp3";
 import birdsWav from "../../assets/sounds/birds-chirping-ambience.wav";
@@ -14,6 +15,13 @@ import bukem808Wav from "../../assets/sounds/LTJ_Bukem_808_Sub_Boom_C.wav";
 import glrSubWav from "../../assets/sounds/Good_Looking_S1000_Sustained_808_C.wav";
 import bukemReeseWav from "../../assets/sounds/Bukem_Warm_Reese_Sub_Swell_C.wav";
 import dcjvBrkWav from "../../assets/sounds/DCJVBrk_175.wav";
+import octoberBrkWav from "../../assets/sounds/OctoberBreak168.wav";
+import egyptBrkWav from "../../assets/sounds/egypt-172.wav";
+import wellKnownBrkWav from "../../assets/sounds/well known break.wav";
+import photekBrkWav from "../../assets/sounds/photek break.wav";
+import whatsThisBrkWav from "../../assets/sounds/whats this break.WAV";
+import crackerBrkWav from "../../assets/sounds/cracker.wav";
+import drums01BrkWav from "../../assets/sounds/drums01.wav";
 
 /**
  * Custom Wireframe Astral Vortex FO-3 Emblem SVG (Dual Tape Reels + Cosmic Vortex)
@@ -640,37 +648,366 @@ function buildLehleFilterCurve(startHz, targetHz, taperMode = "lehle") {
   return curve;
 }
 
-export const WAVEFORM_OPTIONS = [
-  { id: "ambguitar", label: "Ambient Guitar Swell" },
-  { id: "ebow", label: "E-Bow Infinite String" },
-  { id: "glassbell", label: "Crystal Glass Bell" },
-  { id: "singingbowl", label: "Tibetan Singing Bowl (Yoga)" },
-  { id: "feltpiano", label: "Warm Felt Piano / Rhodes" },
-  { id: "harmonium", label: "Shruti Reed Drone (Yoga)" },
-  { id: "bukem808", label: "808 Sub Boom (LTJ Bukem .WAV)" },
-  { id: "glrsub", label: "Sustained 808 Sub (Good Looking .WAV)" },
-  { id: "bukemreese", label: "Warm Reese Sub (90s D&B .WAV)" },
-  { id: "supersaw", label: "Super Saw" },
-  { id: "sawtooth", label: "Saw" },
-  { id: "square", label: "Square" },
-  { id: "triangle", label: "Triangle" },
-  { id: "sine", label: "Sine / Sub" },
-  { id: "noise", label: "Brown Noise (Warm)" },
-  { id: "whitenoise", label: "White Noise (Silk Air)" },
-  { id: "whiterain", label: "Pink Rain (Soft Wash)" },
-  { id: "storm", label: "Distant Storm (Subtle)" },
-  { id: "vinyl", label: "Vinyl & Tape Dust" },
-  { id: "dcjvbrk", label: "DCJV Break 175 (.WAV)" },
-  { id: "birds", label: "Morning Birds (Ambience .WAV)" },
-  { id: "forest", label: "Primeval Forest (MP3)" },
-  { id: "wav", label: "WAV Sample (Disk)" },
-  { id: "mic", label: "Live Mic Recording" },
+export const WAVEFORM_OPT_GROUPS = [
+  {
+    id: "breaks",
+    shortTab: "🥁 BREAKS",
+    accent: "cat_breaks",
+    label: "🥁 DRUM & BASS BREAKBEATS (.WAV)",
+    options: [
+      {
+        id: "dcjvbrk",
+        label: "🥁 DCJV Break 175 BPM (.WAV)",
+        shortLabel: "DCJV Break",
+        tag: "175 BPM • 2B",
+        icon: "🥁",
+      },
+      {
+        id: "photekbrk",
+        label: "🥁 Photek Razor Break 175 BPM (.WAV)",
+        shortLabel: "Photek Break",
+        tag: "175 BPM • 1B",
+        icon: "🥁",
+      },
+      {
+        id: "egypt172",
+        label: "🥁 Egypt Break 172 BPM (.WAV)",
+        shortLabel: "Egypt Break",
+        tag: "172 BPM • 1B",
+        icon: "🥁",
+      },
+      {
+        id: "october168",
+        label: "🥁 October Break 168 BPM (.WAV)",
+        shortLabel: "October Break",
+        tag: "168 BPM • 2B",
+        icon: "🥁",
+      },
+      {
+        id: "wellknownbrk",
+        label: "🥁 Well Known Break / Amen (.WAV)",
+        shortLabel: "Amen Break",
+        tag: "170 BPM • 2B",
+        icon: "🥁",
+      },
+      {
+        id: "whatsthisbrk",
+        label: "🥁 What's This Break (4-Bar Roller .WAV)",
+        shortLabel: "What's This",
+        tag: "4-BAR ROLLER",
+        icon: "🥁",
+      },
+      {
+        id: "drums01brk",
+        label: "🥁 Drums 01 Break 174 BPM (.WAV)",
+        shortLabel: "Drums 01 Break",
+        tag: "174 BPM • 2B",
+        icon: "🥁",
+      },
+      {
+        id: "crackerbrk",
+        label: "🥁 Cracker Break (.WAV)",
+        shortLabel: "Cracker Break",
+        tag: "CRACKER • 2.0s",
+        icon: "🥁",
+      },
+    ],
+  },
+  {
+    id: "subs",
+    shortTab: "🔊 808 SUBS",
+    accent: "cat_subs",
+    label: "🔊 808 & REESE SUB-BASS (.WAV)",
+    options: [
+      {
+        id: "bukem808",
+        label: "808 Sub Boom (LTJ Bukem .WAV)",
+        shortLabel: "Bukem 808",
+        tag: "808 BOOM",
+        icon: "🔊",
+      },
+      {
+        id: "glrsub",
+        label: "Sustained 808 Sub (Good Looking .WAV)",
+        shortLabel: "GLR S1000 Sub",
+        tag: "S1000 SUB",
+        icon: "🔊",
+      },
+      {
+        id: "bukemreese",
+        label: "Warm Reese Sub (90s D&B .WAV)",
+        shortLabel: "Warm Reese",
+        tag: "REESE SUB",
+        icon: "🔊",
+      },
+    ],
+  },
+  {
+    id: "synths",
+    shortTab: "🎹 SYNTHS",
+    accent: "cat_synths",
+    label: "🎹 SYNTHS, PADS & ACOUSTIC INSTRUMENTS",
+    options: [
+      {
+        id: "supersaw",
+        label: "Super Saw",
+        shortLabel: "Super Saw",
+        tag: "7-OSC PAD",
+        icon: "🎹",
+      },
+      {
+        id: "ambguitar",
+        label: "Ambient Guitar Swell",
+        shortLabel: "Amb Guitar",
+        tag: "SWELL GTR",
+        icon: "🎸",
+      },
+      {
+        id: "ebow",
+        label: "E-Bow Infinite String",
+        shortLabel: "E-Bow String",
+        tag: "SUSTAIN",
+        icon: "🎻",
+      },
+      {
+        id: "feltpiano",
+        label: "Warm Felt Piano / Rhodes",
+        shortLabel: "Felt Rhodes",
+        tag: "EP / FELT",
+        icon: "🎹",
+      },
+      {
+        id: "glassbell",
+        label: "Crystal Glass Bell",
+        shortLabel: "Glass Bell",
+        tag: "FM BELL",
+        icon: "🔔",
+      },
+      {
+        id: "singingbowl",
+        label: "Tibetan Singing Bowl (Yoga)",
+        shortLabel: "Singing Bowl",
+        tag: "OVERTONE",
+        icon: "🥣",
+      },
+      {
+        id: "harmonium",
+        label: "Shruti Reed Drone (Yoga)",
+        shortLabel: "Shruti Drone",
+        tag: "REED ORGAN",
+        icon: "🪗",
+      },
+      {
+        id: "sawtooth",
+        label: "Saw",
+        shortLabel: "Warm Saw",
+        tag: "ANALOG",
+        icon: "⊿",
+      },
+      {
+        id: "square",
+        label: "Square",
+        shortLabel: "Hollow Square",
+        tag: "PULSE",
+        icon: "⊓",
+      },
+      {
+        id: "triangle",
+        label: "Triangle",
+        shortLabel: "Pure Triangle",
+        tag: "FLUTE / TRI",
+        icon: "△",
+      },
+      {
+        id: "sine",
+        label: "Sine / Sub",
+        shortLabel: "Pure Sine",
+        tag: "FUNDAMENTAL",
+        icon: "∿",
+      },
+    ],
+  },
+  {
+    id: "stems",
+    shortTab: "🌿 STEMS",
+    accent: "cat_stems",
+    label: "🌿 STUDIO STEMS & NATURE (.WAV / .MP3)",
+    options: [
+      {
+        id: "jv1080",
+        label: "JV1080 Pad D Minor (.WAV)",
+        shortLabel: "JV-1080 Pad",
+        tag: "D-MIN WAV",
+        icon: "🌌",
+      },
+      {
+        id: "birds",
+        label: "Morning Birds (Ambience .WAV)",
+        shortLabel: "Morning Birds",
+        tag: "NATURE WAV",
+        icon: "🐦",
+      },
+      {
+        id: "forest",
+        label: "Primeval Forest (MP3)",
+        shortLabel: "Forest Air",
+        tag: "NATURE MP3",
+        icon: "🌲",
+      },
+      {
+        id: "droid",
+        label: "Droid Telemetry (.WAV)",
+        shortLabel: "Droid FX",
+        tag: "SCI-FI WAV",
+        icon: "🛰️",
+      },
+      {
+        id: "spaceship",
+        label: "Space Ship FX (.WAV)",
+        shortLabel: "Space Ship",
+        tag: "ATMOS WAV",
+        icon: "🚀",
+      },
+    ],
+  },
+  {
+    id: "noise",
+    shortTab: "🌊 NOISE",
+    accent: "cat_noise",
+    label: "🌊 TEXTURE NOISE & TAPE ATMOSPHERE",
+    options: [
+      {
+        id: "noise",
+        label: "Brown Noise (Warm)",
+        shortLabel: "Brown Noise",
+        tag: "-6dB WARM",
+        icon: "🌊",
+      },
+      {
+        id: "whitenoise",
+        label: "White Noise (Silk Air)",
+        shortLabel: "Silk Air",
+        tag: "AIR HISS",
+        icon: "💨",
+      },
+      {
+        id: "whiterain",
+        label: "Pink Rain (Soft Wash)",
+        shortLabel: "Pink Rain",
+        tag: "RAIN WASH",
+        icon: "🌧️",
+      },
+      {
+        id: "storm",
+        label: "Distant Storm (Subtle)",
+        shortLabel: "Distant Storm",
+        tag: "RUMBLE",
+        icon: "⛈️",
+      },
+      {
+        id: "vinyl",
+        label: "Vinyl & Tape Dust",
+        shortLabel: "Vinyl Dust",
+        tag: "CRACKLE",
+        icon: "💿",
+      },
+    ],
+  },
+  {
+    id: "custom",
+    shortTab: "🎙️ INPUT",
+    accent: "cat_custom",
+    label: "🎙️ CUSTOM DISK / LIVE INPUT",
+    options: [
+      {
+        id: "wav",
+        label: "WAV Sample (Disk)",
+        shortLabel: "Disk .WAV",
+        tag: "USER FILE",
+        icon: "📁",
+      },
+      {
+        id: "mic",
+        label: "Live Mic Recording",
+        shortLabel: "Live Mic",
+        tag: "AUDIO IN",
+        icon: "🎙️",
+      },
+    ],
+  },
 ];
+
+export const WAVEFORM_OPTIONS = WAVEFORM_OPT_GROUPS.flatMap((g) =>
+  g.options.map((opt) => ({
+    ...opt,
+    groupId: g.id,
+    groupTab: g.shortTab,
+    groupAccent: g.accent,
+  }))
+);
 
 export const BUILT_IN_SAMPLE_MAP = {
   dcjvbrk: {
     url: dcjvBrkWav,
     name: "DCJVBrk 175.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  photekbrk: {
+    url: photekBrkWav,
+    name: "Photek Break 175.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  egypt172: {
+    url: egyptBrkWav,
+    name: "Egypt Break 172.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  october168: {
+    url: octoberBrkWav,
+    name: "October Break 168.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  wellknownbrk: {
+    url: wellKnownBrkWav,
+    name: "Well Known Break.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  whatsthisbrk: {
+    url: whatsThisBrkWav,
+    name: "Whats This Break.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  drums01brk: {
+    url: drums01BrkWav,
+    name: "Drums 01 Break 174.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  crackerbrk: {
+    url: crackerBrkWav,
+    name: "Cracker Break.wav",
+    isSub: false,
+    isBreak: true,
+  },
+  jv1080: {
+    url: jv1080Wav,
+    name: "JV1080 Pad (D Min).wav",
+    isSub: false,
+  },
+  droid: {
+    url: droidWav,
+    name: "Droid Telemetry.wav",
+    isSub: false,
+  },
+  spaceship: {
+    url: spaceShipWav,
+    name: "Space Ship FX.wav",
     isSub: false,
   },
   birds: {
@@ -701,6 +1038,16 @@ export function isStemWaveform(waveform) {
     waveform === "wav" ||
     waveform === "mic" ||
     waveform === "dcjvbrk" ||
+    waveform === "photekbrk" ||
+    waveform === "egypt172" ||
+    waveform === "october168" ||
+    waveform === "wellknownbrk" ||
+    waveform === "whatsthisbrk" ||
+    waveform === "drums01brk" ||
+    waveform === "crackerbrk" ||
+    waveform === "jv1080" ||
+    waveform === "droid" ||
+    waveform === "spaceship" ||
     waveform === "forest" ||
     waveform === "birds"
   );
@@ -1041,7 +1388,7 @@ export const VORTEX_PRESETS = [
     tracks: [
       {
         id: 1,
-        waveform: "wav",
+        waveform: "jv1080",
         builtInUrl: jv1080Wav,
         builtInName: "JV1080 Pad (D Min).wav",
         swellProfileId: "drone",
@@ -1069,7 +1416,7 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 3,
-        waveform: "wav",
+        waveform: "dcjvbrk",
         builtInUrl: dcjvBrkWav,
         builtInName: "DCJVBrk 175.wav",
         swellProfileId: "texture",
@@ -1085,7 +1432,7 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 4,
-        waveform: "wav",
+        waveform: "droid",
         builtInUrl: droidWav,
         builtInName: "Droid Telemetry.wav",
         swellProfileId: "melodic",
@@ -1748,7 +2095,7 @@ export const VORTEX_PRESETS = [
     tracks: [
       {
         id: 1,
-        waveform: "wav",
+        waveform: "jv1080",
         builtInUrl: jv1080Wav,
         builtInName: "JV1080 Pad (D Min).wav",
         swellProfileId: "drone",
@@ -1787,7 +2134,7 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 3,
-        waveform: "wav",
+        waveform: "dcjvbrk",
         builtInUrl: dcjvBrkWav,
         builtInName: "DCJVBrk 175.wav",
         swellProfileId: "texture",
@@ -1891,9 +2238,9 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 3,
-        waveform: "wav",
-        builtInUrl: dcjvBrkWav,
-        builtInName: "DCJVBrk 175.wav",
+        waveform: "october168",
+        builtInUrl: octoberBrkWav,
+        builtInName: "October Break 168.wav",
         swellProfileId: "texture",
         attackSec: 1.8,
         swellEnabled: false,
@@ -1952,7 +2299,7 @@ export const VORTEX_PRESETS = [
     tracks: [
       {
         id: 1,
-        waveform: "wav",
+        waveform: "jv1080",
         builtInUrl: jv1080Wav,
         builtInName: "JV1080 Pad (D Min).wav",
         swellProfileId: "drone",
@@ -1991,9 +2338,9 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 3,
-        waveform: "wav",
-        builtInUrl: dcjvBrkWav,
-        builtInName: "DCJVBrk 175.wav",
+        waveform: "egypt172",
+        builtInUrl: egyptBrkWav,
+        builtInName: "Egypt Break 172.wav",
         swellProfileId: "texture",
         attackSec: 1.8,
         swellEnabled: false,
@@ -2099,9 +2446,9 @@ export const VORTEX_PRESETS = [
       },
       {
         id: 3,
-        waveform: "wav",
-        builtInUrl: dcjvBrkWav,
-        builtInName: "DCJVBrk 175.wav",
+        waveform: "wellknownbrk",
+        builtInUrl: wellKnownBrkWav,
+        builtInName: "Well Known Break.wav",
         swellProfileId: "texture",
         attackSec: 1.8,
         swellEnabled: false,
@@ -3861,6 +4208,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [selectedTrackId, setSelectedTrackId] = useState(1);
   const [dragOverTrackId, setDragOverTrackId] = useState(null);
   const [liveTrackFilters, setLiveTrackFilters] = useState({});
+  const [openSoundMenuTrackId, setOpenSoundMenuTrackId] = useState(null);
+  const [soundMenuTab, setSoundMenuTab] = useState("breaks");
 
   // Polyphonic Keyboard, 1–2 Note Ambient Mode & Chord Cheat Mode State
   const [baseOctave, setBaseOctave] = useState(3); // C3–B4 default
@@ -7947,6 +8296,150 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     ]
   );
 
+  // Switch a track's Sound Source (Breakbeat, 808 Sub, Synth, Studio Stem, Noise, or Disk/Mic)
+  const handleSelectTrackWaveform = useCallback(
+    (trackId, nextWave) => {
+      ensureAudioEngine();
+      releaseKeyboardVoices();
+      if (activeLoopSourcesRef.current[trackId]) {
+        activeLoopSourcesRef.current[trackId].forEach((v) => {
+          try {
+            v.sources.forEach((s) => s.stop());
+            v.voiceEnv.disconnect();
+          } catch {
+            // ignore
+          }
+        });
+        delete activeLoopSourcesRef.current[trackId];
+      }
+      if (tapeReelsRef.current[trackId]) {
+        tapeReelsRef.current[trackId].fill(0);
+      }
+      tapeHeadPosRef.current[trackId] = 0;
+      selectedTrackIdRef.current = trackId;
+      setSelectedTrackId(trackId);
+
+      const builtInSample = BUILT_IN_SAMPLE_MAP[nextWave];
+      if (builtInSample) {
+        const preBuf = builtIn808BuffersRef.current[nextWave];
+        if (preBuf) {
+          trackBuffersRef.current[trackId] = {
+            forward: preBuf.forward,
+            reversed: preBuf.reversed,
+          };
+        }
+        setTracks((prev) => {
+          const next = prev.map((t) =>
+            t.id === trackId
+              ? {
+                  ...t,
+                  waveform: nextWave,
+                  recArmed: true,
+                  samplePlayMode: builtInSample.isSub ? "sampler" : "stem",
+                  sampleName: builtInSample.name,
+                  samplePeaks: preBuf?.peaks || t.samplePeaks,
+                  fxSend:
+                    builtInSample.isSub || builtInSample.isBreak
+                      ? 0
+                      : t.fxSend ?? 0,
+                  swellEnabled:
+                    builtInSample.isSub || builtInSample.isBreak
+                      ? false
+                      : t.swellEnabled,
+                  reverse: builtInSample.isBreak ? false : t.reverse,
+                  hp: builtInSample.isBreak ? 20 : t.hp,
+                  lp: builtInSample.isBreak ? 16000 : t.lp,
+                  startOffset: 0,
+                  endOffset: 1,
+                  customSlices: null,
+                  selectedSlices: [],
+                  droneNotes: builtInSample.isSub ? [] : t.droneNotes,
+                  recordedSegments: [],
+                }
+              : { ...t, recArmed: false }
+          );
+          tracksRef.current = next;
+          return next;
+        });
+        loadBuiltInWavForTrack(
+          trackId,
+          builtInSample.url,
+          builtInSample.name,
+          nextWave
+        );
+      } else {
+        delete trackBuffersRef.current[trackId];
+        setTracks((prev) => {
+          const next = prev.map((t) =>
+            t.id === trackId
+              ? {
+                  ...t,
+                  waveform: nextWave,
+                  recArmed: true,
+                  samplePlayMode: "stem",
+                  sampleName: "",
+                  samplePeaks: null,
+                  recordedSegments: [],
+                }
+              : { ...t, recArmed: false }
+          );
+          tracksRef.current = next;
+          return next;
+        });
+      }
+      if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
+    },
+    [
+      ensureAudioEngine,
+      isPlaying,
+      loadBuiltInWavForTrack,
+      releaseKeyboardVoices,
+      triggerTapeCycle,
+    ]
+  );
+
+  // Quick-Audition Prev/Next (◀ / ▶) within the track's active sound category (e.g. step through all 6 Breakbeats in 1 click)
+  const handleStepTrackWaveform = useCallback(
+    (track, dir) => {
+      const curGroup =
+        WAVEFORM_OPT_GROUPS.find((g) =>
+          g.options.some((o) => o.id === track.waveform)
+        ) || WAVEFORM_OPT_GROUPS[0];
+      const opts = curGroup.options;
+      const curIdx = Math.max(
+        0,
+        opts.findIndex((o) => o.id === track.waveform)
+      );
+      const nextIdx = (curIdx + dir + opts.length) % opts.length;
+      const nextOpt = opts[nextIdx];
+      if (nextOpt) {
+        handleSelectTrackWaveform(track.id, nextOpt.id);
+      }
+    },
+    [handleSelectTrackWaveform]
+  );
+
+  // Close Sound Matrix Popover on outside click or Escape key
+  useEffect(() => {
+    if (openSoundMenuTrackId === null) return undefined;
+    const onPointerDown = (e) => {
+      if (!e.target.closest(".av_sound_browser_wrap")) {
+        setOpenSoundMenuTrackId(null);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setOpenSoundMenuTrackId(null);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openSoundMenuTrackId]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -9236,7 +9729,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 track.recArmed || track.isMicRecording
                   ? "is_recording_track"
                   : ""
-              } ${dragOverTrackId === track.id ? "is_drag_over" : ""}`}
+              } ${dragOverTrackId === track.id ? "is_drag_over" : ""} ${
+                openSoundMenuTrackId === track.id ? "is_menu_open_track" : ""
+              }`}
               onClick={() => selectAndArmTrack(track.id)}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -9299,108 +9794,205 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               {/* 2. WAVEFORM SELECTOR + PITCH / TONE CONTROL + DRAG & DROP .WAV + LIVE MIC RECORDING */}
               <div className="av_track_wave_col">
                 <div className="av_wave_toolbar">
-                  <select
-                    className="av_wave_select"
-                    value={track.waveform}
-                    aria-label={`Track ${track.id} Waveform or Audio Source`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      selectAndArmTrack(track.id);
-                    }}
-                    onChange={(e) => {
-                      const nextWave = e.target.value;
-                      ensureAudioEngine();
-                      releaseKeyboardVoices();
-                      if (activeLoopSourcesRef.current[track.id]) {
-                        activeLoopSourcesRef.current[track.id].forEach((v) => {
-                          try {
-                            v.sources.forEach((s) => s.stop());
-                            v.voiceEnv.disconnect();
-                          } catch {
-                            // ignore
-                          }
-                        });
-                        delete activeLoopSourcesRef.current[track.id];
-                      }
-                      if (tapeReelsRef.current[track.id]) {
-                        tapeReelsRef.current[track.id].fill(0);
-                      }
-                      tapeHeadPosRef.current[track.id] = 0;
-                      selectedTrackIdRef.current = track.id;
-                      setSelectedTrackId(track.id);
+                  {(() => {
+                    const activeOpt =
+                      WAVEFORM_OPTIONS.find((w) => w.id === track.waveform) ||
+                      WAVEFORM_OPTIONS[0];
+                    const activeGrp =
+                      WAVEFORM_OPT_GROUPS.find((g) =>
+                        g.options.some((o) => o.id === track.waveform)
+                      ) || WAVEFORM_OPT_GROUPS[0];
+                    const isMenuOpen = openSoundMenuTrackId === track.id;
+                    const currentTabGroup =
+                      WAVEFORM_OPT_GROUPS.find((g) => g.id === soundMenuTab) ||
+                      activeGrp;
 
-                      const builtInSample = BUILT_IN_SAMPLE_MAP[nextWave];
-                      if (builtInSample) {
-                        const preBuf = builtIn808BuffersRef.current[nextWave];
-                        if (preBuf) {
-                          trackBuffersRef.current[track.id] = {
-                            forward: preBuf.forward,
-                            reversed: preBuf.reversed,
-                          };
-                        }
-                        setTracks((prev) => {
-                          const next = prev.map((t) =>
-                            t.id === track.id
-                              ? {
-                                  ...t,
-                                  waveform: nextWave,
-                                  recArmed: true,
-                                  samplePlayMode: builtInSample.isSub
-                                    ? "sampler"
-                                    : "stem",
-                                  sampleName: builtInSample.name,
-                                  samplePeaks: preBuf?.peaks || t.samplePeaks,
-                                  fxSend: builtInSample.isSub
-                                    ? 0
-                                    : t.fxSend ?? 0,
-                                  swellEnabled: builtInSample.isSub
-                                    ? false
-                                    : t.swellEnabled,
-                                  droneNotes: builtInSample.isSub
-                                    ? []
-                                    : t.droneNotes,
-                                  recordedSegments: [],
-                                }
-                              : { ...t, recArmed: false }
-                          );
-                          tracksRef.current = next;
-                          return next;
-                        });
-                        loadBuiltInWavForTrack(
-                          track.id,
-                          builtInSample.url,
-                          builtInSample.name,
-                          nextWave
-                        );
-                      } else {
-                        delete trackBuffersRef.current[track.id];
-                        setTracks((prev) => {
-                          const next = prev.map((t) =>
-                            t.id === track.id
-                              ? {
-                                  ...t,
-                                  waveform: nextWave,
-                                  recArmed: true,
-                                  samplePlayMode: "stem",
-                                  sampleName: "",
-                                  samplePeaks: null,
-                                  recordedSegments: [],
-                                }
-                              : { ...t, recArmed: false }
-                          );
-                          tracksRef.current = next;
-                          return next;
-                        });
-                      }
-                      if (isPlaying) setTimeout(() => triggerTapeCycle(), 30);
-                    }}
-                  >
-                    {WAVEFORM_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    return (
+                      <div
+                        className={`av_sound_browser_wrap ${
+                          isMenuOpen ? "menu_open" : ""
+                        }`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div
+                          className={`av_sound_trigger_strip ${activeGrp.accent}`}
+                        >
+                          <button
+                            type="button"
+                            className="av_sound_step_btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStepTrackWaveform(track, -1);
+                            }}
+                            title={`Previous sound in ${activeGrp.shortTab}`}
+                            data-av-tooltip={`◀ PREV ${activeGrp.shortTab} — Instant 1-click audition of the previous sound in this category`}
+                          >
+                            ◀
+                          </button>
+
+                          <button
+                            type="button"
+                            className={`av_sound_trigger_btn ${
+                              isMenuOpen ? "is_open" : ""
+                            }`}
+                            aria-label={`Track ${track.id} Sound Source Browser`}
+                            aria-expanded={isMenuOpen}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              selectAndArmTrack(track.id);
+                              if (isMenuOpen) {
+                                setOpenSoundMenuTrackId(null);
+                              } else {
+                                setSoundMenuTab(activeGrp.id);
+                                setOpenSoundMenuTrackId(track.id);
+                              }
+                            }}
+                            data-av-tooltip={`SOUND MATRIX [${activeOpt.label}] — Click to open categorized sound browser (Breaks, 808 Subs, Synths, Stems, Noise) or use ◀ ▶ to step`}
+                          >
+                            <span className="av_sound_trig_icon">
+                              {activeOpt.icon || "🎛️"}
+                            </span>
+                            <span className="av_sound_trig_name">
+                              {activeOpt.shortLabel || activeOpt.label}
+                            </span>
+                            {activeOpt.tag && (
+                              <span className="av_sound_trig_tag">
+                                {activeOpt.tag.split("•")[0].trim()}
+                              </span>
+                            )}
+                            <span className="av_sound_trig_caret">
+                              {isMenuOpen ? "▴" : "▾"}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="av_sound_step_btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStepTrackWaveform(track, 1);
+                            }}
+                            title={`Next sound in ${activeGrp.shortTab}`}
+                            data-av-tooltip={`NEXT ${activeGrp.shortTab} ▶ — Instant 1-click audition of the next sound in this category`}
+                          >
+                            ▶
+                          </button>
+                        </div>
+
+                        {isMenuOpen && (
+                          <div
+                            className="av_sound_matrix_popover"
+                            role="dialog"
+                            aria-label={`Track ${track.id} Sound Source Matrix`}
+                          >
+                            <div className="av_sound_popover_hdr">
+                              <span className="av_sound_popover_title">
+                                TRK {track.id} // SOUND SOURCE MATRIX
+                              </span>
+                              <div className="av_sound_popover_hdr_right">
+                                <span className="av_sound_popover_active_badge">
+                                  {activeOpt.icon} {activeOpt.shortLabel}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="av_sound_popover_close"
+                                  onClick={() => setOpenSoundMenuTrackId(null)}
+                                  title="Close Sound Matrix (Esc)"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Category Filter Tabs */}
+                            <div
+                              className="av_sound_cat_tabs"
+                              role="tablist"
+                              aria-label="Sound Categories"
+                            >
+                              {WAVEFORM_OPT_GROUPS.map((grp) => {
+                                const isTabActive =
+                                  currentTabGroup.id === grp.id;
+                                const hasActiveSound = grp.options.some(
+                                  (o) => o.id === track.waveform
+                                );
+                                return (
+                                  <button
+                                    key={grp.id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isTabActive}
+                                    className={`av_sound_cat_tab ${grp.accent} ${
+                                      isTabActive ? "active" : ""
+                                    } ${hasActiveSound ? "has_loaded" : ""}`}
+                                    onClick={() => setSoundMenuTab(grp.id)}
+                                  >
+                                    <span>{grp.shortTab}</span>
+                                    <span className="av_sound_cat_count">
+                                      {grp.options.length}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {/* Category Section Subheader */}
+                            <div className="av_sound_cat_subhdr">
+                              <span>{currentTabGroup.label}</span>
+                              <span className="av_sound_cat_hint">
+                                Click pad to audition live • Double-click to
+                                lock & close
+                              </span>
+                            </div>
+
+                            {/* 2-Column Tactile Sound Cards Grid */}
+                            <div className="av_sound_cards_grid">
+                              {currentTabGroup.options.map((opt) => {
+                                const isCurrent = track.waveform === opt.id;
+                                return (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    className={`av_sound_card ${
+                                      currentTabGroup.accent
+                                    } ${isCurrent ? "active" : ""}`}
+                                    onClick={() =>
+                                      handleSelectTrackWaveform(
+                                        track.id,
+                                        opt.id
+                                      )
+                                    }
+                                    onDoubleClick={() => {
+                                      handleSelectTrackWaveform(
+                                        track.id,
+                                        opt.id
+                                      );
+                                      setOpenSoundMenuTrackId(null);
+                                    }}
+                                  >
+                                    <div className="av_sound_card_main">
+                                      <span className="av_sound_card_led" />
+                                      <span className="av_sound_card_icon">
+                                        {opt.icon}
+                                      </span>
+                                      <span className="av_sound_card_name">
+                                        {opt.shortLabel || opt.label}
+                                      </span>
+                                    </div>
+                                    {opt.tag && (
+                                      <span className="av_sound_card_tag">
+                                        {opt.tag}
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   <div className="av_source_action_btns">
                     <input

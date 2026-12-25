@@ -962,7 +962,12 @@
     position: relative;
     box-sizing: border-box;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
+}
+
+.av_track_row.is_menu_open_track {
+    z-index: 95;
+    overflow: visible !important;
 }
 
 .av_track_row > * {
@@ -1169,6 +1174,440 @@
 .av_wave_select:focus {
     outline: none;
     border-color: #38bdf8;
+}
+
+.av_wave_select optgroup {
+    background: #0d121a;
+    color: #38bdf8;
+    font-weight: 800;
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+}
+
+.av_wave_select option {
+    background: #090b10;
+    color: #f8fafc;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   STATE-OF-THE-ART OLED SOUND MATRIX BROWSER & ◀ ▶ QUICK-AUDITION STEPPER
+   ========================================================================== */
+.av_track_row:has(.av_sound_browser_wrap.menu_open) {
+    position: relative;
+    z-index: 80;
+}
+
+.av_sound_browser_wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 115px;
+    max-width: 198px;
+}
+
+.av_sound_trigger_strip {
+    display: flex;
+    align-items: stretch;
+    background: linear-gradient(180deg, #0d121a 0%, #070a0f 100%);
+    border: 1.25px solid rgba(56, 189, 248, 0.36);
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow:
+        inset 0 1px 4px rgba(0, 0, 0, 0.75),
+        0 0 8px rgba(56, 189, 248, 0.08);
+    transition: all 0.16s ease;
+}
+
+.av_sound_trigger_strip.cat_breaks {
+    border-color: rgba(16, 185, 129, 0.55);
+    box-shadow:
+        inset 0 1px 4px rgba(0, 0, 0, 0.75),
+        0 0 10px rgba(16, 185, 129, 0.16);
+}
+
+.av_sound_trigger_strip.cat_subs {
+    border-color: rgba(192, 132, 252, 0.55);
+    box-shadow:
+        inset 0 1px 4px rgba(0, 0, 0, 0.75),
+        0 0 10px rgba(192, 132, 252, 0.16);
+}
+
+.av_sound_trigger_strip.cat_synths {
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.av_sound_trigger_strip.cat_stems {
+    border-color: rgba(45, 212, 191, 0.5);
+}
+
+.av_sound_trigger_strip.cat_noise {
+    border-color: rgba(251, 191, 36, 0.48);
+}
+
+.av_sound_trigger_strip:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.av_sound_step_btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: none;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.44rem;
+    padding: 0 4.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s ease;
+    flex-shrink: 0;
+}
+
+.av_sound_step_btn:hover {
+    background: rgba(56, 189, 248, 0.22);
+    color: #ffffff;
+}
+
+.av_sound_trigger_btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 2.5px 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: #f8fafc;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    text-align: left;
+}
+
+.av_sound_trigger_btn.is_open {
+    background: rgba(56, 189, 248, 0.14);
+}
+
+.av_sound_trig_icon {
+    font-size: 0.56rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.av_sound_trig_name {
+    font-size: 0.51rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+}
+
+.av_sound_trig_tag {
+    font-size: 0.39rem;
+    font-weight: 800;
+    padding: 1px 3.5px;
+    border-radius: 3px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cat_breaks .av_sound_trig_tag {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+}
+
+.cat_subs .av_sound_trig_tag {
+    background: rgba(192, 132, 252, 0.2);
+    border-color: rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+}
+
+.av_sound_trig_caret {
+    font-size: 0.46rem;
+    color: rgba(255, 255, 255, 0.58);
+    flex-shrink: 0;
+}
+
+/* Floating Sound Matrix Popover Panel */
+.av_sound_matrix_popover {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    width: 396px;
+    max-width: 90vw;
+    background: linear-gradient(180deg, rgba(14, 19, 28, 0.98) 0%, rgba(8, 11, 17, 0.99) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    border-radius: 8px;
+    padding: 8px 9px;
+    box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.92),
+        0 0 22px rgba(56, 189, 248, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.av_sound_popover_hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.av_sound_popover_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+}
+
+.av_sound_popover_hdr_right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.av_sound_popover_active_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    border-radius: 3px;
+    padding: 1px 5px;
+}
+
+.av_sound_popover_close {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.48rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    cursor: pointer;
+    line-height: 1.2;
+}
+
+.av_sound_popover_close:hover {
+    background: rgba(255, 42, 133, 0.25);
+    border-color: #ff2a85;
+    color: #ffffff;
+}
+
+/* Category Tabs Strip */
+.av_sound_cat_tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5px;
+}
+
+.av_sound_cat_tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: rgba(18, 23, 34, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 3.5px 6px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: rgba(255, 255, 255, 0.68);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.av_sound_cat_tab:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #ffffff;
+}
+
+.av_sound_cat_tab.active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 116, 144, 0.32) 100%);
+    border-color: #38bdf8;
+    color: #f0f9ff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.24);
+}
+
+.av_sound_cat_tab.cat_breaks.active {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, rgba(6, 95, 70, 0.4) 100%);
+    border-color: #10b981;
+    color: #d1fae5;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+
+.av_sound_cat_tab.cat_subs.active {
+    background: linear-gradient(180deg, rgba(168, 85, 247, 0.28) 0%, rgba(88, 28, 135, 0.4) 100%);
+    border-color: #c084fc;
+    color: #f3e8ff;
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+}
+
+.av_sound_cat_count {
+    font-size: 0.39rem;
+    padding: 0.5px 3.5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.av_sound_cat_subhdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.41rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.54);
+    letter-spacing: 0.04em;
+    padding: 1px 2px;
+}
+
+.av_sound_cat_hint {
+    font-weight: 600;
+    color: rgba(56, 189, 248, 0.72);
+}
+
+/* 2-Column Tactile Sound Cards Grid */
+.av_sound_cards_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    max-height: 215px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.av_sound_card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: linear-gradient(180deg, #161b26 0%, #0e121a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    padding: 5px 6.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: left;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+}
+
+.av_sound_card:hover {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: linear-gradient(180deg, #1d2535 0%, #121824 100%);
+    transform: translateY(-0.5px);
+}
+
+.av_sound_card.cat_breaks:hover {
+    border-color: rgba(52, 211, 153, 0.75);
+}
+
+.av_sound_card.active {
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.36) 0%, rgba(8, 47, 73, 0.5) 100%);
+    border-color: #38bdf8;
+    box-shadow:
+        0 0 12px rgba(56, 189, 248, 0.28),
+        inset 0 0 6px rgba(56, 189, 248, 0.16);
+}
+
+.av_sound_card.cat_breaks.active {
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.48) 0%, rgba(4, 47, 46, 0.62) 100%);
+    border-color: #10b981;
+    box-shadow:
+        0 0 12px rgba(16, 185, 129, 0.35),
+        inset 0 0 6px rgba(16, 185, 129, 0.2);
+}
+
+.av_sound_card.cat_subs.active {
+    background: linear-gradient(180deg, rgba(88, 28, 135, 0.48) 0%, rgba(46, 16, 101, 0.62) 100%);
+    border-color: #c084fc;
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.35);
+}
+
+.av_sound_card_main {
+    display: flex;
+    align-items: center;
+    gap: 4.5px;
+    min-width: 0;
+}
+
+.av_sound_card_led {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    flex-shrink: 0;
+}
+
+.av_sound_card.active .av_sound_card_led {
+    background: #38bdf8;
+    box-shadow: 0 0 6px #38bdf8;
+}
+
+.av_sound_card.cat_breaks.active .av_sound_card_led {
+    background: #34d399;
+    box-shadow: 0 0 6px #34d399;
+}
+
+.av_sound_card.cat_subs.active .av_sound_card_led {
+    background: #c084fc;
+    box-shadow: 0 0 6px #c084fc;
+}
+
+.av_sound_card_icon {
+    font-size: 0.58rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.av_sound_card_name {
+    font-size: 0.49rem;
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.av_sound_card_tag {
+    font-size: 0.38rem;
+    font-weight: 800;
+    padding: 1.5px 4px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.av_sound_card.active .av_sound_card_tag {
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #bae6fd;
+}
+
+.av_sound_card.cat_breaks.active .av_sound_card_tag {
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
 }
 
 /* Per-Track Pitch / Tone Control in Waveform Toolbar (Strictly bounded so slider never bleeds into 📁 .WAV) */
