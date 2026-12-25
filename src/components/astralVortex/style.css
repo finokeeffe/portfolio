@@ -109,6 +109,76 @@
     box-shadow: 0 0 6px #c084fc;
 }
 
+.av_preset_cat_switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(6, 9, 15, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 1.5px 2px;
+    margin: 0 1px;
+}
+
+.av_preset_cat_btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 1.5px 5px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.56);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.av_preset_cat_btn:hover {
+    color: #ffffff;
+}
+
+.av_preset_cat_btn.active_vortex {
+    border-color: rgba(168, 85, 247, 0.65);
+    background: linear-gradient(180deg, rgba(168, 85, 247, 0.25) 0%, rgba(88, 28, 135, 0.35) 100%);
+    color: #f3e8ff;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.25);
+}
+
+.av_preset_cat_btn.bukem_cat:hover {
+    color: #6ee7b7;
+}
+
+.av_preset_cat_btn.active_bukem {
+    border-color: rgba(16, 185, 129, 0.75);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.25) 0%, rgba(6, 95, 70, 0.4) 100%);
+    color: #a7f3d0;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+}
+
+.av_preset_pill.bukem_pill {
+    border-color: rgba(16, 185, 129, 0.28);
+    color: rgba(209, 250, 229, 0.85);
+}
+
+.av_preset_pill.bukem_pill:hover {
+    border-color: rgba(52, 211, 153, 0.7);
+    color: #ffffff;
+}
+
+.av_preset_pill.bukem_pill.active {
+    border-color: #10b981;
+    background: linear-gradient(180deg, #113229 0%, #091d17 100%);
+    color: #d1fae5;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+.av_preset_pill.bukem_pill.active .av_preset_dot {
+    background: #34d399;
+    box-shadow: 0 0 6px #34d399;
+}
+
 /* ==========================================================================
    TOP TRANSPORT, SPEED, LOOP, REVERSE & 8s–30s TAPE LOOP RULER BAR
    ========================================================================== */

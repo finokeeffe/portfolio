@@ -1726,6 +1726,422 @@ export const VORTEX_PRESETS = [
       },
     ],
   },
+  // =========================================================================
+  // INTELLIGENT BUKEM D&B CATEGORY (B1–B4): 60s Tape + 175 BPM Break Timekeeper + Lush Super Saw
+  // =========================================================================
+  {
+    id: "bukem-1",
+    category: "bukem",
+    name: "Bukem Horizon 60s (JV-1080 + Lush Super Saw + 175 Break)",
+    shortLabel: "HORIZON 60s",
+    code: "B1",
+    loopLengthSec: 60,
+    tapeSpeed: 1.0,
+    reverbMix: 0.68,
+    reverbMode: "hall",
+    delayMix: 0.36,
+    delayMode: "warm",
+    haloMode: "oct",
+    spatialMode: "orbit",
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "wav",
+        builtInUrl: jv1080Wav,
+        builtInName: "JV1080 Pad (D Min).wav",
+        swellProfileId: "drone",
+        attackSec: 4.5,
+        swellEnabled: true,
+        volume: 0.85,
+        fxSend: 0.85,
+        hp: 50,
+        lp: 6200,
+        pan: -0.22,
+        reverse: false,
+        droneNotes: [50, 57, 62],
+      },
+      {
+        id: 2,
+        waveform: "supersaw",
+        swellProfileId: "rising",
+        attackSec: 6.5,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.76,
+        fxSend: 0.88,
+        hp: 75,
+        lp: 4200,
+        pan: 0.25,
+        reverse: false,
+        droneNotes: [53, 57, 60, 64], // Fmaj7
+        evolveChords: [
+          [53, 57, 60, 64], // Fmaj7
+          [50, 57, 62, 65], // Dm7
+          [46, 53, 58, 62], // Bbmaj7
+          [55, 58, 62, 65], // Gm7
+        ],
+      },
+      {
+        id: 3,
+        waveform: "wav",
+        builtInUrl: dcjvBrkWav,
+        builtInName: "DCJVBrk 175.wav",
+        swellProfileId: "texture",
+        attackSec: 1.8,
+        swellEnabled: false,
+        volume: 0.84,
+        fxSend: 0,
+        hp: 20,
+        lp: 16000,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "supersaw",
+        swellProfileId: "drone",
+        attackSec: 5.5,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.62,
+        fxSend: 0.9,
+        hp: 160,
+        lp: 4800,
+        pan: 0.28,
+        reverse: false,
+        droneNotes: [62, 65, 69, 72], // Dm7 Upper Shimmer
+        evolveChords: [
+          [62, 65, 69, 72], // Dm7 high voicing
+          [60, 64, 67, 72], // Am7/C high voicing
+          [58, 62, 65, 69], // Bbmaj7 high voicing
+          [57, 60, 64, 69], // Am7 high voicing
+        ],
+      },
+    ],
+  },
+  {
+    id: "bukem-2",
+    category: "bukem",
+    name: "Atlantis Super Saw 60s (Dual Super Saw + GLR 808 Sub + Shuffle Break)",
+    shortLabel: "SUPER SAW",
+    code: "B2",
+    loopLengthSec: 60,
+    tapeSpeed: 1.0,
+    reverbMix: 0.72,
+    reverbMode: "mirage",
+    delayMix: 0.38,
+    delayMode: "multi",
+    haloMode: "oct",
+    spatialMode: "orbit",
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "supersaw",
+        swellProfileId: "mega",
+        attackSec: 7.5,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.8,
+        fxSend: 0.88,
+        hp: 65,
+        lp: 3900,
+        pan: -0.26,
+        reverse: false,
+        droneNotes: [50, 57, 62, 65], // Dm7
+        evolveChords: [
+          [50, 57, 62, 65], // Dm7
+          [53, 57, 60, 64], // Fmaj7
+          [46, 53, 58, 62], // Bbmaj7
+          [48, 55, 58, 64], // C9sus4
+        ],
+      },
+      {
+        id: 2,
+        waveform: "supersaw",
+        swellProfileId: "rising",
+        attackSec: 6.0,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 14,
+        volume: 0.7,
+        fxSend: 0.9,
+        hp: 140,
+        lp: 4600,
+        pan: 0.28,
+        reverse: false,
+        droneNotes: [62, 65, 69, 76], // Dm9 Celestial Top
+        evolveChords: [
+          [62, 65, 69, 76], // Dm9
+          [64, 67, 72, 76], // Cmaj7/F
+          [62, 65, 70, 74], // Bb6/9
+          [60, 64, 67, 74], // Cadd9
+        ],
+      },
+      {
+        id: 3,
+        waveform: "wav",
+        builtInUrl: dcjvBrkWav,
+        builtInName: "DCJVBrk 175.wav",
+        swellProfileId: "texture",
+        attackSec: 1.8,
+        swellEnabled: false,
+        sliceGridMode: "16",
+        stutterMode: "shuf",
+        stutterDensity: 0.35,
+        volume: 0.84,
+        fxSend: 0,
+        hp: 20,
+        lp: 16000,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "glrsub",
+        builtInUrl: glrSubWav,
+        builtInName: "Good Looking S1000 Sub (C).wav",
+        swellProfileId: "drone",
+        attackSec: 2.2,
+        phraseSec: 15,
+        swellEnabled: true,
+        volume: 0.74,
+        fxSend: 0.1,
+        hp: 28,
+        lp: 380,
+        pan: 0,
+        reverse: false,
+        droneNotes: [50], // D3 Sub Root
+        evolveChords: [
+          [50], // D
+          [53], // F
+          [46], // Bb
+          [48], // C
+        ],
+      },
+    ],
+  },
+  {
+    id: "bukem-3",
+    category: "bukem",
+    name: "Logical Progression 60s (JV-1080 + Super Saw + Rhodes + S1000 Break)",
+    shortLabel: "GLR RHODES",
+    code: "B3",
+    loopLengthSec: 60,
+    tapeSpeed: 1.0,
+    reverbMix: 0.68,
+    reverbMode: "hall",
+    delayMix: 0.4,
+    delayMode: "warm",
+    haloMode: "fifth",
+    spatialMode: "orbit",
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "wav",
+        builtInUrl: jv1080Wav,
+        builtInName: "JV1080 Pad (D Min).wav",
+        swellProfileId: "drone",
+        attackSec: 4.5,
+        swellEnabled: true,
+        volume: 0.82,
+        fxSend: 0.85,
+        hp: 55,
+        lp: 5800,
+        pan: -0.22,
+        reverse: false,
+        droneNotes: [50, 57, 62],
+      },
+      {
+        id: 2,
+        waveform: "supersaw",
+        swellProfileId: "rising",
+        attackSec: 6.5,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.74,
+        fxSend: 0.88,
+        hp: 85,
+        lp: 4000,
+        pan: 0.25,
+        reverse: false,
+        droneNotes: [53, 57, 60, 64], // Fmaj7
+        evolveChords: [
+          [53, 57, 60, 64], // Fmaj7
+          [50, 57, 62, 65], // Dm7
+          [55, 58, 62, 65], // Gm7
+          [52, 57, 60, 64], // Am7
+        ],
+      },
+      {
+        id: 3,
+        waveform: "wav",
+        builtInUrl: dcjvBrkWav,
+        builtInName: "DCJVBrk 175.wav",
+        swellProfileId: "texture",
+        attackSec: 1.8,
+        swellEnabled: false,
+        samplerDacMode: "s1000",
+        sliceGridMode: "16",
+        stutterMode: "turn",
+        stutterDensity: 0.35,
+        volume: 0.84,
+        fxSend: 0.08,
+        hp: 20,
+        lp: 16000,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "feltpiano",
+        swellProfileId: "melodic",
+        attackSec: 1.8,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 14,
+        volume: 0.68,
+        fxSend: 0.85,
+        hp: 140,
+        lp: 4400,
+        pan: 0.18,
+        reverse: false,
+        droneNotes: [65, 69, 72, 76], // Fmaj7 Rhodes Voicing
+        evolveChords: [
+          [65, 69, 72, 76], // Fmaj7
+          [62, 65, 69, 74], // Dm7
+          [62, 67, 70, 74], // Gm7
+          [64, 69, 72, 76], // Am7
+        ],
+      },
+    ],
+  },
+  {
+    id: "bukem-4",
+    category: "bukem",
+    name: "Cosmic Amen Vortex 60s (Super Saw + E-Bow + Warm Reese + Amen Slicer)",
+    shortLabel: "AMEN VORTEX",
+    code: "B4",
+    loopLengthSec: 60,
+    tapeSpeed: 1.0,
+    reverbMix: 0.7,
+    reverbMode: "mirage",
+    delayMix: 0.36,
+    delayMode: "drift",
+    haloMode: "oct",
+    spatialMode: "orbit",
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "supersaw",
+        swellProfileId: "mega",
+        attackSec: 7.0,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 20,
+        volume: 0.8,
+        fxSend: 0.88,
+        hp: 70,
+        lp: 4100,
+        pan: -0.25,
+        reverse: false,
+        droneNotes: [50, 57, 62, 65], // Dm7
+        evolveChords: [
+          [50, 57, 62, 65], // Dm7
+          [46, 53, 58, 62], // Bbmaj7
+          [53, 57, 60, 64], // Fmaj7
+          [45, 52, 57, 60], // Am7
+        ],
+      },
+      {
+        id: 2,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 6.5,
+        phraseSec: 15,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.68,
+        fxSend: 0.9,
+        hp: 150,
+        lp: 4200,
+        pan: 0.26,
+        reverse: false,
+        droneNotes: [62, 69, 74],
+        evolveChords: [
+          [62, 69, 74],
+          [65, 70, 74],
+          [60, 69, 72],
+          [64, 69, 76],
+        ],
+      },
+      {
+        id: 3,
+        waveform: "wav",
+        builtInUrl: dcjvBrkWav,
+        builtInName: "DCJVBrk 175.wav",
+        swellProfileId: "texture",
+        attackSec: 1.8,
+        swellEnabled: false,
+        samplerDacMode: "s1000",
+        sliceGridMode: "16",
+        stutterMode: "amen",
+        stutterDensity: 0.45,
+        volume: 0.84,
+        fxSend: 0,
+        hp: 20,
+        lp: 16000,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "bukemreese",
+        builtInUrl: bukemReeseWav,
+        builtInName: "Bukem Warm Reese Sub (C).wav",
+        swellProfileId: "drone",
+        attackSec: 3.0,
+        phraseSec: 15,
+        swellEnabled: true,
+        volume: 0.72,
+        fxSend: 0.1,
+        hp: 30,
+        lp: 340,
+        pan: 0,
+        reverse: false,
+        droneNotes: [50], // D3 Reese Sub
+        evolveChords: [
+          [50], // D
+          [46], // Bb
+          [53], // F
+          [45], // A
+        ],
+      },
+    ],
+  },
 ];
 
 function midiToFreq(midi) {
@@ -3389,6 +3805,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
   // Top Transport & Tape Loop State
   const [activePresetId, setActivePresetId] = useState(initialPreset.id);
+  const [presetCategory, setPresetCategory] = useState(
+    initialPreset.category === "bukem" ? "bukem" : "vortex"
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [tapeSpeed, setTapeSpeed] = useState(initialPreset.tapeSpeed || 1.0);
   const [loopEnabled, setLoopEnabled] = useState(true);
@@ -5955,11 +6374,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const isContinuousStem =
         isStemWaveform(trk.waveform) && trk.samplePlayMode !== "sampler";
       if (!isContinuousStem && trk.droneNotes && trk.droneNotes.length > 0) {
-        const trkDur = getTrackEffectiveLoopSec(
-          trk.id,
-          loopLengthSec,
-          isAsync
-        );
+        const hasPhraseCycle =
+          Boolean(trk.phraseSec) && trk.phraseSec < loopLengthSec;
+        const trkDur = hasPhraseCycle
+          ? trk.phraseSec
+          : getTrackEffectiveLoopSec(trk.id, loopLengthSec, isAsync);
         const stepIdx = trackChordStepRef.current[trk.id] || 0;
         const notesToPlay = evolveHarmonyRef.current
           ? getEvolvedNotesForTrack(trk, stepIdx)
@@ -5971,8 +6390,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           trkDur
         );
 
-        // When ∞ ASYNC is active, each track runs its own independent polyrhythmic loop timer so tracks never align at the same seam
-        if (isAsync) {
+        // When ∞ ASYNC is active or a track has sub-loop phraseSec (e.g. 15s chord swells across a 60s tape), run its own independent phrase timer
+        if (isAsync || hasPhraseCycle) {
           trackLoopTimersRef.current[trk.id] = setInterval(() => {
             if (!isPlayingRef.current) return;
             const prevVoices = activeLoopSourcesRef.current[trk.id] || [];
@@ -7424,6 +7843,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       trackChordStepRef.current = { 1: 0, 2: 0, 3: 0, 4: 0 };
       const isInit = preset.id === "blank-tape";
       setActivePresetId(preset.id);
+      if (preset.category === "bukem") {
+        setPresetCategory("bukem");
+      } else if (!isInit) {
+        setPresetCategory("vortex");
+      }
       setLoopLengthSec(preset.loopLengthSec);
       setTapeSpeed(preset.tapeSpeed ?? 1.0);
       globalReverseRef.current = false;
@@ -7497,6 +7921,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       });
       tracksRef.current = nextTracks;
       setTracks(nextTracks);
+      trackBuffersRef.current = {};
       if (preset.useBuiltInStems) {
         preset.tracks.forEach((t) => {
           if (t.builtInUrl) {
@@ -7928,38 +8353,132 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               >
                 <span
                   className="av_cosmic_lbl"
-                  data-av-tooltip="Factory & Blank Tape Patches — Configures all 4 tracks, swell envelopes, loop length & FX"
+                  data-av-tooltip="Factory & Blank Tape Patches — Switch between Ambient Vortex (V1–V9) and Intelligent Bukem D&B 60s Breakbeat Patches (B1–B4)"
                 >
                   PRESETS:
                 </span>
-                {[BLANK_TAPE_PRESET, ...VORTEX_PRESETS].map((p) => (
+                <button
+                  type="button"
+                  className={`av_preset_pill ${
+                    activePresetId === BLANK_TAPE_PRESET.id ? "active" : ""
+                  }`}
+                  onClick={() => handleSelectPreset(BLANK_TAPE_PRESET)}
+                  title={`${BLANK_TAPE_PRESET.code} // ${BLANK_TAPE_PRESET.name}`}
+                  data-av-tooltip="INIT // Blank Magnetic Tape — Clears all 4 tracks and resets Master FX to 100% neutral ready for live keyboard overdubs or WAV drops"
+                  onMouseEnter={() =>
+                    setHoveredTopInfo({
+                      group: "presets",
+                      badge: `PRESET: ${BLANK_TAPE_PRESET.code} // ${BLANK_TAPE_PRESET.name}`,
+                      desc: "Initializes all 4 tracks to blank magnetic tape so you can record from scratch or drop WAV files.",
+                      links:
+                        "LEN Strip + All 4 Track Waveforms & Swells + SPEED / DELAY / REVERB",
+                    })
+                  }
+                >
+                  <span className="av_preset_dot" />
+                  <span>{BLANK_TAPE_PRESET.code}</span>
+                </button>
+
+                {/* Preset Category Switcher: 🌌 VORTEX (V1–V9) | 🥁 BUKEM D&B (B1–B4) */}
+                <div
+                  className="av_preset_cat_switch"
+                  role="group"
+                  aria-label="Preset Category Selector"
+                >
+                  <button
+                    type="button"
+                    className={`av_preset_cat_btn ${
+                      presetCategory === "vortex" ? "active_vortex" : ""
+                    }`}
+                    onClick={() => {
+                      setPresetCategory("vortex");
+                      const cur = VORTEX_PRESETS.find(
+                        (p) => p.id === activePresetId
+                      );
+                      if (!cur || cur.category === "bukem") {
+                        const firstVortex = VORTEX_PRESETS.find(
+                          (p) => p.category !== "bukem"
+                        );
+                        if (firstVortex) handleSelectPreset(firstVortex);
+                      }
+                    }}
+                    data-av-tooltip="🌌 VORTEX AMBIENT (V1–V9) — Ambient tape loops, asynchronous guitar swells, Eno airports & harmonic meditation patches"
+                    onMouseEnter={() =>
+                      setHoveredTopInfo({
+                        group: "presets",
+                        badge: "CATEGORY: 🌌 VORTEX AMBIENT (V1–V9)",
+                        desc: "Ambient tape loop soundscapes, asynchronous polyrhythmic guitar swells, and harmonic meditation patches.",
+                        links: "Presets V1 through V9",
+                      })
+                    }
+                  >
+                    🌌 VORTEX
+                  </button>
+                  <button
+                    type="button"
+                    className={`av_preset_cat_btn bukem_cat ${
+                      presetCategory === "bukem" ? "active_bukem" : ""
+                    }`}
+                    onClick={() => {
+                      setPresetCategory("bukem");
+                      const cur = VORTEX_PRESETS.find(
+                        (p) => p.id === activePresetId
+                      );
+                      if (!cur || cur.category !== "bukem") {
+                        const firstBukem = VORTEX_PRESETS.find(
+                          (p) => p.category === "bukem"
+                        );
+                        if (firstBukem) handleSelectPreset(firstBukem);
+                      }
+                    }}
+                    data-av-tooltip="🥁 BUKEM D&B 60s (B1–B4) — Intelligent 90s Drum & Bass patches: 175 BPM Breakbeat timekeeper + Lush Super Saw & JV-1080 / Rhodes / 808 Sub swells over a 60s tape"
+                    onMouseEnter={() =>
+                      setHoveredTopInfo({
+                        group: "presets",
+                        badge: "CATEGORY: 🥁 INTELLIGENT BUKEM D&B (B1–B4)",
+                        desc: "60-second tape patches using the 175 BPM DCJV Breakbeat as the rhythmic timekeeper under lush evolving Super Saw, JV-1080, Rhodes & 808/Reese sub progressions.",
+                        links: "Presets B1 (Horizon 60s), B2 (Super Saw), B3 (GLR Rhodes), B4 (Amen Vortex)",
+                      })
+                    }
+                  >
+                    🥁 BUKEM D&B
+                  </button>
+                </div>
+
+                {VORTEX_PRESETS.filter((p) =>
+                  presetCategory === "bukem"
+                    ? p.category === "bukem"
+                    : p.category !== "bukem"
+                ).map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     className={`av_preset_pill ${
-                      activePresetId === p.id ? "active" : ""
-                    }`}
+                      p.category === "bukem" ? "bukem_pill" : ""
+                    } ${activePresetId === p.id ? "active" : ""}`}
                     onClick={() => handleSelectPreset(p)}
                     title={`${p.code} // ${p.name}`}
                     data-av-tooltip={`${p.code} // ${p.name} — ${
-                      p.id === "blank-tape"
-                        ? "Clears all 4 tracks to blank magnetic tape ready for live keyboard overdubs or WAV drops"
+                      p.category === "bukem"
+                        ? `Loads 60s Intelligent D&B patch: 175 BPM Breakbeat timekeeper + 15s evolving Super Saw / Sub swells (${p.loopLengthSec}s tape, ${p.tapeSpeed}x speed)`
                         : `Loads 4-track ambient patch (${p.loopLengthSec}s loop, ${p.tapeSpeed}x speed)`
                     }`}
                     onMouseEnter={() =>
                       setHoveredTopInfo({
                         group: "presets",
                         badge: `PRESET: ${p.code} // ${p.name}`,
-                        desc:
-                          p.id === "blank-tape"
-                            ? "Initializes all 4 tracks to blank magnetic tape so you can record from scratch or drop WAV files."
-                            : `Loads curated 4-track soundscape "${p.name}" (${p.loopLengthSec}s loop at ${p.tapeSpeed}x speed).`,
-                        links: "LEN Strip + All 4 Track Waveforms & Swells + SPEED / DELAY / REVERB",
+                        desc: `Loads curated 4-track soundscape "${p.name}" (${p.loopLengthSec}s tape loop at ${p.tapeSpeed}x speed).`,
+                        links:
+                          "LEN Strip + All 4 Track Waveforms & Swells + SPEED / DELAY / REVERB",
                       })
                     }
                   >
                     <span className="av_preset_dot" />
-                    <span>{p.code}</span>
+                    <span>
+                      {p.category === "bukem" && p.shortLabel
+                        ? `${p.code} ${p.shortLabel}`
+                        : p.code}
+                    </span>
                   </button>
                 ))}
               </div>
