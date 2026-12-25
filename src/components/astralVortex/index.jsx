@@ -7,13 +7,13 @@ import React, {
 import "../eventHorizon/style.css";
 import "./style.css";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
-import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
 import forestMp3 from "../../assets/sounds/EuropeanPrimevalForest.mp3";
 import birdsWav from "../../assets/sounds/birds-chirping-ambience.wav";
 import bukem808Wav from "../../assets/sounds/LTJ_Bukem_808_Sub_Boom_C.wav";
 import glrSubWav from "../../assets/sounds/Good_Looking_S1000_Sustained_808_C.wav";
 import bukemReeseWav from "../../assets/sounds/Bukem_Warm_Reese_Sub_Swell_C.wav";
+import dcjvBrkWav from "../../assets/sounds/DCJVBrk_175.wav";
 
 /**
  * Custom Wireframe Astral Vortex FO-3 Emblem SVG (Dual Tape Reels + Cosmic Vortex)
@@ -660,6 +660,7 @@ export const WAVEFORM_OPTIONS = [
   { id: "whiterain", label: "Pink Rain (Soft Wash)" },
   { id: "storm", label: "Distant Storm (Subtle)" },
   { id: "vinyl", label: "Vinyl & Tape Dust" },
+  { id: "dcjvbrk", label: "DCJV Break 175 (.WAV)" },
   { id: "birds", label: "Morning Birds (Ambience .WAV)" },
   { id: "forest", label: "Primeval Forest (MP3)" },
   { id: "wav", label: "WAV Sample (Disk)" },
@@ -667,6 +668,11 @@ export const WAVEFORM_OPTIONS = [
 ];
 
 export const BUILT_IN_SAMPLE_MAP = {
+  dcjvbrk: {
+    url: dcjvBrkWav,
+    name: "DCJVBrk 175.wav",
+    isSub: false,
+  },
   birds: {
     url: birdsWav,
     name: "Morning Birds Ambience.wav",
@@ -694,6 +700,7 @@ export function isStemWaveform(waveform) {
   return (
     waveform === "wav" ||
     waveform === "mic" ||
+    waveform === "dcjvbrk" ||
     waveform === "forest" ||
     waveform === "birds"
   );
@@ -1063,16 +1070,17 @@ export const VORTEX_PRESETS = [
       {
         id: 3,
         waveform: "wav",
-        builtInUrl: spaceShipWav,
-        builtInName: "Space Ship FX.wav",
+        builtInUrl: dcjvBrkWav,
+        builtInName: "DCJVBrk 175.wav",
         swellProfileId: "texture",
         attackSec: 1.8,
-        swellEnabled: true,
-        volume: 0.56,
-        hp: 180,
-        lp: 4500,
-        pan: -0.3,
-        reverse: true,
+        swellEnabled: false,
+        volume: 0.82,
+        fxSend: 0,
+        hp: 20,
+        lp: 16000,
+        pan: 0,
+        reverse: false,
         droneNotes: [62],
       },
       {
