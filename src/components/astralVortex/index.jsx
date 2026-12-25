@@ -2489,6 +2489,120 @@ export const VORTEX_PRESETS = [
       },
     ],
   },
+  {
+    id: "bukem-5",
+    category: "bukem",
+    name: "Dm9 ↔ Cm9 Dual Resolve 60s (2x Dm9–Cm9 + Bbmaj9 & Fmaj9 Resolves)",
+    shortLabel: "Dm9/Cm9",
+    code: "B5",
+    loopLengthSec: 60,
+    tapeSpeed: 1.0,
+    reverbMix: 0.72,
+    reverbMode: "mirage",
+    delayMix: 0.38,
+    delayMode: "warm",
+    haloMode: "oct",
+    spatialMode: "orbit",
+    evolveHarmony: true,
+    useBuiltInStems: true,
+    tracks: [
+      {
+        id: 1,
+        waveform: "supersaw",
+        swellProfileId: "mega",
+        attackSec: 4.5,
+        phraseSec: 10,
+        swellEnabled: true,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.82,
+        fxSend: 0.88,
+        hp: 65,
+        lp: 4100,
+        pan: -0.25,
+        reverse: false,
+        droneNotes: [50, 57, 60, 64, 65], // Dm9 (D3 A3 C4 E4 F4)
+        evolveChords: [
+          [50, 57, 60, 64, 65], // 1. Dm9 (0s–10s)
+          [48, 55, 58, 62, 63], // 2. Cm9 (10s–20s)
+          [50, 57, 60, 64, 65], // 3. Dm9 Repeat (20s–30s)
+          [48, 55, 58, 62, 63], // 4. Cm9 Repeat (30s–40s)
+          [46, 53, 57, 60, 62], // 5. Resolve 1: Bbmaj9 Horizon Lift (40s–50s)
+          [53, 57, 60, 64, 67], // 6. Resolve 2: Fmaj9 Soulful Turnaround -> Dm9 (50s–60s)
+        ],
+      },
+      {
+        id: 2,
+        waveform: "supersaw",
+        swellProfileId: "rising",
+        attackSec: 4.2,
+        phraseSec: 10,
+        swellEnabled: true,
+        autoSweepMode: "slow",
+        autoSweepSec: 14,
+        volume: 0.7,
+        fxSend: 0.9,
+        hp: 145,
+        lp: 4600,
+        pan: 0.27,
+        reverse: false,
+        droneNotes: [62, 65, 69, 72, 76], // Dm9 Upper Shimmer
+        evolveChords: [
+          [62, 65, 69, 72, 76], // 1. Dm9 Upper (D4 F4 A4 C5 E5)
+          [60, 63, 67, 70, 74], // 2. Cm9 Upper (C4 Eb4 G4 Bb4 D5)
+          [62, 65, 69, 72, 76], // 3. Dm9 Upper Repeat
+          [60, 63, 67, 70, 74], // 4. Cm9 Upper Repeat
+          [58, 62, 65, 69, 72], // 5. Resolve 1: Bbmaj9 Upper (Bb3 D4 F4 A4 C5)
+          [60, 64, 67, 71, 74], // 6. Resolve 2: Fmaj9(#11)/Am11 Turnaround
+        ],
+      },
+      {
+        id: 3,
+        waveform: "dcjvbrk",
+        builtInUrl: dcjvBrkWav,
+        builtInName: "DCJVBrk 175.wav",
+        swellProfileId: "texture",
+        attackSec: 1.8,
+        swellEnabled: false,
+        samplerDacMode: "s1000",
+        sliceGridMode: "16",
+        stutterMode: "shuf",
+        stutterDensity: 0.35,
+        volume: 0.84,
+        fxSend: 0,
+        hp: 20,
+        lp: 16000,
+        pan: 0,
+        reverse: false,
+        droneNotes: [62],
+      },
+      {
+        id: 4,
+        waveform: "glrsub",
+        builtInUrl: glrSubWav,
+        builtInName: "Good Looking S1000 Sub (C).wav",
+        swellProfileId: "drone",
+        attackSec: 1.8,
+        phraseSec: 10,
+        swellEnabled: true,
+        volume: 0.74,
+        fxSend: 0.08,
+        hp: 28,
+        lp: 380,
+        pan: 0,
+        reverse: false,
+        droneNotes: [50], // D3 Sub Root
+        evolveChords: [
+          [50], // 1. D (Dm9)
+          [48], // 2. C (Cm9)
+          [50], // 3. D (Dm9)
+          [48], // 4. C (Cm9)
+          [46], // 5. Bb (Resolve 1: Bbmaj9)
+          [53], // 6. F (Resolve 2: Fmaj9 -> Dm9)
+        ],
+      },
+    ],
+  },
 ];
 
 function midiToFreq(midi) {
@@ -6757,8 +6871,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             if (!latestTrk || !latestTrk.droneNotes?.length) return;
 
             if (evolveHarmonyRef.current) {
+              const stepMod =
+                Array.isArray(latestTrk.evolveChords) &&
+                latestTrk.evolveChords.length > 0
+                  ? latestTrk.evolveChords.length
+                  : 4;
               trackChordStepRef.current[trk.id] =
-                ((trackChordStepRef.current[trk.id] || 0) + 1) % 4;
+                ((trackChordStepRef.current[trk.id] || 0) + 1) % stepMod;
             }
             const nextStep = trackChordStepRef.current[trk.id] || 0;
             const nextNotes = evolveHarmonyRef.current
@@ -6836,8 +6955,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           if (!asyncReelsRef.current) {
             if (evolveHarmonyRef.current) {
               [1, 2, 3, 4].forEach((tid) => {
+                const trkObj = tracksRef.current.find((t) => t.id === tid);
+                const stepMod =
+                  Array.isArray(trkObj?.evolveChords) &&
+                  trkObj.evolveChords.length > 0
+                    ? trkObj.evolveChords.length
+                    : 4;
                 trackChordStepRef.current[tid] =
-                  ((trackChordStepRef.current[tid] || 0) + 1) % 4;
+                  ((trackChordStepRef.current[tid] || 0) + 1) % stepMod;
               });
             }
             triggerTapeCycle();
@@ -8924,17 +9049,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         if (firstBukem) handleSelectPreset(firstBukem);
                       }
                     }}
-                    data-av-tooltip="🥁 BUKEM D&B 60s (B1–B4) — Intelligent 90s Drum & Bass patches: 175 BPM Breakbeat timekeeper + Lush Super Saw & JV-1080 / Rhodes / 808 Sub swells over a 60s tape"
+                    data-av-tooltip="🥁 BEATS 60s (B1–B5) — Intelligent 90s Drum & Bass patches: 175 BPM Breakbeat timekeeper + Lush Super Saw, Dm9/Cm9 Dual Resolve, JV-1080, Rhodes & 808 Sub swells over a 60s tape"
                     onMouseEnter={() =>
                       setHoveredTopInfo({
                         group: "presets",
-                        badge: "CATEGORY: 🥁 INTELLIGENT BUKEM D&B (B1–B4)",
-                        desc: "60-second tape patches using the 175 BPM DCJV Breakbeat as the rhythmic timekeeper under lush evolving Super Saw, JV-1080, Rhodes & 808/Reese sub progressions.",
-                        links: "Presets B1 (Horizon 60s), B2 (Super Saw), B3 (GLR Rhodes), B4 (Amen Vortex)",
+                        badge: "CATEGORY: 🥁 BEATS (B1–B5)",
+                        desc: "60-second tape patches using Drum & Bass breakbeats as the rhythmic timekeeper under lush evolving Super Saw, Dm9/Cm9 Dual Resolve, JV-1080, Rhodes & 808/Reese sub progressions.",
+                        links:
+                          "Presets B1 (Horizon 60s), B2 (Super Saw), B3 (GLR Rhodes), B4 (Amen Vortex), B5 (Dm9/Cm9 Resolve)",
                       })
                     }
                   >
-                    🥁 BUKEM D&B
+                    🥁 BEATS
                   </button>
                 </div>
 
