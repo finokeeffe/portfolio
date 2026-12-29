@@ -455,6 +455,27 @@ export const TRACK_DAC_MODES = [
   },
 ];
 
+export const ERODE_MODES = [
+  {
+    id: "sos",
+    label: "SOS",
+    title:
+      "Frippertronics Pass Decay — Gently attenuates older recorded tape layers on each loop pass so you can improvise endlessly without mud",
+  },
+  {
+    id: "ero",
+    label: "ERO",
+    title:
+      "Generation-Loss Oxide Erosion — Progressively low-passes & darkens older tape layers on each pass so new notes sit bright and clear in front",
+  },
+  {
+    id: "dis",
+    label: "DIS",
+    title:
+      "Basinski Disintegration Loops — Combines progressive oxide high-cut darkening with organic magnetic flake micro-dropouts on each pass",
+  },
+];
+
 /**
  * Compute Distortion-Free Master Auto-Sweep Filter & LFO Parameters (Modulates detune in cents for exponential octave sweep)
  */
@@ -4363,6 +4384,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     initialPreset.spatialMode || "off"
   ); // "off" | "dim" | "orbit"
   const [sosDecay, setSosDecay] = useState(Boolean(initialPreset.sosDecay)); // Frippertronics Sound-on-Sound gentle loop evolution
+  const [erodeDepth, setErodeDepth] = useState(
+    initialPreset.erodeDepth ?? (initialPreset.sosDecay ? 0.35 : 0)
+  ); // 0..1 Continuous Loop Decay / Generation-Loss Oxide Erosion (0 = OFF / Infinite Loop)
+  const [erodeMode, setErodeMode] = useState(
+    initialPreset.erodeMode || "ero"
+  ); // "sos" | "ero" | "dis"
+  const [isFrozenCloud, setIsFrozenCloud] = useState(false); // ❄️ FREEZE Infinite Cloud Micro-Looper Latch
+  const [isDubThrowing, setIsDubThrowing] = useState(false); // ⚡ DUB THROW Momentary RE-201 Space Echo Self-Oscillation
+  const [isDubSirenActive, setIsDubSirenActive] = useState(false); // 🚨 SIREN Momentary NJD Analog Dub Siren
+  const [dubSirenStep, setDubSirenStep] = useState(0); // Cycles 3 classic NJD siren LFO patterns on each press
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
@@ -4477,6 +4508,19 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const globalReverseRef = useRef(globalReverse);
   const masterOverdubRef = useRef(masterOverdubEnabled);
   const sosDecayRef = useRef(sosDecay);
+  const erodeDepthRef = useRef(erodeDepth);
+  const erodeModeRef = useRef(erodeMode);
+  const erodeStateRef = useRef({
+    1: { lastIdx: -1, lpZ: 0, dropEnv: 1, dropPhase: 0 },
+    2: { lastIdx: -1, lpZ: 0, dropEnv: 1, dropPhase: 0 },
+    3: { lastIdx: -1, lpZ: 0, dropEnv: 1, dropPhase: 0 },
+    4: { lastIdx: -1, lpZ: 0, dropEnv: 1, dropPhase: 0 },
+  });
+  const freezeRingBufRef = useRef(null);
+  const freezeRingPosRef = useRef(0);
+  const freezeCloudNodesRef = useRef(null);
+  const dubSirenNodesRef = useRef(null);
+  const masterBusTargetRef = useRef(null);
   const asyncReelsRef = useRef(asyncReels);
   const evolveHarmonyRef = useRef(evolveHarmony);
 
@@ -4507,6 +4551,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   useEffect(() => {
     sosDecayRef.current = sosDecay;
   }, [sosDecay]);
+
+  useEffect(() => {
+    erodeDepthRef.current = erodeDepth;
+  }, [erodeDepth]);
+
+  useEffect(() => {
+    erodeModeRef.current = erodeMode;
+  }, [erodeMode]);
 
   useEffect(() => {
     asyncReelsRef.current = asyncReels;
@@ -4660,12 +4712,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     wetSpaceHp.frequency.value = 260;
     wetSpaceHp.Q.value = 0.54;
 
+    const delayFbShaper = ctx.createWaveShaper();
+    delayFbShaper.curve = createTanhSaturationCurve(0.46, "oxide");
+    delayFbShaper.oversample = "2x";
+
     sweepFilter.connect(wetSpaceHp);
     wetSpaceHp.connect(delay1);
     wetSpaceHp.connect(delay2);
     delay1.connect(tapeAgeFilter);
     tapeAgeFilter.connect(delayFeedback);
-    delayFeedback.connect(delay1);
+    delayFeedback.connect(delayFbShaper);
+    delayFbShaper.connect(delay1);
     tapeAgeFilter.connect(delayWet);
     delay2.connect(delayHead2Gain);
     delayHead2Gain.connect(delayWet);
@@ -4824,12 +4881,27 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     eqHighNode.connect(masterLimiter);
     masterLimiter.connect(masterGain);
     masterGain.connect(ctx.destination);
+    masterBusTargetRef.current = subSonicGuard;
 
-    // Master PCM WAV Recorder Tap
+    // 3.2-Second Circular Audio Buffer for ❄️ FREEZE Infinite Cloud Micro-Looper + Master PCM WAV Recorder Tap
+    const freezeLen = Math.floor(ctx.sampleRate * 3.2);
+    freezeRingBufRef.current = new Float32Array(freezeLen);
+    freezeRingPosRef.current = 0;
+
     const recorder = ctx.createScriptProcessor(4096, 1, 1);
     recorder.onaudioprocess = (e) => {
-      if (!isRecordingRef.current) return;
       const input = e.inputBuffer.getChannelData(0);
+      const ring = freezeRingBufRef.current;
+      if (ring && ring.length > 0) {
+        let rPos = freezeRingPosRef.current;
+        const rLen = ring.length;
+        for (let i = 0; i < input.length; i++) {
+          ring[rPos] = input[i];
+          rPos = (rPos + 1) % rLen;
+        }
+        freezeRingPosRef.current = rPos;
+      }
+      if (!isRecordingRef.current) return;
       recordedChunksRef.current.push(new Float32Array(input));
     };
     const silent = ctx.createGain();
@@ -5667,21 +5739,77 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               ((reel[idx0] || 0) * (1 - frac) + (reel[idx1] || 0) * frac) *
               xfState.gateGain;
             const liveSample = inChan[i] || 0;
+            const erDepth = erodeDepthRef.current || 0;
+            const erMode = erodeModeRef.current || "ero";
+            const erState = erodeStateRef.current[tid];
 
             if (isArmed && Math.abs(liveSample) > 0.00001) {
-              // Sound-on-sound magnetic tape overdub (with Frippertronics SOS old-layer fade when enabled)
-              const oldLayerRetention = sosDecayRef.current ? 0.88 : 0.98;
+              // Sound-on-sound magnetic tape overdub (scaled by ERODE / SOS depth)
+              const oldLayerRetention =
+                erDepth > 0.01
+                  ? Math.max(0.68, 0.96 - erDepth * 0.24)
+                  : sosDecayRef.current
+                  ? 0.88
+                  : 0.98;
               const combined =
                 recordedSample * oldLayerRetention + liveSample * 0.88;
               const overdubbed = Math.tanh(combined * 0.9) / Math.tanh(0.9);
               reel[idx0] = overdubbed;
+              if (erState) {
+                erState.lpZ = overdubbed;
+                erState.lastIdx = idx0;
+              }
               outChan[i] = overdubbed;
             } else {
-              // Subtle natural Frippertronics SOS oxide evolution over repeated passes
-              const agedSample = sosDecayRef.current
-                ? recordedSample * 0.999992
-                : recordedSample;
-              if (!isStuttering) {
+              // Continuous Pass-by-Pass Loop Erosion (SOS Fade | ERO Generation-Loss Oxide Darkening | DIS Basinski Disintegration)
+              let agedSample = recordedSample;
+              if (erDepth > 0.01 && !isStuttering && erState) {
+                // Apply pass-level oxide aging once each time the read/write head steps onto a new reel sample index
+                if (idx0 !== erState.lastIdx) {
+                  erState.lastIdx = idx0;
+                  const rawCell = reel[idx0] || 0;
+                  if (Math.abs(rawCell) > 0.000005) {
+                    if (erMode === "sos") {
+                      // Pure Frippertronics Pass Decay: smoothly attenuates each loop generation
+                      const passGain = 1.0 - erDepth * 0.000045;
+                      reel[idx0] = rawCell * passGain;
+                    } else if (erMode === "ero") {
+                      // Generation-Loss Oxide Erosion: progressive 1-pole low-pass filtering + gentle pass fade on the reel buffer
+                      const lpAlpha = 0.08 + erDepth * 0.54;
+                      erState.lpZ =
+                        erState.lpZ * lpAlpha + rawCell * (1 - lpAlpha);
+                      const passGain = 1.0 - erDepth * 0.000028;
+                      reel[idx0] = erState.lpZ * passGain;
+                    } else {
+                      // Basinski Disintegration (DIS): oxide darkening + slow organic magnetic flake dropouts
+                      const lpAlpha = 0.12 + erDepth * 0.58;
+                      erState.lpZ =
+                        erState.lpZ * lpAlpha + rawCell * (1 - lpAlpha);
+                      erState.dropPhase += 1;
+                      if (erState.dropPhase > 2048) {
+                        erState.dropPhase = 0;
+                        if (Math.random() < erDepth * 0.22) {
+                          erState.dropEnv = Math.max(
+                            0.35,
+                            1.0 - erDepth * (0.3 + Math.random() * 0.45)
+                          );
+                        } else {
+                          erState.dropEnv = Math.min(
+                            1.0,
+                            erState.dropEnv + 0.18
+                          );
+                        }
+                      }
+                      const passGain =
+                        (1.0 - erDepth * 0.000038) *
+                        (0.9997 + 0.0003 * erState.dropEnv);
+                      reel[idx0] = erState.lpZ * passGain;
+                    }
+                    agedSample = reel[idx0] * xfState.gateGain;
+                  }
+                }
+              } else if (sosDecayRef.current && !isStuttering) {
+                agedSample = recordedSample * 0.999985;
                 reel[idx0] = agedSample;
               }
               outChan[i] = agedSample + liveSample;
@@ -6941,6 +7069,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       startSec: 0,
                       endSec: 0.1,
                       notes: rec.notes,
+                      waveform: rec.waveform || t.waveform,
                       isActiveRec: true,
                     },
                   ],
@@ -7938,6 +8067,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             segId,
             startSec: startPos,
             notes: midiNotes,
+            waveform: trk.waveform,
           };
           setTracks((prev) =>
             prev.map((t) =>
@@ -7954,6 +8084,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                           droneHold ? loopLengthSec : startPos + 0.2
                         ),
                         notes: midiNotes,
+                        waveform: trk.waveform,
                         isActiveRec: !droneHold,
                       },
                     ],
@@ -8307,6 +8438,386 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     document.body.removeChild(a);
   }, [lastExportUrl, loopLengthSec, startMasterWavRecord]);
 
+  // ❄️ FREEZE Infinite Cloud Micro-Looper: Captures the last 3.2s of master audio into a cosine-crossfaded stereo spectral cloud
+  const stopFreezeCloud = useCallback((immediate = false) => {
+    const active = freezeCloudNodesRef.current;
+    if (!active) {
+      setIsFrozenCloud(false);
+      return;
+    }
+    freezeCloudNodesRef.current = null;
+    setIsFrozenCloud(false);
+    const ctx = audioCtxRef.current;
+    if (!ctx || immediate) {
+      active.sources.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+          // ignore
+        }
+      });
+      try {
+        active.cloudGain.disconnect();
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    const now = ctx.currentTime;
+    try {
+      active.cloudGain.gain.cancelScheduledValues(now);
+      active.cloudGain.gain.setValueAtTime(
+        Math.max(0.0001, active.cloudGain.gain.value),
+        now
+      );
+      active.cloudGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+      setTimeout(() => {
+        active.sources.forEach((s) => {
+          try {
+            s.stop();
+          } catch {
+            // ignore
+          }
+        });
+        try {
+          active.cloudGain.disconnect();
+        } catch {
+          // ignore
+        }
+      }, 1900);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleFreezeCloud = useCallback(() => {
+    if (freezeCloudNodesRef.current) {
+      stopFreezeCloud(false);
+      return;
+    }
+    const ctx = ensureAudioEngine();
+    const ring = freezeRingBufRef.current;
+    if (!ring || ring.length === 0) return;
+
+    const rLen = ring.length;
+    const writeHead = freezeRingPosRef.current;
+    const xfadeSamples = Math.min(Math.floor(rLen * 0.22), Math.floor(ctx.sampleRate * 0.55));
+    const loopLen = rLen - xfadeSamples;
+    const cloudBuf = ctx.createBuffer(1, loopLen, ctx.sampleRate);
+    const out = cloudBuf.getChannelData(0);
+
+    // Unwrap circular buffer & apply seamless equal-power cosine crossfade at the loop seam
+    let peak = 0;
+    for (let i = 0; i < loopLen; i++) {
+      const sMain = ring[(writeHead + xfadeSamples + i) % rLen] || 0;
+      if (i < xfadeSamples) {
+        const sTail = ring[(writeHead + i) % rLen] || 0;
+        const alpha = 0.5 - 0.5 * Math.cos(Math.PI * (i / xfadeSamples));
+        out[i] = sTail * (1 - alpha) + sMain * alpha;
+      } else {
+        out[i] = sMain;
+      }
+      const absV = Math.abs(out[i]);
+      if (absV > peak) peak = absV;
+    }
+
+    // If the ring buffer was nearly silent when clicked, synthesize a warm D-minor fifth cloud pad so FREEZE always works even from silence!
+    if (peak < 0.003) {
+      const freqs = [146.83, 220.0, 293.66, 329.63]; // D3 A3 D4 E4
+      for (let i = 0; i < loopLen; i++) {
+        const t = i / ctx.sampleRate;
+        const win =
+          i < xfadeSamples
+            ? 0.5 - 0.5 * Math.cos(Math.PI * (i / xfadeSamples))
+            : i > loopLen - xfadeSamples
+            ? 0.5 - 0.5 * Math.cos(Math.PI * ((loopLen - i) / xfadeSamples))
+            : 1.0;
+        let v = 0;
+        freqs.forEach((f, idx) => {
+          v += Math.sin(2 * Math.PI * f * t + idx * 0.7) * 0.12;
+        });
+        out[i] = v * win;
+      }
+    } else {
+      const normScale = Math.min(2.4, Math.max(0.45, 0.36 / peak));
+      for (let i = 0; i < loopLen; i++) {
+        out[i] *= normScale;
+      }
+    }
+
+    const cloudFilter = ctx.createBiquadFilter();
+    cloudFilter.type = "lowpass";
+    cloudFilter.frequency.value = 1750;
+    cloudFilter.Q.value = 0.55;
+
+    const cloudGain = ctx.createGain();
+    const now = ctx.currentTime;
+    cloudGain.gain.setValueAtTime(0.0001, now);
+    cloudGain.gain.exponentialRampToValueAtTime(0.58, now + 1.1);
+
+    cloudFilter.connect(cloudGain);
+    if (masterBusTargetRef.current) {
+      cloudGain.connect(masterBusTargetRef.current);
+    }
+    if (convolverRef.current) {
+      cloudGain.connect(convolverRef.current);
+    }
+
+    // Spawn 3 detuned micro-loop voices (Unison Left, Unison Drift Right, +12st Velvet Shimmer)
+    const rates = [1.0, 0.996, 2.0];
+    const gains = [0.52, 0.52, 0.14];
+    const sources = rates.map((rate, idx) => {
+      const src = ctx.createBufferSource();
+      src.buffer = cloudBuf;
+      src.loop = true;
+      src.playbackRate.value = rate;
+      const vGain = ctx.createGain();
+      vGain.gain.value = gains[idx];
+      src.connect(vGain);
+      vGain.connect(cloudFilter);
+      src.start(now, (idx * 0.37) % Math.max(0.5, cloudBuf.duration));
+      return src;
+    });
+
+    freezeCloudNodesRef.current = { sources, cloudGain, cloudFilter };
+    setIsFrozenCloud(true);
+  }, [ensureAudioEngine, stopFreezeCloud]);
+
+  // ⚡ DUB THROW: Momentary King Tubby / RE-201 Space Echo Runaway Self-Oscillation Swell
+  const startDubThrow = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    setIsDubThrowing(true);
+
+    // Temporarily open all tracks' FX Sends so even dry breakbeat tracks throw snares/chops into the tape echo!
+    [1, 2, 3, 4].forEach((tid) => {
+      const nodes = trackNodesRef.current[tid];
+      if (nodes?.fxSendGain) {
+        nodes.fxSendGain.gain.cancelScheduledValues(now);
+        nodes.fxSendGain.gain.setTargetAtTime(0.88, now, 0.03);
+      }
+    });
+
+    if (delayWetRef.current) {
+      delayWetRef.current.gain.cancelScheduledValues(now);
+      delayWetRef.current.gain.setTargetAtTime(
+        Math.max(0.74, delayMix),
+        now,
+        0.04
+      );
+    }
+    if (delayFeedbackRef.current) {
+      delayFeedbackRef.current.gain.cancelScheduledValues(now);
+      delayFeedbackRef.current.gain.setTargetAtTime(0.95, now, 0.05);
+    }
+    if (tapeAgeFilterRef.current) {
+      tapeAgeFilterRef.current.frequency.cancelScheduledValues(now);
+      tapeAgeFilterRef.current.frequency.setTargetAtTime(2100, now, 0.06);
+    }
+    if (reverbWetRef.current) {
+      reverbWetRef.current.gain.cancelScheduledValues(now);
+      reverbWetRef.current.gain.setTargetAtTime(
+        Math.max(0.62, reverbMix),
+        now,
+        0.05
+      );
+    }
+  }, [delayMix, ensureAudioEngine, reverbMix]);
+
+  const stopDubThrow = useCallback(() => {
+    setIsDubThrowing(false);
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    tracksRef.current.forEach((t) => {
+      const nodes = trackNodesRef.current[t.id];
+      const fxSendLevel = Math.min(1, Math.max(0, t.fxSend ?? 0));
+      if (nodes?.fxSendGain) {
+        nodes.fxSendGain.gain.cancelScheduledValues(now);
+        nodes.fxSendGain.gain.setTargetAtTime(fxSendLevel, now, 0.08);
+      }
+    });
+
+    if (delayWetRef.current) {
+      delayWetRef.current.gain.cancelScheduledValues(now);
+      delayWetRef.current.gain.setTargetAtTime(
+        Math.max(0.32, delayMix),
+        now,
+        0.22
+      );
+      setTimeout(() => {
+        if (delayWetRef.current && audioCtxRef.current) {
+          delayWetRef.current.gain.setTargetAtTime(
+            delayMix,
+            audioCtxRef.current.currentTime,
+            0.45
+          );
+        }
+      }, 1400);
+    }
+    if (delayFeedbackRef.current) {
+      const normalFb =
+        delayMode === "drift" ? 0.74 : delayMode === "multi" ? 0.58 : 0.5;
+      delayFeedbackRef.current.gain.cancelScheduledValues(now);
+      delayFeedbackRef.current.gain.setTargetAtTime(normalFb, now, 0.16);
+    }
+    if (tapeAgeFilterRef.current) {
+      const targetCutoff = Math.max(900, 6800 - tapeAge * 5600);
+      tapeAgeFilterRef.current.frequency.cancelScheduledValues(now);
+      tapeAgeFilterRef.current.frequency.setTargetAtTime(
+        targetCutoff,
+        now,
+        0.18
+      );
+    }
+    if (reverbWetRef.current) {
+      reverbWetRef.current.gain.cancelScheduledValues(now);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now, 0.35);
+    }
+  }, [delayMix, delayMode, reverbMix, tapeAge]);
+
+  // 🌊 SPRING: King Tubby / Fisher SpaceXpander Mechanical Spring Tank Crash into Tape Echo & Reverb
+  const triggerDubSpringSplash = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+
+    // Ensure echo & reverb tails are audible for the spring splash
+    if (delayWetRef.current && delayMix < 0.25) {
+      delayWetRef.current.gain.setTargetAtTime(0.45, now, 0.02);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.2, 0.5);
+    }
+    if (reverbWetRef.current && reverbMix < 0.35) {
+      reverbWetRef.current.gain.setTargetAtTime(0.65, now, 0.02);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.4, 0.6);
+    }
+
+    const splashBus = ctx.createGain();
+    splashBus.gain.setValueAtTime(0.55, now);
+    splashBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+
+    if (delayNode1Ref.current) splashBus.connect(delayNode1Ref.current);
+    if (convolverRef.current) splashBus.connect(convolverRef.current);
+    if (masterBusTargetRef.current) splashBus.connect(masterBusTargetRef.current);
+
+    // 1. High-to-Low Spring Dispersion Chirp ("Peeeow-boing" coil dispersion)
+    [0, 0.028, 0.062].forEach((offset, idx) => {
+      const chirp = ctx.createOscillator();
+      chirp.type = "triangle";
+      chirp.frequency.setValueAtTime(2600 - idx * 380, now + offset);
+      chirp.frequency.exponentialRampToValueAtTime(
+        115 + idx * 24,
+        now + offset + 0.055
+      );
+      const cGain = ctx.createGain();
+      cGain.gain.setValueAtTime(0.42 / (idx + 1), now + offset);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+      chirp.connect(cGain);
+      cGain.connect(splashBus);
+      chirp.start(now + offset);
+      chirp.stop(now + offset + 0.16);
+    });
+
+    // 2. Metallic Coil Resonance & Filtered Tank Impact Burst
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
+    const tankBp = ctx.createBiquadFilter();
+    tankBp.type = "bandpass";
+    tankBp.frequency.setValueAtTime(1450, now);
+    tankBp.frequency.exponentialRampToValueAtTime(420, now + 0.28);
+    tankBp.Q.value = 3.8;
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.65, now);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    noiseSrc.connect(tankBp);
+    tankBp.connect(nGain);
+    nGain.connect(splashBus);
+    noiseSrc.start(now);
+    noiseSrc.stop(now + 0.42);
+  }, [delayMix, ensureAudioEngine, reverbMix]);
+
+  // 🚨 SIREN: Momentary NJD / Jah Shaka Analog LFO Dub Siren into Tape Echo & Reverb
+  const stopDubSiren = useCallback(() => {
+    setIsDubSirenActive(false);
+    const active = dubSirenNodesRef.current;
+    if (!active) return;
+    dubSirenNodesRef.current = null;
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    try {
+      active.sirenGain.gain.cancelScheduledValues(now);
+      active.sirenGain.gain.setValueAtTime(
+        Math.max(0.0001, active.sirenGain.gain.value),
+        now
+      );
+      active.sirenGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      setTimeout(() => {
+        try {
+          active.carrier.stop();
+          active.lfo.stop();
+          active.sirenGain.disconnect();
+        } catch {
+          // ignore
+        }
+      }, 180);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const startDubSiren = useCallback(() => {
+    if (dubSirenNodesRef.current) {
+      stopDubSiren();
+    }
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    setIsDubSirenActive(true);
+
+    const mode = dubSirenStep % 3;
+    setDubSirenStep((s) => (s + 1) % 3);
+
+    // Ensure tape delay & reverb receive the dub siren
+    if (delayWetRef.current && delayMix < 0.3) {
+      delayWetRef.current.gain.setTargetAtTime(0.48, now, 0.02);
+    }
+    if (reverbWetRef.current && reverbMix < 0.35) {
+      reverbWetRef.current.gain.setTargetAtTime(0.58, now, 0.02);
+    }
+
+    const carrier = ctx.createOscillator();
+    carrier.type = mode === 1 ? "square" : "triangle";
+    carrier.frequency.value = mode === 0 ? 587.33 : mode === 1 ? 523.25 : 659.25; // D5 / C5 / E5
+
+    const lfo = ctx.createOscillator();
+    lfo.type = mode === 0 ? "sawtooth" : "square";
+    lfo.frequency.value = mode === 0 ? 2.4 : mode === 1 ? 4.2 : 7.8;
+
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.value = mode === 0 ? 210 : mode === 1 ? 165 : 130;
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(carrier.frequency);
+
+    const warmLp = ctx.createBiquadFilter();
+    warmLp.type = "lowpass";
+    warmLp.frequency.value = 1850;
+    warmLp.Q.value = 1.8;
+
+    const sirenGain = ctx.createGain();
+    sirenGain.gain.setValueAtTime(0.0001, now);
+    sirenGain.gain.linearRampToValueAtTime(0.24, now + 0.025);
+
+    carrier.connect(warmLp);
+    warmLp.connect(sirenGain);
+    if (delayNode1Ref.current) sirenGain.connect(delayNode1Ref.current);
+    if (convolverRef.current) sirenGain.connect(convolverRef.current);
+    if (masterBusTargetRef.current) sirenGain.connect(masterBusTargetRef.current);
+
+    carrier.start(now);
+    lfo.start(now);
+    dubSirenNodesRef.current = { carrier, lfo, sirenGain };
+  }, [delayMix, dubSirenStep, ensureAudioEngine, reverbMix, stopDubSiren]);
+
   // Load Preset (INIT resets all Master, FX, Cosmic & Track controls to 100% Neutral / OFF; musical presets V1–V7 engage their signature space)
   const handleSelectPreset = useCallback(
     (preset) => {
@@ -8341,6 +8852,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const nextSos = preset.sosDecay ?? !isInit;
       sosDecayRef.current = nextSos;
       setSosDecay(nextSos);
+      const nextErode = preset.erodeDepth ?? (isInit ? 0 : nextSos ? 0.32 : 0);
+      erodeDepthRef.current = nextErode;
+      setErodeDepth(nextErode);
+      setErodeMode(preset.erodeMode || "ero");
+      if (isInit) {
+        stopFreezeCloud(true);
+      }
 
       setMasterVol(preset.masterVol ?? 0.85);
       setMasterHp(preset.masterHp ?? 20);
@@ -8417,11 +8935,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       loadBuiltInWavForTrack,
       releaseKeyboardVoices,
       stopAllLoopVoices,
+      stopFreezeCloud,
       triggerTapeCycle,
     ]
   );
 
   // Switch a track's Sound Source (Breakbeat, 808 Sub, Synth, Studio Stem, Noise, or Disk/Mic)
+  // Preserves any existing recorded magnetic tape layers (tapeReelsRef & recordedSegments) so you can switch instruments and overdub new layers onto the same track!
   const handleSelectTrackWaveform = useCallback(
     (trackId, nextWave) => {
       ensureAudioEngine();
@@ -8437,10 +8957,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         });
         delete activeLoopSourcesRef.current[trackId];
       }
-      if (tapeReelsRef.current[trackId]) {
-        tapeReelsRef.current[trackId].fill(0);
+      const existingTrk = tracksRef.current.find((t) => t.id === trackId);
+      const hasRecordedLayers =
+        existingTrk?.recordedSegments &&
+        existingTrk.recordedSegments.length > 0;
+      if (!hasRecordedLayers) {
+        tapeHeadPosRef.current[trackId] = 0;
       }
-      tapeHeadPosRef.current[trackId] = 0;
       selectedTrackIdRef.current = trackId;
       setSelectedTrackId(trackId);
 
@@ -8478,8 +9001,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   endOffset: 1,
                   customSlices: null,
                   selectedSlices: [],
-                  droneNotes: builtInSample.isSub ? [] : t.droneNotes,
-                  recordedSegments: [],
+                  droneNotes:
+                    builtInSample.isSub ||
+                    (t.recordedSegments && t.recordedSegments.length > 0)
+                      ? []
+                      : t.droneNotes,
+                  recordedSegments: t.recordedSegments || [],
                 }
               : { ...t, recArmed: false }
           );
@@ -8504,7 +9031,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   samplePlayMode: "stem",
                   sampleName: "",
                   samplePeaks: null,
-                  recordedSegments: [],
+                  droneNotes:
+                    t.recordedSegments && t.recordedSegments.length > 0
+                      ? []
+                      : t.droneNotes,
+                  recordedSegments: t.recordedSegments || [],
                 }
               : { ...t, recArmed: false }
           );
@@ -9185,27 +9716,65 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 <button
                   type="button"
                   className={`av_cosmic_pill btn_sos_master ${
-                    sosDecay ? "active_sos" : ""
+                    sosDecay || erodeDepth > 0.01 ? "active_sos" : ""
                   }`}
-                  onClick={() => setSosDecay((v) => !v)}
-                  title="Frippertronics Sound-on-Sound (SOS) Tape Loop Decay — Gently fades older reel layers as new swells are recorded on top"
+                  onClick={() => {
+                    const nextOn = !(sosDecay || erodeDepth > 0.01);
+                    setSosDecay(nextOn);
+                    const nextDepth = nextOn ? 0.38 : 0;
+                    erodeDepthRef.current = nextDepth;
+                    setErodeDepth(nextDepth);
+                  }}
+                  title="Frippertronics Sound-on-Sound (SOS) & Generation-Loss Loop Erosion — Ages and fades older reel layers on each pass (Linked with Master ERODE pot)"
                   data-av-tooltip={
-                    sosDecay
-                      ? "♻️ SOS [ON] — Frippertronics Sound-on-Sound Decay: older tape layers gently fade (88% retention) as you overdub new swells"
+                    sosDecay || erodeDepth > 0.01
+                      ? `♻️ SOS / ERODE [ON: ${Math.round(
+                          Math.max(0.32, erodeDepth) * 100
+                        )}% ${erodeMode.toUpperCase()}] — Ages & fades older tape layers on each pass so new notes sit bright in front`
                       : "♻️ SOS [OFF] — Infinite Overdub Retention: older tape layers stay at full volume when recording new swells"
                   }
                   onMouseEnter={() =>
                     setHoveredTopInfo({
                       group: "overdub",
-                      badge: sosDecay
-                        ? "♻️ SOS ON • FRIPPERTRONICS LOOP DECAY"
-                        : "♻️ SOS OFF • FULL OVERDUB RETENTION",
-                      desc: "Gently ages and fades older reel layers on each loop pass as new keyboard swells are overdubbed on top.",
-                      links: "Master REC Button + Track 1–4 REC/OVERDUB Reels",
+                      badge:
+                        sosDecay || erodeDepth > 0.01
+                          ? `♻️ SOS / ERODE ON (${Math.round(
+                              Math.max(0.32, erodeDepth) * 100
+                            )}% ${erodeMode.toUpperCase()})`
+                          : "♻️ SOS OFF • FULL OVERDUB RETENTION",
+                      desc: "Gently ages, low-passes, and fades older reel layers on each loop pass as new keyboard swells are overdubbed on top (Linked to Master ERODE pot).",
+                      links:
+                        "Master ERODE Pot (SOS/ERO/DIS) + Track 1–4 REC/OVERDUB Reels",
                     })
                   }
                 >
                   ♻️ SOS
+                </button>
+
+                <button
+                  type="button"
+                  className={`av_cosmic_pill btn_freeze_master ${
+                    isFrozenCloud ? "active_freeze" : ""
+                  }`}
+                  onClick={toggleFreezeCloud}
+                  title="❄️ FREEZE Infinite Cloud Micro-Looper (EHX Freeze / Chase Bliss Mood Style) — Captures the current harmonic moment into an endless crossfaded stereo drone cloud"
+                  data-av-tooltip={
+                    isFrozenCloud
+                      ? "❄️ FREEZE [HOLDING CLOUD] — Infinite 3.2s stereo spectral cloud is latched in the background! Play solos, clear tracks, or switch presets over it (Click to fade out)"
+                      : "❄️ FREEZE [OFF] — Click at any moment to capture & freeze a seamless 3.2s stereo ambient drone cloud in the background"
+                  }
+                  onMouseEnter={() =>
+                    setHoveredTopInfo({
+                      group: "halo",
+                      badge: isFrozenCloud
+                        ? "❄️ FREEZE ON • INFINITE CLOUD LATCHED"
+                        : "❄️ FREEZE • INFINITE AMBIENT CLOUD HOLD",
+                      desc: "Captures the last 3.2s of master audio into a seamless cosine-crossfaded stereo drone cloud so you can solo or switch presets over an endless pad.",
+                      links: "Master Bus + Convolver Reverb Cloud",
+                    })
+                  }
+                >
+                  ❄️ {isFrozenCloud ? "FROZEN" : "FREEZE"}
                 </button>
 
                 <button
@@ -10284,6 +10853,44 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       🔗 SYNC
                     </button>
 
+                    {track.recordedSegments &&
+                      track.recordedSegments.length > 0 && (
+                        <span
+                          className="av_tape_layers_badge"
+                          title={`📼 ${
+                            track.recordedSegments.length
+                          } OVERDUB LAYER${
+                            track.recordedSegments.length > 1 ? "S" : ""
+                          } ON TRACK ${track.id}: ${track.recordedSegments
+                            .map((s, idx) => {
+                              const wOpt = WAVEFORM_OPTIONS.find(
+                                (w) => w.id === (s.waveform || track.waveform)
+                              );
+                              return `L${idx + 1}: ${
+                                wOpt?.shortLabel || wOpt?.label || track.waveform
+                              }`;
+                            })
+                            .join(" • ")} — Switch instruments & hold keys to stack more layers, or click CLR to erase`}
+                          data-av-tooltip={`📼 ${
+                            track.recordedSegments.length
+                          } RECORDED LAYER${
+                            track.recordedSegments.length > 1 ? "S" : ""
+                          } — ${track.recordedSegments
+                            .map((s, idx) => {
+                              const wOpt = WAVEFORM_OPTIONS.find(
+                                (w) => w.id === (s.waveform || track.waveform)
+                              );
+                              return `L${idx + 1}: ${
+                                wOpt?.shortLabel || wOpt?.label || track.waveform
+                              }`;
+                            })
+                            .join(" + ")} • Switch instruments & hold keys to overdub`}
+                        >
+                          📼 {track.recordedSegments.length} LAYER
+                          {track.recordedSegments.length > 1 ? "S" : ""}
+                        </span>
+                      )}
+
                     <button
                       type="button"
                       className={`av_wave_micro_btn ${
@@ -10494,14 +11101,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       : track.sampleName && track.samplePlayMode === "sampler"
                       ? track.recordedSegments &&
                         track.recordedSegments.length > 0
-                        ? `🎹 SAMPLER TAPE (${track.sampleName}) • HOLD KEYS TO OVERDUB`
+                        ? `🎹 SAMPLER TAPE (${
+                            track.recordedSegments.length
+                          } LAYER${
+                            track.recordedSegments.length > 1 ? "S" : ""
+                          } • ${track.sampleName}) • HOLD KEYS TO OVERDUB`
                         : `🎹 KEY SAMPLER (${track.sampleName}) — HOLD KEYS BELOW TO RECORD`
                       : track.sampleName
                       ? `🔁 STEM: ${track.sampleName}`
                       : (track.recordedSegments &&
                           track.recordedSegments.length > 0) ||
                         (track.droneNotes && track.droneNotes.length > 0)
-                      ? `RECORDED TAPE (${getTrackEffectiveLoopSec(
+                      ? `RECORDED TAPE (${
+                          track.recordedSegments?.length || 1
+                        } LAYER${
+                          (track.recordedSegments?.length || 1) > 1 ? "S" : ""
+                        } • ${getTrackEffectiveLoopSec(
                           track.id,
                           loopLengthSec,
                           asyncReels
@@ -12028,7 +12643,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               }
               onChange={setMasterVol}
               accentColor="#f8fafc"
-              size={44}
+              size={42}
             />
             <VortexMiniKnob
               label="HP"
@@ -12044,7 +12659,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               }
               onChange={setMasterHp}
               accentColor="#38bdf8"
-              size={44}
+              size={42}
             />
             <VortexMiniKnob
               label="LP"
@@ -12060,32 +12675,61 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               }
               onChange={setMasterLp}
               accentColor="#00ffa3"
-              size={44}
+              size={42}
             />
-            <div className="av_sweep_pot_col">
-              <VortexMiniKnob
-                label="SWEEP"
-                subLabel=""
-                value={masterSweep}
-                min={0}
-                max={1}
-                step={0.01}
-                defaultValue={0}
-                toggleValue={0.42}
-                displayValue={
-                  masterSweep < 0.01
-                    ? "OFF"
-                    : `${Math.round(masterSweep * 100)}%`
-                }
-                onChange={setMasterSweep}
-                accentColor="#2dd4bf"
-                size={44}
-              />
-              <div
-                className="av_fx_mode_row"
-                role="group"
-                aria-label="Master Slow-Evolving Auto-Sweep Mode"
-              >
+            <VortexMiniKnob
+              label="SWEEP"
+              subLabel={masterSweepMode.toUpperCase()}
+              value={masterSweep}
+              min={0}
+              max={1}
+              step={0.01}
+              defaultValue={0}
+              toggleValue={0.42}
+              displayValue={
+                masterSweep < 0.01
+                  ? "OFF"
+                  : `${Math.round(masterSweep * 100)}%`
+              }
+              onChange={setMasterSweep}
+              accentColor="#2dd4bf"
+              size={42}
+            />
+            <VortexMiniKnob
+              label="ERODE"
+              subLabel={erodeMode.toUpperCase()}
+              value={erodeDepth}
+              min={0}
+              max={1}
+              step={0.01}
+              defaultValue={0}
+              toggleValue={0.38}
+              displayValue={
+                erodeDepth < 0.01
+                  ? "INF"
+                  : `${Math.round(erodeDepth * 100)}%`
+              }
+              onChange={(val) => {
+                erodeDepthRef.current = val;
+                setErodeDepth(val);
+                const isOn = val > 0.01;
+                sosDecayRef.current = isOn;
+                setSosDecay(isOn);
+              }}
+              accentColor="#f59e0b"
+              size={42}
+            />
+          </div>
+
+          {/* Full-Width 2-Bank Mode Selector Strip (SWEEP: TDL/VTX/HRM | ERODE: SOS/ERO/DIS) — Zero Cramping */}
+          <div className="av_master_mode_banks">
+            <div
+              className="av_master_mode_bank"
+              role="group"
+              aria-label="Master Auto-Sweep Mode"
+            >
+              <span className="av_master_bank_lbl">SWEEP:</span>
+              <div className="av_master_bank_pills">
                 {SWEEP_MODES.map((sw) => (
                   <button
                     key={sw.id}
@@ -12104,12 +12748,123 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                       }
                     }}
                     title={sw.title}
+                    data-av-tooltip={`SWEEP [${sw.label}] — ${sw.title}`}
                   >
                     {sw.label}
                   </button>
                 ))}
               </div>
             </div>
+
+            <div
+              className="av_master_mode_bank"
+              role="group"
+              aria-label="Tape Loop Erosion Mode"
+            >
+              <span className="av_master_bank_lbl">ERODE:</span>
+              <div className="av_master_bank_pills">
+                {ERODE_MODES.map((em) => (
+                  <button
+                    key={em.id}
+                    type="button"
+                    className={`av_fx_mode_pill ${
+                      erodeDepth > 0.01 && erodeMode === em.id
+                        ? "active_erode"
+                        : ""
+                    }`}
+                    onClick={() => {
+                      if (erodeDepth > 0.01 && erodeMode === em.id) {
+                        erodeDepthRef.current = 0;
+                        setErodeDepth(0);
+                        sosDecayRef.current = false;
+                        setSosDecay(false);
+                      } else {
+                        erodeModeRef.current = em.id;
+                        setErodeMode(em.id);
+                        if (erodeDepth < 0.05) {
+                          erodeDepthRef.current = 0.38;
+                          setErodeDepth(0.38);
+                          sosDecayRef.current = true;
+                          setSosDecay(true);
+                        }
+                      }
+                    }}
+                    title={em.title}
+                    data-av-tooltip={`ERODE [${em.label}] — ${em.title}`}
+                  >
+                    {em.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Classic Kingston / Basic Channel Dub Desk Performance Strip (⚡ DUB THROW | 🌊 SPRING | 🚨 SIREN) */}
+          <div
+            className="av_dub_fx_strip"
+            role="group"
+            aria-label="Live Dub Desk Performance Triggers"
+          >
+            <span className="av_dub_fx_lbl">DUB FX:</span>
+            <button
+              type="button"
+              className={`av_dub_fx_pad pad_throw ${
+                isDubThrowing ? "is_active" : ""
+              }`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                e.currentTarget.setPointerCapture(e.pointerId);
+                startDubThrow();
+              }}
+              onPointerUp={(e) => {
+                try {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                } catch {
+                  // ignore
+                }
+                stopDubThrow();
+              }}
+              onPointerCancel={stopDubThrow}
+              title="⚡ DUB THROW (Hold) — Momentarily opens all track echo sends & cranks El Capistan dTape Delay into warm 95% self-oscillating analog runaway! Release to dub back down."
+              data-av-tooltip="⚡ DUB THROW (HOLD) — Sends snare hits, breaks & chords into warm RE-201 Space Echo self-oscillating runaway; release to dub back down"
+            >
+              ⚡ DUB THROW
+            </button>
+
+            <button
+              type="button"
+              className="av_dub_fx_pad pad_spring"
+              onClick={triggerDubSpringSplash}
+              title="🌊 SPRING SPLASH (Click) — Fires a King Tubby / Fisher SpaceXpander mechanical dual-spring tank coil crash into the Tape Echo & Reverb chamber!"
+              data-av-tooltip="🌊 SPRING SPLASH — Triggers a metallic mechanical spring-tank coil crash into the Tape Delay & Reverb chamber"
+            >
+              🌊 SPRING
+            </button>
+
+            <button
+              type="button"
+              className={`av_dub_fx_pad pad_siren ${
+                isDubSirenActive ? "is_active" : ""
+              }`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                e.currentTarget.setPointerCapture(e.pointerId);
+                startDubSiren();
+              }}
+              onPointerUp={(e) => {
+                try {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                } catch {
+                  // ignore
+                }
+                stopDubSiren();
+              }}
+              onPointerCancel={stopDubSiren}
+              title="🚨 DUB SIREN (Hold) — Fires a classic NJD / Jah Shaka LFO-modulated analog dub siren into the Tape Echo & Reverb! Cycles 3 LFO patterns on each press."
+              data-av-tooltip="🚨 DUB SIREN (HOLD) — Classic NJD analog LFO dub siren routed into Tape Echo & Reverb (Cycles 3 siren patterns)"
+            >
+              🚨 SIREN
+            </button>
           </div>
 
           {/* 3-Band Master Sculpting Equalizer (LOW 95Hz | MID 650Hz | AIR 4.2kHz) */}

@@ -449,6 +449,15 @@
     box-shadow: 0 0 8px rgba(0, 255, 163, 0.32);
 }
 
+.av_cosmic_pill.active_freeze {
+    background: linear-gradient(180deg, #103247 0%, #081c29 100%);
+    border-color: #38bdf8;
+    color: #e0f2fe;
+    box-shadow:
+        0 0 12px rgba(56, 189, 248, 0.55),
+        inset 0 0 6px rgba(125, 211, 252, 0.25);
+}
+
 .av_cosmic_pill.active_async {
     background: linear-gradient(180deg, #332712 0%, #1d1609 100%);
     border-color: #fbbf24;
@@ -1758,6 +1767,26 @@
     box-shadow: 0 0 7px rgba(56, 189, 248, 0.42);
 }
 
+.av_tape_layers_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 5px;
+    height: 15px;
+    border-radius: 3px;
+    background: rgba(34, 15, 48, 0.88);
+    border: 1px solid rgba(192, 132, 252, 0.65);
+    color: #f3e8ff;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.32);
+    cursor: help;
+}
+
 .av_wave_micro_btn.is_stutter_on {
     background: rgba(46, 16, 62, 0.94);
     border-color: #e879f9;
@@ -2960,7 +2989,7 @@
    ========================================================================== */
 .av_bottom_deck {
     display: grid;
-    grid-template-columns: 1fr 316px;
+    grid-template-columns: 1fr 364px;
     gap: 12px;
     margin-top: 10px;
     align-items: stretch;
@@ -3396,8 +3425,8 @@
 .av_master_pots_row {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
     align-items: start;
 }
 
@@ -3413,6 +3442,136 @@
     border-color: #2dd4bf;
     color: #5eead4;
     box-shadow: 0 0 8px rgba(45, 212, 191, 0.35);
+}
+
+.av_fx_mode_pill.active_erode {
+    background: linear-gradient(180deg, #3b260c 0%, #211405 100%);
+    border-color: #f59e0b;
+    color: #fde68a;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.38);
+}
+
+/* Full-Width 2-Bank Mode Selector Strip (SWEEP: TDL/VTX/HRM | ERODE: SOS/ERO/DIS) */
+.av_master_mode_banks {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.av_master_mode_bank {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: rgba(6, 9, 14, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 5px;
+    padding: 3px 5px;
+}
+
+.av_master_bank_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.56);
+    white-space: nowrap;
+}
+
+.av_master_bank_pills {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 1;
+    justify-content: flex-end;
+}
+
+.av_master_bank_pills .av_fx_mode_pill {
+    flex: 1;
+    padding: 2.5px 4px;
+    font-size: 0.44rem;
+}
+
+/* Classic Kingston / Basic Channel Dub Desk Performance Strip */
+.av_dub_fx_strip {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: linear-gradient(180deg, rgba(16, 20, 29, 0.92) 0%, rgba(9, 12, 18, 0.95) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 5px;
+    padding: 3.5px 6px;
+}
+
+.av_dub_fx_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #fbbf24;
+    white-space: nowrap;
+    margin-right: 1px;
+}
+
+.av_dub_fx_pad {
+    flex: 1;
+    background: linear-gradient(180deg, #212530 0%, #14171e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 3.5px 4px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+    text-align: center;
+    user-select: none;
+    touch-action: none;
+}
+
+.av_dub_fx_pad.pad_throw {
+    border-color: rgba(251, 191, 36, 0.42);
+    color: #fde68a;
+}
+
+.av_dub_fx_pad.pad_throw:hover,
+.av_dub_fx_pad.pad_throw.is_active {
+    background: linear-gradient(180deg, #52360b 0%, #2e1d05 100%);
+    border-color: #fbbf24;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.48);
+}
+
+.av_dub_fx_pad.pad_spring {
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+}
+
+.av_dub_fx_pad.pad_spring:hover,
+.av_dub_fx_pad.pad_spring:active {
+    background: linear-gradient(180deg, #10354a 0%, #081d29 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.av_dub_fx_pad.pad_siren {
+    border-color: rgba(244, 63, 94, 0.42);
+    color: #fecdd3;
+}
+
+.av_dub_fx_pad.pad_siren:hover,
+.av_dub_fx_pad.pad_siren.is_active {
+    background: linear-gradient(180deg, #4c1120 0%, #2b0811 100%);
+    border-color: #fb7185;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
 }
 
 /* 3-Band Master Sculpting Equalizer in Bounce Console */
