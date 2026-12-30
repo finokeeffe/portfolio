@@ -57,6 +57,73 @@ export function AstralVortexEmblem({ size = 58 }) {
 }
 
 /**
+ * Precision Wireframe Atlantis-Cyan Trojan Dub Emblem SVG (Corinthian Helmet + Multi-Rib Plume + Sonic Ring)
+ */
+export function TrojanDubEmblem({ size = 24 }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      width={size}
+      height={size}
+      className="flux_osc_emblem av_trojan_dub_emblem"
+      aria-hidden="true"
+    >
+      {/* Hardware Bezel Frame & Top Accent Bar (Matches AstralVortexEmblem) */}
+      <rect
+        x="1.5"
+        y="1.5"
+        width="37"
+        height="37"
+        rx="6"
+        fill="rgba(7, 12, 20, 0.9)"
+        stroke="rgba(56, 189, 248, 0.55)"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M 6 5.5 H 34"
+        stroke="#38bdf8"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Outer Dashed Sonic Radar Ring */}
+      <circle
+        cx="20"
+        cy="22"
+        r="13.2"
+        fill="rgba(56, 189, 248, 0.05)"
+        stroke="rgba(56, 189, 248, 0.42)"
+        strokeWidth="1"
+        strokeDasharray="3 2"
+      />
+      {/* Geometric Multi-Ribbed Trojan Plume Crest (Neon Mint + Cyan Wireframe) */}
+      <path
+        d="M 9.2 17.5 C 10.2 8.2, 20.8 6.4, 30.8 11.8 C 27.6 12.8, 25.2 14.3, 23.6 16.4 C 18.8 13.5, 13.2 14.2, 9.2 17.5 Z"
+        fill="rgba(0, 255, 163, 0.14)"
+        stroke="#00ffa3"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 13.5 14.2 L 15.2 9.8 M 18.2 13.6 L 20.8 9.2 M 22.4 14.6 L 26.2 10.6"
+        stroke="#38bdf8"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      {/* Angular Corinthian Helmet Dome, T-Visor & Cheek Guards (Atlantis Cyan) */}
+      <path
+        d="M 11.8 18.2 C 11.8 13.4, 25.4 13.4, 26.6 19.2 L 27.4 28.4 L 22.2 32.2 L 19.8 25.8 L 24.2 23.4 L 16.8 22.5 L 15.2 31.2 L 11.4 27.8 Z"
+        fill="rgba(56, 189, 248, 0.16)"
+        stroke="#38bdf8"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {/* Glowing Visor Slit Core */}
+      <circle cx="21.2" cy="21.4" r="1.4" fill="#00ffa3" />
+    </svg>
+  );
+}
+
+/**
  * Reusable ATLANTIS + ASTRAL VORTEX FO-3 Aligned Wordmark
  */
 export function AstralVortexBrandTitle({ className = "" }) {
@@ -4392,8 +4459,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   ); // "sos" | "ero" | "dis"
   const [isFrozenCloud, setIsFrozenCloud] = useState(false); // ❄️ FREEZE Infinite Cloud Micro-Looper Latch
   const [isDubThrowing, setIsDubThrowing] = useState(false); // ⚡ DUB THROW Momentary RE-201 Space Echo Self-Oscillation
+  const [isTubbyFilterActive, setIsTubbyFilterActive] = useState(false); // 🎛️ TUBBY HP Momentary Altec 9069B Stepped Resonant Dub Sweep
+  const [biPhaseOn, setBiPhaseOn] = useState(false); // 🌀 BI-PHASE Lee "Scratch" Perry 4-Stage Optical Dub Phaser
   const [isDubSirenActive, setIsDubSirenActive] = useState(false); // 🚨 SIREN Momentary NJD Analog Dub Siren
   const [dubSirenStep, setDubSirenStep] = useState(0); // Cycles 3 classic NJD siren LFO patterns on each press
+  const [dubSyndrumStep, setDubSyndrumStep] = useState(0); // 💥 SYNDRUM Cycles 3 Pollard Syndrum pitch-drop zaps
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
@@ -4520,6 +4590,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const freezeRingPosRef = useRef(0);
   const freezeCloudNodesRef = useRef(null);
   const dubSirenNodesRef = useRef(null);
+  const tubbyTimerRef = useRef(null);
+  const subSonicGuardRef = useRef(null);
+  const dubFxBusRef = useRef(null);
+  const dubTubbyFilterRef = useRef(null);
+  const biPhaseWetRef = useRef(null);
   const masterBusTargetRef = useRef(null);
   const asyncReelsRef = useRef(asyncReels);
   const evolveHarmonyRef = useRef(evolveHarmony);
@@ -4712,17 +4787,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     wetSpaceHp.frequency.value = 260;
     wetSpaceHp.Q.value = 0.54;
 
-    const delayFbShaper = ctx.createWaveShaper();
-    delayFbShaper.curve = createTanhSaturationCurve(0.46, "oxide");
-    delayFbShaper.oversample = "2x";
-
     sweepFilter.connect(wetSpaceHp);
     wetSpaceHp.connect(delay1);
     wetSpaceHp.connect(delay2);
     delay1.connect(tapeAgeFilter);
     tapeAgeFilter.connect(delayFeedback);
-    delayFeedback.connect(delayFbShaper);
-    delayFbShaper.connect(delay1);
+    delayFeedback.connect(delay1);
     tapeAgeFilter.connect(delayWet);
     delay2.connect(delayHead2Gain);
     delayHead2Gain.connect(delayWet);
@@ -4827,11 +4897,57 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     });
     sympVelvetLp.connect(sympatheticWet);
 
-    // 42 Hz Sub-Sonic Rumble Guard + 3-Band Master Sculpting Equalizer (LOW 105Hz / MID 230Hz Anti-Boom / AIR 4.2kHz) + Studio Master Limiter
+    // 42 Hz Sub-Sonic Rumble Guard (Also serves as King Tubby's Altec 9069B Stepped High-Pass Filter during 🎛️ TUBBY HP — kept at 0.0 dB flat Q so it never spikes or distorts!)
     const subSonicGuard = ctx.createBiquadFilter();
     subSonicGuard.type = "highpass";
     subSonicGuard.frequency.value = 42;
-    subSonicGuard.Q.value = 0.54;
+    subSonicGuard.Q.value = 0.0;
+    subSonicGuardRef.current = subSonicGuard;
+
+    // Lee "Scratch" Perry Black Ark 4-Stage All-Pass Optical Bi-Phase Dub Phaser (🌀 BI-PHASE — 100% feed-forward, zero feedback loops)
+    const phaserStages = [320, 680, 1420, 2840].map((freq) => {
+      const ap = ctx.createBiquadFilter();
+      ap.type = "allpass";
+      ap.frequency.value = freq;
+      ap.Q.value = 0.7;
+      return ap;
+    });
+    for (let i = 0; i < phaserStages.length - 1; i++) {
+      phaserStages[i].connect(phaserStages[i + 1]);
+    }
+    const biPhaseLfo = ctx.createOscillator();
+    biPhaseLfo.type = "sine";
+    biPhaseLfo.frequency.value = 0.22; // Classic slow 4.5s Krautrock / Black Ark sweep
+    const biPhaseDepth = ctx.createGain();
+    biPhaseDepth.gain.value = 950; // +/- 950 cents all-pass notch sweep
+    biPhaseLfo.connect(biPhaseDepth);
+    phaserStages.forEach((ap) => biPhaseDepth.connect(ap.detune));
+    biPhaseLfo.start();
+
+    const biPhaseWet = ctx.createGain();
+    biPhaseWet.gain.value = 0.0;
+    biPhaseWetRef.current = biPhaseWet;
+    subSonicGuard.connect(phaserStages[0]);
+    phaserStages[phaserStages.length - 1].connect(biPhaseWet);
+
+    // Dedicated Dub Studio Bus (Routes 🌊 SPRING, 🚨 SIREN & 💥 SYNDRUM through 🎛️ TUBBY HP -> 🌀 BI-PHASE -> ⚡ DUB THROW Echo & Reverb)
+    const dubFxBus = ctx.createGain();
+    dubFxBus.gain.value = 1.0;
+    dubFxBusRef.current = dubFxBus;
+
+    const dubTubbyFilter = ctx.createBiquadFilter();
+    dubTubbyFilter.type = "highpass";
+    dubTubbyFilter.frequency.value = 45;
+    dubTubbyFilter.Q.value = 0.0;
+    dubTubbyFilterRef.current = dubTubbyFilter;
+
+    dubFxBus.connect(dubTubbyFilter);
+    dubTubbyFilter.connect(subSonicGuard);
+    dubTubbyFilter.connect(phaserStages[0]);
+    dubTubbyFilter.connect(delay1);
+    dubTubbyFilter.connect(delay2);
+    dubTubbyFilter.connect(convolver);
+    biPhaseWet.connect(delay1);
 
     const eqLowNode = ctx.createBiquadFilter();
     eqLowNode.type = "lowshelf";
@@ -4876,6 +4992,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     convolver.connect(reverbWet);
     reverbWet.connect(subSonicGuard);
     subSonicGuard.connect(eqLowNode);
+    biPhaseWet.connect(eqLowNode);
     eqLowNode.connect(eqMidNode);
     eqMidNode.connect(eqHighNode);
     eqHighNode.connect(masterLimiter);
@@ -8583,47 +8700,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     setIsFrozenCloud(true);
   }, [ensureAudioEngine, stopFreezeCloud]);
 
-  // ⚡ DUB THROW: Momentary King Tubby / RE-201 Space Echo Runaway Self-Oscillation Swell
-  const startDubThrow = useCallback(() => {
-    const ctx = ensureAudioEngine();
-    const now = ctx.currentTime;
-    setIsDubThrowing(true);
-
-    // Temporarily open all tracks' FX Sends so even dry breakbeat tracks throw snares/chops into the tape echo!
-    [1, 2, 3, 4].forEach((tid) => {
-      const nodes = trackNodesRef.current[tid];
-      if (nodes?.fxSendGain) {
-        nodes.fxSendGain.gain.cancelScheduledValues(now);
-        nodes.fxSendGain.gain.setTargetAtTime(0.88, now, 0.03);
-      }
-    });
-
-    if (delayWetRef.current) {
-      delayWetRef.current.gain.cancelScheduledValues(now);
-      delayWetRef.current.gain.setTargetAtTime(
-        Math.max(0.74, delayMix),
-        now,
-        0.04
-      );
-    }
-    if (delayFeedbackRef.current) {
-      delayFeedbackRef.current.gain.cancelScheduledValues(now);
-      delayFeedbackRef.current.gain.setTargetAtTime(0.95, now, 0.05);
-    }
-    if (tapeAgeFilterRef.current) {
-      tapeAgeFilterRef.current.frequency.cancelScheduledValues(now);
-      tapeAgeFilterRef.current.frequency.setTargetAtTime(2100, now, 0.06);
-    }
-    if (reverbWetRef.current) {
-      reverbWetRef.current.gain.cancelScheduledValues(now);
-      reverbWetRef.current.gain.setTargetAtTime(
-        Math.max(0.62, reverbMix),
-        now,
-        0.05
-      );
-    }
-  }, [delayMix, ensureAudioEngine, reverbMix]);
-
+  // ⚡ DUB THROW: 1-Click Toggle ON/OFF Warm RE-201 Space Echo Swell (Smooth, controlled 78% feedback that never clips or freaks out)
   const stopDubThrow = useCallback(() => {
     setIsDubThrowing(false);
     const ctx = audioCtxRef.current;
@@ -8637,24 +8714,15 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         nodes.fxSendGain.gain.cancelScheduledValues(now);
         nodes.fxSendGain.gain.setTargetAtTime(fxSendLevel, now, 0.08);
       }
+      if (nodes?.dryBypassGain) {
+        nodes.dryBypassGain.gain.cancelScheduledValues(now);
+        nodes.dryBypassGain.gain.setTargetAtTime(1 - fxSendLevel, now, 0.08);
+      }
     });
 
     if (delayWetRef.current) {
       delayWetRef.current.gain.cancelScheduledValues(now);
-      delayWetRef.current.gain.setTargetAtTime(
-        Math.max(0.32, delayMix),
-        now,
-        0.22
-      );
-      setTimeout(() => {
-        if (delayWetRef.current && audioCtxRef.current) {
-          delayWetRef.current.gain.setTargetAtTime(
-            delayMix,
-            audioCtxRef.current.currentTime,
-            0.45
-          );
-        }
-      }, 1400);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now, 0.25);
     }
     if (delayFeedbackRef.current) {
       const normalFb =
@@ -8673,9 +8741,63 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
     if (reverbWetRef.current) {
       reverbWetRef.current.gain.cancelScheduledValues(now);
-      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now, 0.35);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now, 0.3);
     }
   }, [delayMix, delayMode, reverbMix, tapeAge]);
+
+  const toggleDubThrow = useCallback(() => {
+    if (isDubThrowing) {
+      stopDubThrow();
+      return;
+    }
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    setIsDubThrowing(true);
+
+    // Gently route dry tracks into the tape echo while proportionally trimming dryBypassGain so total volume never jumps or distorts
+    tracksRef.current.forEach((t) => {
+      const nodes = trackNodesRef.current[t.id];
+      const baseSend = Math.min(1, Math.max(0, t.fxSend ?? 0));
+      const throwSend = Math.max(0.45, baseSend);
+      if (nodes?.fxSendGain) {
+        nodes.fxSendGain.gain.cancelScheduledValues(now);
+        nodes.fxSendGain.gain.setTargetAtTime(throwSend, now, 0.05);
+      }
+      if (nodes?.dryBypassGain) {
+        nodes.dryBypassGain.gain.cancelScheduledValues(now);
+        nodes.dryBypassGain.gain.setTargetAtTime(
+          Math.max(0.15, 1 - throwSend * 0.75),
+          now,
+          0.05
+        );
+      }
+    });
+
+    if (delayWetRef.current) {
+      delayWetRef.current.gain.cancelScheduledValues(now);
+      delayWetRef.current.gain.setTargetAtTime(
+        Math.max(0.52, delayMix),
+        now,
+        0.05
+      );
+    }
+    if (delayFeedbackRef.current) {
+      delayFeedbackRef.current.gain.cancelScheduledValues(now);
+      delayFeedbackRef.current.gain.setTargetAtTime(0.78, now, 0.06);
+    }
+    if (tapeAgeFilterRef.current) {
+      tapeAgeFilterRef.current.frequency.cancelScheduledValues(now);
+      tapeAgeFilterRef.current.frequency.setTargetAtTime(2200, now, 0.06);
+    }
+    if (reverbWetRef.current) {
+      reverbWetRef.current.gain.cancelScheduledValues(now);
+      reverbWetRef.current.gain.setTargetAtTime(
+        Math.max(0.54, reverbMix),
+        now,
+        0.06
+      );
+    }
+  }, [delayMix, ensureAudioEngine, isDubThrowing, reverbMix, stopDubThrow]);
 
   // 🌊 SPRING: King Tubby / Fisher SpaceXpander Mechanical Spring Tank Crash into Tape Echo & Reverb
   const triggerDubSpringSplash = useCallback(() => {
@@ -8696,9 +8818,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     splashBus.gain.setValueAtTime(0.55, now);
     splashBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
 
-    if (delayNode1Ref.current) splashBus.connect(delayNode1Ref.current);
-    if (convolverRef.current) splashBus.connect(convolverRef.current);
-    if (masterBusTargetRef.current) splashBus.connect(masterBusTargetRef.current);
+    if (dubFxBusRef.current) {
+      splashBus.connect(dubFxBusRef.current);
+    } else {
+      if (delayNode1Ref.current) splashBus.connect(delayNode1Ref.current);
+      if (convolverRef.current) splashBus.connect(convolverRef.current);
+      if (masterBusTargetRef.current)
+        splashBus.connect(masterBusTargetRef.current);
+    }
 
     // 1. High-to-Low Spring Dispersion Chirp ("Peeeow-boing" coil dispersion)
     [0, 0.028, 0.062].forEach((offset, idx) => {
@@ -8809,14 +8936,179 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
     carrier.connect(warmLp);
     warmLp.connect(sirenGain);
-    if (delayNode1Ref.current) sirenGain.connect(delayNode1Ref.current);
-    if (convolverRef.current) sirenGain.connect(convolverRef.current);
-    if (masterBusTargetRef.current) sirenGain.connect(masterBusTargetRef.current);
+    if (dubFxBusRef.current) {
+      sirenGain.connect(dubFxBusRef.current);
+    } else {
+      if (delayNode1Ref.current) sirenGain.connect(delayNode1Ref.current);
+      if (convolverRef.current) sirenGain.connect(convolverRef.current);
+      if (masterBusTargetRef.current)
+        sirenGain.connect(masterBusTargetRef.current);
+    }
 
     carrier.start(now);
     lfo.start(now);
     dubSirenNodesRef.current = { carrier, lfo, sirenGain };
   }, [delayMix, dubSirenStep, ensureAudioEngine, reverbMix, stopDubSiren]);
+
+  // 🎛️ TUBBY HP: 1-Click Toggle ON/OFF King Tubby Altec Stepped High-Pass Dub Filter (0.0 dB flat Butterworth Q so it never spikes or distorts!)
+  const stopTubbyFilter = useCallback(() => {
+    setIsTubbyFilterActive(false);
+    if (tubbyTimerRef.current) {
+      clearInterval(tubbyTimerRef.current);
+      tubbyTimerRef.current = null;
+    }
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (subSonicGuardRef.current) {
+      subSonicGuardRef.current.frequency.cancelScheduledValues(now);
+      subSonicGuardRef.current.frequency.setTargetAtTime(42, now, 0.08);
+      subSonicGuardRef.current.Q.cancelScheduledValues(now);
+      subSonicGuardRef.current.Q.setTargetAtTime(0.0, now, 0.08);
+    }
+    if (dubTubbyFilterRef.current) {
+      dubTubbyFilterRef.current.frequency.cancelScheduledValues(now);
+      dubTubbyFilterRef.current.frequency.setTargetAtTime(45, now, 0.08);
+      dubTubbyFilterRef.current.Q.cancelScheduledValues(now);
+      dubTubbyFilterRef.current.Q.setTargetAtTime(0.0, now, 0.08);
+    }
+  }, []);
+
+  const toggleTubbyFilter = useCallback(() => {
+    if (isTubbyFilterActive) {
+      stopTubbyFilter();
+      return;
+    }
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    setIsTubbyFilterActive(true);
+
+    // Smooth, passive Altec high-pass steps (110Hz -> 640Hz on Master, 160Hz -> 880Hz on Dub Bus) with 0.0 dB Q (subtractive only — zero resonant spike!)
+    const altecSteps = [110, 175, 260, 380, 520, 640, 460, 310, 190, 130];
+    const dubBusSteps = [160, 260, 390, 560, 780, 920, 680, 460, 290, 190];
+    let stepIdx = 0;
+    if (subSonicGuardRef.current) {
+      subSonicGuardRef.current.Q.cancelScheduledValues(now);
+      subSonicGuardRef.current.Q.setValueAtTime(0.0, now);
+      subSonicGuardRef.current.frequency.cancelScheduledValues(now);
+      subSonicGuardRef.current.frequency.setTargetAtTime(
+        altecSteps[0],
+        now,
+        0.08
+      );
+    }
+    if (dubTubbyFilterRef.current) {
+      dubTubbyFilterRef.current.Q.cancelScheduledValues(now);
+      dubTubbyFilterRef.current.Q.setValueAtTime(0.0, now);
+      dubTubbyFilterRef.current.frequency.cancelScheduledValues(now);
+      dubTubbyFilterRef.current.frequency.setTargetAtTime(
+        dubBusSteps[0],
+        now,
+        0.06
+      );
+    }
+
+    if (tubbyTimerRef.current) clearInterval(tubbyTimerRef.current);
+    tubbyTimerRef.current = setInterval(() => {
+      const c = audioCtxRef.current;
+      if (!c) return;
+      stepIdx = (stepIdx + 1) % altecSteps.length;
+      const tNow = c.currentTime;
+      if (subSonicGuardRef.current) {
+        subSonicGuardRef.current.frequency.cancelScheduledValues(tNow);
+        subSonicGuardRef.current.frequency.setTargetAtTime(
+          altecSteps[stepIdx],
+          tNow,
+          0.11
+        );
+      }
+      if (dubTubbyFilterRef.current) {
+        dubTubbyFilterRef.current.frequency.cancelScheduledValues(tNow);
+        dubTubbyFilterRef.current.frequency.setTargetAtTime(
+          dubBusSteps[stepIdx],
+          tNow,
+          0.09
+        );
+      }
+    }, 420);
+  }, [ensureAudioEngine, isTubbyFilterActive, stopTubbyFilter]);
+
+  // 🌀 BI-PHASE: Toggle Lee "Scratch" Perry Black Ark 4-Stage Optical Dub Phaser (Feed-forward, 0.36 wet level)
+  const toggleBiPhase = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const nextOn = !biPhaseOn;
+    setBiPhaseOn(nextOn);
+    if (biPhaseWetRef.current) {
+      biPhaseWetRef.current.gain.setTargetAtTime(
+        nextOn ? 0.36 : 0.0,
+        ctx.currentTime,
+        0.06
+      );
+    }
+  }, [biPhaseOn, ensureAudioEngine]);
+
+  // 💥 SYNDRUM: Scientist / Mad Professor Pollard Syndrum Analog Pitch-Drop Dub Zap
+  const triggerDubSyndrum = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    const mode = dubSyndrumStep % 3;
+    setDubSyndrumStep((s) => (s + 1) % 3);
+
+    if (delayWetRef.current && delayMix < 0.32) {
+      delayWetRef.current.gain.setTargetAtTime(0.5, now, 0.02);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.0, 0.45);
+    }
+    if (reverbWetRef.current && reverbMix < 0.35) {
+      reverbWetRef.current.gain.setTargetAtTime(0.55, now, 0.02);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.2, 0.5);
+    }
+
+    const zapBus = ctx.createGain();
+    zapBus.gain.setValueAtTime(0.52, now);
+    zapBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+
+    if (dubFxBusRef.current) {
+      zapBus.connect(dubFxBusRef.current);
+    } else {
+      if (delayNode1Ref.current) zapBus.connect(delayNode1Ref.current);
+      if (convolverRef.current) zapBus.connect(convolverRef.current);
+      if (masterBusTargetRef.current)
+        zapBus.connect(masterBusTargetRef.current);
+    }
+
+    // Main Pollard Syndrum Swept Oscillator (High-to-Sub Exponential Pitch Drop)
+    const startFreq = mode === 0 ? 520 : mode === 1 ? 680 : 410;
+    const endFreq = mode === 0 ? 62 : mode === 1 ? 78 : 52;
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.36);
+
+    // FM Metallic Ring Modulator for authentic 70s/80s Dub Syndrum "Bwooo-ung" tone
+    const fmOsc = ctx.createOscillator();
+    fmOsc.type = "sine";
+    fmOsc.frequency.setValueAtTime(startFreq * 1.414, now);
+    fmOsc.frequency.exponentialRampToValueAtTime(endFreq * 1.414, now + 0.28);
+    const fmGain = ctx.createGain();
+    fmGain.gain.setValueAtTime(140, now);
+    fmGain.gain.exponentialRampToValueAtTime(1, now + 0.22);
+    fmOsc.connect(fmGain);
+    fmGain.connect(osc.frequency);
+
+    const resFilter = ctx.createBiquadFilter();
+    resFilter.type = "lowpass";
+    resFilter.frequency.setValueAtTime(2200, now);
+    resFilter.frequency.exponentialRampToValueAtTime(260, now + 0.38);
+    resFilter.Q.value = 3.2;
+
+    osc.connect(resFilter);
+    resFilter.connect(zapBus);
+    osc.start(now);
+    fmOsc.start(now);
+    osc.stop(now + 0.64);
+    fmOsc.stop(now + 0.64);
+  }, [delayMix, dubSyndrumStep, ensureAudioEngine, reverbMix]);
 
   // Load Preset (INIT resets all Master, FX, Cosmic & Track controls to 100% Neutral / OFF; musical presets V1–V7 engage their signature space)
   const handleSelectPreset = useCallback(
@@ -8858,6 +9150,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       setErodeMode(preset.erodeMode || "ero");
       if (isInit) {
         stopFreezeCloud(true);
+        stopDubThrow();
+        stopTubbyFilter();
+        setBiPhaseOn(false);
+        if (biPhaseWetRef.current && audioCtxRef.current) {
+          biPhaseWetRef.current.gain.setTargetAtTime(
+            0,
+            audioCtxRef.current.currentTime,
+            0.03
+          );
+        }
       }
 
       setMasterVol(preset.masterVol ?? 0.85);
@@ -8935,7 +9237,9 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       loadBuiltInWavForTrack,
       releaseKeyboardVoices,
       stopAllLoopVoices,
+      stopDubThrow,
       stopFreezeCloud,
+      stopTubbyFilter,
       triggerTapeCycle,
     ]
   );
@@ -12799,72 +13103,120 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             </div>
           </div>
 
-          {/* Classic Kingston / Basic Channel Dub Desk Performance Strip (⚡ DUB THROW | 🌊 SPRING | 🚨 SIREN) */}
+          {/* Hilton Sound // Dub Chamber (2x3 Dub Studio Matrix in Atlantis Cyan Style) */}
           <div
             className="av_dub_fx_strip"
             role="group"
-            aria-label="Live Dub Desk Performance Triggers"
+            aria-label="Hilton Sound Dub Chamber"
           >
-            <span className="av_dub_fx_lbl">DUB FX:</span>
-            <button
-              type="button"
-              className={`av_dub_fx_pad pad_throw ${
-                isDubThrowing ? "is_active" : ""
-              }`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                e.currentTarget.setPointerCapture(e.pointerId);
-                startDubThrow();
-              }}
-              onPointerUp={(e) => {
-                try {
-                  e.currentTarget.releasePointerCapture(e.pointerId);
-                } catch {
-                  // ignore
-                }
-                stopDubThrow();
-              }}
-              onPointerCancel={stopDubThrow}
-              title="⚡ DUB THROW (Hold) — Momentarily opens all track echo sends & cranks El Capistan dTape Delay into warm 95% self-oscillating analog runaway! Release to dub back down."
-              data-av-tooltip="⚡ DUB THROW (HOLD) — Sends snare hits, breaks & chords into warm RE-201 Space Echo self-oscillating runaway; release to dub back down"
-            >
-              ⚡ DUB THROW
-            </button>
+            <div className="av_dub_fx_hdr">
+              <div className="av_hilton_brand_group">
+                <TrojanDubEmblem size={24} />
+                <div className="av_hilton_text_stack">
+                  <span
+                    className="av_hilton_justified"
+                    aria-label="HILTON SOUND"
+                  >
+                    {"HILTON SOUND".split("").map((ch, idx) => (
+                      <span key={idx}>{ch === " " ? "\u00A0" : ch}</span>
+                    ))}
+                  </span>
+                  <div className="av_dub_matrix_title_row">
+                    <span className="av_dub_matrix_wordmark">DUB CHAMBER</span>
+                  </div>
+                </div>
+              </div>
+              <span className="av_dub_fx_sub">FX CHAIN → DUB TRIGGERS</span>
+            </div>
 
-            <button
-              type="button"
-              className="av_dub_fx_pad pad_spring"
-              onClick={triggerDubSpringSplash}
-              title="🌊 SPRING SPLASH (Click) — Fires a King Tubby / Fisher SpaceXpander mechanical dual-spring tank coil crash into the Tape Echo & Reverb chamber!"
-              data-av-tooltip="🌊 SPRING SPLASH — Triggers a metallic mechanical spring-tank coil crash into the Tape Delay & Reverb chamber"
-            >
-              🌊 SPRING
-            </button>
+            <div className="av_dub_fx_grid">
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_throw ${
+                  isDubThrowing ? "is_active" : ""
+                }`}
+                onClick={toggleDubThrow}
+                title="⚡ DUB THROW (Toggle ON/OFF) — Smoothly routes tracks into a warm 78% RE-201 Space Echo feedback swell without clipping. Click again to toggle OFF."
+                data-av-tooltip={`⚡ DUB THROW [${
+                  isDubThrowing ? "ON" : "OFF"
+                }] — Toggle warm RE-201 Space Echo dub swell ON/OFF`}
+              >
+                ⚡ {isDubThrowing ? "THROW ON" : "DUB THROW"}
+              </button>
 
-            <button
-              type="button"
-              className={`av_dub_fx_pad pad_siren ${
-                isDubSirenActive ? "is_active" : ""
-              }`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                e.currentTarget.setPointerCapture(e.pointerId);
-                startDubSiren();
-              }}
-              onPointerUp={(e) => {
-                try {
-                  e.currentTarget.releasePointerCapture(e.pointerId);
-                } catch {
-                  // ignore
-                }
-                stopDubSiren();
-              }}
-              onPointerCancel={stopDubSiren}
-              title="🚨 DUB SIREN (Hold) — Fires a classic NJD / Jah Shaka LFO-modulated analog dub siren into the Tape Echo & Reverb! Cycles 3 LFO patterns on each press."
-              data-av-tooltip="🚨 DUB SIREN (HOLD) — Classic NJD analog LFO dub siren routed into Tape Echo & Reverb (Cycles 3 siren patterns)"
-            >
-              🚨 SIREN
-            </button>
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_tubby ${
+                  isTubbyFilterActive ? "is_active" : ""
+                }`}
+                onClick={toggleTubbyFilter}
+                title="🎛️ TUBBY HP (Toggle ON/OFF) — King Tubby's Altec passive stepped high-pass dub sweep (110Hz–640Hz, 0dB flat passband). Hollows out the bass smoothly; click again to drop the sub-bass right back in!"
+                data-av-tooltip={`🎛️ TUBBY HP [${
+                  isTubbyFilterActive ? "ON" : "OFF"
+                }] — Toggle King Tubby stepped high-pass dub sweep ON/OFF`}
+              >
+                🎛️ {isTubbyFilterActive ? "TUBBY ON" : "TUBBY HP"}
+              </button>
+
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_biphase ${
+                  biPhaseOn ? "is_active" : ""
+                }`}
+                onClick={toggleBiPhase}
+                title="🌀 BI-PHASE (Toggle ON/OFF) — Lee 'Scratch' Perry Black Ark 4-stage optical all-pass dub phaser swept by a slow 0.22Hz LFO across the dub mix."
+                data-av-tooltip={`🌀 BI-PHASE [${
+                  biPhaseOn ? "ON" : "OFF"
+                }] — Toggle Lee 'Scratch' Perry Black Ark 4-stage optical dub phaser ON/OFF`}
+              >
+                🌀 {biPhaseOn ? "PHASE ON" : "BI-PHASE"}
+              </button>
+
+              <button
+                type="button"
+                className="av_dub_fx_pad pad_spring"
+                onClick={triggerDubSpringSplash}
+                title="🌊 SPRING SPLASH (Click) — Fires a King Tubby / Fisher SpaceXpander mechanical dual-spring tank coil crash into the Tape Echo & Reverb chamber!"
+                data-av-tooltip="🌊 SPRING SPLASH — Triggers a metallic mechanical spring-tank coil crash into the Tape Delay & Reverb chamber"
+              >
+                🌊 SPRING
+              </button>
+
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_siren ${
+                  isDubSirenActive ? "is_active" : ""
+                }`}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  startDubSiren();
+                }}
+                onPointerUp={(e) => {
+                  try {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                  } catch {
+                    // ignore
+                  }
+                  stopDubSiren();
+                }}
+                onPointerCancel={stopDubSiren}
+                title="🚨 DUB SIREN (Hold) — Fires a classic NJD / Jah Shaka LFO-modulated analog dub siren into the Tape Echo & Reverb! Cycles 3 LFO patterns on each press."
+                data-av-tooltip="🚨 DUB SIREN (HOLD) — Classic NJD analog LFO dub siren routed into Tape Echo & Reverb (Cycles 3 siren patterns)"
+              >
+                🚨 SIREN
+              </button>
+
+              <button
+                type="button"
+                className="av_dub_fx_pad pad_syndrum"
+                onClick={triggerDubSyndrum}
+                title="💥 SYNDRUM ZAP (Click) — Scientist / Mad Professor Pollard Syndrum exponential pitch-drop analog tom/laser zap routed straight into the Tape Echo & Reverb!"
+                data-av-tooltip="💥 SYNDRUM ZAP — Scientist / Pollard Syndrum exponential pitch-drop dub zap into Tape Echo & Reverb"
+              >
+                💥 SYNDRUM
+              </button>
+            </div>
           </div>
 
           {/* 3-Band Master Sculpting Equalizer (LOW 95Hz | MID 650Hz | AIR 4.2kHz) */}
