@@ -949,13 +949,368 @@
 }
 
 /* ==========================================================================
-   4 TRACK STRIPS (TRACK 1 – TRACK 4)
+   4 TRACK STRIPS & COLLAPSIBLE DECK REAL ESTATE MANAGER
    ========================================================================== */
+.av_tracks_view_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 5px 10px;
+    background: linear-gradient(180deg, rgba(16, 22, 32, 0.94) 0%, rgba(10, 13, 20, 0.96) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 7px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.av_tracks_view_left,
+.av_tracks_view_right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.av_tracks_view_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    margin-right: 2px;
+}
+
+.av_tracks_view_hint {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.42rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.av_deck_view_btn {
+    background: linear-gradient(180deg, #1e2430 0%, #12161e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.78);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.47rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.av_deck_view_btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #ffffff;
+}
+
+.av_deck_view_btn.is_active {
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.55) 0%, rgba(8, 51, 68, 0.75) 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.av_deck_view_btn.is_focus_mode.is_active {
+    background: linear-gradient(180deg, rgba(5, 150, 105, 0.52) 0%, rgba(6, 78, 59, 0.78) 100%);
+    border-color: #00ffa3;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.35);
+}
+
+.av_track_vis_pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.av_track_vis_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2.5px 7px;
+    border-radius: 4px;
+    background: rgba(15, 20, 28, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.55);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_track_vis_pill.is_expanded {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #e2e8f0;
+}
+
+.av_track_vis_pill.is_selected {
+    border-color: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+}
+
+.av_vis_pill_dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.av_track_vis_pill.has_audio .av_vis_pill_dot {
+    background: #00ffa3;
+    box-shadow: 0 0 5px #00ffa3;
+}
+
+.av_track_vis_pill.is_selected .av_vis_pill_dot {
+    background: #38bdf8;
+    box-shadow: 0 0 6px #38bdf8;
+}
+
+.av_vis_pill_chevron {
+    font-size: 0.44rem;
+    opacity: 0.75;
+}
+
 .av_tracks_stack {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
+    gap: 8px;
+    margin-top: 7px;
+}
+
+/* Slim 34px Collapsed Track Channel Strip */
+.av_track_row.is_collapsed_track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px;
+    min-height: 34px;
+    background: linear-gradient(180deg, #131720 0%, #0b0e14 100%);
+}
+
+.av_collapsed_left_group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.av_track_id_top_row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 3px;
+    width: 100%;
+}
+
+.av_track_collapse_btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.52rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.12s ease;
+}
+
+.av_track_collapse_btn:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.av_collapsed_trk_btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.av_collapsed_trk_name {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+}
+
+.av_collapsed_ms .av_ms_btn {
+    width: 22px;
+    height: 20px;
+    font-size: 0.52rem;
+}
+
+.av_collapsed_sound_pill {
+    display: inline-flex;
+    align-items: stretch;
+    background: #0a0e15;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.av_collapsed_sound_pill.cat_breaks {
+    border-color: rgba(16, 185, 129, 0.5);
+}
+
+.av_collapsed_sound_pill.cat_subs {
+    border-color: rgba(192, 132, 252, 0.5);
+}
+
+.av_collapsed_sound_name {
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.48rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    min-width: 98px;
+}
+
+.av_collapsed_telemetry_bar {
+    position: relative;
+    flex: 1 1 auto;
+    height: 20px;
+    background: rgba(5, 8, 14, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    cursor: pointer;
+    min-width: 110px;
+}
+
+.av_collapsed_progress_fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18) 0%, rgba(0, 255, 163, 0.28) 100%);
+    border-right: 1.5px solid #00ffa3;
+    pointer-events: none;
+    transition: width 0.08s linear;
+}
+
+.av_collapsed_status_txt {
+    position: relative;
+    z-index: 1;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgba(226, 232, 240, 0.88);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.av_collapsed_fx_tag {
+    position: relative;
+    z-index: 1;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.41rem;
+    font-weight: 800;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 3px;
+    padding: 0.5px 4px;
+}
+
+.av_collapsed_right_group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.av_collapsed_vol_wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+}
+
+.av_collapsed_vol_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.72);
+    min-width: 44px;
+}
+
+.av_collapsed_vol_slider {
+    width: 58px;
+    height: 4px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+
+.av_collapsed_fx_btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.55);
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    cursor: pointer;
+}
+
+.av_collapsed_fx_btn.is_fx_on {
+    background: rgba(192, 132, 252, 0.18);
+    border-color: rgba(192, 132, 252, 0.55);
+    color: #e9d5ff;
+}
+
+.av_collapsed_expand_pill {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 4px;
+    color: #7dd3fc;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.av_collapsed_expand_pill:hover {
+    background: rgba(56, 189, 248, 0.26);
+    border-color: #38bdf8;
+    color: #ffffff;
 }
 
 .av_track_row {
@@ -3493,34 +3848,35 @@
     font-size: 0.44rem;
 }
 
-/* Hilton Sound // Dub Matrix HS-1 (Atlantis-Cyan Branded 2x3 Dub Studio Matrix) */
+/* Hilton Sound // Dub Chamber (OP-1 Style Functional Vector Display + 2x4 Backlit Hardware Matrix) */
 .av_dub_fx_strip {
     width: 100%;
     display: flex;
     flex-direction: column;
     gap: 5px;
-    background: linear-gradient(180deg, rgba(12, 18, 28, 0.95) 0%, rgba(7, 10, 16, 0.98) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.36);
-    border-radius: 6px;
-    padding: 5px 7px 6px;
+    background: linear-gradient(180deg, rgba(12, 18, 28, 0.96) 0%, rgba(6, 9, 15, 0.99) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 7px;
+    padding: 6px 7px 7px;
     box-shadow:
-        inset 0 1px 0 rgba(56, 189, 248, 0.14),
-        0 0 12px rgba(56, 189, 248, 0.08);
+        inset 0 1px 0 rgba(56, 189, 248, 0.16),
+        0 0 14px rgba(56, 189, 248, 0.1);
 }
 
 .av_dub_fx_hdr {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 7px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.16);
 }
 
 .av_hilton_brand_group {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
 }
 
 .av_trojan_dub_emblem {
@@ -3540,15 +3896,15 @@
     align-items: center;
     width: 100%;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.36rem;
+    font-size: 0.37rem;
     font-weight: 800;
     color: #38bdf8;
     text-shadow:
         0 0 7px rgba(56, 189, 248, 0.75),
         0 0 14px rgba(56, 189, 248, 0.35);
     padding-bottom: 1.5px;
-    margin-bottom: 1.5px;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.48);
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.52);
     line-height: 1;
 }
 
@@ -3560,7 +3916,7 @@
 
 .av_dub_matrix_wordmark {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.56rem;
+    font-size: 0.58rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     color: #f3f5f8;
@@ -3569,67 +3925,180 @@
     white-space: nowrap;
 }
 
-.av_dub_hs_badge {
+/* OP-1 "CWO"-Inspired Functional Vector OLED Display (Trojan + Predator Side-by-Side) */
+.av_hilton_scope_wrap {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+}
+
+.av_hilton_scope_screen {
+    flex: 1 1 auto;
+    max-width: 184px;
+    min-width: 132px;
+    height: 40px;
+    background: #050911;
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow:
+        inset 0 1px 6px rgba(0, 0, 0, 0.88),
+        0 0 10px rgba(56, 189, 248, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.av_hilton_scope_screen:hover {
+    border-color: #00ffa3;
+}
+
+.av_hilton_scope_canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.av_scope_avatar_tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    flex-shrink: 0;
+}
+
+.av_scope_avatar_tab {
+    background: rgba(15, 22, 34, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    color: rgba(255, 255, 255, 0.55);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.45rem;
+    font-size: 0.32rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
-    color: #c084fc;
-    line-height: 1;
-    text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
-}
-
-.av_dub_fx_sub {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.39rem;
-    font-weight: 700;
     letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.48);
-    white-space: nowrap;
+    padding: 1.5px 3.5px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
 }
 
+.av_scope_avatar_tab:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #ffffff;
+}
+
+.av_scope_avatar_tab.is_active {
+    background: rgba(0, 255, 163, 0.18);
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 6px rgba(0, 255, 163, 0.3);
+}
+
+/* 2x4 Backlit Hardware Studio Trigger Matrix */
 .av_dub_fx_grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3.5px;
 }
 
 .av_dub_fx_pad {
-    background: linear-gradient(180deg, #212530 0%, #14171e 100%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    background: linear-gradient(180deg, #1b202b 0%, #0f1219 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 4px;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.88);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.43rem;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    padding: 4px 3px;
+    padding: 3.5px 2.5px 2.5px;
     cursor: pointer;
-    transition: all 0.12s ease;
+    transition: all 0.13s ease;
     white-space: nowrap;
     text-align: center;
     user-select: none;
     touch-action: none;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 1.5px 3px rgba(0, 0, 0, 0.45);
 }
 
+.av_dub_fx_pad:active {
+    transform: translateY(1px);
+}
+
+/* Top Hardware Light-Pipe LED Bar on Every Dub Pad */
+.av_dub_pad_led {
+    width: 62%;
+    height: 1.5px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.16);
+    margin-bottom: 1px;
+    transition: all 0.14s ease;
+}
+
+.av_dub_pad_top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5px;
+}
+
+.av_dub_pad_svg {
+    width: 8.5px;
+    height: 8.5px;
+    flex-shrink: 0;
+    opacity: 0.92;
+}
+
+.av_dub_pad_title {
+    font-size: 0.39rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+}
+
+.av_dub_pad_sub {
+    font-size: 0.3rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.54;
+    line-height: 1;
+}
+
+/* Pad 1: ⚡ DUB THROW (Warm Gold / Amber) */
 .av_dub_fx_pad.pad_throw {
-    border-color: rgba(251, 191, 36, 0.42);
+    border-color: rgba(251, 191, 36, 0.38);
     color: #fde68a;
 }
-
+.av_dub_fx_pad.pad_throw .av_dub_pad_led {
+    background: rgba(251, 191, 36, 0.38);
+}
 .av_dub_fx_pad.pad_throw:hover,
 .av_dub_fx_pad.pad_throw.is_active {
-    background: linear-gradient(180deg, #52360b 0%, #2e1d05 100%);
+    background: linear-gradient(180deg, #52360b 0%, #271804 100%);
     border-color: #fbbf24;
     color: #ffffff;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.48);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+.av_dub_fx_pad.pad_throw.is_active .av_dub_pad_led {
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
 }
 
+/* Pad 2: 🎛️ TUBBY HP (Altec Emerald) */
 .av_dub_fx_pad.pad_tubby {
-    border-color: rgba(16, 185, 129, 0.45);
+    border-color: rgba(16, 185, 129, 0.42);
     color: #a7f3d0;
 }
-
+.av_dub_fx_pad.pad_tubby .av_dub_pad_led {
+    background: rgba(16, 185, 129, 0.4);
+}
 .av_dub_fx_pad.pad_tubby:hover,
 .av_dub_fx_pad.pad_tubby.is_active {
     background: linear-gradient(180deg, #0d3b2e 0%, #062119 100%);
@@ -3637,12 +4106,19 @@
     color: #ffffff;
     box-shadow: 0 0 12px rgba(16, 185, 129, 0.48);
 }
-
-.av_dub_fx_pad.pad_biphase {
-    border-color: rgba(192, 132, 252, 0.45);
-    color: #e9d5ff;
+.av_dub_fx_pad.pad_tubby.is_active .av_dub_pad_led {
+    background: #00ffa3;
+    box-shadow: 0 0 8px #00ffa3;
 }
 
+/* Pad 3: 🌀 BI-PHASE (Optical Violet) */
+.av_dub_fx_pad.pad_biphase {
+    border-color: rgba(192, 132, 252, 0.42);
+    color: #e9d5ff;
+}
+.av_dub_fx_pad.pad_biphase .av_dub_pad_led {
+    background: rgba(192, 132, 252, 0.4);
+}
 .av_dub_fx_pad.pad_biphase:hover,
 .av_dub_fx_pad.pad_biphase.is_active {
     background: linear-gradient(180deg, #3b1c59 0%, #200e33 100%);
@@ -3650,25 +4126,60 @@
     color: #ffffff;
     box-shadow: 0 0 12px rgba(192, 132, 252, 0.48);
 }
+.av_dub_fx_pad.pad_biphase.is_active .av_dub_pad_led {
+    background: #e879f9;
+    box-shadow: 0 0 8px #e879f9;
+}
 
+/* Pad 4: 🪐 TAPE FLANGE (Kingston Turquoise) */
+.av_dub_fx_pad.pad_flange {
+    border-color: rgba(45, 212, 191, 0.42);
+    color: #99f6e4;
+}
+.av_dub_fx_pad.pad_flange .av_dub_pad_led {
+    background: rgba(45, 212, 191, 0.4);
+}
+.av_dub_fx_pad.pad_flange:hover,
+.av_dub_fx_pad.pad_flange.is_active {
+    background: linear-gradient(180deg, #0f3d3e 0%, #072022 100%);
+    border-color: #2dd4bf;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.48);
+}
+.av_dub_fx_pad.pad_flange.is_active .av_dub_pad_led {
+    background: #2dd4bf;
+    box-shadow: 0 0 8px #2dd4bf;
+}
+
+/* Pad 5: 🌊 SPRING (Atlantis Cyan) */
 .av_dub_fx_pad.pad_spring {
     border-color: rgba(56, 189, 248, 0.4);
     color: #bae6fd;
 }
-
+.av_dub_fx_pad.pad_spring .av_dub_pad_led {
+    background: rgba(56, 189, 248, 0.4);
+}
 .av_dub_fx_pad.pad_spring:hover,
-.av_dub_fx_pad.pad_spring:active {
+.av_dub_fx_pad.pad_spring:active,
+.av_dub_fx_pad.pad_spring.is_active {
     background: linear-gradient(180deg, #10354a 0%, #081d29 100%);
     border-color: #38bdf8;
     color: #ffffff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.48);
+}
+.av_dub_fx_pad.pad_spring.is_active .av_dub_pad_led {
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
 }
 
+/* Pad 6: 🚨 SIREN (NJD Crimson Rose) */
 .av_dub_fx_pad.pad_siren {
     border-color: rgba(244, 63, 94, 0.42);
     color: #fecdd3;
 }
-
+.av_dub_fx_pad.pad_siren .av_dub_pad_led {
+    background: rgba(244, 63, 94, 0.4);
+}
 .av_dub_fx_pad.pad_siren:hover,
 .av_dub_fx_pad.pad_siren.is_active {
     background: linear-gradient(180deg, #4c1120 0%, #2b0811 100%);
@@ -3676,18 +4187,51 @@
     color: #ffffff;
     box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
 }
+.av_dub_fx_pad.pad_siren.is_active .av_dub_pad_led {
+    background: #fb7185;
+    box-shadow: 0 0 8px #fb7185;
+}
 
+/* Pad 7: 💥 SYNDRUM (Pollard Electric Orange) */
 .av_dub_fx_pad.pad_syndrum {
     border-color: rgba(249, 115, 22, 0.45);
     color: #fed7aa;
 }
-
+.av_dub_fx_pad.pad_syndrum .av_dub_pad_led {
+    background: rgba(249, 115, 22, 0.4);
+}
 .av_dub_fx_pad.pad_syndrum:hover,
-.av_dub_fx_pad.pad_syndrum:active {
+.av_dub_fx_pad.pad_syndrum:active,
+.av_dub_fx_pad.pad_syndrum.is_active {
     background: linear-gradient(180deg, #4d220a 0%, #2b1104 100%);
     border-color: #f97316;
     color: #ffffff;
     box-shadow: 0 0 12px rgba(249, 115, 22, 0.48);
+}
+.av_dub_fx_pad.pad_syndrum.is_active .av_dub_pad_led {
+    background: #fb923c;
+    box-shadow: 0 0 8px #fb923c;
+}
+
+/* Pad 8: 📯 DUB HORN (Sound System Gold / Laser Lime) */
+.av_dub_fx_pad.pad_horn {
+    border-color: rgba(163, 230, 53, 0.42);
+    color: #d9f99d;
+}
+.av_dub_fx_pad.pad_horn .av_dub_pad_led {
+    background: rgba(163, 230, 53, 0.4);
+}
+.av_dub_fx_pad.pad_horn:hover,
+.av_dub_fx_pad.pad_horn:active,
+.av_dub_fx_pad.pad_horn.is_active {
+    background: linear-gradient(180deg, #2d3f0d 0%, #172206 100%);
+    border-color: #a3e635;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(163, 230, 53, 0.48);
+}
+.av_dub_fx_pad.pad_horn.is_active .av_dub_pad_led {
+    background: #bef264;
+    box-shadow: 0 0 8px #bef264;
 }
 
 /* 3-Band Master Sculpting Equalizer in Bounce Console */

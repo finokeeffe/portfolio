@@ -124,6 +124,1737 @@ export function TrojanDubEmblem({ size = 24 }) {
 }
 
 /**
+ * Compact "Astral Vortex × Predator (Yautja)" Cyber-Sigil Vector Icons (8.5px razor-fine geometry)
+ */
+export function DubPadVectorIcon({ type }) {
+  switch (type) {
+    case "throw":
+      // Predator Tri-Laser Target Reticle (∴) + Vortex Echo Arc
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <polygon
+            points="4.6,3.2 2.2,7.8 7.0,7.8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.9"
+             opacity="0.65"
+          />
+          <circle cx="4.6" cy="3.2" r="1.15" fill="currentColor" />
+          <circle cx="2.2" cy="7.8" r="1.15" fill="currentColor" />
+          <circle cx="7.0" cy="7.8" r="1.15" fill="currentColor" />
+          <path
+            d="M 9.2 3.2 A 4.8 4.8 0 0 1 9.2 10.8 M 11.4 2.0 A 6.6 6.6 0 0 1 11.4 12.0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "tubby":
+      // Yautja Wrist-Gauntlet Stepped High-Pass Blade
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <path
+            d="M 1.5 11.2 H 4.8 V 7.8 H 8.2 V 3.8 H 12.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          <polygon points="8.2,2.2 10.0,3.8 8.2,5.4 6.4,3.8" fill="currentColor" />
+        </svg>
+      );
+    case "biphase":
+      // Dual Interlocking Cloaking Phase Diamonds
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <polygon
+            points="5.2,2.2 9.2,7 5.2,11.8 1.2,7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.1"
+          />
+          <polygon
+            points="8.8,2.2 12.8,7 8.8,11.8 4.8,7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeDasharray="1.8 1.2"
+          />
+          <circle cx="7" cy="7" r="1.1" fill="currentColor" />
+        </svg>
+      );
+    case "flange":
+      // Twin Cyber-Turbine Comb Slashes
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <path
+            d="M 2.2 11.4 L 5.6 2.6 M 6.2 11.4 L 9.6 2.6 M 10.2 11.4 L 12.2 6.2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 1.5 7 H 12.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            strokeDasharray="1.5 1.5"
+          />
+        </svg>
+      );
+    case "spring":
+      // Bio-Conduit Coiled Shockwave
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <path
+            d="M 1.2 7 L 3.0 3.0 L 5.0 11.0 L 7.0 2.6 L 9.0 11.0 L 11.0 3.0 L 12.8 7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "siren":
+      // Angular Bio-Mask Sonic Emitter + LFO Ticks
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <polygon
+            points="1.8,5.4 4.8,5.4 8.6,2.4 8.6,11.6 4.8,8.6 1.8,8.6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 10.4 4.2 H 12.4 V 7 H 10.4 V 9.8 H 12.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "syndrum":
+      // Plasma Caster Hex-Core + Target Dot
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <polygon
+            points="7,1.4 11.8,4.2 11.8,9.8 7,12.6 2.2,9.8 2.2,4.2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <circle cx="7" cy="7" r="1.4" fill="currentColor" />
+          <path
+            d="M 7 1.4 V 3.6 M 7 10.4 V 12.6"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        </svg>
+      );
+    case "horn":
+    default:
+      // Yautja Spear-Tip Sonic Wave
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <polygon
+            points="1.6,3.2 8.2,7 1.6,10.8 3.6,7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 9.8 4.2 A 4.2 4.2 0 0 1 9.8 9.8 M 11.8 2.8 A 6.2 6.2 0 0 1 11.8 11.2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+  }
+}
+
+/**
+ * OP-1 "CWO"-Inspired Predator Man Silhouette + Infinite-Zoom Psychedelic Fractal Geometry Scope
+ * - Left: OP-1 style Predator Hunter silhouette with flowing dreadlocks, wrist-gauntlet hologram,
+ *   pivoting shoulder Plasma Caster firing a Tri-Laser (∴), and an OP-1 "CWO"-style visible internal
+ *   neon signal-organ/reactor inside his torso that digests and morphs with active Dub FX.
+ * - Right: Constantly zooming psychedelic sacred-geometry fractal tunnel that morphs symmetry,
+ *   vertex waveforms, and neon color palettes in real time.
+ * (Existing Trojan & Predator Bio-Mask core functions are preserved in comments below.)
+ */
+export function HiltonDubScopeCanvas({
+  isDubThrowing = false,
+  isTubbyFilterActive = false,
+  tubbyStepFreq = 42,
+  biPhaseOn = false,
+  flangeOn = false,
+  isDubSirenActive = false,
+  activePulseFx = null,
+  dubHornMode = 0,
+  isPlaying = false,
+}) {
+  const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Viet Cong / Jungle Village Raid) | "mandel" (Unidirectional Spawning Mandelbrot)
+  const canvasRef = useRef(null);
+  const fireShotRef = useRef(null);
+  const stateRef = useRef({
+    sceneMode,
+    isDubThrowing,
+    isTubbyFilterActive,
+    tubbyStepFreq,
+    biPhaseOn,
+    flangeOn,
+    isDubSirenActive,
+    activePulseFx,
+    dubHornMode,
+    isPlaying,
+  });
+
+  useEffect(() => {
+    stateRef.current = {
+      sceneMode,
+      isDubThrowing,
+      isTubbyFilterActive,
+      tubbyStepFreq,
+      biPhaseOn,
+      flangeOn,
+      isDubSirenActive,
+      activePulseFx,
+      dubHornMode,
+      isPlaying,
+    };
+  }, [
+    sceneMode,
+    isDubThrowing,
+    isTubbyFilterActive,
+    tubbyStepFreq,
+    biPhaseOn,
+    flangeOn,
+    isDubSirenActive,
+    activePulseFx,
+    dubHornMode,
+    isPlaying,
+  ]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
+    let rafId = null;
+    let phase = 0;
+
+    /* =========================================================================
+       PRESERVED TROJAN & PREDATOR BIO-MASK AVATAR CORES (COMMENTED FOR REFERENCE)
+       =========================================================================
+    const drawTrojanCore = (cx, cy, s, st, anyFx, hpNorm) => {
+      const jawLift = hpNorm * 9 * s;
+      const recoilX =
+        st.activePulseFx === "syndrum" || st.activePulseFx === "horn"
+          ? Math.sin(phase * 9) * 2.2 * s
+          : st.isDubSirenActive
+          ? Math.sin(phase * 6) * 1.4 * s
+          : 0;
+
+      ctx.save();
+      ctx.translate(cx + recoilX, cy - jawLift * 0.3);
+      ctx.scale(s, s);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = st.biPhaseOn ? "#e879f9" : "#38bdf8";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-17, -6);
+      ctx.bezierCurveTo(-17, -17, 11, -17, 14, -4);
+      ctx.lineTo(16, 14 - jawLift);
+      ctx.lineTo(4, 21 - jawLift);
+      ctx.lineTo(-1, 9 - jawLift * 0.6);
+      ctx.lineTo(9, 4 - jawLift * 0.4);
+      ctx.lineTo(-7, 2 - jawLift * 0.4);
+      ctx.lineTo(-10, 19 - jawLift);
+      ctx.lineTo(-19, 13 - jawLift);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawPredatorCore = (cx, cy, s, st, anyFx, hpNorm) => {
+      const mandibleLift = hpNorm * 8.5 * s;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(0, -25);
+      ctx.lineTo(14, -20);
+      ctx.lineTo(18, -7);
+      ctx.lineTo(15, 7 - mandibleLift * 0.4);
+      ctx.lineTo(9, 19 - mandibleLift);
+      ctx.lineTo(0, 17 - mandibleLift);
+      ctx.lineTo(-9, 19 - mandibleLift);
+      ctx.lineTo(-15, 7 - mandibleLift * 0.4);
+      ctx.lineTo(-18, -7);
+      ctx.lineTo(-14, -20);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    };
+    ========================================================================= */
+
+    let fractalTime = 0;
+    let colorCyclePhase = 0;
+    let juliaMixSmooth = 0;
+    let foldMixSmooth = 0;
+    let tubbyMixSmooth = 0;
+    let throwMixSmooth = 0;
+    let autoShotCooldown = 18;
+    let targetStructIdx = 1;
+    const laserShots = [];
+    const impactWaves = [];
+    const hutDamage = [0, 0, 0, 0]; // Blast recoil for: [0] River House, [1] VC Command Bunker, [2] Sniper Watchtower, [3] UH-1 Huey Helicopter
+    const debrisParticles = [];
+    const smokePlumes = [];
+    let prevFxSignature = "";
+
+    const getHueyPos = (ph) => {
+      const hx = 204 + Math.sin(ph * 0.42) * 54;
+      const hy = 19.5 + Math.sin(ph * 1.15) * 2.2;
+      const facing = Math.cos(ph * 0.42) >= 0 ? 1 : -1;
+      return { x: hx, y: hy, facing };
+    };
+
+    // 4 Viet Cong Jungle Raid Targets: [0] Stilted River House, [1] VC Command Bunker, [2] Sniper Watchtower, [3] UH-1 Huey Helicopter
+    const getVillageTarget = (idx, ph) => {
+      if (idx === 0) return { x: 138, y: 53, label: "RIVER HUT" };
+      if (idx === 1) return { x: 204, y: 52, label: "VC BUNKER" };
+      if (idx === 2) return { x: 272, y: 38, label: "WATCHTOWER" };
+      const hPos = getHueyPos(ph);
+      return { x: hPos.x, y: hPos.y, label: "UH-1 HUEY" };
+    };
+
+    // Offscreen low-res pixel-shader canvas (110 x 40) for 60 FPS Unidirectional Spawning Mandelbrot mode
+    const mandelW = 110;
+    const mandelH = 40;
+    const offCanvas = document.createElement("canvas");
+    offCanvas.width = mandelW;
+    offCanvas.height = mandelH;
+    const offCtx = offCanvas.getContext("2d");
+    const imgData = offCtx ? offCtx.createImageData(mandelW, mandelH) : null;
+
+    const spawnRedLaserShot = (strength = 1.0) => {
+      if (laserShots.length < 5) {
+        targetStructIdx = (targetStructIdx + 1) % 4;
+        const tgt = getVillageTarget(targetStructIdx, phase);
+        laserShots.push({
+          prog: 0,
+          speed: 0.06 + Math.random() * 0.015,
+          targetIdx: targetStructIdx,
+          destX: tgt.x + (Math.random() - 0.5) * 6,
+          destY: tgt.y + (Math.random() - 0.5) * 4,
+          yOffset: (Math.random() - 0.5) * 6,
+          strength,
+        });
+      }
+    };
+    fireShotRef.current = () => spawnRedLaserShot(1.35);
+
+    // =========================================================================
+    // 1. OP-1 "CWO"-STYLE PREDATOR MAN SILHOUETTE (ONLY SHOOTS WHEN FX ARE ON!)
+    // =========================================================================
+    const drawOp1PredatorSilhouette = (
+      st,
+      anyFx,
+      hpNorm,
+      aimX,
+      aimY,
+      hasMuzzleFlash
+    ) => {
+      const breathe = Math.sin(phase * 1.4) * 1.0;
+      const recoil = hasMuzzleFlash
+        ? -2.4
+        : st.activePulseFx === "syndrum" || st.activePulseFx === "horn"
+        ? Math.sin(phase * 8) * 1.8
+        : 0;
+
+      ctx.save();
+      ctx.translate(recoil, 0);
+
+      // A. Flowing OP-1 Vector Dreadlocks Streaming Behind Silhouette Head
+      const outlineColor = st.isDubSirenActive
+        ? "#fb7185"
+        : st.biPhaseOn
+        ? "#e879f9"
+        : st.isDubThrowing
+        ? "#fbbf24"
+        : st.isTubbyFilterActive
+        ? "#00ffa3"
+        : "#38bdf8";
+
+      for (let d = 0; d < 5; d++) {
+        const sway = Math.sin(phase * 2.0 + d * 0.65) * (2.0 + d * 0.4);
+        const startX = 36 - d * 2.2;
+        const startY = 16 + d * 3.2;
+        const ctrlX = 16 - d * 2.5;
+        const ctrlY = 22 + d * 4.5 + sway * 0.6;
+        const endX = 7 + (d % 2) * 3;
+        const endY = 34 + d * 5.2 + sway;
+
+        ctx.strokeStyle =
+          d % 2 === 0 ? outlineColor : "rgba(56, 189, 248, 0.58)";
+        ctx.lineWidth = 2.0 - d * 0.15;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+        ctx.stroke();
+
+        ctx.fillStyle = st.isDubThrowing ? "#fbbf24" : "#00ffa3";
+        ctx.fillRect(
+          (startX + ctrlX) * 0.5 - 1,
+          (startY + ctrlY) * 0.5 - 1,
+          2,
+          2
+        );
+      }
+
+      // B. Full Upper-Body Predator Hunter Silhouette
+      ctx.fillStyle = "#04070e";
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.85;
+      ctx.lineJoin = "round";
+
+      const armLift = anyFx ? Math.sin(phase * 2.2) * 1.8 : breathe;
+
+      ctx.beginPath();
+      ctx.moveTo(22, 78);
+      ctx.lineTo(24, 52);
+      ctx.lineTo(20, 38);
+      ctx.lineTo(31, 31);
+      ctx.lineTo(33, 17);
+      ctx.lineTo(42, 11);
+      ctx.lineTo(54, 13);
+      ctx.lineTo(59, 21);
+      ctx.lineTo(56, 29);
+      ctx.lineTo(51, 32);
+      ctx.lineTo(61, 38);
+      ctx.lineTo(69, 49 - armLift);
+      ctx.lineTo(83, 43 - armLift);
+      ctx.lineTo(86, 48 - armLift);
+      ctx.lineTo(70, 58 - armLift);
+      ctx.lineTo(59, 54);
+      ctx.lineTo(57, 78);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // C. Optical Camo Stealth Shimmer Lines across Silhouette when BI-PHASE or FLANGE is ON
+      if (st.biPhaseOn || st.flangeOn) {
+        ctx.strokeStyle = st.biPhaseOn
+          ? "rgba(232, 121, 249, 0.35)"
+          : "rgba(45, 212, 191, 0.35)";
+        ctx.lineWidth = 1;
+        for (let sy = 20; sy < 74; sy += 9) {
+          const offset = Math.sin(phase * 2.5 + sy * 0.2) * 3;
+          ctx.beginPath();
+          ctx.moveTo(27 + offset, sy);
+          ctx.lineTo(55 + offset, sy - 3);
+          ctx.stroke();
+        }
+      }
+
+      // D. Glowing Slanted Bio-Mask Visor Eye
+      ctx.fillStyle =
+        hasMuzzleFlash || st.isDubSirenActive || st.activePulseFx
+          ? "#ff1e42"
+          : st.isDubThrowing
+          ? "#fbbf24"
+          : "#00ffa3";
+      ctx.beginPath();
+      ctx.moveTo(46, 20);
+      ctx.lineTo(56, 22);
+      ctx.lineTo(53, 25.5);
+      ctx.lineTo(45, 23);
+      ctx.closePath();
+      ctx.fill();
+
+      // E. OP-1 "CWO"-STYLE VISIBLE INTERNAL SIGNAL ORGAN / REACTOR INSIDE TORSO
+      const orgX = 41;
+      const orgY = 55;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(orgX - 11, orgY - 16, 22, 31, 8);
+      ctx.stroke();
+
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(49, 29);
+      ctx.lineTo(44, 34);
+      ctx.lineTo(orgX, orgY - 16);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(orgX - 10, orgY - 15, 20, 29, 7);
+      ctx.clip();
+
+      if (st.isTubbyFilterActive) {
+        const fillH = Math.max(4, hpNorm * 28);
+        ctx.fillStyle = "rgba(0, 255, 163, 0.28)";
+        ctx.fillRect(orgX - 10, orgY + 14 - fillH, 20, fillH);
+      }
+
+      ctx.strokeStyle = st.isDubSirenActive
+        ? "#ff1e42"
+        : st.isDubThrowing
+        ? "#fbbf24"
+        : st.biPhaseOn
+        ? "#e879f9"
+        : "#00ffa3";
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      for (let wy = -13; wy <= 13; wy += 1.5) {
+        const normY = (wy + 13) / 26;
+        const freq = st.isTubbyFilterActive ? 4 + hpNorm * 6 : 5;
+        const wx =
+          orgX +
+          Math.sin(normY * Math.PI * freq - phase * 3) *
+            (anyFx ? 7.2 : 4.2) *
+            Math.sin(normY * Math.PI);
+        if (wy === -13) ctx.moveTo(wx, orgY + wy);
+        else ctx.lineTo(wx, orgY + wy);
+      }
+      ctx.stroke();
+
+      if (st.biPhaseOn || st.isDubThrowing) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let wy = -13; wy <= 13; wy += 2) {
+          const normY = (wy + 13) / 26;
+          const wx =
+            orgX -
+            Math.sin(normY * Math.PI * 5 - phase * 3) *
+              6.8 *
+              Math.sin(normY * Math.PI);
+          if (wy === -13) ctx.moveTo(wx, orgY + wy);
+          else ctx.lineTo(wx, orgY + wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // F. Floating Wrist-Gauntlet Hologram Above Raised Forearm
+      const holoX = 82;
+      const holoY = 31 - armLift;
+      ctx.save();
+      ctx.translate(holoX, holoY);
+      ctx.rotate(phase * 1.1);
+      ctx.strokeStyle = anyFx ? "#00ffa3" : "rgba(0, 255, 163, 0.55)";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(0, -5);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-5, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // G. Pivoting Shoulder Plasma Caster Cannon
+      const muzzleX = 65;
+      const muzzleY = 26.5;
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(50, 31);
+      ctx.lineTo(54, 24);
+      ctx.lineTo(65, 24);
+      ctx.lineTo(65, 29);
+      ctx.lineTo(54, 29);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Red Laser Targeting Sight Line ONLY illuminates when FX are active!
+      if (anyFx || hasMuzzleFlash) {
+        ctx.strokeStyle = hasMuzzleFlash
+          ? "rgba(255, 30, 66, 0.85)"
+          : "rgba(255, 30, 66, 0.48)";
+        ctx.lineWidth = hasMuzzleFlash ? 1.3 : 0.9;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(muzzleX, muzzleY);
+        ctx.lineTo(aimX, aimY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (hasMuzzleFlash) {
+        ctx.fillStyle = "#ff1e42";
+        ctx.beginPath();
+        ctx.arc(muzzleX + 2, muzzleY, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(muzzleX + 2, muzzleY, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    // =========================================================================
+    // 2. OP-1 STYLE "VIET CONG JUNGLE VILLAGE + UH-1 HUEY HELICOPTER" SCENE
+    // =========================================================================
+    const drawJungleVillageScope = (
+      scopeX,
+      scopeW,
+      H,
+      st,
+      anyFx,
+      hpNorm
+    ) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(scopeX, 2, scopeW, H - 4);
+      ctx.clip();
+
+      const isThermal = st.biPhaseOn; // 🌀 BI-PHASE activates 1987 Predator Thermal Infrared Vision!
+      const huey = getHueyPos(phase);
+      const hueyDmg = hutDamage[3] || 0;
+
+      // A. Night Sky / Predator Thermal Infrared Sky Backdrop
+      if (isThermal) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, "#12052c");
+        skyGrad.addColorStop(0.65, "#28094d");
+        skyGrad.addColorStop(1, "#4c0519");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(scopeX, 2, scopeW, H - 4);
+      }
+
+      // Crescent Moon / Thermal Sun Orb in Upper Right Sky
+      ctx.strokeStyle = isThermal ? "#fbbf24" : "rgba(56, 189, 248, 0.52)";
+      ctx.fillStyle = isThermal
+        ? "rgba(251, 191, 36, 0.35)"
+        : "rgba(56, 189, 248, 0.1)";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.arc(298, 15, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // B. Steep Southeast Asian Karst Limestone Mountain Peaks (Ha Long / Annamite Style)
+      ctx.fillStyle = isThermal
+        ? "rgba(59, 7, 100, 0.65)"
+        : "rgba(9, 19, 32, 0.8)";
+      ctx.strokeStyle = isThermal
+        ? "#c084fc"
+        : st.flangeOn
+        ? "#2dd4bf"
+        : "rgba(56, 189, 248, 0.28)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 65);
+      ctx.lineTo(scopeX, 48);
+      ctx.lineTo(112, 34);
+      ctx.lineTo(124, 34);
+      ctx.lineTo(135, 49);
+      ctx.lineTo(162, 27);
+      ctx.lineTo(173, 29);
+      ctx.lineTo(188, 48);
+      ctx.lineTo(226, 26);
+      ctx.lineTo(238, 30);
+      ctx.lineTo(254, 47);
+      ctx.lineTo(286, 31);
+      ctx.lineTo(314, 45);
+      ctx.lineTo(314, 65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // C. UH-1 "HUEY" HELICOPTER SWEEPING SEARCHLIGHT CONE (Shining Down on Village!)
+      {
+        const beamSwing = Math.sin(phase * 1.5) * 18;
+        const noseX = huey.x + huey.facing * 10;
+        const noseY = huey.y + 3;
+        const groundX = huey.x + huey.facing * 24 + beamSwing;
+        const beamGrad = ctx.createLinearGradient(noseX, noseY, groundX, 66);
+        beamGrad.addColorStop(
+          0,
+          anyFx
+            ? "rgba(255, 30, 66, 0.36)"
+            : isThermal
+            ? "rgba(254, 240, 138, 0.34)"
+            : "rgba(56, 189, 248, 0.26)"
+        );
+        beamGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(noseX, noseY);
+        ctx.lineTo(groundX - 18, 66);
+        ctx.lineTo(groundX + 18, 66);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // D. Swaying Tropical Jungle Palm Trees & Bamboo Groves (Whip in Rotor Wash & Laser Blast!)
+      const blastWind =
+        (hutDamage[0] + hutDamage[1] + hutDamage[2] + hueyDmg) *
+        Math.sin(phase * 14) *
+        4.2;
+      [
+        { tx: 112, ty: 65, h: 31 },
+        { tx: 170, ty: 65, h: 34 },
+        { tx: 242, ty: 65, h: 32 },
+        { tx: 298, ty: 65, h: 29 },
+      ].forEach((tree, tIdx) => {
+        const rotorWash =
+          Math.abs(huey.x - tree.tx) < 36
+            ? Math.sin(phase * 12) * 1.8
+            : 0;
+        const sway =
+          Math.sin(phase * 1.3 + tIdx * 1.4) * 2.0 + blastWind + rotorWash;
+        const crownX = tree.tx + sway;
+        const crownY = tree.ty - tree.h;
+
+        ctx.strokeStyle = isThermal ? "#f97316" : "rgba(0, 255, 163, 0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tree.tx, tree.ty);
+        ctx.quadraticCurveTo(
+          tree.tx + sway * 0.4,
+          tree.ty - tree.h * 0.5,
+          crownX,
+          crownY
+        );
+        ctx.stroke();
+
+        ctx.strokeStyle = isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.lineWidth = 1.1;
+        [-1.3, -0.65, 0, 0.65, 1.3].forEach((ang) => {
+          const fx = crownX + Math.sin(ang) * 10.5 + sway * 0.35;
+          const fy = crownY + Math.abs(ang) * 4.8 - 1.5;
+          ctx.beginPath();
+          ctx.moveTo(crownX, crownY);
+          ctx.quadraticCurveTo((crownX + fx) * 0.5, crownY - 3.8, fx, fy);
+          ctx.stroke();
+        });
+      });
+
+      // Decay Blast Recoil for All 4 Targets
+      for (let h = 0; h < 4; h++) {
+        hutDamage[h] = (hutDamage[h] || 0) * 0.91;
+      }
+
+      // E. Structure 0: Left Stilted Bamboo River House with Dock Ladder & Curved Thatch Eaves (x: 138)
+      {
+        const dmg = hutDamage[0];
+        const shkX = dmg * Math.sin(phase * 18) * 3;
+        const roofLift = dmg * 9;
+        const hx = 138 + shkX;
+
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
+        ctx.fillStyle = isThermal
+          ? "rgba(249, 115, 22, 0.28)"
+          : "rgba(10, 22, 36, 0.92)";
+        ctx.lineWidth = 1.35;
+
+        // Stilts in River + River Dock Ladder on Left
+        ctx.beginPath();
+        ctx.moveTo(hx - 10, 61);
+        ctx.lineTo(hx - 10, 70);
+        ctx.moveTo(hx, 61);
+        ctx.lineTo(hx, 69);
+        ctx.moveTo(hx + 10, 61);
+        ctx.lineTo(hx + 10, 70);
+        // Dock Ladder
+        ctx.moveTo(hx - 14, 58);
+        ctx.lineTo(hx - 17, 68);
+        ctx.moveTo(hx - 12, 58);
+        ctx.lineTo(hx - 15, 68);
+        ctx.stroke();
+
+        // Woven Bamboo Hut Body
+        ctx.beginPath();
+        ctx.rect(hx - 12, 49, 24, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cross-Hatched Bamboo Weave Texture
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(hx - 11, 50);
+        ctx.lineTo(hx - 4, 60);
+        ctx.moveTo(hx + 4, 50);
+        ctx.lineTo(hx + 11, 60);
+        ctx.stroke();
+
+        // Glowing Lantern Window
+        ctx.fillStyle =
+          dmg > 0.15 ? "#ffffff" : isThermal ? "#fef08a" : "#fbbf24";
+        ctx.fillRect(hx - 3.5, 52.5, 7, 4.5);
+
+        // Curved Southeast Asian Overhanging Thatch Roof
+        ctx.save();
+        ctx.translate(hx, 49 - roofLift);
+        ctx.rotate(dmg * 0.35);
+        ctx.fillStyle =
+          dmg > 0.15
+            ? "rgba(255, 30, 66, 0.58)"
+            : isThermal
+            ? "rgba(234, 88, 12, 0.48)"
+            : "rgba(0, 255, 163, 0.2)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-17, 1);
+        ctx.quadraticCurveTo(-7, -3, 0, -11);
+        ctx.quadraticCurveTo(7, -3, 17, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // F. Structure 1: Center Viet Cong Command Bunker, Pagoda-Roofed Longhouse & Radio Whip Antenna (x: 204)
+      {
+        const dmg = hutDamage[1];
+        const shkX = dmg * Math.cos(phase * 18) * 3.5;
+        const roofLift = dmg * 11;
+        const hx = 204 + shkX;
+
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
+        ctx.fillStyle = isThermal
+          ? "rgba(249, 115, 22, 0.32)"
+          : "rgba(10, 22, 36, 0.94)";
+        ctx.lineWidth = 1.45;
+
+        // Longhouse Walls
+        ctx.beginPath();
+        ctx.rect(hx - 18, 49, 36, 15);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sandbag Bunker Parapet Along Base (x: hx-20..hx+20, y: 60..65)
+        ctx.fillStyle = isThermal
+          ? "rgba(192, 132, 252, 0.35)"
+          : "rgba(30, 41, 59, 0.95)";
+        ctx.strokeStyle = isThermal ? "#e879f9" : "rgba(0, 255, 163, 0.55)";
+        ctx.lineWidth = 1.0;
+        for (let sb = -18; sb <= 12; sb += 6) {
+          ctx.fillRect(hx + sb, 60.5, 5.5, 3.5);
+          ctx.strokeRect(hx + sb, 60.5, 5.5, 3.5);
+        }
+
+        // Glowing Slit Windows + Bunker Doorway
+        ctx.fillStyle =
+          dmg > 0.15 ? "#ffffff" : isThermal ? "#fef08a" : "#fbbf24";
+        ctx.fillRect(hx - 13, 52.5, 6, 4.5);
+        ctx.fillRect(hx + 7, 52.5, 6, 4.5);
+        ctx.fillStyle = isThermal ? "#ff1e42" : "#00ffa3";
+        ctx.fillRect(hx - 2.5, 53, 5, 7.5);
+
+        // Two-Tiered Curved Thatch/Pagoda Roof + Radio Whip Antenna
+        ctx.save();
+        ctx.translate(hx, 49 - roofLift);
+        ctx.rotate(-dmg * 0.28);
+
+        // Radio Whip Antenna & Blinking Red Beacon on Roof
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(10, -8);
+        ctx.lineTo(12, -21);
+        ctx.stroke();
+        if (Math.sin(phase * 4) > 0 || anyFx) {
+          ctx.fillStyle = "#ff1e42";
+          ctx.beginPath();
+          ctx.arc(12, -21, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle =
+          dmg > 0.15
+            ? "rgba(255, 30, 66, 0.58)"
+            : isThermal
+            ? "rgba(234, 88, 12, 0.48)"
+            : "rgba(0, 255, 163, 0.2)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.lineWidth = 1.4;
+        // Lower Tier Eaves
+        ctx.beginPath();
+        ctx.moveTo(-23, 1);
+        ctx.quadraticCurveTo(-14, -4, -9, -7);
+        ctx.lineTo(9, -7);
+        ctx.quadraticCurveTo(14, -4, 23, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Upper Tier Crest
+        ctx.beginPath();
+        ctx.moveTo(-12, -6);
+        ctx.quadraticCurveTo(-5, -9, 0, -13);
+        ctx.quadraticCurveTo(5, -9, 12, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // G. Structure 2: Right Bamboo Jungle Sniper Watchtower (x: 272)
+      {
+        const dmg = hutDamage[2];
+        const swayX = dmg * Math.sin(phase * 20) * 4;
+        const roofLift = dmg * 10;
+        const tx = 272 + swayX;
+
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
+        ctx.lineWidth = 1.35;
+
+        // Tall Cross-Braced Bamboo Tower Legs & Ladder Rungs
+        ctx.beginPath();
+        ctx.moveTo(tx - 8, 65);
+        ctx.lineTo(tx - 5, 38);
+        ctx.moveTo(tx + 8, 65);
+        ctx.lineTo(tx + 5, 38);
+        ctx.moveTo(tx - 7, 58);
+        ctx.lineTo(tx + 6, 46);
+        ctx.moveTo(tx + 7, 58);
+        ctx.lineTo(tx - 6, 46);
+        ctx.stroke();
+
+        // Watchtower Guard Box
+        ctx.fillStyle = isThermal
+          ? "rgba(254, 240, 138, 0.35)"
+          : "rgba(10, 22, 36, 0.92)";
+        ctx.beginPath();
+        ctx.rect(tx - 8, 31, 16, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Conical Nón-Lá Style Watchtower Roof
+        ctx.save();
+        ctx.translate(tx, 31 - roofLift);
+        ctx.rotate(dmg * 0.4);
+        ctx.fillStyle =
+          dmg > 0.15 ? "rgba(255, 30, 66, 0.6)" : "rgba(0, 255, 163, 0.22)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.beginPath();
+        ctx.moveTo(-12, 1);
+        ctx.quadraticCurveTo(-4, -3, 0, -9);
+        ctx.quadraticCurveTo(4, -3, 12, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // H. Structure 3: Animated OP-1 Vector UH-1 "HUEY" HELICOPTER GUNSHIP!
+      {
+        ctx.save();
+        ctx.translate(huey.x, huey.y);
+        // Bank in flight direction + jolt sharply when hit by Predator laser!
+        const bankAngle =
+          huey.facing * 0.08 + hueyDmg * Math.sin(phase * 22) * 0.42;
+        ctx.rotate(bankAngle);
+        ctx.scale(huey.facing, 1);
+
+        const hStroke =
+          hueyDmg > 0.15
+            ? "#ff1e42"
+            : isThermal
+            ? "#fef08a"
+            : "#38bdf8";
+        const hFill =
+          hueyDmg > 0.15
+            ? "rgba(255, 30, 66, 0.48)"
+            : isThermal
+            ? "rgba(249, 115, 22, 0.42)"
+            : "rgba(12, 26, 42, 0.94)";
+
+        // 1. Landing Skids & Struts
+        ctx.strokeStyle = hStroke;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-7, 6.5);
+        ctx.lineTo(9, 6.5);
+        ctx.lineTo(11.5, 4.8);
+        ctx.moveTo(-4, 4);
+        ctx.lineTo(-4, 6.5);
+        ctx.moveTo(5, 4);
+        ctx.lineTo(5, 6.5);
+        ctx.stroke();
+
+        // 2. UH-1 Huey Fuselage, Nose Bubble & Tailboom
+        ctx.fillStyle = hFill;
+        ctx.strokeStyle = hStroke;
+        ctx.lineWidth = 1.4;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(-19, -1); // Tailboom tip
+        ctx.lineTo(-22, -6.5); // Vertical tail fin top
+        ctx.lineTo(-18, -6.5);
+        ctx.lineTo(-15, -2.2);
+        ctx.lineTo(-7, -3.8); // Engine cowling back
+        ctx.lineTo(6, -3.8); // Cabin roof
+        ctx.quadraticCurveTo(12, -3.2, 13.5, 1.2); // Curved Huey nose windshield
+        ctx.quadraticCurveTo(12, 4.2, 7, 4.2); // Chin bubble
+        ctx.lineTo(-7, 4.2); // Cabin floor
+        ctx.lineTo(-19, 0.6); // Tailboom underside
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Open Troop Cabin Door & Glowing Cockpit Window
+        ctx.fillStyle = isThermal ? "#ffffff" : "rgba(0, 255, 163, 0.28)";
+        ctx.fillRect(-3.5, -2, 6, 4.5);
+        ctx.fillStyle =
+          hueyDmg > 0.15 ? "#ff1e42" : isThermal ? "#fef08a" : "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(6.5, -2.5);
+        ctx.lineTo(11.5, 0.5);
+        ctx.lineTo(6.5, 1.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Main Rotor Mast & High-RPM Blurred Rotor Blades
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, -3.8);
+        ctx.lineTo(0, -6.5);
+        ctx.stroke();
+
+        const bladeSpan = 19 * Math.cos(phase * 18);
+        ctx.strokeStyle =
+          hueyDmg > 0.15 ? "#fbbf24" : "rgba(0, 255, 163, 0.88)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-bladeSpan, -6.6);
+        ctx.lineTo(bladeSpan, -6.6);
+        ctx.stroke();
+
+        // Full width faint rotor motion blur disc
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.32)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-19, -6.6);
+        ctx.lineTo(19, -6.6);
+        ctx.stroke();
+
+        // 5. Spinning Tail Rotor
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(-20, -4.2, 3.2, phase * 16, phase * 16 + Math.PI * 1.3);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // If Huey is under fire or Siren/Horn is active, fire amber door-gunner tracer streaks!
+        if ((anyFx && Math.sin(phase * 6) > 0.3) || hueyDmg > 0.2) {
+          const trProg = (phase * 3.5) % 1;
+          const tx1 = huey.x + (180 - huey.x) * trProg;
+          const ty1 = huey.y + 4 + (58 - huey.y) * trProg;
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(tx1, ty1);
+          ctx.lineTo(tx1 + (180 - huey.x) * 0.14, ty1 + (58 - huey.y) * 0.14);
+          ctx.stroke();
+        }
+      }
+
+      // I. Foreground Mekong River Bank, Shimmering Water Ripples & Drifting Sampan Boat (y: 65..78)
+      ctx.strokeStyle = isThermal ? "#f43f5e" : "rgba(56, 189, 248, 0.48)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 65);
+      ctx.lineTo(scopeX + scopeW, 65);
+      ctx.stroke();
+
+      // Shimmering River Reflection Lines
+      ctx.strokeStyle = isThermal
+        ? "rgba(251, 191, 36, 0.35)"
+        : "rgba(56, 189, 248, 0.24)";
+      ctx.lineWidth = 1.0;
+      for (let rx = scopeX + 12; rx < scopeX + scopeW - 12; rx += 32) {
+        const ripShift = Math.sin(phase * 2 + rx * 0.1) * 4;
+        ctx.beginPath();
+        ctx.moveTo(rx + ripShift, 70);
+        ctx.lineTo(rx + 14 + ripShift, 70);
+        ctx.moveTo(rx + 5 - ripShift, 74);
+        ctx.lineTo(rx + 16 - ripShift, 74);
+        ctx.stroke();
+      }
+
+      // Drifting Vietnamese Wooden Sampan Boat with Conical-Hat (Nón lá) Oarsman!
+      {
+        const boatX = 172 + Math.sin(phase * 0.32) * 26;
+        const boatY = 71 + Math.sin(phase * 2.4) * 0.7;
+        ctx.save();
+        ctx.translate(boatX, boatY);
+        ctx.fillStyle = isThermal ? "#f97316" : "#0b192c";
+        ctx.strokeStyle = isThermal ? "#fef08a" : "#00ffa3";
+        ctx.lineWidth = 1.25;
+        // Curved Sampan Hull
+        ctx.beginPath();
+        ctx.moveTo(-11, -1.5);
+        ctx.quadraticCurveTo(0, 3.2, 11, -1.5);
+        ctx.lineTo(7, 1.8);
+        ctx.lineTo(-7, 1.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Oarsman Silhouette + Conical Hat (Nón lá) & Bamboo Pole
+        ctx.strokeStyle = isThermal ? "#fef08a" : "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(-3, -1.5);
+        ctx.lineTo(-3, -6);
+        // Conical Nón lá Hat
+        ctx.moveTo(-6.5, -5.5);
+        ctx.lineTo(-3, -8.2);
+        ctx.lineTo(0.5, -5.5);
+        ctx.closePath();
+        // Bamboo Oar
+        ctx.moveTo(-2, -4);
+        ctx.lineTo(-7, 3.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // J. Rising Emerald High-Pass Radar Mist when 🎛️ TUBBY HP is ON
+      if (st.isTubbyFilterActive) {
+        const mistH = Math.max(6, hpNorm * 42);
+        const mistGrad = ctx.createLinearGradient(0, H - mistH, 0, H);
+        mistGrad.addColorStop(0, "rgba(0, 255, 163, 0.0)");
+        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.34)");
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(scopeX, H - mistH, scopeW, mistH);
+
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(scopeX, H - mistH);
+        ctx.lineTo(scopeX + scopeW, H - mistH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // K. Update & Draw Rising Dub Smoke Plumes & Flying Bamboo Debris from Laser Hits!
+      for (let s = smokePlumes.length - 1; s >= 0; s--) {
+        const sm = smokePlumes[s];
+        sm.x += sm.vx;
+        sm.y += sm.vy;
+        sm.rad += 0.22;
+        sm.age += 0.022;
+        if (sm.age >= 1.0) {
+          smokePlumes.splice(s, 1);
+          continue;
+        }
+        const alpha = (1 - sm.age) * 0.65;
+        ctx.strokeStyle = st.isDubThrowing
+          ? `rgba(251, 191, 36, ${alpha})`
+          : `rgba(148, 163, 184, ${alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let p = debrisParticles.length - 1; p >= 0; p--) {
+        const pt = debrisParticles[p];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.rot += pt.vRot;
+        pt.age += 0.032;
+        if (pt.age >= 1.0) {
+          debrisParticles.splice(p, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.strokeStyle = pt.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-3.5, 0);
+        ctx.lineTo(3.5, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // L. Yautja Phase-Comb Interference Grid when 🪐 FLANGE is ON
+      if (st.flangeOn) {
+        const combShift = (phase * 8) % 18;
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.26)";
+        ctx.lineWidth = 1;
+        for (let gx = scopeX + combShift; gx < scopeX + scopeW; gx += 18) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 4);
+          ctx.lineTo(gx - 10, H - 4);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    };
+
+    // =========================================================================
+    // 3. TRUE UNIDIRECTIONAL INFINITE-SPAWNING MANDELBROT (MND MODE)
+    //    Uses a 2-Octave Self-Similar Logarithmic Cascade so it ONLY zooms INWARD
+    //    in one direction forever, continuously spawning baby Mandelbrots at (0,0)!
+    // =========================================================================
+    const evalMandelPixel = (
+      pRe,
+      pIm,
+      juliaRe,
+      juliaIm,
+      jMix,
+      fMix,
+      tMix,
+      maxIter
+    ) => {
+      let zRe = pRe;
+      let zIm = pIm;
+      const cRe = pRe * (1 - jMix) + juliaRe * jMix;
+      const cIm = pIm * (1 - jMix) + juliaIm * jMix;
+      let iter = 0;
+      let zRe2 = zRe * zRe;
+      let zIm2 = zIm * zIm;
+      let minTrap = 10.0;
+
+      while (zRe2 + zIm2 <= 16.0 && iter < maxIter) {
+        const effIm =
+          fMix > 0.01 ? zIm * (1 - fMix) + Math.abs(zIm) * fMix : zIm;
+        zIm = 2 * zRe * effIm + cIm;
+        zRe = zRe2 - zIm2 + cRe;
+        zRe2 = zRe * zRe;
+        zIm2 = zIm * zIm;
+        if (tMix > 0.02) {
+          const tr = Math.min(Math.abs(zRe), Math.abs(zIm));
+          if (tr < minTrap) minTrap = tr;
+        }
+        iter++;
+      }
+      if (iter === maxIter) return { escaped: false, smooth: 0, minTrap };
+      const logZn = Math.log(zRe2 + zIm2) * 0.5;
+      const nu = Math.log(logZn / Math.LN2) / Math.LN2;
+      return { escaped: true, smooth: iter + 1 - nu, minTrap };
+    };
+
+    const drawUnidirectionalMandelbrot = (
+      scopeX,
+      scopeY,
+      scopeW,
+      scopeH,
+      st,
+      hpNorm
+    ) => {
+      if (!offCtx || !imgData) return;
+      const data = imgData.data;
+
+      const targetJulia = st.biPhaseOn ? 0.72 : 0.0;
+      const targetFold = st.flangeOn ? 0.75 : 0.0;
+      const targetTubby = st.isTubbyFilterActive ? Math.max(0.25, hpNorm) : 0.0;
+      const targetThrow = st.isDubThrowing ? 1.0 : 0.0;
+
+      juliaMixSmooth += (targetJulia - juliaMixSmooth) * 0.05;
+      foldMixSmooth += (targetFold - foldMixSmooth) * 0.05;
+      tubbyMixSmooth += (targetTubby - tubbyMixSmooth) * 0.05;
+      throwMixSmooth += (targetThrow - throwMixSmooth) * 0.05;
+
+      // Strictly forward time (NEVER reverses!)
+      fractalTime += st.isPlaying ? 0.009 : 0.005;
+      colorCyclePhase += 0.03 + throwMixSmooth * 0.09;
+
+      // zoomFract moves strictly 0.0 -> 1.0 in ONE direction!
+      const zoomFract = (fractalTime * 0.22) % 1.0;
+      const ratio = 0.14; // Each octave is 7.14x deeper
+      const scaleOuter = 1.65 * Math.pow(ratio, zoomFract);
+      const scaleInner = scaleOuter / ratio; // Next baby Mandelbrot spawning from the center!
+
+      const centerRe = -0.52;
+      const centerIm = 0.0;
+      const juliaRe = -0.745 + Math.cos(fractalTime * 0.3) * 0.03;
+      const juliaIm = 0.128 + Math.sin(fractalTime * 0.25) * 0.03;
+      const aspect = mandelW / mandelH;
+      const maxIter = 20;
+
+      for (let py = 0; py < mandelH; py++) {
+        const ny = (py / mandelH - 0.5) * 2;
+        for (let px = 0; px < mandelW; px++) {
+          const nx = (px / mandelW - 0.5) * 2 * aspect;
+
+          let dispX = 0;
+          let dispY = 0;
+          let laserHeat = 0;
+          for (let w = 0; w < impactWaves.length; w++) {
+            const imp = impactWaves[w];
+            const dx = nx - imp.cx;
+            const dy = ny - imp.cy;
+            const dist = Math.sqrt(dx * dx + dy * dy) + 0.0001;
+            const ringDist = dist - imp.age * 2.2;
+            const env =
+              Math.exp(-ringDist * ringDist * 14) *
+              (1 - imp.age) *
+              imp.strength;
+            if (env > 0.01) {
+              const ripple = Math.sin(ringDist * 20) * env * 0.24;
+              dispX += (dx / dist) * ripple;
+              dispY += (dy / dist) * ripple;
+              laserHeat += env;
+            }
+          }
+
+          const ux = nx + dispX;
+          const uy = ny + dispY;
+
+          // Evaluate Outer Mandelbrot Octave
+          const resOut = evalMandelPixel(
+            centerRe + ux * scaleOuter,
+            centerIm + uy * scaleOuter,
+            juliaRe,
+            juliaIm,
+            juliaMixSmooth,
+            foldMixSmooth,
+            tubbyMixSmooth,
+            maxIter
+          );
+
+          // If inside the dark heart of the Outer Mandelbrot, spawn the Inner Baby Mandelbrot from the center!
+          let smoothVal = resOut.smooth;
+          let escaped = resOut.escaped;
+          let trapVal = resOut.minTrap;
+
+          if (!escaped) {
+            const resIn = evalMandelPixel(
+              centerRe + ux * scaleInner,
+              centerIm + uy * scaleInner,
+              juliaRe,
+              juliaIm,
+              juliaMixSmooth,
+              foldMixSmooth,
+              tubbyMixSmooth,
+              maxIter
+            );
+            if (resIn.escaped) {
+              escaped = true;
+              smoothVal = resIn.smooth + zoomFract * 6.0;
+              trapVal = resIn.minTrap;
+            }
+          }
+
+          const idx = (py * mandelW + px) * 4;
+          if (!escaped) {
+            const redHit = Math.min(255, laserHeat * 240);
+            data[idx] = Math.min(255, 5 + redHit);
+            data[idx + 1] = Math.min(255, 9 + redHit * 0.25);
+            data[idx + 2] = 18;
+            data[idx + 3] = 255;
+          } else {
+            const t =
+              smoothVal * (0.24 + throwMixSmooth * 0.1) - colorCyclePhase;
+            let r =
+              (0.5 + 0.5 * Math.cos(t + juliaMixSmooth * 1.4 + throwMixSmooth * 0.8)) *
+              215;
+            let g =
+              (0.5 + 0.5 * Math.cos(t + 2.094 - tubbyMixSmooth * 1.1)) * 240;
+            let b = (0.5 + 0.5 * Math.cos(t + 4.188)) * 255;
+
+            if (tubbyMixSmooth > 0.02) {
+              const stalk = Math.max(0, 1 - trapVal * 6) * tubbyMixSmooth;
+              g = Math.min(255, g + stalk * 175);
+              b = Math.min(255, b + stalk * 105);
+            }
+            if (laserHeat > 0.01) {
+              r = Math.min(255, r + laserHeat * 255);
+              g = Math.min(255, g + laserHeat * 95);
+              b = Math.max(0, b - laserHeat * 80);
+            }
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+            data[idx + 3] = 255;
+          }
+        }
+      }
+
+      offCtx.putImageData(imgData, 0, 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offCanvas, scopeX, scopeY, scopeW, scopeH);
+      ctx.restore();
+    };
+
+    const renderFrame = () => {
+      const st = stateRef.current;
+      const anyFx =
+        st.isDubThrowing ||
+        st.isTubbyFilterActive ||
+        st.biPhaseOn ||
+        st.flangeOn ||
+        st.isDubSirenActive ||
+        Boolean(st.activePulseFx);
+
+      // STRICT RULE: Predator ONLY shoots when at least one Dub Effect or Trigger is active!
+      const curSig = `${st.isDubThrowing ? 1 : 0}-${
+        st.isTubbyFilterActive ? st.tubbyStepFreq : 0
+      }-${st.biPhaseOn ? 1 : 0}-${st.flangeOn ? 1 : 0}-${
+        st.isDubSirenActive ? 1 : 0
+      }-${st.activePulseFx || ""}`;
+      if (prevFxSignature && curSig !== prevFxSignature && anyFx) {
+        spawnRedLaserShot(1.3);
+      }
+      prevFxSignature = curSig;
+
+      if (anyFx) {
+        autoShotCooldown -= 1;
+        const fireInterval =
+          st.isDubSirenActive || st.activePulseFx ? 18 : 38;
+        if (autoShotCooldown <= 0) {
+          spawnRedLaserShot(1.15);
+          autoShotCooldown = fireInterval;
+        }
+      } else {
+        autoShotCooldown = 12;
+      }
+
+      const speed = anyFx ? 0.055 : st.isPlaying ? 0.035 : 0.018;
+      phase = (phase + speed) % (Math.PI * 200);
+
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.fillStyle = "#04070e";
+      ctx.fillRect(0, 0, W, H);
+
+      const hpNorm = st.isTubbyFilterActive
+        ? Math.min(1, Math.max(0.15, (st.tubbyStepFreq - 90) / 560))
+        : 0;
+
+      const scopeX = 94;
+      const scopeW = W - scopeX - 2;
+      const activeTarget =
+        st.sceneMode === "jungle"
+          ? getVillageTarget(targetStructIdx, phase)
+          : { x: scopeX + scopeW * 0.52, y: 44 };
+
+      // Advance active impact shockwaves
+      for (let i = impactWaves.length - 1; i >= 0; i--) {
+        impactWaves[i].age += 0.022;
+        if (impactWaves[i].age >= 1.0) {
+          impactWaves.splice(i, 1);
+        }
+      }
+
+      // 1. Render Active Scope Scene (Jungle Village Raid OR Unidirectional Spawning Mandelbrot)
+      if (st.sceneMode === "jungle") {
+        drawJungleVillageScope(scopeX, scopeW, H, st, anyFx, hpNorm);
+      } else {
+        drawUnidirectionalMandelbrot(scopeX, 2, scopeW, H - 4, st, hpNorm);
+      }
+
+      // 2. Advance & Render Traveling Predator RED LASER BOLTS
+      const startX = 65;
+      const startY = 26.5;
+      let hasMuzzleFlash = false;
+      const hueyNow = getHueyPos(phase);
+
+      for (let i = laserShots.length - 1; i >= 0; i--) {
+        const shot = laserShots[i];
+        shot.prog += shot.speed;
+        if (shot.prog < 0.2) hasMuzzleFlash = true;
+
+        const destX =
+          st.sceneMode === "jungle"
+            ? shot.targetIdx === 3
+              ? hueyNow.x
+              : shot.destX
+            : scopeX + scopeW * 0.52;
+        const destY =
+          st.sceneMode === "jungle"
+            ? shot.targetIdx === 3
+              ? hueyNow.y
+              : shot.destY
+            : 44 + shot.yOffset;
+
+        if (shot.prog >= 1.0) {
+          // Bolt hit target!
+          impactWaves.push({
+            age: 0.01,
+            x: destX,
+            y: destY,
+            cx: 0.0,
+            cy: (shot.yOffset / 40) * 0.5,
+            strength: shot.strength,
+          });
+
+          if (st.sceneMode === "jungle") {
+            hutDamage[shot.targetIdx] = Math.min(
+              1.0,
+              (hutDamage[shot.targetIdx] || 0) + 0.85
+            );
+            // Spawn flying bamboo roof splinters & sparks
+            for (let p = 0; p < 7; p++) {
+              const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+              const spd = 1.4 + Math.random() * 2.4;
+              debrisParticles.push({
+                x: destX,
+                y: destY - 4,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - 0.8,
+                rot: Math.random() * Math.PI,
+                vRot: (Math.random() - 0.5) * 0.35,
+                age: 0,
+                color: p % 2 === 0 ? "#ff1e42" : "#fbbf24",
+              });
+            }
+            // Spawn rising dub smoke rings
+            const smokeCount = st.isDubThrowing ? 3 : 1;
+            for (let sm = 0; sm < smokeCount; sm++) {
+              smokePlumes.push({
+                x: destX + (sm - 0.5) * 5,
+                y: destY - 6 - sm * 3,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: -0.45 - sm * 0.15,
+                rad: 3 + sm * 2,
+                age: 0,
+              });
+            }
+          }
+
+          laserShots.splice(i, 1);
+          continue;
+        }
+
+        const headX = startX + (destX - startX) * shot.prog;
+        const headY = startY + (destY - startY) * shot.prog;
+        const tailProg = Math.max(0, shot.prog - 0.18);
+        const tailX = startX + (destX - startX) * tailProg;
+        const tailY = startY + (destY - startY) * tailProg;
+
+        // Outer Crimson Plasma Glow
+        ctx.strokeStyle = "rgba(255, 24, 64, 0.95)";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(headX, headY);
+        ctx.stroke();
+
+        // Inner White-Hot Laser Core
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(
+          tailX + (headX - tailX) * 0.35,
+          tailY + (headY - tailY) * 0.35
+        );
+        ctx.lineTo(headX, headY);
+        ctx.stroke();
+      }
+
+      // 3. Draw Expanding Red-Gold Fireball / Echo Shockwave Rings at Impact Site
+      for (let i = 0; i < impactWaves.length; i++) {
+        const imp = impactWaves[i];
+        if (imp.age < 0.65) {
+          const ringAlpha = (1 - imp.age / 0.65) * 0.9;
+          ctx.strokeStyle = `rgba(255, 30, 66, ${ringAlpha})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(imp.x, imp.y, 3 + imp.age * 28, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (imp.age < 0.28) {
+            ctx.fillStyle = `rgba(251, 191, 36, ${(1 - imp.age / 0.28) * 0.75})`;
+            ctx.beginPath();
+            ctx.arc(imp.x, imp.y, 6 * (1 - imp.age / 0.28), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // 4. Predator Red Tri-Laser Reticle (∴) Scanning / Locked onto Target
+      const scanX = anyFx
+        ? activeTarget.x
+        : 205 + Math.sin(phase * 0.7) * 55;
+      const scanY = anyFx
+        ? activeTarget.y
+        : 48 + Math.cos(phase * 1.1) * 6;
+      ctx.save();
+      ctx.translate(scanX, scanY);
+      ctx.rotate(-phase * (anyFx ? 1.4 : 0.4));
+      const triRad = anyFx ? 5.2 : 3.8;
+      ctx.fillStyle = anyFx ? "#ff1e42" : "rgba(255, 30, 66, 0.55)";
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.arc(
+          Math.cos(a) * triRad,
+          Math.sin(a) * triRad,
+          1.5,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 5. Draw OP-1 "CWO"-Style Predator Man Silhouette on the Left
+      drawOp1PredatorSilhouette(
+        st,
+        anyFx,
+        hpNorm,
+        scanX,
+        scanY,
+        hasMuzzleFlash
+      );
+
+      // 6. Chamber Divider & Top Status Readouts
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 3);
+      ctx.lineTo(scopeX, H - 3);
+      ctx.stroke();
+
+      let modeTag =
+        st.sceneMode === "jungle"
+          ? anyFx
+            ? "JUNGLE // RAID"
+            : "JUNGLE // RECON"
+          : "MANDEL // SPAWN";
+      let tagColor = anyFx ? "#ff1e42" : "#00ffa3";
+
+      if (st.activePulseFx === "spring") {
+        modeTag = "SPRING // STRIKE";
+        tagColor = "#38bdf8";
+      } else if (st.isDubSirenActive) {
+        modeTag = "SIREN // SALVO";
+        tagColor = "#ff1e42";
+      } else if (st.activePulseFx === "syndrum") {
+        modeTag = "SYNDRUM // BLAST";
+        tagColor = "#22d3ee";
+      } else if (st.activePulseFx === "horn") {
+        modeTag =
+          st.dubHornMode === 1
+            ? "LASER // STRIKE"
+            : st.dubHornMode === 2
+            ? "SUB // NAPALM"
+            : "HORN // RAID";
+        tagColor = "#fbbf24";
+      } else if (anyFx) {
+        const activeNames = [];
+        if (st.isDubThrowing) activeNames.push("ECHO");
+        if (st.isTubbyFilterActive) activeNames.push(`${st.tubbyStepFreq}Hz`);
+        if (st.biPhaseOn) activeNames.push("THERMAL");
+        if (st.flangeOn) activeNames.push("CLOAK");
+        modeTag = activeNames.join("+");
+        tagColor = st.isDubThrowing
+          ? "#fbbf24"
+          : st.isTubbyFilterActive
+          ? "#00ffa3"
+          : st.biPhaseOn
+          ? "#e879f9"
+          : "#2dd4bf";
+      }
+
+      ctx.font = "800 10px Menlo, Monaco, Consolas, monospace";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.82)";
+      ctx.fillText("OP-1 // YAUTJA", 6, 11);
+
+      ctx.fillStyle = "rgba(4, 7, 14, 0.72)";
+      ctx.fillRect(scopeX + 3, 3, 114, 12);
+      ctx.font = "800 10px Menlo, Monaco, Consolas, monospace";
+      ctx.fillStyle = tagColor;
+      ctx.fillText(modeTag, scopeX + 6, 12);
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div className="av_hilton_scope_wrap">
+      <div
+        className="av_hilton_scope_screen"
+        onClick={() => fireShotRef.current?.()}
+        title="OP-1 Predator Jungle Village Raid & Unidirectional Spawning Mandelbrot Scope (Predator holds fire until Dub FX are engaged, or click screen to test-fire!)"
+      >
+        <canvas
+          ref={canvasRef}
+          width={316}
+          height={82}
+          className="av_hilton_scope_canvas"
+        />
+      </div>
+      <div
+        className="av_scope_avatar_tabs"
+        role="group"
+        aria-label="Select Scope Scene"
+      >
+        {[
+          {
+            id: "jungle",
+            label: "JNG",
+            title: "Jungle Village Raid Scene (Predator fires Red Laser at Bamboo Huts & Watchtower when FX are ON)",
+          },
+          {
+            id: "mandel",
+            label: "MND",
+            title: "Unidirectional Infinite-Spawning Mandelbrot Fractal",
+          },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`av_scope_avatar_tab ${
+              sceneMode === tab.id ? "is_active" : ""
+            }`}
+            onClick={() => setSceneMode(tab.id)}
+            title={tab.title}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Reusable ATLANTIS + ASTRAL VORTEX FO-3 Aligned Wordmark
  */
 export function AstralVortexBrandTitle({ className = "" }) {
@@ -4408,6 +6139,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     })
   );
   const [selectedTrackId, setSelectedTrackId] = useState(1);
+  const [trackDeckViewMode, setTrackDeckViewMode] = useState("all"); // "all" | "focus" | "compact" | "custom"
+  const [collapsedTracks, setCollapsedTracks] = useState({
+    1: false,
+    2: false,
+    3: false,
+    4: false,
+  });
   const [dragOverTrackId, setDragOverTrackId] = useState(null);
   const [liveTrackFilters, setLiveTrackFilters] = useState({});
   const [openSoundMenuTrackId, setOpenSoundMenuTrackId] = useState(null);
@@ -4460,10 +6198,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [isFrozenCloud, setIsFrozenCloud] = useState(false); // ❄️ FREEZE Infinite Cloud Micro-Looper Latch
   const [isDubThrowing, setIsDubThrowing] = useState(false); // ⚡ DUB THROW Momentary RE-201 Space Echo Self-Oscillation
   const [isTubbyFilterActive, setIsTubbyFilterActive] = useState(false); // 🎛️ TUBBY HP Momentary Altec 9069B Stepped Resonant Dub Sweep
+  const [tubbyStepFreq, setTubbyStepFreq] = useState(42); // Current Altec High-Pass Step Frequency (110Hz..640Hz) for OP-1 Vector Scope
   const [biPhaseOn, setBiPhaseOn] = useState(false); // 🌀 BI-PHASE Lee "Scratch" Perry 4-Stage Optical Dub Phaser
+  const [flangeOn, setFlangeOn] = useState(false); // 🪐 FLANGE Kingston Through-Zero Tape Reel Flanger
   const [isDubSirenActive, setIsDubSirenActive] = useState(false); // 🚨 SIREN Momentary NJD Analog Dub Siren
   const [dubSirenStep, setDubSirenStep] = useState(0); // Cycles 3 classic NJD siren LFO patterns on each press
   const [dubSyndrumStep, setDubSyndrumStep] = useState(0); // 💥 SYNDRUM Cycles 3 Pollard Syndrum pitch-drop zaps
+  const [dubHornStep, setDubHornStep] = useState(0); // 📯 DUB HORN Cycles 3 Sound-System Horn / Laser / Sub-Bomb triggers
+  const [activePulseFx, setActivePulseFx] = useState(null); // Momentary scope trigger pulse ("spring" | "syndrum" | "horn" | null)
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
@@ -4595,9 +6337,19 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const dubFxBusRef = useRef(null);
   const dubTubbyFilterRef = useRef(null);
   const biPhaseWetRef = useRef(null);
+  const flangeWetRef = useRef(null);
+  const pulseFxTimerRef = useRef(null);
   const masterBusTargetRef = useRef(null);
   const asyncReelsRef = useRef(asyncReels);
   const evolveHarmonyRef = useRef(evolveHarmony);
+
+  const triggerScopePulse = useCallback((fxName, durationMs = 700) => {
+    setActivePulseFx(fxName);
+    if (pulseFxTimerRef.current) clearTimeout(pulseFxTimerRef.current);
+    pulseFxTimerRef.current = setTimeout(() => {
+      setActivePulseFx(null);
+    }, durationMs);
+  }, []);
 
   useEffect(() => {
     tracksRef.current = tracks;
@@ -4652,12 +6404,72 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     selectedTrackIdRef.current = trackId;
     setSelectedTrackId(trackId);
     setMasterOverdubEnabled(true);
+    setTrackDeckViewMode((curMode) => {
+      if (curMode === "focus") {
+        setCollapsedTracks({
+          1: trackId !== 1,
+          2: trackId !== 2,
+          3: trackId !== 3,
+          4: trackId !== 4,
+        });
+      }
+      return curMode;
+    });
     setTracks((prev) => {
       const next = prev.map((t) => ({
         ...t,
         recArmed: t.id === trackId,
       }));
       tracksRef.current = next;
+      return next;
+    });
+  }, []);
+
+  // Switch Track Deck Layout Mode: "all" (All 4 Expanded), "focus" (Auto-Focus Armed Track Only), or "compact" (All 4 Slim Strips)
+  const handleSetTrackDeckViewMode = useCallback(
+    (nextMode) => {
+      setTrackDeckViewMode(nextMode);
+      if (nextMode === "all") {
+        setCollapsedTracks({ 1: false, 2: false, 3: false, 4: false });
+      } else if (nextMode === "focus") {
+        const curSel = selectedTrackIdRef.current || 1;
+        setCollapsedTracks({
+          1: curSel !== 1,
+          2: curSel !== 2,
+          3: curSel !== 3,
+          4: curSel !== 4,
+        });
+      } else if (nextMode === "compact") {
+        setCollapsedTracks({ 1: true, 2: true, 3: true, 4: true });
+      }
+    },
+    []
+  );
+
+  // Toggle collapse/expand on an individual track (or Solo-Focus on Shift+Click)
+  const toggleTrackCollapsed = useCallback((trackId, soloFocus = false) => {
+    if (soloFocus) {
+      selectedTrackIdRef.current = trackId;
+      setSelectedTrackId(trackId);
+      setTrackDeckViewMode("focus");
+      setCollapsedTracks({
+        1: trackId !== 1,
+        2: trackId !== 2,
+        3: trackId !== 3,
+        4: trackId !== 4,
+      });
+      return;
+    }
+    setCollapsedTracks((prev) => {
+      const next = { ...prev, [trackId]: !prev[trackId] };
+      const vals = [next[1], next[2], next[3], next[4]];
+      if (vals.every((v) => !v)) {
+        setTrackDeckViewMode("all");
+      } else if (vals.every((v) => v)) {
+        setTrackDeckViewMode("compact");
+      } else {
+        setTrackDeckViewMode("custom");
+      }
       return next;
     });
   }, []);
@@ -4930,7 +6742,36 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     subSonicGuard.connect(phaserStages[0]);
     phaserStages[phaserStages.length - 1].connect(biPhaseWet);
 
-    // Dedicated Dub Studio Bus (Routes 🌊 SPRING, 🚨 SIREN & 💥 SYNDRUM through 🎛️ TUBBY HP -> 🌀 BI-PHASE -> ⚡ DUB THROW Echo & Reverb)
+    // Kingston Through-Zero Style Tape Reel Flanger (🪐 FLANGE — Modulated 1.4ms..5.8ms Comb Delay Line)
+    const flangeDelay = ctx.createDelay(0.05);
+    flangeDelay.delayTime.value = 0.0036;
+    const flangeLfo = ctx.createOscillator();
+    flangeLfo.type = "triangle";
+    flangeLfo.frequency.value = 0.16; // 6.25s slow studio reel flange sweep
+    const flangeDepth = ctx.createGain();
+    flangeDepth.gain.value = 0.0022;
+    flangeLfo.connect(flangeDepth);
+    flangeDepth.connect(flangeDelay.delayTime);
+    flangeLfo.start();
+
+    const flangeLp = ctx.createBiquadFilter();
+    flangeLp.type = "lowpass";
+    flangeLp.frequency.value = 3400;
+    flangeLp.Q.value = 0.5;
+
+    const flangeFb = ctx.createGain();
+    flangeFb.gain.value = 0.44;
+    flangeDelay.connect(flangeLp);
+    flangeLp.connect(flangeFb);
+    flangeFb.connect(flangeDelay);
+
+    const flangeWet = ctx.createGain();
+    flangeWet.gain.value = 0.0;
+    flangeWetRef.current = flangeWet;
+    subSonicGuard.connect(flangeDelay);
+    flangeLp.connect(flangeWet);
+
+    // Dedicated Dub Studio Bus (Routes 🌊 SPRING, 🚨 SIREN, 💥 SYNDRUM & 📯 DUB HORN through 🎛️ TUBBY HP -> 🌀 BI-PHASE / 🪐 FLANGE -> ⚡ DUB THROW Echo & Reverb)
     const dubFxBus = ctx.createGain();
     dubFxBus.gain.value = 1.0;
     dubFxBusRef.current = dubFxBus;
@@ -4944,10 +6785,12 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dubFxBus.connect(dubTubbyFilter);
     dubTubbyFilter.connect(subSonicGuard);
     dubTubbyFilter.connect(phaserStages[0]);
+    dubTubbyFilter.connect(flangeDelay);
     dubTubbyFilter.connect(delay1);
     dubTubbyFilter.connect(delay2);
     dubTubbyFilter.connect(convolver);
     biPhaseWet.connect(delay1);
+    flangeWet.connect(delay1);
 
     const eqLowNode = ctx.createBiquadFilter();
     eqLowNode.type = "lowshelf";
@@ -4993,6 +6836,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     reverbWet.connect(subSonicGuard);
     subSonicGuard.connect(eqLowNode);
     biPhaseWet.connect(eqLowNode);
+    flangeWet.connect(eqLowNode);
     eqLowNode.connect(eqMidNode);
     eqMidNode.connect(eqHighNode);
     eqHighNode.connect(masterLimiter);
@@ -8803,6 +10647,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const triggerDubSpringSplash = useCallback(() => {
     const ctx = ensureAudioEngine();
     const now = ctx.currentTime;
+    triggerScopePulse("spring", 850);
 
     // Ensure echo & reverb tails are audible for the spring splash
     if (delayWetRef.current && delayMix < 0.25) {
@@ -8861,7 +10706,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     nGain.connect(splashBus);
     noiseSrc.start(now);
     noiseSrc.stop(now + 0.42);
-  }, [delayMix, ensureAudioEngine, reverbMix]);
+  }, [delayMix, ensureAudioEngine, reverbMix, triggerScopePulse]);
 
   // 🚨 SIREN: Momentary NJD / Jah Shaka Analog LFO Dub Siren into Tape Echo & Reverb
   const stopDubSiren = useCallback(() => {
@@ -8953,6 +10798,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   // 🎛️ TUBBY HP: 1-Click Toggle ON/OFF King Tubby Altec Stepped High-Pass Dub Filter (0.0 dB flat Butterworth Q so it never spikes or distorts!)
   const stopTubbyFilter = useCallback(() => {
     setIsTubbyFilterActive(false);
+    setTubbyStepFreq(42);
     if (tubbyTimerRef.current) {
       clearInterval(tubbyTimerRef.current);
       tubbyTimerRef.current = null;
@@ -8988,6 +10834,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     const altecSteps = [110, 175, 260, 380, 520, 640, 460, 310, 190, 130];
     const dubBusSteps = [160, 260, 390, 560, 780, 920, 680, 460, 290, 190];
     let stepIdx = 0;
+    setTubbyStepFreq(altecSteps[0]);
     if (subSonicGuardRef.current) {
       subSonicGuardRef.current.Q.cancelScheduledValues(now);
       subSonicGuardRef.current.Q.setValueAtTime(0.0, now);
@@ -9014,6 +10861,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       const c = audioCtxRef.current;
       if (!c) return;
       stepIdx = (stepIdx + 1) % altecSteps.length;
+      setTubbyStepFreq(altecSteps[stepIdx]);
       const tNow = c.currentTime;
       if (subSonicGuardRef.current) {
         subSonicGuardRef.current.frequency.cancelScheduledValues(tNow);
@@ -9048,10 +10896,25 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [biPhaseOn, ensureAudioEngine]);
 
+  // 🪐 FLANGE: Toggle Kingston Through-Zero Style Tape Reel Flanger (Modulated 1.4ms..5.8ms Comb Delay Line)
+  const toggleDubFlange = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const nextOn = !flangeOn;
+    setFlangeOn(nextOn);
+    if (flangeWetRef.current) {
+      flangeWetRef.current.gain.setTargetAtTime(
+        nextOn ? 0.34 : 0.0,
+        ctx.currentTime,
+        0.06
+      );
+    }
+  }, [ensureAudioEngine, flangeOn]);
+
   // 💥 SYNDRUM: Scientist / Mad Professor Pollard Syndrum Analog Pitch-Drop Dub Zap
   const triggerDubSyndrum = useCallback(() => {
     const ctx = ensureAudioEngine();
     const now = ctx.currentTime;
+    triggerScopePulse("syndrum", 680);
     const mode = dubSyndrumStep % 3;
     setDubSyndrumStep((s) => (s + 1) % 3);
 
@@ -9108,7 +10971,133 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     fmOsc.start(now);
     osc.stop(now + 0.64);
     fmOsc.stop(now + 0.64);
-  }, [delayMix, dubSyndrumStep, ensureAudioEngine, reverbMix]);
+  }, [delayMix, dubSyndrumStep, ensureAudioEngine, reverbMix, triggerScopePulse]);
+
+  // 📯 DUB HORN: 3-Mode UK / Jamaican Sound System Trigger (0: Roots Brass Horn Skank | 1: Jah Shaka Sci-Fi Laser | 2: Seismic Sub Bomb)
+  const triggerDubHorn = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    const mode = dubHornStep % 3;
+    setDubHornStep((s) => (s + 1) % 3);
+    triggerScopePulse("horn", 860);
+
+    if (delayWetRef.current && delayMix < 0.32) {
+      delayWetRef.current.gain.setTargetAtTime(0.5, now, 0.02);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.2, 0.45);
+    }
+    if (reverbWetRef.current && reverbMix < 0.35) {
+      reverbWetRef.current.gain.setTargetAtTime(0.56, now, 0.02);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.4, 0.5);
+    }
+
+    const hornBus = ctx.createGain();
+    hornBus.gain.setValueAtTime(0.46, now);
+    hornBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+    if (dubFxBusRef.current) {
+      hornBus.connect(dubFxBusRef.current);
+    } else {
+      if (delayNode1Ref.current) hornBus.connect(delayNode1Ref.current);
+      if (convolverRef.current) hornBus.connect(convolverRef.current);
+      if (masterBusTargetRef.current)
+        hornBus.connect(masterBusTargetRef.current);
+    }
+
+    if (mode === 0) {
+      // Mode 0: Channel One / King Tubby Roots Minor-7th Brass Horn Section Skank (D4 - F4 - A4 - C5)
+      const hornFilter = ctx.createBiquadFilter();
+      hornFilter.type = "lowpass";
+      hornFilter.frequency.setValueAtTime(380, now);
+      hornFilter.frequency.exponentialRampToValueAtTime(2200, now + 0.06);
+      hornFilter.frequency.exponentialRampToValueAtTime(620, now + 0.42);
+      hornFilter.Q.value = 2.1;
+      hornFilter.connect(hornBus);
+
+      [293.66, 349.23, 440.0, 523.25].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq * 0.98, now);
+        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+        osc.detune.value = (idx - 1.5) * 7;
+
+        const vGain = ctx.createGain();
+        vGain.gain.setValueAtTime(0.0001, now);
+        vGain.gain.linearRampToValueAtTime(0.18, now + 0.025);
+        vGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+
+        osc.connect(vGain);
+        vGain.connect(hornFilter);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      });
+    } else if (mode === 1) {
+      // Mode 1: Jah Shaka Sci-Fi Ring-Mod Laser Beam Sweep
+      const laserOsc = ctx.createOscillator();
+      laserOsc.type = "sawtooth";
+      laserOsc.frequency.setValueAtTime(220, now);
+      laserOsc.frequency.exponentialRampToValueAtTime(1680, now + 0.09);
+      laserOsc.frequency.exponentialRampToValueAtTime(92, now + 0.52);
+
+      const modOsc = ctx.createOscillator();
+      modOsc.type = "square";
+      modOsc.frequency.setValueAtTime(64, now);
+      modOsc.frequency.exponentialRampToValueAtTime(14, now + 0.48);
+      const modGain = ctx.createGain();
+      modGain.gain.setValueAtTime(280, now);
+      modGain.gain.exponentialRampToValueAtTime(8, now + 0.45);
+      modOsc.connect(modGain);
+      modGain.connect(laserOsc.frequency);
+
+      const laserLp = ctx.createBiquadFilter();
+      laserLp.type = "bandpass";
+      laserLp.frequency.setValueAtTime(1900, now);
+      laserLp.frequency.exponentialRampToValueAtTime(340, now + 0.5);
+      laserLp.Q.value = 2.4;
+
+      laserOsc.connect(laserLp);
+      laserLp.connect(hornBus);
+      laserOsc.start(now);
+      modOsc.start(now);
+      laserOsc.stop(now + 0.56);
+      modOsc.stop(now + 0.56);
+    } else {
+      // Mode 2: UK Sound System Sub-Sonic Bass Drop Bomb (115Hz -> 38Hz warm sub boom)
+      const subOsc = ctx.createOscillator();
+      subOsc.type = "sine";
+      subOsc.frequency.setValueAtTime(118, now);
+      subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.68);
+
+      const overtoneOsc = ctx.createOscillator();
+      overtoneOsc.type = "triangle";
+      overtoneOsc.frequency.setValueAtTime(236, now);
+      overtoneOsc.frequency.exponentialRampToValueAtTime(76, now + 0.52);
+
+      const subLp = ctx.createBiquadFilter();
+      subLp.type = "lowpass";
+      subLp.frequency.setValueAtTime(260, now);
+      subLp.frequency.exponentialRampToValueAtTime(85, now + 0.68);
+      subLp.Q.value = 0.7;
+
+      const subGain = ctx.createGain();
+      subGain.gain.setValueAtTime(0.55, now);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+      const ovGain = ctx.createGain();
+      ovGain.gain.setValueAtTime(0.2, now);
+      ovGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+      subOsc.connect(subGain);
+      overtoneOsc.connect(ovGain);
+      subGain.connect(subLp);
+      ovGain.connect(subLp);
+      subLp.connect(hornBus);
+
+      subOsc.start(now);
+      overtoneOsc.start(now);
+      subOsc.stop(now + 0.78);
+      overtoneOsc.stop(now + 0.52);
+    }
+  }, [delayMix, dubHornStep, ensureAudioEngine, reverbMix, triggerScopePulse]);
 
   // Load Preset (INIT resets all Master, FX, Cosmic & Track controls to 100% Neutral / OFF; musical presets V1–V7 engage their signature space)
   const handleSelectPreset = useCallback(
@@ -9153,8 +11142,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         stopDubThrow();
         stopTubbyFilter();
         setBiPhaseOn(false);
+        setFlangeOn(false);
         if (biPhaseWetRef.current && audioCtxRef.current) {
           biPhaseWetRef.current.gain.setTargetAtTime(
+            0,
+            audioCtxRef.current.currentTime,
+            0.03
+          );
+        }
+        if (flangeWetRef.current && audioCtxRef.current) {
+          flangeWetRef.current.gain.setTargetAtTime(
             0,
             audioCtxRef.current.currentTime,
             0.03
@@ -10685,11 +12682,97 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       </div>
 
       {/* =====================================================================
-          ROW 2: 4 INDEPENDENT TAPE TRACKS (WAVEFORM / WAV DROP / MIC + SWELL)
+          ROW 2: 4 INDEPENDENT TAPE TRACKS (WITH COLLAPSIBLE DECK REAL ESTATE BAR)
          ===================================================================== */}
+      <div
+        className="av_tracks_view_bar"
+        role="toolbar"
+        aria-label="Track Deck Layout & Visibility Manager"
+      >
+        <div className="av_tracks_view_left">
+          <span className="av_tracks_view_lbl">TRACK DECK:</span>
+          <button
+            type="button"
+            className={`av_deck_view_btn ${
+              trackDeckViewMode === "all" ? "is_active" : ""
+            }`}
+            onClick={() => handleSetTrackDeckViewMode("all")}
+            title="⊞ ALL 4 EXPANDED — Show all 4 tracks with full waveform, ADSR & filter controls"
+            data-av-tooltip="⊞ ALL 4 — Expands all 4 tape tracks for full parameter editing"
+          >
+            ⊞ ALL 4
+          </button>
+          <button
+            type="button"
+            className={`av_deck_view_btn is_focus_mode ${
+              trackDeckViewMode === "focus" ? "is_active" : ""
+            }`}
+            onClick={() => handleSetTrackDeckViewMode("focus")}
+            title="🎯 FOCUS ARMED — Automatically expands ONLY the currently selected/armed track and collapses the other 3 into slim 34px live strips (Pulls Keyboard & Master Bus right up to the top!)"
+            data-av-tooltip="🎯 FOCUS ARMED — Auto-expands only the active track & collapses the other 3 into slim 34px strips so Keyboard & Master Bus sit near the top!"
+          >
+            🎯 FOCUS ARMED (TRK {selectedTrackId})
+          </button>
+          <button
+            type="button"
+            className={`av_deck_view_btn ${
+              trackDeckViewMode === "compact" ? "is_active" : ""
+            }`}
+            onClick={() => handleSetTrackDeckViewMode("compact")}
+            title="⊟ COMPACT ALL — Collapses all 4 tracks into sleek 34px live mixer strips so Transport, Tracks, Keyboard & Dub Chamber all fit in one view"
+            data-av-tooltip="⊟ COMPACT ALL — Collapses all 4 tracks into 34px live channel strips for maximum Keyboard & Dub Chamber real estate"
+          >
+            ⊟ COMPACT ALL
+          </button>
+        </div>
+
+        <div className="av_tracks_view_right">
+          <span className="av_tracks_view_hint">
+            CLICK TO SHOW/HIDE • SHIFT+CLICK TO SOLO-FOCUS:
+          </span>
+          <div className="av_track_vis_pills">
+            {tracks.map((t) => {
+              const isCol = Boolean(collapsedTracks[t.id]);
+              const isSel = selectedTrackId === t.id;
+              const hasAudio =
+                Boolean(t.sampleName) ||
+                (t.recordedSegments && t.recordedSegments.length > 0) ||
+                (t.droneNotes && t.droneNotes.length > 0);
+              return (
+                <button
+                  key={`vis-pill-${t.id}`}
+                  type="button"
+                  className={`av_track_vis_pill ${!isCol ? "is_expanded" : "is_collapsed"} ${
+                    isSel ? "is_selected" : ""
+                  } ${hasAudio ? "has_audio" : ""}`}
+                  onClick={(e) => toggleTrackCollapsed(t.id, e.shiftKey)}
+                  title={`Track ${t.id}: Currently ${
+                    isCol ? "Collapsed (34px strip)" : "Expanded"
+                  } • Click to ${
+                    isCol ? "expand" : "collapse"
+                  } • Shift+Click to Focus only Track ${t.id}`}
+                  data-av-tooltip={`TRK ${t.id} [${
+                    isCol ? "SLIM STRIP" : "EXPANDED"
+                  }] — Click to ${
+                    isCol ? "expand" : "collapse"
+                  } • Shift+Click to Focus ONLY Track ${t.id}`}
+                >
+                  <span className="av_vis_pill_dot" />
+                  <span>TRK {t.id}</span>
+                  <span className="av_vis_pill_chevron">
+                    {isCol ? "▸" : "▾"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       <div className="av_tracks_stack">
         {tracks.map((track) => {
           const isSelected = selectedTrackId === track.id;
+          const isCollapsed = Boolean(collapsedTracks[track.id]);
           const profile =
             SWELL_PROFILES[track.swellProfileId] || SWELL_PROFILES.drone;
           const isSamplerKeyMode =
@@ -10701,10 +12784,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             track.sampleDurationSec
               ? Math.max(0.25, track.sampleDurationSec)
               : getTrackEffectiveLoopSec(track.id, loopLengthSec, asyncReels);
-          const waveLabel = (
+          const activeOpt =
             WAVEFORM_OPTIONS.find((w) => w.id === track.waveform) ||
-            WAVEFORM_OPTIONS[0]
-          ).label;
+            WAVEFORM_OPTIONS[0];
+          const activeGrp =
+            WAVEFORM_OPT_GROUPS.find((g) =>
+              g.options.some((o) => o.id === track.waveform)
+            ) || WAVEFORM_OPT_GROUPS[0];
+          const waveLabel = activeOpt.label;
           const startFrac = Math.min(
             0.9,
             Math.max(0, track.startOffset || 0)
@@ -10718,6 +12805,243 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           const activeWinSec = Math.max(0.05, endSec - startSec);
           const activeSliceBounds = getActiveLoopSlices(track);
           const activeSliceCount = Math.max(1, activeSliceBounds.length - 1);
+
+          // If this track is collapsed, render the sleek 34px Single-Row Hardware Channel Strip
+          if (isCollapsed) {
+            const layerCount = track.recordedSegments?.length || 0;
+            const hasDrone = track.droneNotes && track.droneNotes.length > 0;
+            const statusText = track.isMicRecording
+              ? "● REC MIC"
+              : layerCount > 0
+              ? `📼 ${layerCount} LAYER${layerCount > 1 ? "S" : ""}`
+              : track.sampleName && track.samplePlayMode !== "sampler"
+              ? `🔁 ${track.sampleName}`
+              : hasDrone
+              ? `✨ ${evolveHarmony ? "EVOLVING" : "LOOPING"} (${getTrackEffectiveLoopSec(
+                  track.id,
+                  loopLengthSec,
+                  asyncReels
+                )}s)`
+              : "BLANK TAPE";
+            const loopProgPct = isPlaying
+              ? Math.min(
+                  100,
+                  Math.max(
+                    0,
+                    ((elapsedLoopSec %
+                      Math.max(
+                        0.5,
+                        getTrackEffectiveLoopSec(
+                          track.id,
+                          loopLengthSec,
+                          asyncReels
+                        )
+                      )) /
+                      Math.max(
+                        0.5,
+                        getTrackEffectiveLoopSec(
+                          track.id,
+                          loopLengthSec,
+                          asyncReels
+                        )
+                      )) *
+                      100
+                  )
+                )
+              : 0;
+
+            return (
+              <div
+                key={track.id}
+                className={`av_track_row is_collapsed_track ${
+                  isSelected ? "is_selected_track" : ""
+                } ${
+                  track.recArmed || track.isMicRecording
+                    ? "is_recording_track"
+                    : ""
+                }`}
+                onClick={() => selectAndArmTrack(track.id)}
+              >
+                <div className="av_collapsed_left_group">
+                  <button
+                    type="button"
+                    className="av_track_collapse_btn is_collapsed"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleTrackCollapsed(track.id, e.shiftKey);
+                    }}
+                    title={`Expand Track ${track.id} (Shift+Click to Focus ONLY Track ${track.id})`}
+                  >
+                    ▸
+                  </button>
+
+                  <button
+                    type="button"
+                    className="av_collapsed_trk_btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectAndArmTrack(track.id);
+                    }}
+                    title={`Select & arm TRACK ${track.id}`}
+                  >
+                    <span className="av_track_led" />
+                    <span className="av_collapsed_trk_name">
+                      TRK {track.id}
+                    </span>
+                  </button>
+
+                  <div
+                    className="av_ms_row av_collapsed_ms"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      className={`av_ms_btn ${
+                        track.muted ? "mute_active" : ""
+                      }`}
+                      onClick={() =>
+                        updateTrack(track.id, { muted: !track.muted })
+                      }
+                      title={`Mute Track ${track.id}`}
+                    >
+                      M
+                    </button>
+                    <button
+                      type="button"
+                      className={`av_ms_btn ${
+                        track.soloed ? "solo_active" : ""
+                      }`}
+                      onClick={() =>
+                        updateTrack(track.id, { soloed: !track.soloed })
+                      }
+                      title={`Solo Track ${track.id}`}
+                    >
+                      S
+                    </button>
+                  </div>
+                </div>
+
+                {/* Compact Sound Stepper (◀ + Sound Name + ▶) */}
+                <div
+                  className={`av_collapsed_sound_pill ${activeGrp.accent}`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    className="av_sound_step_btn"
+                    onClick={() => handleStepTrackWaveform(track, -1)}
+                    title={`Previous ${activeGrp.shortTab}`}
+                  >
+                    ◀
+                  </button>
+                  <button
+                    type="button"
+                    className="av_collapsed_sound_name"
+                    onClick={() => {
+                      selectAndArmTrack(track.id);
+                      toggleTrackCollapsed(track.id, false);
+                    }}
+                    title={`Active Sound: ${activeOpt.label} — Click to expand Track ${track.id}`}
+                  >
+                    <span>{activeOpt.icon || "🎛️"}</span>
+                    <span>{activeOpt.shortLabel || activeOpt.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="av_sound_step_btn"
+                    onClick={() => handleStepTrackWaveform(track, 1)}
+                    title={`Next ${activeGrp.shortTab}`}
+                  >
+                    ▶
+                  </button>
+                </div>
+
+                {/* Live Mini Playhead Progress Bar & Layer / Stem Telemetry */}
+                <div
+                  className="av_collapsed_telemetry_bar"
+                  onClick={() => {
+                    selectAndArmTrack(track.id);
+                    toggleTrackCollapsed(track.id, false);
+                  }}
+                  title="Click to expand full Track Waveform & Controls"
+                >
+                  <div
+                    className="av_collapsed_progress_fill"
+                    style={{ width: `${loopProgPct}%` }}
+                  />
+                  <span className="av_collapsed_status_txt">{statusText}</span>
+                  {track.stutterMode && track.stutterMode !== "off" && (
+                    <span className="av_collapsed_fx_tag">
+                      ⚡ {track.stutterMode.toUpperCase()}
+                    </span>
+                  )}
+                </div>
+
+                {/* Inline Mini Volume Fader + FX Send Pill + Expand Button */}
+                <div
+                  className="av_collapsed_right_group"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <label
+                    className="av_collapsed_vol_wrap"
+                    title={`Track ${track.id} Volume: ${Math.round(
+                      track.volume * 100
+                    )}%`}
+                  >
+                    <span className="av_collapsed_vol_lbl">
+                      VOL {Math.round(track.volume * 100)}%
+                    </span>
+                    <input
+                      type="range"
+                      className="av_collapsed_vol_slider"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={track.volume}
+                      onDoubleClick={() =>
+                        updateTrack(track.id, { volume: 0.8 })
+                      }
+                      onChange={(e) =>
+                        updateTrack(track.id, {
+                          volume: parseFloat(e.target.value),
+                        })
+                      }
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    className={`av_collapsed_fx_btn ${
+                      (track.fxSend ?? 0) > 0.01 ? "is_fx_on" : ""
+                    }`}
+                    onClick={() =>
+                      updateTrack(track.id, {
+                        fxSend: (track.fxSend ?? 0) > 0.01 ? 0 : 0.85,
+                      })
+                    }
+                    title={`Toggle Track ${track.id} Master FX Send (${
+                      (track.fxSend ?? 0) > 0.01
+                        ? `${Math.round((track.fxSend ?? 0) * 100)}% Wet`
+                        : "0% Dry"
+                    })`}
+                  >
+                    {(track.fxSend ?? 0) > 0.01
+                      ? `FX ${Math.round((track.fxSend ?? 0) * 100)}%`
+                      : "DRY"}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="av_collapsed_expand_pill"
+                    onClick={() => toggleTrackCollapsed(track.id, false)}
+                    title={`Expand Track ${track.id}`}
+                  >
+                    EXPAND ▾
+                  </button>
+                </div>
+              </div>
+            );
+          }
 
           return (
             <div
@@ -10744,25 +13068,40 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 if (file) handleTrackFileLoad(track.id, file);
               }}
             >
-              {/* 1. TRACK ID & MUTE / SOLO */}
+              {/* 1. TRACK ID, COLLAPSE TOGGLE & MUTE / SOLO */}
               <div className="av_track_id_col">
-                <button
-                  type="button"
-                  className="av_track_select_btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    selectAndArmTrack(track.id);
-                  }}
-                  title={`Select & arm TRACK ${track.id} for keyboard recording`}
-                >
-                  <span className="av_track_led" />
-                  <div>
-                    <span className="av_track_name">TRACK {track.id}</span>
-                    <span className="av_track_role_sub">
-                      {profile.shortLabel.replace(/^\d\.\s*/, "")}
-                    </span>
-                  </div>
-                </button>
+                <div className="av_track_id_top_row">
+                  <button
+                    type="button"
+                    className="av_track_select_btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectAndArmTrack(track.id);
+                    }}
+                    title={`Select & arm TRACK ${track.id} for keyboard recording`}
+                  >
+                    <span className="av_track_led" />
+                    <div>
+                      <span className="av_track_name">TRK {track.id}</span>
+                      <span className="av_track_role_sub">
+                        {profile.shortLabel.replace(/^\d\.\s*/, "")}
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="av_track_collapse_btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleTrackCollapsed(track.id, e.shiftKey);
+                    }}
+                    title={`Collapse Track ${track.id} into a 34px slim strip (Shift+Click to Focus ONLY Track ${track.id})`}
+                    data-av-tooltip={`COLLAPSE TRK ${track.id} — Folds this track into a 34px slim strip so Keyboard & Master Bus move closer to the top (Shift+Click to Focus ONLY Track ${track.id})`}
+                  >
+                    ▾
+                  </button>
+                </div>
 
                 <div className="av_ms_row">
                   <button
@@ -13103,7 +15442,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             </div>
           </div>
 
-          {/* Hilton Sound // Dub Chamber (2x3 Dub Studio Matrix in Atlantis Cyan Style) */}
+          {/* Hilton Sound // Dub Chamber (OP-1 Style Functional Vector Display + 2x4 Hardware Dub Studio Matrix) */}
           <div
             className="av_dub_fx_strip"
             role="group"
@@ -13111,7 +15450,6 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           >
             <div className="av_dub_fx_hdr">
               <div className="av_hilton_brand_group">
-                <TrojanDubEmblem size={24} />
                 <div className="av_hilton_text_stack">
                   <span
                     className="av_hilton_justified"
@@ -13126,10 +15464,22 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   </div>
                 </div>
               </div>
-              <span className="av_dub_fx_sub">FX CHAIN → DUB TRIGGERS</span>
+
+              <HiltonDubScopeCanvas
+                isDubThrowing={isDubThrowing}
+                isTubbyFilterActive={isTubbyFilterActive}
+                tubbyStepFreq={tubbyStepFreq}
+                biPhaseOn={biPhaseOn}
+                flangeOn={flangeOn}
+                isDubSirenActive={isDubSirenActive}
+                activePulseFx={activePulseFx}
+                dubHornMode={(dubHornStep + 2) % 3}
+                isPlaying={isPlaying}
+              />
             </div>
 
             <div className="av_dub_fx_grid">
+              {/* ROW 1: 4 LATCHING DUB PROCESSORS (THROW | TUBBY HP | BI-PHASE | FLANGE) */}
               <button
                 type="button"
                 className={`av_dub_fx_pad pad_throw ${
@@ -13141,7 +15491,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   isDubThrowing ? "ON" : "OFF"
                 }] — Toggle warm RE-201 Space Echo dub swell ON/OFF`}
               >
-                ⚡ {isDubThrowing ? "THROW ON" : "DUB THROW"}
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="throw" />
+                  <span className="av_dub_pad_title">
+                    {isDubThrowing ? "THROW ON" : "THROW"}
+                  </span>
+                </div>
+                <span className="av_dub_pad_sub">RE-201 ECHO</span>
               </button>
 
               <button
@@ -13155,7 +15512,16 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   isTubbyFilterActive ? "ON" : "OFF"
                 }] — Toggle King Tubby stepped high-pass dub sweep ON/OFF`}
               >
-                🎛️ {isTubbyFilterActive ? "TUBBY ON" : "TUBBY HP"}
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="tubby" />
+                  <span className="av_dub_pad_title">
+                    {isTubbyFilterActive ? "TUBBY ON" : "TUBBY HP"}
+                  </span>
+                </div>
+                <span className="av_dub_pad_sub">
+                  {isTubbyFilterActive ? `${tubbyStepFreq}Hz STEP` : "ALTEC HP"}
+                </span>
               </button>
 
               <button
@@ -13169,17 +15535,53 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   biPhaseOn ? "ON" : "OFF"
                 }] — Toggle Lee 'Scratch' Perry Black Ark 4-stage optical dub phaser ON/OFF`}
               >
-                🌀 {biPhaseOn ? "PHASE ON" : "BI-PHASE"}
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="biphase" />
+                  <span className="av_dub_pad_title">
+                    {biPhaseOn ? "PHASE ON" : "BI-PHASE"}
+                  </span>
+                </div>
+                <span className="av_dub_pad_sub">OPTICAL 4-STG</span>
               </button>
 
               <button
                 type="button"
-                className="av_dub_fx_pad pad_spring"
-                onClick={triggerDubSpringSplash}
-                title="🌊 SPRING SPLASH (Click) — Fires a King Tubby / Fisher SpaceXpander mechanical dual-spring tank coil crash into the Tape Echo & Reverb chamber!"
-                data-av-tooltip="🌊 SPRING SPLASH — Triggers a metallic mechanical spring-tank coil crash into the Tape Delay & Reverb chamber"
+                className={`av_dub_fx_pad pad_flange ${
+                  flangeOn ? "is_active" : ""
+                }`}
+                onClick={toggleDubFlange}
+                title="🪐 TAPE FLANGE (Toggle ON/OFF) — Kingston through-zero style tape reel flanger (1.4ms–5.8ms comb sweep) across the dub mix & triggers!"
+                data-av-tooltip={`🪐 TAPE FLANGE [${
+                  flangeOn ? "ON" : "OFF"
+                }] — Toggle Kingston through-zero tape reel flanger ON/OFF`}
               >
-                🌊 SPRING
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="flange" />
+                  <span className="av_dub_pad_title">
+                    {flangeOn ? "FLANGE ON" : "FLANGE"}
+                  </span>
+                </div>
+                <span className="av_dub_pad_sub">REEL JET</span>
+              </button>
+
+              {/* ROW 2: 4 DUB SOUND-SYSTEM TRIGGERS ROUTED THROUGH ACTIVE FX ABOVE (SPRING | SIREN | SYNDRUM | DUB HORN) */}
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_spring ${
+                  activePulseFx === "spring" ? "is_active" : ""
+                }`}
+                onClick={triggerDubSpringSplash}
+                title="🌊 SPRING SPLASH (Click) — Fires a King Tubby / Fisher SpaceXpander mechanical dual-spring tank coil crash through any active Dub FX above into the Tape Echo & Reverb!"
+                data-av-tooltip="🌊 SPRING SPLASH — Mechanical spring-tank coil crash routed through active Dub FX above"
+              >
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="spring" />
+                  <span className="av_dub_pad_title">SPRING</span>
+                </div>
+                <span className="av_dub_pad_sub">TANK CRASH</span>
               </button>
 
               <button
@@ -13201,20 +15603,55 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   stopDubSiren();
                 }}
                 onPointerCancel={stopDubSiren}
-                title="🚨 DUB SIREN (Hold) — Fires a classic NJD / Jah Shaka LFO-modulated analog dub siren into the Tape Echo & Reverb! Cycles 3 LFO patterns on each press."
-                data-av-tooltip="🚨 DUB SIREN (HOLD) — Classic NJD analog LFO dub siren routed into Tape Echo & Reverb (Cycles 3 siren patterns)"
+                title="🚨 DUB SIREN (Hold) — Fires a classic NJD / Jah Shaka LFO-modulated analog dub siren through any active Dub FX above into the Tape Echo & Reverb! Cycles 3 LFO patterns on each press."
+                data-av-tooltip="🚨 DUB SIREN (HOLD) — Classic NJD analog LFO dub siren routed through active Dub FX above"
               >
-                🚨 SIREN
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="siren" />
+                  <span className="av_dub_pad_title">SIREN</span>
+                </div>
+                <span className="av_dub_pad_sub">HOLD N.J.D.</span>
               </button>
 
               <button
                 type="button"
-                className="av_dub_fx_pad pad_syndrum"
+                className={`av_dub_fx_pad pad_syndrum ${
+                  activePulseFx === "syndrum" ? "is_active" : ""
+                }`}
                 onClick={triggerDubSyndrum}
-                title="💥 SYNDRUM ZAP (Click) — Scientist / Mad Professor Pollard Syndrum exponential pitch-drop analog tom/laser zap routed straight into the Tape Echo & Reverb!"
-                data-av-tooltip="💥 SYNDRUM ZAP — Scientist / Pollard Syndrum exponential pitch-drop dub zap into Tape Echo & Reverb"
+                title="💥 SYNDRUM ZAP (Click) — Scientist / Mad Professor Pollard Syndrum exponential pitch-drop analog tom/laser zap routed through any active Dub FX above!"
+                data-av-tooltip="💥 SYNDRUM ZAP — Pollard Syndrum exponential pitch-drop dub zap routed through active Dub FX"
               >
-                💥 SYNDRUM
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="syndrum" />
+                  <span className="av_dub_pad_title">SYNDRUM</span>
+                </div>
+                <span className="av_dub_pad_sub">PITCH ZAP</span>
+              </button>
+
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_horn ${
+                  activePulseFx === "horn" ? "is_active" : ""
+                }`}
+                onClick={triggerDubHorn}
+                title="📯 DUB HORN / LASER / SUB (Click) — Cycles 3 Sound System blasts (1: Roots Brass Horn Skank, 2: Jah Shaka Sci-Fi Laser, 3: Sub-Sonic Bass Bomb) routed through any active Dub FX above!"
+                data-av-tooltip="📯 DUB HORN — Cycles Brass Horn Skank, Sci-Fi Laser & Sub-Sonic Bass Bomb through active Dub FX"
+              >
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="horn" />
+                  <span className="av_dub_pad_title">DUB HORN</span>
+                </div>
+                <span className="av_dub_pad_sub">
+                  {dubHornStep % 3 === 0
+                    ? "BRASS SKANK"
+                    : dubHornStep % 3 === 1
+                    ? "LASER BEAM"
+                    : "SUB BOMB"}
+                </span>
               </button>
             </div>
           </div>
