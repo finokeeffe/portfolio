@@ -3966,7 +3966,7 @@
 .av_scope_avatar_tabs {
     display: flex;
     flex-direction: column;
-    gap: 1.5px;
+    gap: 1px;
     flex-shrink: 0;
 }
 
@@ -3976,10 +3976,10 @@
     border-radius: 3px;
     color: rgba(255, 255, 255, 0.55);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.32rem;
+    font-size: 0.29rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
-    padding: 1.5px 3.5px;
+    letter-spacing: 0.03em;
+    padding: 1px 3px;
     line-height: 1;
     cursor: pointer;
     transition: all 0.12s ease;
@@ -3997,11 +3997,11 @@
     box-shadow: 0 0 6px rgba(0, 255, 163, 0.3);
 }
 
-/* 2x4 Backlit Hardware Studio Trigger Matrix */
+/* 2x5 Backlit Hardware Studio Trigger Matrix */
 .av_dub_fx_grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3.5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
 }
 
 .av_dub_fx_pad {
@@ -4232,6 +4232,47 @@
 .av_dub_fx_pad.pad_horn.is_active .av_dub_pad_led {
     background: #bef264;
     box-shadow: 0 0 8px #bef264;
+}
+
+/* Pad 9: 💍 RING MOD (Scientist / Shaka Neon Magenta-Pink) */
+.av_dub_fx_pad.pad_ringmod {
+    border-color: rgba(244, 114, 182, 0.42);
+    color: #fbcfe8;
+}
+.av_dub_fx_pad.pad_ringmod .av_dub_pad_led {
+    background: rgba(244, 114, 182, 0.4);
+}
+.av_dub_fx_pad.pad_ringmod:hover,
+.av_dub_fx_pad.pad_ringmod.is_active {
+    background: linear-gradient(180deg, #4a153b 0%, #260a1e 100%);
+    border-color: #f472b6;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(244, 114, 182, 0.48);
+}
+.av_dub_fx_pad.pad_ringmod.is_active .av_dub_pad_led {
+    background: #f472b6;
+    box-shadow: 0 0 8px #f472b6;
+}
+
+/* Pad 10: ⚡ THUNDER / MELODICA / RIMSHOT (Storm Lightning Gold) */
+.av_dub_fx_pad.pad_thunder {
+    border-color: rgba(250, 204, 21, 0.45);
+    color: #fef08a;
+}
+.av_dub_fx_pad.pad_thunder .av_dub_pad_led {
+    background: rgba(250, 204, 21, 0.42);
+}
+.av_dub_fx_pad.pad_thunder:hover,
+.av_dub_fx_pad.pad_thunder:active,
+.av_dub_fx_pad.pad_thunder.is_active {
+    background: linear-gradient(180deg, #4d3d08 0%, #261e03 100%);
+    border-color: #fde047;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.52);
+}
+.av_dub_fx_pad.pad_thunder.is_active .av_dub_pad_led {
+    background: #fde047;
+    box-shadow: 0 0 8px #fde047;
 }
 
 /* 3-Band Master Sculpting Equalizer in Bounce Console */

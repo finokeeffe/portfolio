@@ -260,6 +260,39 @@ export function DubPadVectorIcon({ type }) {
           />
         </svg>
       );
+    case "ringmod":
+      // Scientist / Jah Shaka Interlocking Ring-Modulator Carrier Circles
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <circle
+            cx="5.0"
+            cy="7"
+            r="3.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+          />
+          <circle
+            cx="9.0"
+            cy="7"
+            r="3.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+          />
+          <circle cx="7.0" cy="7" r="1.1" fill="currentColor" />
+        </svg>
+      );
+    case "thunder":
+      // King Tubby / Shaka Zulu Forked Lightning Bolt + Thunder Arc
+      return (
+        <svg viewBox="0 0 14 14" className="av_dub_pad_svg" aria-hidden="true">
+          <polygon
+            points="8.2,1.2 3.2,7.2 6.8,7.2 5.4,12.8 10.8,6.4 7.2,6.4"
+            fill="currentColor"
+          />
+        </svg>
+      );
     case "horn":
     default:
       // Yautja Spear-Tip Sonic Wave
@@ -299,12 +332,14 @@ export function HiltonDubScopeCanvas({
   tubbyStepFreq = 42,
   biPhaseOn = false,
   flangeOn = false,
+  ringModOn = false,
   isDubSirenActive = false,
   activePulseFx = null,
   dubHornMode = 0,
+  dubThunderMode = 0,
   isPlaying = false,
 }) {
-  const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Viet Cong / Jungle Village Raid) | "mandel" (Unidirectional Spawning Mandelbrot)
+  const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Viet Cong / Jungle Village Raid) | "zulu" (Shaka Zulu Warrior vs Predator) | "mandel" (14-Octave Deep-Zoom Mandelbrot)
   const canvasRef = useRef(null);
   const fireShotRef = useRef(null);
   const stateRef = useRef({
@@ -314,9 +349,11 @@ export function HiltonDubScopeCanvas({
     tubbyStepFreq,
     biPhaseOn,
     flangeOn,
+    ringModOn,
     isDubSirenActive,
     activePulseFx,
     dubHornMode,
+    dubThunderMode,
     isPlaying,
   });
 
@@ -328,9 +365,11 @@ export function HiltonDubScopeCanvas({
       tubbyStepFreq,
       biPhaseOn,
       flangeOn,
+      ringModOn,
       isDubSirenActive,
       activePulseFx,
       dubHornMode,
+      dubThunderMode,
       isPlaying,
     };
   }, [
@@ -340,9 +379,11 @@ export function HiltonDubScopeCanvas({
     tubbyStepFreq,
     biPhaseOn,
     flangeOn,
+    ringModOn,
     isDubSirenActive,
     activePulseFx,
     dubHornMode,
+    dubThunderMode,
     isPlaying,
   ]);
 
@@ -1327,9 +1368,413 @@ export function HiltonDubScopeCanvas({
     };
 
     // =========================================================================
-    // 3. TRUE UNIDIRECTIONAL INFINITE-SPAWNING MANDELBROT (MND MODE)
-    //    Uses a 2-Octave Self-Similar Logarithmic Cascade so it ONLY zooms INWARD
-    //    in one direction forever, continuously spawning baby Mandelbrots at (0,0)!
+    // 2B. OP-1 STYLE "SHAKA A ZULU WARRIOR VS PREDATOR" (ZLU MODE)
+    //     African Savannah & Kraal Village where Shaka (feather plume, Nguni
+    //     cowhide shield, Iklwa & flying Assegai spears) clashes with the Predator!
+    // =========================================================================
+    const zuluSpears = [];
+    const getShakaPos = (ph, anyFx) => {
+      const chargeX = anyFx
+        ? 172 + Math.sin(ph * 2.1) * 24
+        : 194 + Math.sin(ph * 0.65) * 10;
+      const leapY =
+        anyFx && Math.sin(ph * 3.2) > 0.35
+          ? 56 - Math.abs(Math.sin(ph * 3.2)) * 11
+          : 58;
+      return { x: chargeX, y: leapY };
+    };
+
+    const drawZuluWarriorScope = (
+      scopeX,
+      scopeW,
+      H,
+      st,
+      anyFx,
+      hpNorm
+    ) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(scopeX, 2, scopeW, H - 4);
+      ctx.clip();
+
+      const isThermal = st.biPhaseOn;
+      const shaka = getShakaPos(phase, anyFx);
+      const shieldDmg = hutDamage[1] || 0;
+
+      // A. African Savannah Sunset / Thermal Infrared Backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      if (isThermal) {
+        skyGrad.addColorStop(0, "#12052c");
+        skyGrad.addColorStop(0.65, "#3b0764");
+        skyGrad.addColorStop(1, "#7c2d12");
+      } else {
+        skyGrad.addColorStop(0, "#050b16");
+        skyGrad.addColorStop(0.6, "#171326");
+        skyGrad.addColorStop(1, "#2a160d");
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(scopeX, 2, scopeW, H - 4);
+
+      // Large African Blood-Gold Sun / Moon Disc on Horizon
+      ctx.fillStyle = isThermal
+        ? "rgba(254, 240, 138, 0.32)"
+        : "rgba(251, 191, 36, 0.18)";
+      ctx.strokeStyle = isThermal ? "#fef08a" : "rgba(251, 191, 36, 0.65)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(248, 36, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // B. Distant Drakensberg Escarpment Mesa & Flat-Topped Acacia Trees
+      ctx.fillStyle = "rgba(8, 12, 22, 0.85)";
+      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.35)";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 65);
+      ctx.lineTo(scopeX, 49);
+      ctx.lineTo(122, 39);
+      ctx.lineTo(156, 39);
+      ctx.lineTo(170, 50);
+      ctx.lineTo(275, 44);
+      ctx.lineTo(295, 36);
+      ctx.lineTo(314, 38);
+      ctx.lineTo(314, 65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Flat-Topped Savannah Acacia Trees (x: 132 & x: 288)
+      [
+        { tx: 130, ty: 65, h: 28, span: 18 },
+        { tx: 290, ty: 65, h: 31, span: 20 },
+      ].forEach((ac, idx) => {
+        const sway = Math.sin(phase * 1.1 + idx) * 1.4;
+        const topX = ac.tx + sway;
+        const topY = ac.ty - ac.h;
+        ctx.strokeStyle = isThermal ? "#fb923c" : "rgba(251, 191, 36, 0.58)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(ac.tx, ac.ty);
+        ctx.lineTo(topX, topY + 6);
+        ctx.lineTo(topX - ac.span * 0.55, topY);
+        ctx.moveTo(topX, topY + 6);
+        ctx.lineTo(topX + ac.span * 0.55, topY);
+        ctx.stroke();
+
+        // Flat Acacia Canopy
+        ctx.fillStyle = isThermal
+          ? "rgba(234, 88, 12, 0.42)"
+          : "rgba(0, 255, 163, 0.22)";
+        ctx.strokeStyle = isThermal ? "#fde047" : "#00ffa3";
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.ellipse(topX, topY, ac.span * 0.72, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // C. Traditional Zulu Kraal Beehive Dome Huts (iQukwane) at x: 232 & x: 266
+      [
+        { kx: 232, r: 12, dmgIdx: 0 },
+        { kx: 266, r: 14, dmgIdx: 2 },
+      ].forEach((hut) => {
+        const dmg = hutDamage[hut.dmgIdx] || 0;
+        const shk = dmg * Math.sin(phase * 18) * 2.5;
+        const hx = hut.kx + shk;
+        ctx.fillStyle =
+          dmg > 0.15
+            ? "rgba(255, 30, 66, 0.48)"
+            : isThermal
+            ? "rgba(249, 115, 22, 0.32)"
+            : "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#38bdf8";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(hx, 65, hut.r, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Woven Grass Arch Ribs & Low Arched Doorway
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.arc(hx, 65, hut.r * 0.68, Math.PI, 0, false);
+        ctx.stroke();
+
+        ctx.fillStyle = dmg > 0.15 ? "#ffffff" : "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(hx, 65, 3.6, Math.PI, 0, false);
+        ctx.fill();
+      });
+
+      // D. Secondary Impi Warrior Silhouette in Background (Chestnut Bull Horn Formation)
+      {
+        const impiX = 216 + Math.cos(phase * 1.4) * 6;
+        const impiY = 60;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        // Head + Plume
+        ctx.arc(impiX, impiY - 14, 2.2, 0, Math.PI * 2);
+        ctx.moveTo(impiX, impiY - 16);
+        ctx.lineTo(impiX + 3, impiY - 21);
+        // Torso & Running Legs
+        ctx.moveTo(impiX, impiY - 12);
+        ctx.lineTo(impiX, impiY - 3);
+        ctx.lineTo(impiX - 4, impiY + 5);
+        ctx.moveTo(impiX, impiY - 3);
+        ctx.lineTo(impiX + 4, impiY + 5);
+        // Raised Spear
+        ctx.moveTo(impiX - 5, impiY - 12);
+        ctx.lineTo(impiX + 6, impiY - 17);
+        ctx.stroke();
+      }
+
+      // E. SHAKA — THE ZULU WARRIOR KING (Foreground Hero Silhouette Facing Predator!)
+      {
+        const sx = shaka.x;
+        const sy = shaka.y;
+        const stepSwing = Math.sin(phase * (anyFx ? 5.5 : 2.2)) * 5.5;
+        const spearThrust =
+          anyFx || shieldDmg > 0.1 ? Math.sin(phase * 7.5) * 6.5 : 0;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        const warriorColor =
+          shieldDmg > 0.15
+            ? "#ffffff"
+            : st.activePulseFx === "thunder"
+            ? "#fde047"
+            : isThermal
+            ? "#fbbf24"
+            : "#00ffa3";
+
+        // 1. Athletic Warrior Silhouette (Head, Royal Lourie/Crane Feather Plume, Headband, Muscular Torso & Striding Legs)
+        ctx.strokeStyle = warriorColor;
+        ctx.fillStyle = "#050b14";
+        ctx.lineWidth = 1.75;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(0, -24, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Royal Tall Feather Plume & Leopard-Skin Headring (Isicoco)
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -26);
+        ctx.lineTo(3.5, -26);
+        ctx.moveTo(0, -27.5);
+        ctx.quadraticCurveTo(4, -34, 7 + Math.sin(phase * 3) * 2, -37);
+        ctx.moveTo(1, -27.5);
+        ctx.quadraticCurveTo(6, -32, 9, -33);
+        ctx.stroke();
+
+        // Torso & Flowing Ceremonial Kilt (Amabeshu)
+        ctx.strokeStyle = warriorColor;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(0, -20);
+        ctx.lineTo(-1, -7);
+        // Front & Back Striding Legs + White Cowtail Leglets (Imishokobezi)
+        ctx.moveTo(-1, -7);
+        ctx.lineTo(-5 - stepSwing * 0.6, 0);
+        ctx.lineTo(-7 - stepSwing, 7);
+        ctx.moveTo(-1, -7);
+        ctx.lineTo(5 + stepSwing * 0.6, 0);
+        ctx.lineTo(7 + stepSwing, 7);
+        ctx.stroke();
+
+        // White Cowtail Knee/Ankle Fringes
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-5 - stepSwing * 0.6, 0);
+        ctx.lineTo(-2 - stepSwing * 0.6, 1.5);
+        ctx.moveTo(5 + stepSwing * 0.6, 0);
+        ctx.lineTo(8 + stepSwing * 0.6, 1.5);
+        ctx.stroke();
+
+        // 2. Rear Arm Cocked Back Wielding the Iconic Short-Stabbing Spear (IKLWA!)
+        ctx.strokeStyle = warriorColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(8, -22);
+        ctx.lineTo(4 - spearThrust * 0.5, -26);
+        ctx.stroke();
+
+        // Iklwa Spear Shaft & Broad Leaf-Shaped Iron Blade Pointed at Predator (Left)
+        const spX = -4 - spearThrust;
+        const spY = -25;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(14 - spearThrust * 0.4, -23);
+        ctx.lineTo(spX, spY);
+        ctx.stroke();
+
+        // Broad Glowing Leaf Blade (Iklwa Tip)
+        ctx.fillStyle = st.ringModOn ? "#e879f9" : "#00ffa3";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(spX, spY);
+        ctx.lineTo(spX - 7.5, spY - 0.5);
+        ctx.lineTo(spX - 2.5, spY - 2.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Iconic Full-Length Oval NGUNI COWHIDE SHIELD (Isihlangu) Held Forward Facing Predator!
+        const shX = -11 - (shieldDmg > 0.1 ? -2.2 : 0);
+        const shY = -12;
+        ctx.save();
+        ctx.translate(shX, shY);
+        ctx.rotate(-0.12 + shieldDmg * 0.22);
+
+        // Central Wooden Shield Staff (Mgobo) with Fur Tuft Top
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, -15);
+        ctx.lineTo(0, 14);
+        ctx.stroke();
+
+        // pointed Oval Nguni Shield Body
+        ctx.fillStyle =
+          shieldDmg > 0.15
+            ? "rgba(255, 30, 66, 0.72)"
+            : isThermal
+            ? "rgba(234, 88, 12, 0.55)"
+            : "rgba(15, 28, 46, 0.95)";
+        ctx.strokeStyle =
+          shieldDmg > 0.15
+            ? "#ffffff"
+            : st.ringModOn
+            ? "#e879f9"
+            : "#38bdf8";
+        ctx.lineWidth = 1.55;
+        ctx.beginPath();
+        ctx.moveTo(0, -13);
+        ctx.quadraticCurveTo(6.5, 0, 0, 13);
+        ctx.quadraticCurveTo(-6.5, 0, 0, -13);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Traditional Zulu Cowhide Symmetrical Slit Markings (Amabelo) Down Center
+        ctx.fillStyle = "#00ffa3";
+        for (let mk = -7; mk <= 7; mk += 3.5) {
+          ctx.fillRect(-2.4, mk - 0.8, 1.8, 1.4);
+          ctx.fillRect(0.6, mk - 0.8, 1.8, 1.4);
+        }
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // F. Shaka Counter-Attack: Spawn & Render Flying Glowing Assegai Spears Hurling Left Toward Predator!
+      if (anyFx && Math.random() < 0.075 && zuluSpears.length < 4) {
+        zuluSpears.push({
+          x: shaka.x - 10,
+          y: shaka.y - 22 + (Math.random() - 0.5) * 6,
+          vx: -3.8 - Math.random() * 1.4,
+          vy: -0.55 + (Math.random() - 0.5) * 0.4,
+          age: 0,
+        });
+      }
+      for (let z = zuluSpears.length - 1; z >= 0; z--) {
+        const sp = zuluSpears[z];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.025;
+        sp.age += 0.025;
+        if (sp.x < scopeX + 4 || sp.age >= 1.0) {
+          zuluSpears.splice(z, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(Math.atan2(sp.vy, sp.vx));
+        // Glowing Assegai Spear Shaft
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(7, 0);
+        ctx.stroke();
+        // Cyan/White Iron Spearhead
+        ctx.fillStyle = "#00ffa3";
+        ctx.beginPath();
+        ctx.moveTo(11, 0);
+        ctx.lineTo(5, -2.2);
+        ctx.lineTo(5, 2.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // G. Savannah Ground Horizon, Tubby High-Pass Mist, Debris & Smoke
+      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 65);
+      ctx.lineTo(scopeX + scopeW, 65);
+      ctx.stroke();
+
+      for (let h = 0; h < 4; h++) {
+        hutDamage[h] = (hutDamage[h] || 0) * 0.9;
+      }
+
+      if (st.isTubbyFilterActive) {
+        const mistH = Math.max(6, hpNorm * 40);
+        const mistGrad = ctx.createLinearGradient(0, H - mistH, 0, H);
+        mistGrad.addColorStop(0, "rgba(0, 255, 163, 0.0)");
+        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.32)");
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(scopeX, H - mistH, scopeW, mistH);
+      }
+
+      for (let p = debrisParticles.length - 1; p >= 0; p--) {
+        const pt = debrisParticles[p];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.rot += pt.vRot;
+        pt.age += 0.035;
+        if (pt.age >= 1.0) {
+          debrisParticles.splice(p, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.strokeStyle = pt.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-3.2, 0);
+        ctx.lineTo(3.2, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    };
+
+    // =========================================================================
+    // 3. COMPLETE 14-OCTAVE DEEP-ZOOM MANDELBROT SEQUENCE (MND MODE)
+    //    Travels continuously from 1x overview down to 16,384x (2^14) deep inside
+    //    Seahorse Valley (-0.743643887, +0.131825904) over a full 40-second dive
+    //    with adaptive iteration depth (24 -> 64) and a smooth end-of-journey crossfade!
     // =========================================================================
     const evalMandelPixel = (
       pRe,
@@ -1369,6 +1814,44 @@ export function HiltonDubScopeCanvas({
       return { escaped: true, smooth: iter + 1 - nu, minTrap };
     };
 
+    const shadeMandelSample = (
+      res,
+      laserHeat,
+      colorPhase,
+      jMix,
+      tMix,
+      thMix,
+      rMod
+    ) => {
+      if (!res.escaped) {
+        const redHit = Math.min(255, laserHeat * 240);
+        return [
+          Math.min(255, 5 + redHit),
+          Math.min(255, 9 + redHit * 0.25),
+          18,
+        ];
+      }
+      const t =
+        res.smooth * (0.2 + thMix * 0.08 + rMod * 0.14) - colorPhase;
+      let r =
+        (0.5 + 0.5 * Math.cos(t + jMix * 1.4 + thMix * 0.8 + rMod * 1.2)) *
+        220;
+      let g = (0.5 + 0.5 * Math.cos(t + 2.094 - tMix * 1.1)) * 242;
+      let b = (0.5 + 0.5 * Math.cos(t + 4.188)) * 255;
+
+      if (tMix > 0.02) {
+        const stalk = Math.max(0, 1 - res.minTrap * 6) * tMix;
+        g = Math.min(255, g + stalk * 175);
+        b = Math.min(255, b + stalk * 105);
+      }
+      if (laserHeat > 0.01) {
+        r = Math.min(255, r + laserHeat * 255);
+        g = Math.min(255, g + laserHeat * 95);
+        b = Math.max(0, b - laserHeat * 80);
+      }
+      return [r, g, b];
+    };
+
     const drawUnidirectionalMandelbrot = (
       scopeX,
       scopeY,
@@ -1380,32 +1863,50 @@ export function HiltonDubScopeCanvas({
       if (!offCtx || !imgData) return;
       const data = imgData.data;
 
-      const targetJulia = st.biPhaseOn ? 0.72 : 0.0;
-      const targetFold = st.flangeOn ? 0.75 : 0.0;
+      const targetJulia = st.biPhaseOn ? 0.65 : 0.0;
+      const targetFold = st.flangeOn ? 0.7 : 0.0;
       const targetTubby = st.isTubbyFilterActive ? Math.max(0.25, hpNorm) : 0.0;
       const targetThrow = st.isDubThrowing ? 1.0 : 0.0;
+      const ringModAmt = st.ringModOn ? 0.75 : 0.0;
 
       juliaMixSmooth += (targetJulia - juliaMixSmooth) * 0.05;
       foldMixSmooth += (targetFold - foldMixSmooth) * 0.05;
       tubbyMixSmooth += (targetTubby - tubbyMixSmooth) * 0.05;
       throwMixSmooth += (targetThrow - throwMixSmooth) * 0.05;
 
-      // Strictly forward time (NEVER reverses!)
-      fractalTime += st.isPlaying ? 0.009 : 0.005;
-      colorCyclePhase += 0.03 + throwMixSmooth * 0.09;
+      // Strictly forward time across a full 14-octave (16,384x) deep zoom sequence (~40s full journey!)
+      fractalTime += st.isPlaying ? 0.0055 : 0.0038;
+      colorCyclePhase += 0.026 + throwMixSmooth * 0.08;
 
-      // zoomFract moves strictly 0.0 -> 1.0 in ONE direction!
-      const zoomFract = (fractalTime * 0.22) % 1.0;
-      const ratio = 0.14; // Each octave is 7.14x deeper
-      const scaleOuter = 1.65 * Math.pow(ratio, zoomFract);
-      const scaleInner = scaleOuter / ratio; // Next baby Mandelbrot spawning from the center!
+      const maxOctaves = 14.0; // 2^14 = 16,384x deep zoom into Seahorse Valley!
+      const zoomOctaves = fractalTime % maxOctaves;
+      const scaleCur = 1.55 * Math.pow(0.5, zoomOctaves);
+      // Adaptive iteration count grows smoothly from 24 to 62 as magnification deepens so filaments stay razor-sharp
+      const maxIter = Math.round(24 + (zoomOctaves / maxOctaves) * 38);
 
-      const centerRe = -0.52;
-      const centerIm = 0.0;
-      const juliaRe = -0.745 + Math.cos(fractalTime * 0.3) * 0.03;
-      const juliaIm = 0.128 + Math.sin(fractalTime * 0.25) * 0.03;
+      // Smooth cosine crossfade back to 1x overview only during the final 1.2 octaves (after 91% of the deep zoom is complete!)
+      const xfadeAlpha =
+        zoomOctaves > maxOctaves - 1.2
+          ? 0.5 -
+            0.5 *
+              Math.cos(
+                ((zoomOctaves - (maxOctaves - 1.2)) / 1.2) * Math.PI
+              )
+          : 0.0;
+      const scaleNextWrap =
+        1.55 * Math.pow(0.5, Math.max(0, zoomOctaves - maxOctaves));
+
+      // Famous Seahorse Valley spiral & mini-Mandelbrot filament coordinates
+      const targetRe = -0.743643887037159;
+      const targetIm = 0.131825904205312;
+      // Gently glide from full-set center (-0.55, 0.0) onto the Seahorse Valley target during the first 2 octaves
+      const panLock = Math.min(1.0, zoomOctaves / 2.2);
+      const centerRe = -0.55 + (targetRe - -0.55) * panLock;
+      const centerIm = targetIm * panLock;
+
+      const juliaRe = -0.745 + Math.cos(fractalTime * 0.25) * 0.024;
+      const juliaIm = 0.128 + Math.sin(fractalTime * 0.22) * 0.024;
       const aspect = mandelW / mandelH;
-      const maxIter = 20;
 
       for (let py = 0; py < mandelH; py++) {
         const ny = (py / mandelH - 0.5) * 2;
@@ -1436,10 +1937,9 @@ export function HiltonDubScopeCanvas({
           const ux = nx + dispX;
           const uy = ny + dispY;
 
-          // Evaluate Outer Mandelbrot Octave
-          const resOut = evalMandelPixel(
-            centerRe + ux * scaleOuter,
-            centerIm + uy * scaleOuter,
+          const resMain = evalMandelPixel(
+            centerRe + ux * scaleCur,
+            centerIm + uy * scaleCur,
             juliaRe,
             juliaIm,
             juliaMixSmooth,
@@ -1447,62 +1947,46 @@ export function HiltonDubScopeCanvas({
             tubbyMixSmooth,
             maxIter
           );
+          let [r, g, b] = shadeMandelSample(
+            resMain,
+            laserHeat,
+            colorCyclePhase,
+            juliaMixSmooth,
+            tubbyMixSmooth,
+            throwMixSmooth,
+            ringModAmt
+          );
 
-          // If inside the dark heart of the Outer Mandelbrot, spawn the Inner Baby Mandelbrot from the center!
-          let smoothVal = resOut.smooth;
-          let escaped = resOut.escaped;
-          let trapVal = resOut.minTrap;
-
-          if (!escaped) {
-            const resIn = evalMandelPixel(
-              centerRe + ux * scaleInner,
-              centerIm + uy * scaleInner,
+          if (xfadeAlpha > 0.005) {
+            const resWrap = evalMandelPixel(
+              -0.55 + ux * scaleNextWrap,
+              uy * scaleNextWrap,
               juliaRe,
               juliaIm,
               juliaMixSmooth,
               foldMixSmooth,
               tubbyMixSmooth,
-              maxIter
+              24
             );
-            if (resIn.escaped) {
-              escaped = true;
-              smoothVal = resIn.smooth + zoomFract * 6.0;
-              trapVal = resIn.minTrap;
-            }
+            const [rw, gw, bw] = shadeMandelSample(
+              resWrap,
+              laserHeat,
+              colorCyclePhase,
+              juliaMixSmooth,
+              tubbyMixSmooth,
+              throwMixSmooth,
+              ringModAmt
+            );
+            r = r * (1 - xfadeAlpha) + rw * xfadeAlpha;
+            g = g * (1 - xfadeAlpha) + gw * xfadeAlpha;
+            b = b * (1 - xfadeAlpha) + bw * xfadeAlpha;
           }
 
           const idx = (py * mandelW + px) * 4;
-          if (!escaped) {
-            const redHit = Math.min(255, laserHeat * 240);
-            data[idx] = Math.min(255, 5 + redHit);
-            data[idx + 1] = Math.min(255, 9 + redHit * 0.25);
-            data[idx + 2] = 18;
-            data[idx + 3] = 255;
-          } else {
-            const t =
-              smoothVal * (0.24 + throwMixSmooth * 0.1) - colorCyclePhase;
-            let r =
-              (0.5 + 0.5 * Math.cos(t + juliaMixSmooth * 1.4 + throwMixSmooth * 0.8)) *
-              215;
-            let g =
-              (0.5 + 0.5 * Math.cos(t + 2.094 - tubbyMixSmooth * 1.1)) * 240;
-            let b = (0.5 + 0.5 * Math.cos(t + 4.188)) * 255;
-
-            if (tubbyMixSmooth > 0.02) {
-              const stalk = Math.max(0, 1 - trapVal * 6) * tubbyMixSmooth;
-              g = Math.min(255, g + stalk * 175);
-              b = Math.min(255, b + stalk * 105);
-            }
-            if (laserHeat > 0.01) {
-              r = Math.min(255, r + laserHeat * 255);
-              g = Math.min(255, g + laserHeat * 95);
-              b = Math.max(0, b - laserHeat * 80);
-            }
-            data[idx] = r;
-            data[idx + 1] = g;
-            data[idx + 2] = b;
-            data[idx + 3] = 255;
-          }
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = 255;
         }
       }
 
@@ -1520,6 +2004,7 @@ export function HiltonDubScopeCanvas({
         st.isTubbyFilterActive ||
         st.biPhaseOn ||
         st.flangeOn ||
+        st.ringModOn ||
         st.isDubSirenActive ||
         Boolean(st.activePulseFx);
 
@@ -1527,8 +2012,8 @@ export function HiltonDubScopeCanvas({
       const curSig = `${st.isDubThrowing ? 1 : 0}-${
         st.isTubbyFilterActive ? st.tubbyStepFreq : 0
       }-${st.biPhaseOn ? 1 : 0}-${st.flangeOn ? 1 : 0}-${
-        st.isDubSirenActive ? 1 : 0
-      }-${st.activePulseFx || ""}`;
+        st.ringModOn ? 1 : 0
+      }-${st.isDubSirenActive ? 1 : 0}-${st.activePulseFx || ""}`;
       if (prevFxSignature && curSig !== prevFxSignature && anyFx) {
         spawnRedLaserShot(1.3);
       }
@@ -1562,9 +2047,12 @@ export function HiltonDubScopeCanvas({
 
       const scopeX = 94;
       const scopeW = W - scopeX - 2;
+      const shakaNow = getShakaPos(phase, anyFx);
       const activeTarget =
         st.sceneMode === "jungle"
           ? getVillageTarget(targetStructIdx, phase)
+          : st.sceneMode === "zulu"
+          ? { x: shakaNow.x - 10, y: shakaNow.y - 12 }
           : { x: scopeX + scopeW * 0.52, y: 44 };
 
       // Advance active impact shockwaves
@@ -1575,11 +2063,39 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // 1. Render Active Scope Scene (Jungle Village Raid OR Unidirectional Spawning Mandelbrot)
+      // 1. Render Active Scope Scene (Jungle Village Raid | Shaka Zulu vs Predator | 14-Octave Deep-Zoom Mandelbrot)
       if (st.sceneMode === "jungle") {
         drawJungleVillageScope(scopeX, scopeW, H, st, anyFx, hpNorm);
+      } else if (st.sceneMode === "zulu") {
+        drawZuluWarriorScope(scopeX, scopeW, H, st, anyFx, hpNorm);
       } else {
         drawUnidirectionalMandelbrot(scopeX, 2, scopeW, H - 4, st, hpNorm);
+      }
+
+      // 1B. If ⚡ THUNDER (or Lightning Crack) is triggered, strike a jagged forked lightning bolt from the sky!
+      if (st.activePulseFx === "thunder") {
+        const boltX =
+          st.sceneMode === "zulu"
+            ? shakaNow.x - 10
+            : scopeX + scopeW * 0.48 + Math.sin(phase * 11) * 28;
+        ctx.save();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(boltX - 8, 2);
+        ctx.lineTo(boltX + 4, 21);
+        ctx.lineTo(boltX - 5, 34);
+        ctx.lineTo(boltX + 7, 50);
+        ctx.lineTo(boltX, 65);
+        // Forked secondary branch
+        ctx.moveTo(boltX - 5, 34);
+        ctx.lineTo(boltX - 18, 52);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.restore();
       }
 
       // 2. Advance & Render Traveling Predator RED LASER BOLTS
@@ -1598,12 +2114,22 @@ export function HiltonDubScopeCanvas({
             ? shot.targetIdx === 3
               ? hueyNow.x
               : shot.destX
+            : st.sceneMode === "zulu"
+            ? shot.targetIdx % 2 === 1
+              ? shakaNow.x - 10
+              : shot.targetIdx === 0
+              ? 232
+              : 266
             : scopeX + scopeW * 0.52;
         const destY =
           st.sceneMode === "jungle"
             ? shot.targetIdx === 3
               ? hueyNow.y
               : shot.destY
+            : st.sceneMode === "zulu"
+            ? shot.targetIdx % 2 === 1
+              ? shakaNow.y - 12
+              : 58
             : 44 + shot.yOffset;
 
         if (shot.prog >= 1.0) {
@@ -1617,12 +2143,16 @@ export function HiltonDubScopeCanvas({
             strength: shot.strength,
           });
 
-          if (st.sceneMode === "jungle") {
-            hutDamage[shot.targetIdx] = Math.min(
+          if (st.sceneMode === "jungle" || st.sceneMode === "zulu") {
+            const hitSlot =
+              st.sceneMode === "zulu" && shot.targetIdx % 2 === 1
+                ? 1
+                : shot.targetIdx;
+            hutDamage[hitSlot] = Math.min(
               1.0,
-              (hutDamage[shot.targetIdx] || 0) + 0.85
+              (hutDamage[hitSlot] || 0) + 0.85
             );
-            // Spawn flying bamboo roof splinters & sparks
+            // Spawn flying shield/bamboo sparks
             for (let p = 0; p < 7; p++) {
               const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
               const spd = 1.4 + Math.random() * 2.4;
@@ -1634,7 +2164,12 @@ export function HiltonDubScopeCanvas({
                 rot: Math.random() * Math.PI,
                 vRot: (Math.random() - 0.5) * 0.35,
                 age: 0,
-                color: p % 2 === 0 ? "#ff1e42" : "#fbbf24",
+                color:
+                  st.sceneMode === "zulu" && p % 2 === 1
+                    ? "#00ffa3"
+                    : p % 2 === 0
+                    ? "#ff1e42"
+                    : "#fbbf24",
               });
             }
             // Spawn rising dub smoke rings
@@ -1751,7 +2286,11 @@ export function HiltonDubScopeCanvas({
           ? anyFx
             ? "JUNGLE // RAID"
             : "JUNGLE // RECON"
-          : "MANDEL // SPAWN";
+          : st.sceneMode === "zulu"
+          ? anyFx
+            ? "SHAKA // CLASH"
+            : "ZULU // KRAAL"
+          : "MANDEL // 14-OCT";
       let tagColor = anyFx ? "#ff1e42" : "#00ffa3";
 
       if (st.activePulseFx === "spring") {
@@ -1763,6 +2302,14 @@ export function HiltonDubScopeCanvas({
       } else if (st.activePulseFx === "syndrum") {
         modeTag = "SYNDRUM // BLAST";
         tagColor = "#22d3ee";
+      } else if (st.activePulseFx === "thunder") {
+        modeTag =
+          st.dubThunderMode === 1
+            ? "PABLO // MELODICA"
+            : st.dubThunderMode === 2
+            ? "TUBBY // RIMSHOT"
+            : "THUNDER // BOLT";
+        tagColor = "#fde047";
       } else if (st.activePulseFx === "horn") {
         modeTag =
           st.dubHornMode === 1
@@ -1777,6 +2324,7 @@ export function HiltonDubScopeCanvas({
         if (st.isTubbyFilterActive) activeNames.push(`${st.tubbyStepFreq}Hz`);
         if (st.biPhaseOn) activeNames.push("THERMAL");
         if (st.flangeOn) activeNames.push("CLOAK");
+        if (st.ringModOn) activeNames.push("RING");
         modeTag = activeNames.join("+");
         tagColor = st.isDubThrowing
           ? "#fbbf24"
@@ -1784,6 +2332,8 @@ export function HiltonDubScopeCanvas({
           ? "#00ffa3"
           : st.biPhaseOn
           ? "#e879f9"
+          : st.ringModOn
+          ? "#f472b6"
           : "#2dd4bf";
       }
 
@@ -1811,7 +2361,7 @@ export function HiltonDubScopeCanvas({
       <div
         className="av_hilton_scope_screen"
         onClick={() => fireShotRef.current?.()}
-        title="OP-1 Predator Jungle Village Raid & Unidirectional Spawning Mandelbrot Scope (Predator holds fire until Dub FX are engaged, or click screen to test-fire!)"
+        title="OP-1 Predator Scope: Switch between JNG (Viet Cong Jungle Raid), ZLU (Shaka Zulu Warrior vs Predator), and MND (14-Octave Deep-Zoom Mandelbrot)"
       >
         <canvas
           ref={canvasRef}
@@ -1829,12 +2379,17 @@ export function HiltonDubScopeCanvas({
           {
             id: "jungle",
             label: "JNG",
-            title: "Jungle Village Raid Scene (Predator fires Red Laser at Bamboo Huts & Watchtower when FX are ON)",
+            title: "Jungle Village Raid Scene (Predator vs Viet Cong Village & UH-1 Huey Helicopter)",
+          },
+          {
+            id: "zulu",
+            label: "ZLU",
+            title: "Shaka Zulu Warrior vs Predator Mode (Shaka deflects plasma with his Nguni shield & hurls Assegai spears and lightning!)",
           },
           {
             id: "mandel",
             label: "MND",
-            title: "Unidirectional Infinite-Spawning Mandelbrot Fractal",
+            title: "Complete 14-Octave Deep-Zoom Mandelbrot Fractal (1x -> 16,384x Seahorse Valley Dive)",
           },
         ].map((tab) => (
           <button
@@ -2973,6 +3528,16 @@ export const AMBIENT_PROGRESSIONS = [
       { id: "s4", label: "I (D Oct)", rootOffset: 2, dyadId: "octave", intervals: [0, 12] },
     ],
   },
+  {
+    id: "beyond-dunes",
+    name: "Beyond The Dunes (Egyptian Hijaz)",
+    steps: [
+      { id: "s1", label: "I (D+F#)", rootOffset: 2, dyadId: "maj3", intervals: [0, 4] },
+      { id: "s2", label: "bII (Eb+Bb)", rootOffset: 3, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s3", label: "iv (G+D)", rootOffset: 7, dyadId: "fifth", intervals: [0, 7] },
+      { id: "s4", label: "V7 (A+C#)", rootOffset: 9, dyadId: "maj3", intervals: [0, 4] },
+    ],
+  },
 ];
 
 const DIM_CHEAT_INTERVALS = [0, 3, 6, 9, 12];
@@ -3888,6 +4453,121 @@ export const VORTEX_PRESETS = [
           [64, 71], // E4 + B4
           [59, 66], // B3 + F#4
           [61, 69], // C#4 + A4
+        ],
+      },
+    ],
+  },
+  {
+    id: "vortex-10",
+    name: "Beyond The Dunes (Egyptian Pyramid Drone, Desert Wind, Village Reed & Oasis Mirage)",
+    shortLabel: "DUNES",
+    code: "V10",
+    loopLengthSec: 60,
+    tapeSpeed: 0.85,
+    reverbMix: 0.82,
+    reverbMode: "mirage",
+    delayMix: 0.44,
+    delayMode: "multi",
+    tapeSat: 0.28,
+    tapeSatMode: "oxide",
+    tapeAge: 0.26,
+    flutterDepth: 0.22,
+    haloMode: "fifth",
+    spatialMode: "orbit",
+    asyncReels: true,
+    evolveHarmony: true,
+    masterHp: 45,
+    masterLp: 4400,
+    masterSweep: 0.34,
+    masterEqLow: 1.5,
+    masterEqMid: -1.5,
+    masterEqHigh: -1.0,
+    tracks: [
+      {
+        id: 1,
+        waveform: "harmonium",
+        swellProfileId: "mega",
+        attackSec: 14.0,
+        swellEnabled: true,
+        taperMode: "lehle",
+        autoSweepMode: "harm",
+        autoSweepSec: 28,
+        volume: 0.8,
+        fxSend: 0.88,
+        hp: 55,
+        lp: 2600,
+        pan: -0.22,
+        reverse: false,
+        droneNotes: [50, 57, 66], // D3 + A3 + F#4 (Egyptian Hijaz / Pyramid Chamber Root)
+        evolveChords: [
+          [50, 57, 66], // 1. Pyramid Shadow: D Hijaz Root (D3 + A3 + F#4)
+          [51, 58, 66], // 2. Sun-Scorched Dunes: Eb Flat-II Survival Tension (Eb3 + Bb3 + F#4)
+          [55, 62, 67], // 3. Distant Village Smoke: Gm Modal Lift (G3 + D4 + G4)
+          [50, 57, 62, 66], // 4. Oasis Sanctuary: D Phrygian Dominant Resolve (D3 + A3 + D4 + F#4)
+        ],
+      },
+      {
+        id: 2,
+        waveform: "ebow",
+        swellProfileId: "rising",
+        attackSec: 9.5,
+        swellEnabled: true,
+        taperMode: "lehle",
+        breathGapRatio: 0.28,
+        autoSweepMode: "xfade",
+        autoSweepSec: 20,
+        volume: 0.68,
+        fxSend: 0.9,
+        hp: 150,
+        lp: 3100,
+        pan: 0.26,
+        reverse: false,
+        droneNotes: [62, 66, 69], // D4 + F#4 + A4 (Mystic Village Duduk / Bowed String)
+        evolveChords: [
+          [62, 66, 69], // 1. D4 + F#4 + A4 (Hijaz Triad)
+          [63, 66, 70], // 2. Eb4 + F#4 + Bb4 (Augmented Desert Mirage)
+          [62, 67, 70], // 3. D4 + G4 + Bb4 (Nomad Village Lament)
+          [61, 66, 69], // 4. C#4 + F#4 + A4 (Double Harmonic Leading-Tone Cadence)
+        ],
+      },
+      {
+        id: 3,
+        waveform: "storm",
+        swellProfileId: "texture",
+        attackSec: 2.8,
+        swellEnabled: true,
+        autoSweepMode: "deep",
+        autoSweepSec: 28,
+        volume: 0.54,
+        fxSend: 0.72,
+        hp: 55,
+        lp: 2400,
+        pan: -0.14,
+        reverse: false,
+        droneNotes: [58], // Desert Simoom Wind & Distant Sandstorm Horizon Rumble
+      },
+      {
+        id: 4,
+        waveform: "singingbowl",
+        swellProfileId: "mega",
+        attackSec: 11.5,
+        swellEnabled: true,
+        taperMode: "whisper",
+        breathGapRatio: 0.38,
+        autoSweepMode: "harm",
+        autoSweepSec: 14,
+        volume: 0.64,
+        fxSend: 0.92,
+        hp: 180,
+        lp: 3400,
+        pan: 0.24,
+        reverse: true,
+        droneNotes: [69, 74], // Reversed Bronze Temple Bowl / Shimmering Oasis Water Mirage
+        evolveChords: [
+          [69, 74], // 1. A4 + D5 (Oasis Water Shimmer)
+          [70, 75], // 2. Bb4 + Eb5 (Mirage Horizon)
+          [66, 74], // 3. F#4 + D5 (Luminous Egyptian Sixth)
+          [69, 73], // 4. A4 + C#5 (Sacred Pyramid Resonance)
         ],
       },
     ],
@@ -6201,11 +6881,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [tubbyStepFreq, setTubbyStepFreq] = useState(42); // Current Altec High-Pass Step Frequency (110Hz..640Hz) for OP-1 Vector Scope
   const [biPhaseOn, setBiPhaseOn] = useState(false); // 🌀 BI-PHASE Lee "Scratch" Perry 4-Stage Optical Dub Phaser
   const [flangeOn, setFlangeOn] = useState(false); // 🪐 FLANGE Kingston Through-Zero Tape Reel Flanger
+  const [ringModOn, setRingModOn] = useState(false); // 💍 RING MOD Scientist / Jah Shaka Metallic Ring Modulator
   const [isDubSirenActive, setIsDubSirenActive] = useState(false); // 🚨 SIREN Momentary NJD Analog Dub Siren
   const [dubSirenStep, setDubSirenStep] = useState(0); // Cycles 3 classic NJD siren LFO patterns on each press
   const [dubSyndrumStep, setDubSyndrumStep] = useState(0); // 💥 SYNDRUM Cycles 3 Pollard Syndrum pitch-drop zaps
   const [dubHornStep, setDubHornStep] = useState(0); // 📯 DUB HORN Cycles 3 Sound-System Horn / Laser / Sub-Bomb triggers
-  const [activePulseFx, setActivePulseFx] = useState(null); // Momentary scope trigger pulse ("spring" | "syndrum" | "horn" | null)
+  const [dubThunderStep, setDubThunderStep] = useState(0); // ⚡ THUNDER Cycles 3 Classic Dub FX (0: Lightning Crack, 1: Augustus Pablo Melodica Skank, 2: King Tubby Spring Rimshot)
+  const [activePulseFx, setActivePulseFx] = useState(null); // Momentary scope trigger pulse ("spring" | "syndrum" | "horn" | "thunder" | null)
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
@@ -6338,6 +7020,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const dubTubbyFilterRef = useRef(null);
   const biPhaseWetRef = useRef(null);
   const flangeWetRef = useRef(null);
+  const ringModWetRef = useRef(null);
   const pulseFxTimerRef = useRef(null);
   const masterBusTargetRef = useRef(null);
   const asyncReelsRef = useRef(asyncReels);
@@ -6771,7 +7454,36 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     subSonicGuard.connect(flangeDelay);
     flangeLp.connect(flangeWet);
 
-    // Dedicated Dub Studio Bus (Routes 🌊 SPRING, 🚨 SIREN, 💥 SYNDRUM & 📯 DUB HORN through 🎛️ TUBBY HP -> 🌀 BI-PHASE / 🪐 FLANGE -> ⚡ DUB THROW Echo & Reverb)
+    // Scientist / Jah Shaka Analog Ring Modulator (💍 RING MOD — 110Hz Carrier + 0.35Hz LFO Drift across Dub Bus & Master)
+    const ringModNode = ctx.createGain();
+    ringModNode.gain.value = 0.0; // Modulated by carrier oscillator between -1 and +1!
+    const ringCarrier = ctx.createOscillator();
+    ringCarrier.type = "sine";
+    ringCarrier.frequency.value = 110.0; // A2 metallic dub ring-mod carrier
+    const ringDriftLfo = ctx.createOscillator();
+    ringDriftLfo.type = "sine";
+    ringDriftLfo.frequency.value = 0.28;
+    const ringDriftDepth = ctx.createGain();
+    ringDriftDepth.gain.value = 34; // +/- 34 Hz sci-fi carrier sweep
+    ringDriftLfo.connect(ringDriftDepth);
+    ringDriftDepth.connect(ringCarrier.frequency);
+    ringCarrier.connect(ringModNode.gain);
+    ringCarrier.start();
+    ringDriftLfo.start();
+
+    const ringModLp = ctx.createBiquadFilter();
+    ringModLp.type = "lowpass";
+    ringModLp.frequency.value = 2400;
+    ringModLp.Q.value = 0.7;
+
+    const ringModWet = ctx.createGain();
+    ringModWet.gain.value = 0.0;
+    ringModWetRef.current = ringModWet;
+    subSonicGuard.connect(ringModNode);
+    ringModNode.connect(ringModLp);
+    ringModLp.connect(ringModWet);
+
+    // Dedicated Dub Studio Bus (Routes 🌊 SPRING, 🚨 SIREN, 💥 SYNDRUM, 📯 DUB HORN & ⚡ THUNDER through 🎛️ TUBBY HP -> 🌀 BI-PHASE / 🪐 FLANGE / 💍 RING MOD -> ⚡ DUB THROW Echo & Reverb)
     const dubFxBus = ctx.createGain();
     dubFxBus.gain.value = 1.0;
     dubFxBusRef.current = dubFxBus;
@@ -6786,11 +7498,14 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     dubTubbyFilter.connect(subSonicGuard);
     dubTubbyFilter.connect(phaserStages[0]);
     dubTubbyFilter.connect(flangeDelay);
+    dubTubbyFilter.connect(ringModNode);
     dubTubbyFilter.connect(delay1);
     dubTubbyFilter.connect(delay2);
     dubTubbyFilter.connect(convolver);
     biPhaseWet.connect(delay1);
     flangeWet.connect(delay1);
+    ringModWet.connect(delay1);
+    ringModWet.connect(convolver);
 
     const eqLowNode = ctx.createBiquadFilter();
     eqLowNode.type = "lowshelf";
@@ -6837,6 +7552,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     subSonicGuard.connect(eqLowNode);
     biPhaseWet.connect(eqLowNode);
     flangeWet.connect(eqLowNode);
+    ringModWet.connect(eqLowNode);
     eqLowNode.connect(eqMidNode);
     eqMidNode.connect(eqHighNode);
     eqHighNode.connect(masterLimiter);
@@ -10910,6 +11626,20 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [ensureAudioEngine, flangeOn]);
 
+  // 💍 RING MOD: Toggle Scientist / Jah Shaka Metallic Ring Modulator (110Hz Carrier + 0.28Hz Sci-Fi LFO Drift)
+  const toggleRingMod = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const nextOn = !ringModOn;
+    setRingModOn(nextOn);
+    if (ringModWetRef.current) {
+      ringModWetRef.current.gain.setTargetAtTime(
+        nextOn ? 0.32 : 0.0,
+        ctx.currentTime,
+        0.06
+      );
+    }
+  }, [ensureAudioEngine, ringModOn]);
+
   // 💥 SYNDRUM: Scientist / Mad Professor Pollard Syndrum Analog Pitch-Drop Dub Zap
   const triggerDubSyndrum = useCallback(() => {
     const ctx = ensureAudioEngine();
@@ -11099,6 +11829,168 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [delayMix, dubHornStep, ensureAudioEngine, reverbMix, triggerScopePulse]);
 
+  // ⚡ THUNDER: 3-Mode Classic Dub Trigger (0: King Tubby Lightning & Thunder Clap | 1: Augustus Pablo Dub Melodica Skank | 2: Channel One Spring Rimshot)
+  const triggerDubThunder = useCallback(() => {
+    const ctx = ensureAudioEngine();
+    const now = ctx.currentTime;
+    const mode = dubThunderStep % 3;
+    setDubThunderStep((s) => (s + 1) % 3);
+    triggerScopePulse("thunder", 950);
+
+    if (delayWetRef.current && delayMix < 0.34) {
+      delayWetRef.current.gain.setTargetAtTime(0.52, now, 0.02);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.4, 0.5);
+    }
+    if (reverbWetRef.current && reverbMix < 0.38) {
+      reverbWetRef.current.gain.setTargetAtTime(0.62, now, 0.02);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.6, 0.55);
+    }
+
+    const thunderBus = ctx.createGain();
+    thunderBus.gain.setValueAtTime(0.52, now);
+    thunderBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+    if (dubFxBusRef.current) {
+      thunderBus.connect(dubFxBusRef.current);
+    } else {
+      if (delayNode1Ref.current) thunderBus.connect(delayNode1Ref.current);
+      if (convolverRef.current) thunderBus.connect(convolverRef.current);
+      if (masterBusTargetRef.current)
+        thunderBus.connect(masterBusTargetRef.current);
+    }
+
+    if (mode === 0) {
+      // Mode 0: King Tubby / Jah Shaka Lightning Crack + Rolling Sub-Bass Thunder Peal
+      // 1. High-voltage forked lightning snap (multi-burst bandpass crack)
+      [0, 0.032, 0.075].forEach((offset, idx) => {
+        const crackSrc = ctx.createBufferSource();
+        crackSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
+        const crackBp = ctx.createBiquadFilter();
+        crackBp.type = "bandpass";
+        crackBp.frequency.setValueAtTime(2800 - idx * 550, now + offset);
+        crackBp.frequency.exponentialRampToValueAtTime(
+          420,
+          now + offset + 0.09
+        );
+        crackBp.Q.value = 2.6;
+        const cGain = ctx.createGain();
+        cGain.gain.setValueAtTime(0.68 / (idx + 1), now + offset);
+        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+        crackSrc.connect(crackBp);
+        crackBp.connect(cGain);
+        cGain.connect(thunderBus);
+        crackSrc.start(now + offset);
+        crackSrc.stop(now + offset + 0.16);
+      });
+
+      // 2. Rolling Deep Sub-Bass Thunder Rumble (Brown noise + swept 220Hz -> 52Hz lowpass + 95Hz -> 36Hz thunder shockwave)
+      const rumbleSrc = ctx.createBufferSource();
+      rumbleSrc.buffer = brownBufferRef.current || noiseBufferRef.current;
+      const rumbleLp = ctx.createBiquadFilter();
+      rumbleLp.type = "lowpass";
+      rumbleLp.frequency.setValueAtTime(340, now);
+      rumbleLp.frequency.exponentialRampToValueAtTime(68, now + 1.1);
+      rumbleLp.Q.value = 1.8;
+      const rGain = ctx.createGain();
+      rGain.gain.setValueAtTime(0.75, now);
+      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+      rumbleSrc.connect(rumbleLp);
+      rumbleLp.connect(rGain);
+      rGain.connect(thunderBus);
+      rumbleSrc.start(now);
+      rumbleSrc.stop(now + 1.3);
+
+      const boltSub = ctx.createOscillator();
+      boltSub.type = "triangle";
+      boltSub.frequency.setValueAtTime(135, now);
+      boltSub.frequency.exponentialRampToValueAtTime(36, now + 0.58);
+      const bSubGain = ctx.createGain();
+      bSubGain.gain.setValueAtTime(0.45, now);
+      bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      boltSub.connect(bSubGain);
+      bSubGain.connect(thunderBus);
+      boltSub.start(now);
+      boltSub.stop(now + 0.68);
+    } else if (mode === 1) {
+      // Mode 1: Augustus Pablo "East of the River Nile / Java" Dub Melodica Minor Skank (D5 - F5 - A5 breathy reed chord)
+      const reedFilter = ctx.createBiquadFilter();
+      reedFilter.type = "bandpass";
+      reedFilter.frequency.setValueAtTime(1350, now);
+      reedFilter.Q.value = 1.4;
+      reedFilter.connect(thunderBus);
+
+      const vib = ctx.createOscillator();
+      vib.type = "sine";
+      vib.frequency.value = 5.4;
+      const vibDepth = ctx.createGain();
+      vibDepth.gain.value = 9;
+      vib.connect(vibDepth);
+      vib.start(now);
+      vib.stop(now + 0.55);
+
+      [587.33, 698.46, 880.0].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx === 1 ? "square" : "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.detune.value = (idx - 1) * 5;
+        vibDepth.connect(osc.detune);
+
+        const mGain = ctx.createGain();
+        mGain.gain.setValueAtTime(0.0001, now);
+        mGain.gain.linearRampToValueAtTime(0.22, now + 0.022);
+        mGain.gain.setValueAtTime(0.2, now + 0.16);
+        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+        osc.connect(mGain);
+        mGain.connect(reedFilter);
+        osc.start(now);
+        osc.stop(now + 0.52);
+      });
+    } else {
+      // Mode 2: King Tubby / Channel One Spring-Tank Cross-Stick Rimshot Skank
+      // 1. Woody maple rim transient click (820Hz + 1680Hz resonant wood modes)
+      [820, 1680].forEach((freq, idx) => {
+        const rimOsc = ctx.createOscillator();
+        rimOsc.type = "triangle";
+        rimOsc.frequency.setValueAtTime(freq, now);
+        rimOsc.frequency.exponentialRampToValueAtTime(
+          freq * 0.62,
+          now + 0.045
+        );
+        const rGain = ctx.createGain();
+        rGain.gain.setValueAtTime(0.48 / (idx + 1), now);
+        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        rimOsc.connect(rGain);
+        rGain.connect(thunderBus);
+        rimOsc.start(now);
+        rimOsc.stop(now + 0.075);
+      });
+
+      // 2. Snare wire + spring tank dispersion burst
+      const snapSrc = ctx.createBufferSource();
+      snapSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
+      const snapBp = ctx.createBiquadFilter();
+      snapBp.type = "bandpass";
+      snapBp.frequency.setValueAtTime(2200, now);
+      snapBp.frequency.exponentialRampToValueAtTime(780, now + 0.18);
+      snapBp.Q.value = 3.2;
+      const sGain = ctx.createGain();
+      sGain.gain.setValueAtTime(0.58, now);
+      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      snapSrc.connect(snapBp);
+      snapBp.connect(sGain);
+      sGain.connect(thunderBus);
+      snapSrc.start(now);
+      snapSrc.stop(now + 0.26);
+    }
+  }, [
+    delayMix,
+    dubThunderStep,
+    ensureAudioEngine,
+    reverbMix,
+    triggerScopePulse,
+  ]);
+
   // Load Preset (INIT resets all Master, FX, Cosmic & Track controls to 100% Neutral / OFF; musical presets V1–V7 engage their signature space)
   const handleSelectPreset = useCallback(
     (preset) => {
@@ -11143,6 +12035,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         stopTubbyFilter();
         setBiPhaseOn(false);
         setFlangeOn(false);
+        setRingModOn(false);
         if (biPhaseWetRef.current && audioCtxRef.current) {
           biPhaseWetRef.current.gain.setTargetAtTime(
             0,
@@ -11152,6 +12045,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         }
         if (flangeWetRef.current && audioCtxRef.current) {
           flangeWetRef.current.gain.setTargetAtTime(
+            0,
+            audioCtxRef.current.currentTime,
+            0.03
+          );
+        }
+        if (ringModWetRef.current && audioCtxRef.current) {
+          ringModWetRef.current.gain.setTargetAtTime(
             0,
             audioCtxRef.current.currentTime,
             0.03
@@ -11803,7 +12703,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
               >
                 <span
                   className="av_cosmic_lbl"
-                  data-av-tooltip="Factory & Blank Tape Patches — Switch between Ambient Vortex (V1–V9) and Intelligent Bukem D&B 60s Breakbeat Patches (B1–B4)"
+                  data-av-tooltip="Factory & Blank Tape Patches — Switch between Ambient Vortex (V1–V10, including Beyond The Dunes) and Intelligent Bukem D&B 60s Breakbeat Patches (B1–B5)"
                 >
                   PRESETS:
                 </span>
@@ -11829,7 +12729,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   <span>{BLANK_TAPE_PRESET.code}</span>
                 </button>
 
-                {/* Preset Category Switcher: 🌌 VORTEX (V1–V9) | 🥁 BUKEM D&B (B1–B4) */}
+                {/* Preset Category Switcher: 🌌 VORTEX (V1–V10) | 🥁 BEATS (B1–B5) */}
                 <div
                   className="av_preset_cat_switch"
                   role="group"
@@ -11852,13 +12752,13 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         if (firstVortex) handleSelectPreset(firstVortex);
                       }
                     }}
-                    data-av-tooltip="🌌 VORTEX AMBIENT (V1–V9) — Ambient tape loops, asynchronous guitar swells, Eno airports & harmonic meditation patches"
+                    data-av-tooltip="🌌 VORTEX AMBIENT (V1–V10) — Ambient tape loops, Beyond The Dunes Egyptian desert soundscape, asynchronous guitar swells, Eno airports & harmonic meditation patches"
                     onMouseEnter={() =>
                       setHoveredTopInfo({
                         group: "presets",
-                        badge: "CATEGORY: 🌌 VORTEX AMBIENT (V1–V9)",
-                        desc: "Ambient tape loop soundscapes, asynchronous polyrhythmic guitar swells, and harmonic meditation patches.",
-                        links: "Presets V1 through V9",
+                        badge: "CATEGORY: 🌌 VORTEX AMBIENT (V1–V10)",
+                        desc: "Ambient tape loop soundscapes, Beyond The Dunes (V10) Egyptian mystic desert survival score, asynchronous polyrhythmic guitar swells, and harmonic meditation patches.",
+                        links: "Presets V1 through V10 (Beyond The Dunes)",
                       })
                     }
                   >
@@ -15471,15 +16371,17 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 tubbyStepFreq={tubbyStepFreq}
                 biPhaseOn={biPhaseOn}
                 flangeOn={flangeOn}
+                ringModOn={ringModOn}
                 isDubSirenActive={isDubSirenActive}
                 activePulseFx={activePulseFx}
                 dubHornMode={(dubHornStep + 2) % 3}
+                dubThunderMode={(dubThunderStep + 2) % 3}
                 isPlaying={isPlaying}
               />
             </div>
 
             <div className="av_dub_fx_grid">
-              {/* ROW 1: 4 LATCHING DUB PROCESSORS (THROW | TUBBY HP | BI-PHASE | FLANGE) */}
+              {/* ROW 1: 5 LATCHING DUB PROCESSORS (THROW | TUBBY HP | BI-PHASE | FLANGE | RING MOD) */}
               <button
                 type="button"
                 className={`av_dub_fx_pad pad_throw ${
@@ -15566,7 +16468,28 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                 <span className="av_dub_pad_sub">REEL JET</span>
               </button>
 
-              {/* ROW 2: 4 DUB SOUND-SYSTEM TRIGGERS ROUTED THROUGH ACTIVE FX ABOVE (SPRING | SIREN | SYNDRUM | DUB HORN) */}
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_ringmod ${
+                  ringModOn ? "is_active" : ""
+                }`}
+                onClick={toggleRingMod}
+                title="💍 RING MOD (Toggle ON/OFF) — Scientist / Jah Shaka 110Hz analog carrier ring modulator with slow LFO drift across the dub mix & triggers!"
+                data-av-tooltip={`💍 RING MOD [${
+                  ringModOn ? "ON" : "OFF"
+                }] — Toggle Scientist / Jah Shaka metallic ring modulator ON/OFF`}
+              >
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="ringmod" />
+                  <span className="av_dub_pad_title">
+                    {ringModOn ? "RING ON" : "RING MOD"}
+                  </span>
+                </div>
+                <span className="av_dub_pad_sub">SHAKA 110Hz</span>
+              </button>
+
+              {/* ROW 2: 5 DUB SOUND-SYSTEM TRIGGERS ROUTED THROUGH ACTIVE FX ABOVE (SPRING | SIREN | SYNDRUM | DUB HORN | THUNDER) */}
               <button
                 type="button"
                 className={`av_dub_fx_pad pad_spring ${
@@ -15651,6 +16574,29 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                     : dubHornStep % 3 === 1
                     ? "LASER BEAM"
                     : "SUB BOMB"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className={`av_dub_fx_pad pad_thunder ${
+                  activePulseFx === "thunder" ? "is_active" : ""
+                }`}
+                onClick={triggerDubThunder}
+                title="⚡ THUNDER / MELODICA / RIMSHOT (Click) — Cycles 3 classic Dub Sound System hits (1: King Tubby Forked Lightning & Rolling Thunder Clap, 2: Augustus Pablo Dub Melodica Minor Skank, 3: Channel One Spring-Tank Rimshot) routed through any active Dub FX above!"
+                data-av-tooltip="⚡ THUNDER — Cycles King Tubby Lightning Thunder Clap, Augustus Pablo Melodica Skank & Channel One Spring Rimshot"
+              >
+                <span className="av_dub_pad_led" />
+                <div className="av_dub_pad_top">
+                  <DubPadVectorIcon type="thunder" />
+                  <span className="av_dub_pad_title">THUNDER</span>
+                </div>
+                <span className="av_dub_pad_sub">
+                  {dubThunderStep % 3 === 0
+                    ? "BOLT CLAP"
+                    : dubThunderStep % 3 === 1
+                    ? "MELODICA"
+                    : "RIM SKANK"}
                 </span>
               </button>
             </div>

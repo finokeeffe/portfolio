@@ -1,6 +1,10 @@
 import pedalboardImg from "./assets/images/pedalboard.jpg";
 import livenEvokeImg from "./assets/images/liven-evoke.jpg";
 import greekPillarImg from "./assets/images/Greek_Temple_Pillar.png";
+import astralThumbnailImg from "./assets/images/Astral_Anomalies_Thumnail.png";
+import retroPlatformerThumbImg from "./assets/images/Retro_Platformer_Thumbnail.png";
+import astralGameplayVideo from "./assets/videos/Astral_Anomalies_Gameplay.mp4";
+import retroPlatformerVideo from "./assets/videos/Retro_Platformer_Gameplay.mp4";
 
 const logotext = "Fin O'Keeffe";
 const meta = {
@@ -110,7 +114,9 @@ const dataportfolio = [
     {
         title: "Astral Anomalies",
         category: "Game Project",
-        status: "GitHub Repository",
+        status: "Gameplay Capture • GitHub",
+        video: astralGameplayVideo,
+        poster: astralThumbnailImg,
         img: null,
         placeholderType: "astral",
         codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
@@ -130,17 +136,37 @@ const dataportfolio = [
         ],
     },
     {
+        title: "Retro Platformer",
+        category: "Game Project",
+        status: "Gameplay Capture • GitHub",
+        video: retroPlatformerVideo,
+        poster: retroPlatformerThumbImg,
+        img: null,
+        placeholderType: "arcade",
+        codeLabel: "PROJECT // 02 — RETRO PLATFORMER",
+        link: "https://github.com/finokeeffe",
+        description:
+            "A responsive retro-inspired platformer focused on tight jump physics, hazard timing, collectible progression, and classic arcade level design—combining crisp movement feel with custom retro synth and chiptune-inspired sound design.",
+        tags: [
+            "Unity / Unreal Engine",
+            "C# / C++",
+            "Platformer Physics",
+            "Level Design & Retro Audio",
+        ],
+    },
+    {
         title: "Beyond The Dunes",
         category: "Game Project",
         status: "GitHub Repository",
         img: null,
         placeholderType: "dunes",
-        codeLabel: "PROJECT // 02 — WORLD & TRAVERSAL",
+        codeLabel: "PROJECT // 03 — WORLD & TRAVERSAL",
+        vortexPresetId: "vortex-10",
         soundPresetId: "dunes",
         soundFile: "JV1080 Marrie Anne Wox D Minor.wav",
         link: "https://github.com/finokeeffe",
         description:
-            "An expansive desert-themed game project focused on environmental storytelling, terrain scale, and traversal mechanics—blending warm, windswept visual mood with organic tape-echo guitar motifs and evolving soundscapes.",
+            "An expansive desert-themed game project focused on environmental storytelling, terrain scale, and traversal mechanics—blending warm, windswept visual mood with an Egyptian Hijaz ambient score, ancient pyramid drones, desert windstorms, and oasis mirages.",
         tags: [
             "Unreal Engine / Unity",
             "C++ / C#",
@@ -154,7 +180,7 @@ const dataportfolio = [
         status: "GitHub Repository",
         img: null,
         placeholderType: "arcade",
-        codeLabel: "PROJECT // 03 — ARCADE SYSTEMS",
+        codeLabel: "PROJECT // 04 — ARCADE SYSTEMS",
         soundPresetId: "arcade",
         soundFile: "Droid.wav",
         link: "https://github.com/finokeeffe",

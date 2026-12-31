@@ -35,6 +35,7 @@ function matchesCategory(item, filterId) {
 
 export const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState("all");
+  const [activeVideoItem, setActiveVideoItem] = useState(null);
 
   const filteredItems = dataportfolio.filter((item) =>
     matchesCategory(item, activeFilter)
@@ -53,8 +54,9 @@ export const Portfolio = () => {
             <h1 className="display-4 mb-3">Portfolio &amp; Projects</h1>
             <p className="portfolio_lead mb-0">
               A showcase of my game projects (<strong>Astral Anomalies</strong>,{" "}
-              <strong>Beyond The Dunes</strong>, and <strong>Climate Impact Arcade</strong>
-              ) alongside my <strong>Blender 3D pipeline</strong> and{" "}
+              <strong>Retro Platformer</strong>, <strong>Beyond The Dunes</strong>
+              , and <strong>Climate Impact Arcade</strong>) alongside my{" "}
+              <strong>Blender 3D pipeline</strong> and{" "}
               <strong>custom guitar &amp; hardware synth sound design</strong>.
             </p>
           </Col>
@@ -96,8 +98,41 @@ export const Portfolio = () => {
           {filteredItems.map((item) => (
             <Col lg="6" key={item.title} className="d-flex">
               <article className="showcase_card w-100 d-flex flex-column">
-                <div className="showcase_media">
-                  {item.img ? (
+                <div
+                  className={`showcase_media ${
+                    item.video ? "has_gameplay_video" : ""
+                  }`}
+                  onClick={() => {
+                    if (item.video) setActiveVideoItem(item);
+                  }}
+                  title={
+                    item.video
+                      ? `Click to watch ${item.title} gameplay in fullscreen with controls`
+                      : undefined
+                  }
+                >
+                  {item.video ? (
+                    <>
+                      <video
+                        src={item.video}
+                        poster={item.poster || undefined}
+                        className="showcase_video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                      <div className="showcase_video_hud">
+                        <span className="video_live_pill">
+                          <span className="video_live_dot" />
+                          GAMEPLAY CAPTURE
+                        </span>
+                        <span className="video_expand_pill">
+                          ⤢ Fullscreen Video
+                        </span>
+                      </div>
+                    </>
+                  ) : item.img ? (
                     <img src={item.img} alt={item.title} className="showcase_img" />
                   ) : (
                     <div
@@ -163,12 +198,29 @@ export const Portfolio = () => {
                       )}
                     </h3>
                     <div className="d-flex align-items-center flex-wrap gap-2">
+                      {item.video && (
+                        <button
+                          type="button"
+                          className="showcase_sound_btn"
+                          onClick={() => setActiveVideoItem(item)}
+                        >
+                          Watch Gameplay ⤢
+                        </button>
+                      )}
                       {item.internalLink && (
                         <Link
                           to={item.internalLink}
                           className="showcase_sound_btn"
                         >
                           {item.internalLabel || "Explore →"}
+                        </Link>
+                      )}
+                      {item.vortexPresetId && (
+                        <Link
+                          to={`/sound-lab/astral-vortex?preset=${item.vortexPresetId}`}
+                          className="showcase_sound_btn"
+                        >
+                          ASTRAL VORTEX FO-3 ↗
                         </Link>
                       )}
                       {item.soundPresetId && (
@@ -217,6 +269,49 @@ export const Portfolio = () => {
             </Col>
           ))}
         </Row>
+
+        {activeVideoItem && (
+          <div
+            className="portfolio_video_lightbox"
+            onClick={() => setActiveVideoItem(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeVideoItem.title} Gameplay Video`}
+          >
+            <div
+              className="portfolio_video_modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="portfolio_video_modal_hdr">
+                <div>
+                  <span className="portfolio_video_modal_sub">
+                    {activeVideoItem.codeLabel || activeVideoItem.category}
+                  </span>
+                  <h4 className="portfolio_video_modal_title mb-0">
+                    {activeVideoItem.title}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  className="portfolio_video_modal_close"
+                  onClick={() => setActiveVideoItem(null)}
+                  aria-label="Close gameplay video"
+                >
+                  ✕
+                </button>
+              </div>
+              <video
+                src={activeVideoItem.video}
+                poster={activeVideoItem.poster || undefined}
+                className="portfolio_video_modal_player"
+                controls
+                autoPlay
+                loop
+                playsInline
+              />
+            </div>
+          </div>
+        )}
       </Container>
     </HelmetProvider>
   );
