@@ -1032,8 +1032,8 @@ export function HiltonDubChamberRack({
           />
           <div className="hdc_scope_footer_hint">
             <span>
-              🎯 JNG: Predator vs Village &amp; Huey • 🛡️ ZLU: Trojan vs Zulu
-              Warriors • 🌀 MND: Pharaoh Mandelbrot Pyramids
+              🎯 JNG: Predator vs Village &amp; Huey • ⚡ TRJ: Greek Gods vs
+              Trojans &amp; Centurions • 🌀 MND: Pharaoh Mandelbrot Pyramids
             </span>
             <span>CLICK SCOPE TO FIRE</span>
           </div>

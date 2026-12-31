@@ -344,7 +344,8 @@ export function HiltonDubScopeCanvas({
   isPlaying = false,
   isWidescreen = false,
 }) {
-  const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Viet Cong / Jungle Village Raid) | "zulu" (Shaka Zulu Warrior vs Predator) | "mandel" (14-Octave Deep-Zoom Mandelbrot)
+  const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Predator vs Jungle Village) | "trojan" (Olympus Greek Gods vs Trojans & Centurions) | "mandel" (Pharaoh Mandelbrot Pyramids)
+  const hiDpiScale = isWidescreen ? 3 : 2;
   const canvasRef = useRef(null);
   const fireShotRef = useRef(null);
   const stateRef = useRef({
@@ -490,9 +491,9 @@ export function HiltonDubScopeCanvas({
       return { x: hPos.x, y: hPos.y, label: "UH-1 HUEY" };
     };
 
-    // Offscreen low-res pixel-shader canvas (110 x 40) for 60 FPS Unidirectional Spawning Mandelbrot mode
-    const mandelW = 110;
-    const mandelH = 40;
+    // Offscreen high-detail pixel-shader canvas (176 x 64) for 60 FPS Unidirectional Spawning Mandelbrot mode
+    const mandelW = 176;
+    const mandelH = 64;
     const offCanvas = document.createElement("canvas");
     offCanvas.width = mandelW;
     offCanvas.height = mandelH;
@@ -517,7 +518,11 @@ export function HiltonDubScopeCanvas({
     fireShotRef.current = () => spawnRedLaserShot(1.35);
 
     // =========================================================================
-    // 1. OP-1 "CWO"-STYLE PREDATOR MAN SILHOUETTE (ONLY SHOOTS WHEN FX ARE ON!)
+    // 1. UPGRADED OP-1 STYLE YAUTJA PREDATOR CREATURE SILHOUETTE (JNG MODE)
+    //    Sculpted Yautja Cranium & Brow Ridge + Flared Cheek Mandible Tusks +
+    //    Recessed Thermal Visor Lenses + 7 Articulated Dreadlocks with Gold
+    //    Dread Rings + Cross-Hatched Body Mesh + Segmented Pauldrons + Dual
+    //    Extended Razor Wrist-Blades + Articulated Tri-Barrel Plasma Caster!
     // =========================================================================
     const drawOp1PredatorSilhouette = (
       st,
@@ -527,17 +532,17 @@ export function HiltonDubScopeCanvas({
       aimY,
       hasMuzzleFlash
     ) => {
-      const breathe = Math.sin(phase * 1.4) * 1.0;
+      const breathe = Math.sin(phase * 1.4) * 0.9;
       const recoil = hasMuzzleFlash
-        ? -2.4
+        ? -2.5
         : st.activePulseFx === "syndrum" || st.activePulseFx === "horn"
         ? Math.sin(phase * 8) * 1.8
         : 0;
+      const armLift = anyFx ? Math.sin(phase * 2.3) * 1.8 : breathe;
 
       ctx.save();
       ctx.translate(recoil, 0);
 
-      // A. Flowing OP-1 Vector Dreadlocks Streaming Behind Silhouette Head
       const outlineColor = st.isDubSirenActive
         ? "#fb7185"
         : st.biPhaseOn
@@ -548,119 +553,224 @@ export function HiltonDubScopeCanvas({
         ? "#00ffa3"
         : "#38bdf8";
 
-      for (let d = 0; d < 5; d++) {
-        const sway = Math.sin(phase * 2.0 + d * 0.65) * (2.0 + d * 0.4);
-        const startX = 36 - d * 2.2;
-        const startY = 16 + d * 3.2;
-        const ctrlX = 16 - d * 2.5;
-        const ctrlY = 22 + d * 4.5 + sway * 0.6;
-        const endX = 7 + (d % 2) * 3;
-        const endY = 34 + d * 5.2 + sway;
+      // A. 7 Articulated Biomechanical Yautja Dreadlocks with Gold/Emerald Dread Rings
+      for (let d = 0; d < 7; d++) {
+        const sway = Math.sin(phase * 2.1 + d * 0.55) * (1.8 + d * 0.35);
+        const startX = 36 - d * 1.7;
+        const startY = 12.5 + d * 2.6;
+        const ctrlX = 16 - d * 2.1;
+        const ctrlY = 19 + d * 3.8 + sway * 0.55;
+        const endX = 5.5 + (d % 2) * 3.2;
+        const endY = 31 + d * 4.5 + sway;
 
-        ctx.strokeStyle =
-          d % 2 === 0 ? outlineColor : "rgba(56, 189, 248, 0.58)";
-        ctx.lineWidth = 2.0 - d * 0.15;
+        // Dark dreadlock core
+        ctx.strokeStyle = "#060b16";
+        ctx.lineWidth = 3.2 - d * 0.16;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
         ctx.stroke();
 
-        ctx.fillStyle = st.isDubThrowing ? "#fbbf24" : "#00ffa3";
-        ctx.fillRect(
-          (startX + ctrlX) * 0.5 - 1,
-          (startY + ctrlY) * 0.5 - 1,
-          2,
-          2
-        );
+        // Neon rim highlight
+        ctx.strokeStyle =
+          d % 2 === 0 ? outlineColor : "rgba(56, 189, 248, 0.68)";
+        ctx.lineWidth = 1.45 - d * 0.08;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+        ctx.stroke();
+
+        // Metallic Gold & Mint Yautja Dreadlock Beads/Rings along each braid
+        const ring1X = startX * 0.55 + ctrlX * 0.45;
+        const ring1Y = startY * 0.55 + ctrlY * 0.45;
+        const ring2X = ctrlX * 0.52 + endX * 0.48;
+        const ring2Y = ctrlY * 0.52 + endY * 0.48;
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(ring1X - 1.1, ring1Y - 1.1, 2.2, 2.2);
+        ctx.fillStyle = st.isDubThrowing ? "#fde047" : "#00ffa3";
+        ctx.fillRect(ring2X - 0.9, ring2Y - 0.9, 1.8, 1.8);
       }
 
-      // B. Full Upper-Body Predator Hunter Silhouette
-      ctx.fillStyle = "#04070e";
+      // B. Muscular Yautja Upper Torso, Layered Shoulder Pauldrons & Gauntlet Arm
+      ctx.fillStyle = "#040812";
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.85;
+      ctx.lineWidth = 1.75;
       ctx.lineJoin = "round";
-
-      const armLift = anyFx ? Math.sin(phase * 2.2) * 1.8 : breathe;
-
       ctx.beginPath();
-      ctx.moveTo(22, 78);
-      ctx.lineTo(24, 52);
-      ctx.lineTo(20, 38);
+      ctx.moveTo(19, 78);
+      ctx.lineTo(21, 53);
+      // Left Segmented Shoulder Pauldron
+      ctx.lineTo(16, 42);
+      ctx.lineTo(21, 34);
       ctx.lineTo(31, 31);
-      ctx.lineTo(33, 17);
-      ctx.lineTo(42, 11);
-      ctx.lineTo(54, 13);
-      ctx.lineTo(59, 21);
-      ctx.lineTo(56, 29);
-      ctx.lineTo(51, 32);
-      ctx.lineTo(61, 38);
-      ctx.lineTo(69, 49 - armLift);
-      ctx.lineTo(83, 43 - armLift);
-      ctx.lineTo(86, 48 - armLift);
-      ctx.lineTo(70, 58 - armLift);
-      ctx.lineTo(59, 54);
-      ctx.lineTo(57, 78);
+      // Right Shoulder Armor & Extended Forearm Gauntlet
+      ctx.lineTo(52, 32);
+      ctx.lineTo(62, 37);
+      ctx.lineTo(69, 47 - armLift);
+      ctx.lineTo(82, 42 - armLift);
+      ctx.lineTo(85, 48 - armLift);
+      ctx.lineTo(69, 56 - armLift);
+      ctx.lineTo(58, 52);
+      ctx.lineTo(56, 78);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // C. Optical Camo Stealth Shimmer Lines across Silhouette when BI-PHASE or FLANGE is ON
-      if (st.biPhaseOn || st.flangeOn) {
-        ctx.strokeStyle = st.biPhaseOn
-          ? "rgba(232, 121, 249, 0.35)"
-          : "rgba(45, 212, 191, 0.35)";
-        ctx.lineWidth = 1;
-        for (let sy = 20; sy < 74; sy += 9) {
-          const offset = Math.sin(phase * 2.5 + sy * 0.2) * 3;
-          ctx.beginPath();
-          ctx.moveTo(27 + offset, sy);
-          ctx.lineTo(55 + offset, sy - 3);
-          ctx.stroke();
-        }
+      // Layered Shoulder Pauldron Plates & Armor Seams
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.58)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(18, 41);
+      ctx.lineTo(29, 36);
+      ctx.moveTo(20, 45);
+      ctx.lineTo(30, 40);
+      ctx.moveTo(51, 35);
+      ctx.lineTo(61, 41);
+      ctx.stroke();
+
+      // C. Iconic Yautja Cross-Hatched Thermal Body Netting across Chest & Obliques
+      ctx.strokeStyle = st.biPhaseOn
+        ? "rgba(232, 121, 249, 0.34)"
+        : "rgba(56, 189, 248, 0.24)";
+      ctx.lineWidth = 0.75;
+      for (let m = 0; m < 4; m++) {
+        ctx.beginPath();
+        ctx.moveTo(23, 44 + m * 8);
+        ctx.lineTo(33, 52 + m * 7);
+        ctx.moveTo(33, 44 + m * 8);
+        ctx.lineTo(23, 52 + m * 7);
+        ctx.stroke();
       }
 
-      // D. Glowing Slanted Bio-Mask Visor Eye
-      ctx.fillStyle =
+      // D. Sculpted Yautja Cranium Crown, Brow Ridge, Bio-Mask & Mandible Tusks
+      const mandibleFlare =
+        (anyFx || hasMuzzleFlash ? 1.8 : 0) + hpNorm * 2.2;
+      ctx.fillStyle = "#08101f";
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      // Elongated Sloped Predator Cranium Dome with Crown Crest
+      ctx.moveTo(30, 29);
+      ctx.lineTo(29, 17);
+      ctx.quadraticCurveTo(34, 8.5, 48, 10.5);
+      ctx.lineTo(56, 14.5);
+      // Heavy Supraorbital Brow Ridge & Recessed Eye Socket
+      ctx.lineTo(59, 19);
+      ctx.lineTo(55, 20.5);
+      // Angular Cheek Guard & Respirator Mask
+      ctx.lineTo(58.5, 24.5);
+      ctx.lineTo(55.5, 30.5 + mandibleFlare * 0.4);
+      ctx.lineTo(46, 32 + mandibleFlare * 0.4);
+      ctx.lineTo(37, 30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Cranium Forehead Crest & Bio-Mask Cheekbone Engraving
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.62)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(34, 14.5);
+      ctx.lineTo(48, 13.5);
+      ctx.lineTo(55, 17.5);
+      ctx.moveTo(40, 24.5);
+      ctx.lineTo(49, 26.5);
+      ctx.lineTo(55, 30);
+      ctx.stroke();
+
+      // Vertical Respirator Grill Slots on Lower Bio-Mask
+      ctx.strokeStyle = "#00ffa3";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(51, 26.5);
+      ctx.lineTo(51, 30.2);
+      ctx.moveTo(53.5, 26.2);
+      ctx.lineTo(53.5, 29.8);
+      ctx.stroke();
+
+      // Twin External Yautja Mandible Tusks (Upper & Lower Flared Fangs!)
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 0.95;
+      // Upper Cheek Tusk
+      ctx.beginPath();
+      ctx.moveTo(55, 24);
+      ctx.lineTo(61.5 + mandibleFlare * 0.6, 22.2 - mandibleFlare * 0.4);
+      ctx.lineTo(57.2, 26.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Lower Jaw Mandible Tusk
+      ctx.beginPath();
+      ctx.moveTo(53.5, 28.5);
+      ctx.lineTo(60.8 + mandibleFlare * 0.7, 30.8 + mandibleFlare * 0.5);
+      ctx.lineTo(54.8, 31.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Recessed Slanted Glowing Bio-Mask Visor Eyes (Primary + Far-Side Lens)
+      const visorColor =
         hasMuzzleFlash || st.isDubSirenActive || st.activePulseFx
           ? "#ff1e42"
           : st.isDubThrowing
           ? "#fbbf24"
           : "#00ffa3";
+      ctx.fillStyle = visorColor;
       ctx.beginPath();
-      ctx.moveTo(46, 20);
-      ctx.lineTo(56, 22);
-      ctx.lineTo(53, 25.5);
-      ctx.lineTo(45, 23);
+      ctx.moveTo(44.5, 19.2);
+      ctx.lineTo(54.5, 20.6);
+      ctx.lineTo(52.0, 23.6);
+      ctx.lineTo(43.8, 21.8);
       ctx.closePath();
       ctx.fill();
 
-      // E. OP-1 "CWO"-STYLE VISIBLE INTERNAL SIGNAL ORGAN / REACTOR INSIDE TORSO
-      const orgX = 41;
-      const orgY = 55;
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      // Specular White Glint inside Visor Eye
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(48.5, 20.3, 2.4, 1.0);
+
+      // E. Optical Camo Stealth Shimmer Lines when BI-PHASE or FLANGE is ON
+      if (st.biPhaseOn || st.flangeOn) {
+        ctx.strokeStyle = st.biPhaseOn
+          ? "rgba(232, 121, 249, 0.38)"
+          : "rgba(45, 212, 191, 0.38)";
+        ctx.lineWidth = 1;
+        for (let sy = 18; sy < 74; sy += 8) {
+          const offset = Math.sin(phase * 2.6 + sy * 0.2) * 3;
+          ctx.beginPath();
+          ctx.moveTo(24 + offset, sy);
+          ctx.lineTo(55 + offset, sy - 2.5);
+          ctx.stroke();
+        }
+      }
+
+      // F. OP-1 "CWO"-STYLE VISIBLE INTERNAL SIGNAL ORGAN / REACTOR INSIDE TORSO
+      const orgX = 40;
+      const orgY = 56;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(orgX - 11, orgY - 16, 22, 31, 8);
+      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 7);
       ctx.stroke();
 
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.15;
       ctx.beginPath();
-      ctx.moveTo(49, 29);
-      ctx.lineTo(44, 34);
-      ctx.lineTo(orgX, orgY - 16);
+      ctx.moveTo(47, 31);
+      ctx.lineTo(43, 36);
+      ctx.lineTo(orgX, orgY - 15);
       ctx.stroke();
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(orgX - 10, orgY - 15, 20, 29, 7);
+      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 6);
       ctx.clip();
 
       if (st.isTubbyFilterActive) {
-        const fillH = Math.max(4, hpNorm * 28);
+        const fillH = Math.max(4, hpNorm * 26);
         ctx.fillStyle = "rgba(0, 255, 163, 0.28)";
-        ctx.fillRect(orgX - 10, orgY + 14 - fillH, 20, fillH);
+        ctx.fillRect(orgX - 10, orgY + 13 - fillH, 20, fillH);
       }
 
       ctx.strokeStyle = st.isDubSirenActive
@@ -670,77 +780,111 @@ export function HiltonDubScopeCanvas({
         : st.biPhaseOn
         ? "#e879f9"
         : "#00ffa3";
-      ctx.lineWidth = 1.65;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      for (let wy = -13; wy <= 13; wy += 1.5) {
-        const normY = (wy + 13) / 26;
+      for (let wy = -12; wy <= 12; wy += 1.5) {
+        const normY = (wy + 12) / 24;
         const freq = st.isTubbyFilterActive ? 4 + hpNorm * 6 : 5;
         const wx =
           orgX +
           Math.sin(normY * Math.PI * freq - phase * 3) *
             (anyFx ? 7.2 : 4.2) *
             Math.sin(normY * Math.PI);
-        if (wy === -13) ctx.moveTo(wx, orgY + wy);
+        if (wy === -12) ctx.moveTo(wx, orgY + wy);
         else ctx.lineTo(wx, orgY + wy);
       }
       ctx.stroke();
 
       if (st.biPhaseOn || st.isDubThrowing) {
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.25;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        for (let wy = -13; wy <= 13; wy += 2) {
-          const normY = (wy + 13) / 26;
+        for (let wy = -12; wy <= 12; wy += 2) {
+          const normY = (wy + 12) / 24;
           const wx =
             orgX -
             Math.sin(normY * Math.PI * 5 - phase * 3) *
-              6.8 *
+              6.6 *
               Math.sin(normY * Math.PI);
-          if (wy === -13) ctx.moveTo(wx, orgY + wy);
+          if (wy === -12) ctx.moveTo(wx, orgY + wy);
           else ctx.lineTo(wx, orgY + wy);
         }
         ctx.stroke();
       }
       ctx.restore();
 
-      // F. Floating Wrist-Gauntlet Hologram Above Raised Forearm
-      const holoX = 82;
+      // G. Wrist-Computer Red LEDs & Dual Extended Razor Wrist-Blades (===>>) on Forearm Gauntlet!
+      ctx.fillStyle = "#ff1e42";
+      ctx.fillRect(72, 46.5 - armLift, 1.8, 1.8);
+      ctx.fillRect(75, 45.2 - armLift, 1.8, 1.8);
+      ctx.fillRect(78, 44.0 - armLift, 1.8, 1.8);
+
+      const bladeExt = anyFx ? 3.5 : 1.0;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      // Upper Razor Wrist-Blade
+      ctx.moveTo(81, 41.5 - armLift);
+      ctx.lineTo(91.5 + bladeExt, 36.8 - armLift);
+      ctx.lineTo(84, 43.2 - armLift);
+      // Lower Parallel Razor Wrist-Blade
+      ctx.moveTo(82, 44.8 - armLift);
+      ctx.lineTo(92.5 + bladeExt, 40.2 - armLift);
+      ctx.stroke();
+
+      // Floating Tactical Target Hologram Above Gauntlet
+      const holoX = 81;
       const holoY = 31 - armLift;
       ctx.save();
       ctx.translate(holoX, holoY);
-      ctx.rotate(phase * 1.1);
+      ctx.rotate(phase * 1.15);
       ctx.strokeStyle = anyFx ? "#00ffa3" : "rgba(0, 255, 163, 0.55)";
-      ctx.lineWidth = 1.15;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(0, -5);
-      ctx.lineTo(5, 0);
-      ctx.lineTo(0, 5);
-      ctx.lineTo(-5, 0);
+      ctx.moveTo(0, -4.5);
+      ctx.lineTo(4.5, 0);
+      ctx.lineTo(0, 4.5);
+      ctx.lineTo(-4.5, 0);
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
 
-      // G. Pivoting Shoulder Plasma Caster Cannon
+      // H. Articulated Left-Shoulder Tri-Barrel Plasma Caster Cannon
       const muzzleX = 65;
       const muzzleY = 26.5;
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#38bdf8";
+      // Pivoting mechanical mount arm from shoulder (47, 32) to cannon body
+      ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(50, 31);
-      ctx.lineTo(54, 24);
-      ctx.lineTo(65, 24);
-      ctx.lineTo(65, 29);
-      ctx.lineTo(54, 29);
+      ctx.moveTo(46, 32);
+      ctx.lineTo(49, 25.5);
+      ctx.lineTo(53, 25.5);
+      ctx.stroke();
+
+      // Tri-Barrel Plasma Caster Housing
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#38bdf8";
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(52, 23.5);
+      ctx.lineTo(63, 23.5);
+      ctx.lineTo(66, 25.2);
+      ctx.lineTo(66, 28.0);
+      ctx.lineTo(63, 29.5);
+      ctx.lineTo(52, 29.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
+      // Glowing Plasma Chamber Core on Cannon Side
+      ctx.fillStyle = hasMuzzleFlash ? "#ff1e42" : "#00ffa3";
+      ctx.fillRect(55, 25.6, 5.5, 1.8);
+
       // Red Laser Targeting Sight Line ONLY illuminates when FX are active!
       if (anyFx || hasMuzzleFlash) {
         ctx.strokeStyle = hasMuzzleFlash
-          ? "rgba(255, 30, 66, 0.85)"
-          : "rgba(255, 30, 66, 0.48)";
+          ? "rgba(255, 30, 66, 0.88)"
+          : "rgba(255, 30, 66, 0.52)";
         ctx.lineWidth = hasMuzzleFlash ? 1.3 : 0.9;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
@@ -753,11 +897,11 @@ export function HiltonDubScopeCanvas({
       if (hasMuzzleFlash) {
         ctx.fillStyle = "#ff1e42";
         ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 4.4, 0, Math.PI * 2);
+        ctx.arc(muzzleX + 2, muzzleY, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 1.9, 0, Math.PI * 2);
+        ctx.arc(muzzleX + 2, muzzleY, 2.0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -765,11 +909,13 @@ export function HiltonDubScopeCanvas({
     };
 
     // =========================================================================
-    // 1B. OP-1 STYLE TROJAN HOPLITE WARRIOR SILHOUETTE (ACTIVE IN ZLU MODE!)
-    //     Corinthian Helmet + Sweeping Multi-Ribbed Plume Crest + Bronze/Cyan
-    //     Cuirass + OP-1 Internal Reactor + Spear/Shoulder Sonic Cannon!
+    // 1B. OP-1 STYLE GREEK GOD ZEUS OF OLYMPUS SILHOUETTE (ACTIVE IN TRJ MODE!)
+    //     Completely distinct from the Predator body:
+    //     Sculpted Bearded Olympian Deity Profile + Golden Laurel Wreath Crown +
+    //     Billowing Greek Chiton Mantle with Meander Trim + Muscled Bronze
+    //     Aegis Cuirass + Raised Hand Hurling the Winged Master Thunderbolt!
     // =========================================================================
-    const drawOp1TrojanSilhouette = (
+    const drawOp1OlympianZeusSilhouette = (
       st,
       anyFx,
       hpNorm,
@@ -777,178 +923,204 @@ export function HiltonDubScopeCanvas({
       aimY,
       hasMuzzleFlash
     ) => {
-      const breathe = Math.sin(phase * 1.4) * 1.0;
+      const breathe = Math.sin(phase * 1.35) * 0.9;
       const recoil = hasMuzzleFlash
-        ? -2.5
+        ? -2.2
         : st.activePulseFx
-        ? Math.sin(phase * 8) * 1.8
+        ? Math.sin(phase * 8) * 1.6
         : 0;
+      const armLift = anyFx ? Math.sin(phase * 2.5) * 2.0 : breathe;
 
       ctx.save();
       ctx.translate(recoil, 0);
 
-      const outlineColor = st.isDubSirenActive
+      const divineGold = st.isDubSirenActive
         ? "#fb7185"
         : st.biPhaseOn
         ? "#e879f9"
-        : st.isDubThrowing
-        ? "#fbbf24"
-        : "#38bdf8";
+        : "#fde047";
+      const olympusCyan = st.isTubbyFilterActive ? "#00ffa3" : "#38bdf8";
 
-      // A. Sweeping Multi-Ribbed Trojan Horsehair Plume Crest (Neon Mint + Atlantis Cyan)
-      const plumeSway = Math.sin(phase * 2.1) * 1.5;
-      ctx.fillStyle = "rgba(0, 255, 163, 0.16)";
-      ctx.strokeStyle = "#00ffa3";
-      ctx.lineWidth = 1.65;
+      // A. Billowing Olympian Chiton Cloak / Divine Mantle Streaming Behind Shoulders
+      const capeWave = Math.sin(phase * 2.0) * 2.2;
+      ctx.fillStyle = "rgba(14, 26, 48, 0.85)";
+      ctx.strokeStyle = olympusCyan;
+      ctx.lineWidth = 1.45;
       ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(22, 23 + plumeSway * 0.5);
-      ctx.bezierCurveTo(
-        20,
-        7,
-        46,
-        3,
-        62,
-        14 + plumeSway * 0.3
-      );
-      ctx.bezierCurveTo(
-        53,
-        14,
-        47,
-        17,
-        44,
-        20
-      );
-      ctx.bezierCurveTo(
-        36,
-        17,
-        28,
-        19,
-        22,
-        23 + plumeSway * 0.5
-      );
+      ctx.moveTo(26, 33);
+      ctx.quadraticCurveTo(11, 41 + capeWave * 0.4, 7 + capeWave, 62);
+      ctx.lineTo(18 + capeWave * 0.5, 76);
+      ctx.lineTo(25, 76);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Plume Crest Ribbing Lines
-      ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.05;
+      // Radiant Olympian Lightning Halo Behind Zeus's Head
+      ctx.strokeStyle = anyFx
+        ? "rgba(253, 224, 71, 0.55)"
+        : "rgba(56, 189, 248, 0.28)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
+      ctx.arc(41, 21, 14.5 + Math.sin(phase * 3) * 1.0, Math.PI * 0.75, Math.PI * 2.15);
+      ctx.stroke();
+
+      // B. Heroic Muscled Olympian Bronze/Marble Cuirass & Pteruges Shoulder Strips
+      ctx.fillStyle = "#050a16";
+      ctx.strokeStyle = divineGold;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(20, 78);
+      ctx.lineTo(22, 49);
+      ctx.lineTo(18, 37);
+      ctx.lineTo(31, 32);
+      ctx.lineTo(54, 33);
+      // Raised Right Arm Holding the Master Thunderbolt High!
+      ctx.lineTo(64, 36 - armLift * 0.6);
+      ctx.lineTo(72, 27 - armLift);
+      ctx.lineTo(76, 31 - armLift);
+      ctx.lineTo(65, 44 - armLift * 0.6);
+      ctx.lineTo(57, 48);
+      ctx.lineTo(56, 78);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Classical Greek Shoulder Pteruges & Pectoral Armor Contour
+      ctx.strokeStyle = olympusCyan;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(20, 38);
+      ctx.lineTo(30, 42);
+      ctx.moveTo(22, 43);
+      ctx.lineTo(30, 46);
+      ctx.moveTo(25, 74);
+      ctx.lineTo(53, 74);
+      ctx.stroke();
+
+      // C. Sculpted Classical Greek Deity Head, Flowing Curled Beard & Locks
+      ctx.fillStyle = "#060c1a";
+      ctx.strokeStyle = divineGold;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      // Flowing wavy hair locks at back of head (x: 27..35, y: 12..31)
+      ctx.moveTo(31, 31);
+      ctx.quadraticCurveTo(25, 25, 27, 17);
+      ctx.quadraticCurveTo(30, 9, 43, 10);
+      // Classical Greek Profile Forehead & Straight Bridge Nose
+      ctx.lineTo(52, 13);
+      ctx.lineTo(53, 18);
+      ctx.lineTo(56.5, 22.5);
+      ctx.lineTo(53, 24);
+      // Full Flowing Sculpted Beard of Zeus (x: 56 -> 45, y: 25..37)
+      ctx.quadraticCurveTo(57.5, 28, 55, 34);
+      ctx.quadraticCurveTo(50, 38, 43, 35);
+      ctx.quadraticCurveTo(36, 34, 31, 31);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sculpted Beard & Hair Wave Curls
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(46, 26);
+      ctx.quadraticCurveTo(51, 29, 53, 33);
+      ctx.moveTo(41, 27);
+      ctx.quadraticCurveTo(46, 31, 48, 35);
       ctx.moveTo(31, 18);
-      ctx.lineTo(34, 9);
-      ctx.moveTo(39, 17);
-      ctx.lineTo(44, 8);
-      ctx.moveTo(47, 17);
-      ctx.lineTo(54, 11);
+      ctx.quadraticCurveTo(36, 21, 33, 27);
       ctx.stroke();
 
-      // Flowing Plume Tail Behind Helmet
+      // Golden Olympian Laurel Wreath Crown Across Brow
       ctx.strokeStyle = "#00ffa3";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(22, 23);
-      ctx.quadraticCurveTo(13, 30, 11 + plumeSway, 41);
-      ctx.moveTo(25, 25);
-      ctx.quadraticCurveTo(16, 33, 15 + plumeSway, 44);
-      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.lineWidth = 1.3;
+      for (let lf = 0; lf < 5; lf++) {
+        const lx = 33 + lf * 4.2;
+        const ly = 16.5 - lf * 0.65;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 2.3, 1.0, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
 
-      // B. Trojan Hoplite Upper-Body Armor Cuirass, Pauldrons & Raised Spear-Cannon Arm
-      const armLift = anyFx ? Math.sin(phase * 2.4) * 1.8 : breathe;
-      ctx.fillStyle = "#040812";
-      ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.85;
-      ctx.beginPath();
-      ctx.moveTo(21, 78);
-      ctx.lineTo(23, 50);
-      ctx.lineTo(18, 39);
-      ctx.lineTo(31, 33);
-      // Angular Corinthian Helmet Dome & Cheek Guards
-      ctx.lineTo(31, 21);
-      ctx.bezierCurveTo(31, 14, 54, 14, 56, 22);
-      ctx.lineTo(58, 33);
-      ctx.lineTo(50, 36);
-      ctx.lineTo(48, 30);
-      ctx.lineTo(55, 27);
-      ctx.lineTo(43, 26);
-      ctx.lineTo(41, 34);
-      // Right Shoulder Pauldron & Extended Arm
-      ctx.lineTo(62, 39);
-      ctx.lineTo(70, 48 - armLift);
-      ctx.lineTo(84, 43 - armLift);
-      ctx.lineTo(86, 48 - armLift);
-      ctx.lineTo(70, 56 - armLift);
-      ctx.lineTo(59, 53);
-      ctx.lineTo(57, 78);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Glowing Corinthian Visor Eye Slit
+      // Glowing Electric-White / Cyan Eye of Zeus
       ctx.fillStyle =
         hasMuzzleFlash || st.isDubSirenActive || st.activePulseFx
-          ? "#ff1e42"
+          ? "#ffffff"
           : "#00ffa3";
       ctx.beginPath();
-      ctx.arc(50.5, 24.2, 2.0, 0, Math.PI * 2);
+      ctx.arc(49.5, 19.5, 2.0, 0, Math.PI * 2);
       ctx.fill();
 
-      // C. OP-1 "CWO"-STYLE VISIBLE INTERNAL SIGNAL ORGAN / REACTOR INSIDE TORSO
-      const orgX = 41;
+      // D. OP-1 "CWO"-STYLE OLYMPIAN LIGHTNING REACTOR INSIDE AEGIS TORSO
+      const orgX = 39;
       const orgY = 56;
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 7);
+      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 6);
       ctx.stroke();
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 6);
+      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 5);
       ctx.clip();
       if (st.isTubbyFilterActive) {
         const fillH = Math.max(4, hpNorm * 26);
         ctx.fillStyle = "rgba(0, 255, 163, 0.28)";
         ctx.fillRect(orgX - 10, orgY + 13 - fillH, 20, fillH);
       }
-      ctx.strokeStyle = anyFx ? "#00ffa3" : "#38bdf8";
-      ctx.lineWidth = 1.6;
+      // Crackling High-Voltage Thunder Waveform inside Zeus's Chest
+      ctx.strokeStyle = anyFx ? "#fde047" : "#00ffa3";
+      ctx.lineWidth = 1.65;
       ctx.beginPath();
       for (let wy = -12; wy <= 12; wy += 1.5) {
         const normY = (wy + 12) / 24;
-        const wx =
-          orgX +
-          Math.sin(normY * Math.PI * 5 - phase * 3.2) *
-            (anyFx ? 7.2 : 4.2) *
-            Math.sin(normY * Math.PI);
-        if (wy === -12) ctx.moveTo(wx, orgY + wy);
-        else ctx.lineTo(wx, orgY + wy);
+        const jag =
+          Math.sin(normY * Math.PI * 6 - phase * 3.8) *
+          (anyFx ? 7.4 : 4.2) *
+          Math.sin(normY * Math.PI);
+        if (wy === -12) ctx.moveTo(orgX + jag, orgY + wy);
+        else ctx.lineTo(orgX + jag, orgY + wy);
       }
       ctx.stroke();
       ctx.restore();
 
-      // D. Trojan Shoulder / Spear Sonic Laser Emitter (Muzzle at 65, 26.5)
+      // E. Winged Master Thunderbolt Held in Raised Right Hand (Fires from 65, 26.5!)
       const muzzleX = 65;
       const muzzleY = 26.5;
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#00ffa3";
-      ctx.lineWidth = 1.5;
+      const boltY = 26.5 - armLift * 0.5;
+      ctx.strokeStyle = "#fde047";
+      ctx.fillStyle = "#ffffff";
+      ctx.lineWidth = 1.75;
       ctx.beginPath();
-      ctx.moveTo(52, 30);
-      ctx.lineTo(55, 24);
-      ctx.lineTo(66, 24);
-      ctx.lineTo(69, 26.5);
-      ctx.lineTo(66, 29);
-      ctx.lineTo(55, 29);
+      // Double-ended jagged Olympian Master Thunderbolt
+      ctx.moveTo(54, boltY + 4);
+      ctx.lineTo(63, boltY - 2);
+      ctx.lineTo(61, boltY + 1.5);
+      ctx.lineTo(74, boltY - 3.5);
+      ctx.lineTo(66, boltY + 2.5);
+      ctx.lineTo(68, boltY - 0.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
+      // Crackling Cyan Electric Arcs Around Hand When FX Are Active
       if (anyFx || hasMuzzleFlash) {
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(64, boltY - 5);
+        ctx.lineTo(69, boltY - 8);
+        ctx.lineTo(73, boltY - 4);
+        ctx.stroke();
+
         ctx.strokeStyle = hasMuzzleFlash
-          ? "rgba(255, 30, 66, 0.85)"
-          : "rgba(0, 255, 163, 0.52)";
-        ctx.lineWidth = hasMuzzleFlash ? 1.3 : 0.9;
+          ? "rgba(253, 224, 71, 0.9)"
+          : "rgba(0, 255, 163, 0.55)";
+        ctx.lineWidth = hasMuzzleFlash ? 1.35 : 0.95;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.moveTo(muzzleX, muzzleY);
@@ -958,13 +1130,13 @@ export function HiltonDubScopeCanvas({
       }
 
       if (hasMuzzleFlash) {
-        ctx.fillStyle = "#ff1e42";
+        ctx.fillStyle = "#fde047";
         ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 4.4, 0, Math.PI * 2);
+        ctx.arc(muzzleX + 3, muzzleY, 4.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 1.9, 0, Math.PI * 2);
+        ctx.arc(muzzleX + 3, muzzleY, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1742,222 +1914,308 @@ export function HiltonDubScopeCanvas({
     };
 
     // =========================================================================
-    // 2B. OP-1 STYLE "TROJAN HOPLITE VS ZULU IMPI WARRIORS" (ZLU MODE)
-    //     Detailed 3-Warrior Zulu Impi "Horns of the Buffalo" Battle Formation
-    //     with Full-Body Muscular Silhouettes, Two-Tone Spotted Nguni Cowhide
-    //     Shields (Isihlangu), Crane Feather Plumes, Iklwa Spears & Flying Assegais!
+    // 2B. OP-1 STYLE "OLYMPUS & TROY: GREEK GODS VS TROJANS & CENTURIONS" (TRJ MODE)
+    //     Mount Olympus Parthenon Temple + Poseidon's Glowing Trident +
+    //     Colossal Wooden Trojan Horse on Wheels + Elite 3-Warrior Phalanx of
+    //     Trojan Hoplites (Corinthian Crests & Lambda Hoplon Shields) and
+    //     Imperial Roman Centurions (Transverse Galea Crest, Lorica Segmentata
+    //     & Curved Scutum Shield) Hurling Bronze Pilum Javelins!
     // =========================================================================
-    const zuluSpears = [];
-    const getZuluWarriorTarget = (idx, ph, anyFx) => {
-      const march = Math.sin(ph * (anyFx ? 2.4 : 0.8)) * (anyFx ? 10 : 4);
-      if (idx === 0) return { x: 148 + march * 0.8, y: 51, label: "LEFT HORN" };
-      if (idx === 1) return { x: 196 + march, y: 48, label: "SHAKA KING" };
-      if (idx === 2) return { x: 244 + march * 0.7, y: 51, label: "RIGHT HORN" };
-      return { x: 284, y: 56, label: "KRAAL DOME" };
+    const trojanJavelins = [];
+    const getTrojanCenturionTarget = (idx, ph, anyFx) => {
+      const march = Math.sin(ph * (anyFx ? 2.2 : 0.75)) * (anyFx ? 8 : 3.5);
+      if (idx === 0)
+        return { x: 146 + march * 0.85, y: 50, label: "TROJAN HOPLITE" };
+      if (idx === 1)
+        return { x: 194 + march, y: 47, label: "CENTURION LEGATE" };
+      if (idx === 2)
+        return { x: 238 + march * 0.75, y: 50, label: "HECTOR GUARD" };
+      return { x: 282, y: 44, label: "TROJAN HORSE" };
     };
 
-    const drawDetailedZuluWarrior = (
+    const drawDetailedTrojanOrCenturion = (
       wx,
       wy,
       scale,
-      isKing,
+      isCenturion,
       dmg,
       ph,
       anyFx,
       isThermal,
       ringMod
     ) => {
-      const stride = Math.sin(ph * (anyFx ? 5.2 : 2.0) + wx * 0.05) * 4.5;
-      const thrust = anyFx || dmg > 0.1 ? Math.sin(ph * 7.2 + wx) * 5.5 : 0;
+      const stride = Math.sin(ph * (anyFx ? 4.8 : 1.9) + wx * 0.05) * 4.0;
+      const thrust = anyFx || dmg > 0.1 ? Math.sin(ph * 6.8 + wx) * 5.2 : 0;
 
       ctx.save();
       ctx.translate(wx, wy);
       ctx.scale(scale, scale);
 
-      const skinFill = isThermal ? "#3b0764" : "#07101e";
-      const rimColor =
+      const armorFill = isThermal ? "#3b0764" : "#081120";
+      const goldTrim =
         dmg > 0.15
           ? "#ffffff"
-          : isKing
-          ? "#00ffa3"
+          : isCenturion
+          ? "#fde047"
           : isThermal
-          ? "#fbbf24"
-          : "#38bdf8";
+          ? "#fb923c"
+          : "#fbbf24";
+      const cyanTrim = isCenturion ? "#ff1e42" : "#00ffa3";
 
-      // 1. Rear Cocked Spear Arm & Long Iklwa / Assegai Spear Held Overhead
-      ctx.strokeStyle = rimColor;
-      ctx.lineWidth = 1.65;
+      // 1. Flowing Crimson Centurion Paludamentum / Trojan Cape Behind Shoulders
+      const capeSway = Math.sin(ph * 2.8 + wx) * 2.0;
+      ctx.fillStyle = isCenturion
+        ? "rgba(225, 29, 72, 0.45)"
+        : "rgba(14, 165, 233, 0.32)";
+      ctx.strokeStyle = isCenturion ? "#fb7185" : "#38bdf8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(4, -21);
+      ctx.quadraticCurveTo(13 + capeSway, -13, 14 + capeSway, -2);
+      ctx.lineTo(5, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Rear Cocked Spear Arm & Long Dory Spear / Roman Pilum Javelin
+      ctx.strokeStyle = goldTrim;
+      ctx.lineWidth = 1.6;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(2, -19);
       ctx.lineTo(10, -24);
-      ctx.lineTo(6 - thrust * 0.4, -30);
+      ctx.lineTo(6 - thrust * 0.4, -29);
       ctx.stroke();
 
-      // Wooden Spear Shaft + Broad Glowing Iron Leaf Blade (Iklwa)
-      const spTipX = -15 - thrust;
-      const spTipY = -31;
+      // Long Ash-Wood Spear Shaft + Weighted Pilum Shank & Leaf-Bladed Tip
+      const spTipX = -18 - thrust;
+      const spTipY = -28.5;
       ctx.strokeStyle = "#fde047";
       ctx.lineWidth = 1.35;
       ctx.beginPath();
-      ctx.moveTo(19 - thrust * 0.4, -27);
-      ctx.lineTo(spTipX + 6, spTipY + 0.5);
+      ctx.moveTo(19 - thrust * 0.4, -26.5);
+      ctx.lineTo(spTipX + 5.5, spTipY + 0.3);
       ctx.stroke();
 
+      // Bronze Butt-Spike (Sauroter) at rear of spear
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(22 - thrust * 0.4, -26.2);
+      ctx.lineTo(18.5 - thrust * 0.4, -27.5);
+      ctx.lineTo(18.5 - thrust * 0.4, -25.0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Gleaming Leaf Spearhead / Barbed Roman Pilum Point
       ctx.fillStyle = ringMod ? "#e879f9" : "#00ffa3";
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 0.95;
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(spTipX, spTipY);
-      ctx.lineTo(spTipX + 7.5, spTipY - 2.2);
-      ctx.lineTo(spTipX + 6.2, spTipY + 0.4);
-      ctx.lineTo(spTipX + 7.5, spTipY + 2.4);
+      ctx.lineTo(spTipX + 7.2, spTipY - 2.1);
+      ctx.lineTo(spTipX + 5.8, spTipY + 0.2);
+      ctx.lineTo(spTipX + 7.2, spTipY + 2.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // 2. Full-Body Muscular Warrior Silhouette (Head, Shoulders, Chest, Kilt & Striding Legs)
-      ctx.fillStyle = skinFill;
-      ctx.strokeStyle = rimColor;
-      ctx.lineWidth = 1.5;
+      // 3. Sculpted Helmet & Crest:
+      //    - Centurion: Imperial Roman Galea with Wide Transverse Fan-Shaped Horsehair Crest
+      //    - Trojan Hoplite: Classical Corinthian Bronze Helmet with Sweeping High Plume Crest
+      if (isCenturion) {
+        // Wide Fan-Shaped Transverse Centurion Crest (Crista Transversa)
+        ctx.fillStyle = "rgba(255, 30, 66, 0.72)";
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(-7.5, -31);
+        ctx.quadraticCurveTo(0, -41.5, 8.5, -31);
+        ctx.lineTo(4.8, -28.5);
+        ctx.quadraticCurveTo(0, -32.5, -4.8, -28.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-      // Sculpted Head & Jaw Profile Facing Left
-      ctx.beginPath();
-      ctx.arc(0, -26, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+        // Crest Feather Ribs
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(-3, -29.5);
+        ctx.lineTo(-4.5, -35.5);
+        ctx.moveTo(0, -30);
+        ctx.lineTo(0, -37);
+        ctx.moveTo(3, -29.5);
+        ctx.lineTo(4.5, -35.5);
+        ctx.stroke();
 
-      // Leopard-Skin Headring (Isicoco) & Tall Royal Blue Crane / Lourie Feather Plume
-      ctx.fillStyle = "#fbbf24";
-      ctx.fillRect(-4.2, -28.5, 8.4, 2.0);
-      ctx.strokeStyle = isKing ? "#fde047" : "#00ffa3";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(0, -28.5);
-      ctx.quadraticCurveTo(4, -36, 8 + Math.sin(ph * 3) * 1.8, -39);
-      if (isKing) {
-        ctx.moveTo(-1, -28.5);
-        ctx.quadraticCurveTo(2, -35, 4, -38);
-        ctx.moveTo(1.5, -28.5);
-        ctx.quadraticCurveTo(6, -33, 10, -35);
+        // Roman Galea Helmet Bowl, Brow Guard & Cheek Plates (Bucculae)
+        ctx.fillStyle = armorFill;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.arc(0, -25.8, 4.4, Math.PI * 0.9, Math.PI * 2.15);
+        ctx.lineTo(5.2, -23.5);
+        ctx.lineTo(2.5, -21.5);
+        ctx.lineTo(-1.8, -21.5);
+        ctx.lineTo(-4.8, -24.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Sweeping High Corinthian Trojan Horsehair Plume Crest
+        ctx.fillStyle = "rgba(0, 255, 163, 0.35)";
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(-6.5, -29.5);
+        ctx.bezierCurveTo(-5, -39, 7, -39, 10.5, -26);
+        ctx.quadraticCurveTo(8, -22, 6, -24);
+        ctx.quadraticCurveTo(3, -31, -4.5, -28.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Full-Face Enclosed Corinthian Bronze Helmet with Angular Cheek & Nasal Guard
+        ctx.fillStyle = armorFill;
+        ctx.strokeStyle = goldTrim;
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.moveTo(-4.8, -24.5);
+        ctx.quadraticCurveTo(-4.5, -30.5, 4.2, -29.5);
+        ctx.lineTo(4.8, -22);
+        ctx.lineTo(-2.5, -21.5);
+        ctx.lineTo(-4.8, -23);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
-      ctx.stroke();
 
-      // Muscular Upper Torso + Leopard/Fur Chest Band + Ceremonial Kilt (Amabeshu)
-      ctx.fillStyle = skinFill;
-      ctx.strokeStyle = rimColor;
-      ctx.lineWidth = 1.5;
+      // Glowing Helmet Visor Eye Slit Facing Left
+      ctx.fillStyle = cyanTrim;
+      ctx.fillRect(-3.8, -26.2, 2.4, 1.3);
+
+      // 4. Segmented Lorica Segmentata / Bronze Cuirass & Pleated Pteruges Kilt
+      ctx.fillStyle = armorFill;
+      ctx.strokeStyle = goldTrim;
+      ctx.lineWidth = 1.45;
       ctx.beginPath();
-      ctx.moveTo(-4.5, -21.5);
-      ctx.lineTo(5.2, -21.5);
-      ctx.lineTo(4.0, -11);
-      ctx.lineTo(6.5, -5.5);
-      ctx.lineTo(-6.5, -5.5);
-      ctx.lineTo(-3.8, -11);
+      ctx.moveTo(-5.0, -21.2);
+      ctx.lineTo(5.5, -21.2);
+      ctx.lineTo(4.4, -10.5);
+      ctx.lineTo(7.0, -4.8);
+      ctx.lineTo(-7.0, -4.8);
+      ctx.lineTo(-4.2, -10.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Ceremonial Kilt Strips (Amabeshu) & Leopard Pelt Sash
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.1;
+      // Horizontal Lorica Segmentata Steel Bands + Vertical Leather Pteruges Strips
+      ctx.strokeStyle = isCenturion ? "#38bdf8" : "#00ffa3";
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
-      ctx.moveTo(-4, -21);
-      ctx.lineTo(3.5, -11);
-      ctx.moveTo(-3, -11);
-      ctx.lineTo(-4.5, -5.5);
-      ctx.moveTo(0, -11);
-      ctx.lineTo(0, -5.5);
-      ctx.moveTo(3, -11);
-      ctx.lineTo(4.5, -5.5);
+      ctx.moveTo(-4.6, -18);
+      ctx.lineTo(4.8, -18);
+      ctx.moveTo(-4.3, -14.5);
+      ctx.lineTo(4.5, -14.5);
+      // Pteruges Kilt Strips
+      ctx.moveTo(-3.5, -10.5);
+      ctx.lineTo(-4.8, -4.8);
+      ctx.moveTo(0, -10.5);
+      ctx.lineTo(0, -4.8);
+      ctx.moveTo(3.5, -10.5);
+      ctx.lineTo(4.8, -4.8);
       ctx.stroke();
 
-      // Striding Athletic Legs + White Ox-Tail Knee/Ankle Fringes (Imishokobezi)
-      ctx.strokeStyle = rimColor;
+      // 5. Striding Legs with Bronze Greaves (Ocreae)
+      ctx.strokeStyle = goldTrim;
       ctx.lineWidth = 2.0;
       ctx.beginPath();
-      // Front Leg
-      ctx.moveTo(-2.5, -5.5);
-      ctx.lineTo(-5.5 - stride * 0.5, 1.5);
-      ctx.lineTo(-7.5 - stride, 8.5);
-      // Back Leg
-      ctx.moveTo(2.5, -5.5);
-      ctx.lineTo(5.5 + stride * 0.5, 1.5);
-      ctx.lineTo(7.5 + stride, 8.5);
+      ctx.moveTo(-2.6, -4.8);
+      ctx.lineTo(-5.4 - stride * 0.5, 2.0);
+      ctx.lineTo(-7.2 - stride, 8.8);
+      ctx.moveTo(2.6, -4.8);
+      ctx.lineTo(5.4 + stride * 0.5, 2.0);
+      ctx.lineTo(7.2 + stride, 8.8);
       ctx.stroke();
 
-      // White Cowtail Leg Tufts
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 1.3;
+      // Shining Bronze Shin Greave Highlights
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-5.5 - stride * 0.5, 1.5);
-      ctx.lineTo(-2.2 - stride * 0.5, 2.8);
-      ctx.moveTo(5.5 + stride * 0.5, 1.5);
-      ctx.lineTo(8.8 + stride * 0.5, 2.8);
+      ctx.moveTo(-5.6 - stride * 0.5, 2.0);
+      ctx.lineTo(-7.2 - stride, 7.8);
+      ctx.moveTo(5.2 + stride * 0.5, 2.0);
+      ctx.lineTo(7.0 + stride, 7.8);
       ctx.stroke();
 
-      // 3. Iconic Full-Length Pointed Oval NGUNI COWHIDE SHIELD (Isihlangu) Held in Front!
-      const shX = -9.5 - (dmg > 0.1 ? -2.4 : 0);
+      // 6. Iconic Shield Held in Front:
+      //    - Centurion: Curved Rectangular Roman Scutum Shield with Jove Eagle/Lightning Emblem
+      //    - Trojan Hoplite: Round Concave Bronze Hoplon (Aspis) Shield with Greek Lambda (Λ)!
+      const shX = -8.5 - (dmg > 0.1 ? -2.4 : 0);
       const shY = -11.5;
       ctx.save();
       ctx.translate(shX, shY);
-      ctx.rotate(-0.1 + dmg * 0.25);
+      ctx.rotate(-0.08 + dmg * 0.25);
 
-      // Central Wooden Shield Pole (Mgobo) with Genet-Fur Tuft Top
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 1.35;
-      ctx.beginPath();
-      ctx.moveTo(0, -17);
-      ctx.lineTo(0, 15.5);
-      ctx.stroke();
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.arc(0, -17, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      if (isCenturion) {
+        // Curved Rectangular Imperial Roman Scutum Shield
+        ctx.fillStyle =
+          dmg > 0.15 ? "rgba(255, 30, 66, 0.88)" : "rgba(127, 29, 29, 0.92)";
+        ctx.strokeStyle = dmg > 0.15 ? "#ffffff" : "#fde047";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-6.5, -13.5, 13.0, 27.0, 2.5);
+        ctx.fill();
+        ctx.stroke();
 
-      // Pointed Oval Nguni Cowhide Shield Body
-      ctx.fillStyle =
-        dmg > 0.15
-          ? "rgba(255, 30, 66, 0.8)"
-          : isKing
-          ? "#0f1e36"
-          : "#131c2e";
-      ctx.strokeStyle =
-        dmg > 0.15
-          ? "#ffffff"
-          : isKing
-          ? "#fde047"
-          : "#38bdf8";
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      ctx.moveTo(0, -14.5);
-      ctx.quadraticCurveTo(7.8, 0, 0, 14.5);
-      ctx.quadraticCurveTo(-7.8, 0, 0, -14.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+        // Golden Winged Thunderbolt & Central Iron Umbo Boss on Roman Scutum
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(-4.2, -8.5);
+        ctx.lineTo(4.2, 8.5);
+        ctx.moveTo(4.2, -8.5);
+        ctx.lineTo(-4.2, 8.5);
+        ctx.stroke();
 
-      // Authentic Two-Tone Spotted Nguni Cowhide Patches + Center Stitching Ladder (Amabelo)
-      ctx.fillStyle = isKing
-        ? "rgba(254, 240, 138, 0.85)"
-        : "rgba(56, 189, 248, 0.75)";
-      ctx.beginPath();
-      ctx.arc(-2.6, -5.5, 2.2, 0, Math.PI * 2);
-      ctx.arc(2.5, 4.8, 2.4, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = "#00ffa3";
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Round Concave Bronze Trojan Hoplon (Aspis) Shield
+        ctx.fillStyle =
+          dmg > 0.15 ? "rgba(255, 30, 66, 0.85)" : "rgba(12, 25, 46, 0.94)";
+        ctx.strokeStyle = dmg > 0.15 ? "#ffffff" : "#fbbf24";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.fillStyle = "#00ffa3";
-      for (let mk = -8.5; mk <= 8.5; mk += 3.4) {
-        ctx.fillRect(-2.2, mk - 0.7, 1.6, 1.3);
-        ctx.fillRect(0.6, mk - 0.7, 1.6, 1.3);
+        // Inner Brazen Rim Ring
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.6, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Iconic Greek Lambda (Λ) Emblem Painted on Shield Face!
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        ctx.moveTo(-4.2, 4.5);
+        ctx.lineTo(0, -5.2);
+        ctx.lineTo(4.2, 4.5);
+        ctx.stroke();
       }
 
       ctx.restore();
       ctx.restore();
     };
 
-    const drawZuluWarriorScope = (
+    const drawTrojanOlympusScope = (
       scopeX,
       scopeW,
       H,
@@ -1972,106 +2230,156 @@ export function HiltonDubScopeCanvas({
 
       const isThermal = st.biPhaseOn;
 
-      // A. African Savannah Crimson-Gold Sunset Sky Backdrop
+      // A. Mythic Aegean Storm & Golden Mount Olympus Twilight Backdrop
       const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
       if (isThermal) {
         skyGrad.addColorStop(0, "#12052c");
-        skyGrad.addColorStop(0.65, "#3b0764");
+        skyGrad.addColorStop(0.6, "#3b0764");
         skyGrad.addColorStop(1, "#7c2d12");
       } else {
-        skyGrad.addColorStop(0, "#050a14");
-        skyGrad.addColorStop(0.55, "#191224");
-        skyGrad.addColorStop(1, "#33180c");
+        skyGrad.addColorStop(0, "#040814");
+        skyGrad.addColorStop(0.55, "#0f1c36");
+        skyGrad.addColorStop(1, "#27170a");
       }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(scopeX, 2, scopeW, H - 4);
 
-      // Blazing Savannah Sun Disc Above Drakensberg Horizon
-      ctx.fillStyle = isThermal
-        ? "rgba(254, 240, 138, 0.34)"
-        : "rgba(251, 191, 36, 0.22)";
-      ctx.strokeStyle = isThermal ? "#fef08a" : "rgba(251, 191, 36, 0.75)";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(258, 30, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // B. Distant Drakensberg Amphitheatre Escarpment & Flat-Topped Acacia Trees
-      ctx.fillStyle = "rgba(7, 11, 20, 0.88)";
-      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.38)";
+      // B. Mount Olympus Peak & Classical Greek Parthenon Temple on Left-Center Horizon (x: 102..162)
+      ctx.fillStyle = "rgba(8, 14, 28, 0.9)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(scopeX, 65);
-      ctx.lineTo(scopeX, 48);
-      ctx.lineTo(122, 37);
-      ctx.lineTo(158, 37);
-      ctx.lineTo(174, 49);
-      ctx.lineTo(270, 44);
-      ctx.lineTo(292, 35);
-      ctx.lineTo(314, 37);
+      ctx.lineTo(scopeX, 42);
+      ctx.lineTo(114, 28);
+      ctx.lineTo(156, 28);
+      ctx.lineTo(176, 48);
+      ctx.lineTo(252, 46);
+      ctx.lineTo(268, 36);
+      ctx.lineTo(314, 36);
       ctx.lineTo(314, 65);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Flat-Topped Savannah Acacia Trees
-      [
-        { tx: 122, ty: 65, h: 27, span: 17 },
-        { tx: 300, ty: 65, h: 30, span: 18 },
-      ].forEach((ac, idx) => {
-        const sway = Math.sin(phase * 1.1 + idx) * 1.3;
-        const topX = ac.tx + sway;
-        const topY = ac.ty - ac.h;
-        ctx.strokeStyle = isThermal ? "#fb923c" : "rgba(251, 191, 36, 0.6)";
-        ctx.lineWidth = 1.4;
+      // Acropolis / Mount Olympus Parthenon Temple Silhouette (x: 116..154, y: 12..28)
+      ctx.fillStyle = "#060c1a";
+      ctx.strokeStyle = isThermal ? "#fde047" : "#38bdf8";
+      ctx.lineWidth = 1.15;
+      // Triangular Pediment Roof
+      ctx.beginPath();
+      ctx.moveTo(115, 19);
+      ctx.lineTo(135, 11.5);
+      ctx.lineTo(155, 19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Fluted Doric Columns & Stylobate Base
+      for (let colX = 118; colX <= 152; colX += 6.8) {
         ctx.beginPath();
-        ctx.moveTo(ac.tx, ac.ty);
-        ctx.lineTo(topX, topY + 5);
-        ctx.lineTo(topX - ac.span * 0.55, topY);
-        ctx.moveTo(topX, topY + 5);
-        ctx.lineTo(topX + ac.span * 0.55, topY);
+        ctx.moveTo(colX, 19);
+        ctx.lineTo(colX, 28);
         ctx.stroke();
+      }
 
-        ctx.fillStyle = isThermal
-          ? "rgba(234, 88, 12, 0.42)"
-          : "rgba(0, 255, 163, 0.22)";
-        ctx.strokeStyle = isThermal ? "#fde047" : "#00ffa3";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.ellipse(topX, topY, ac.span * 0.72, 3.0, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
+      // C. Poseidon's Glowing Three-Pronged Golden Trident Rising from the Aegean Horizon (x: 174)
+      const tridentLift = anyFx ? Math.sin(phase * 3.2) * 3.5 : 0;
+      const trX = 171;
+      const trY = 23 - tridentLift;
+      ctx.strokeStyle = "#00ffa3";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(trX, 45);
+      ctx.lineTo(trX, trY);
+      // Outer Trident Prongs
+      ctx.moveTo(trX - 5, trY + 5);
+      ctx.lineTo(trX + 5, trY + 5);
+      ctx.moveTo(trX - 5, trY + 5);
+      ctx.lineTo(trX - 5, trY - 1);
+      ctx.moveTo(trX + 5, trY + 5);
+      ctx.lineTo(trX + 5, trY - 1);
+      ctx.stroke();
 
-      // C. Traditional Zulu Royal Kraal Beehive Dome Hut (iQukwane) on Right (x: 284)
+      // D. The Colossal Wooden Trojan Horse on Spoked Wheels & Walls of Troy (Right Target [3]: x = 282)
       {
         const dmg = hutDamage[3] || 0;
-        const hx = 284 + dmg * Math.sin(phase * 18) * 2.5;
-        ctx.fillStyle =
-          dmg > 0.15 ? "rgba(255, 30, 66, 0.5)" : "rgba(15, 23, 42, 0.92)";
-        ctx.strokeStyle = dmg > 0.15 ? "#ff1e42" : "#fbbf24";
-        ctx.lineWidth = 1.3;
+        const hx = 283 + dmg * Math.sin(phase * 18) * 2.5;
+        const hy = 65;
+
+        // Crenellated Stone Battlements of Troy Behind the Horse
+        ctx.fillStyle = "rgba(12, 19, 34, 0.9)";
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
-        ctx.arc(hx, 65, 13, Math.PI, 0, false);
+        ctx.moveTo(258, 65);
+        ctx.lineTo(258, 34);
+        for (let bx = 258; bx <= 308; bx += 8) {
+          ctx.lineTo(bx, 31);
+          ctx.lineTo(bx + 4, 31);
+          ctx.lineTo(bx + 4, 34);
+        }
+        ctx.lineTo(312, 65);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
-        ctx.lineWidth = 0.85;
+        // Colossal Wooden Trojan Horse Silhouette on Platform & Twin Wheels
+        ctx.fillStyle =
+          dmg > 0.15 ? "rgba(255, 30, 66, 0.65)" : "rgba(24, 16, 10, 0.95)";
+        ctx.strokeStyle = dmg > 0.15 ? "#ffffff" : "#fbbf24";
+        ctx.lineWidth = 1.45;
+        ctx.lineJoin = "round";
         ctx.beginPath();
-        ctx.arc(hx, 65, 8.5, Math.PI, 0, false);
+        // Rolling Timber Base Platform
+        ctx.moveTo(hx - 16, hy - 3);
+        ctx.lineTo(hx + 15, hy - 3);
+        // Rear Horse Legs, Barrel Torso, Arched Neck, Ears & Snout Facing Left!
+        ctx.moveTo(hx + 10, hy - 3);
+        ctx.lineTo(hx + 8, hy - 16);
+        ctx.lineTo(hx + 11, hy - 25);
+        ctx.lineTo(hx - 4, hy - 26);
+        ctx.lineTo(hx - 7, hy - 38);
+        ctx.lineTo(hx - 9, hy - 41);
+        ctx.lineTo(hx - 15, hy - 35);
+        ctx.lineTo(hx - 13, hy - 31);
+        ctx.lineTo(hx - 9, hy - 32);
+        ctx.lineTo(hx - 8, hy - 23);
+        ctx.lineTo(hx - 11, hy - 3);
         ctx.stroke();
+        ctx.fill();
+
+        // Wooden Plank Ribbing on Trojan Horse Belly + Glowing Eye
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(hx - 2, hy - 25);
+        ctx.lineTo(hx - 2, hy - 15);
+        ctx.moveTo(hx + 3, hy - 25);
+        ctx.lineTo(hx + 3, hy - 15);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff1e42";
+        ctx.beginPath();
+        ctx.arc(hx - 11, hy - 36, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twin Spoked Timber Wheels Under Trojan Horse
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.25;
+        [-9, 8].forEach((wxOff) => {
+          ctx.beginPath();
+          ctx.arc(hx + wxOff, hy - 2.5, 3.0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
       }
 
-      // D. 3-WARRIOR ZULU IMPI "HORNS OF THE BUFFALO" FORMATION CHARGING AGAINST THE TROJAN!
-      const w0 = getZuluWarriorTarget(0, phase, anyFx);
-      const w1 = getZuluWarriorTarget(1, phase, anyFx);
-      const w2 = getZuluWarriorTarget(2, phase, anyFx);
+      // E. ELITE 3-WARRIOR PHALANX OF TROJAN HOPLITES & ROMAN CENTURIONS!
+      const w0 = getTrojanCenturionTarget(0, phase, anyFx);
+      const w1 = getTrojanCenturionTarget(1, phase, anyFx);
+      const w2 = getTrojanCenturionTarget(2, phase, anyFx);
 
-      // Draw Right Horn Warrior (Back Flank), Left Horn Warrior (Front Flank), and King Shaka (Center Chief)
-      drawDetailedZuluWarrior(
+      // Draw Rear Trojan Guard (w2), Front Trojan Champion (w0), and Center Roman Centurion Legate (w1)
+      drawDetailedTrojanOrCenturion(
         w2.x,
         58,
         0.86,
@@ -2082,10 +2390,10 @@ export function HiltonDubScopeCanvas({
         isThermal,
         st.ringModOn
       );
-      drawDetailedZuluWarrior(
+      drawDetailedTrojanOrCenturion(
         w0.x,
         58,
-        0.9,
+        0.92,
         false,
         hutDamage[0] || 0,
         phase + 0.9,
@@ -2093,10 +2401,10 @@ export function HiltonDubScopeCanvas({
         isThermal,
         st.ringModOn
       );
-      drawDetailedZuluWarrior(
+      drawDetailedTrojanOrCenturion(
         w1.x,
         57,
-        1.04,
+        1.05,
         true,
         hutDamage[1] || 0,
         phase,
@@ -2105,25 +2413,25 @@ export function HiltonDubScopeCanvas({
         st.ringModOn
       );
 
-      // E. Zulu Impi Counter-Attack: Volley of Glowing Assegai Spears Hurling Left at the Trojan!
-      if (anyFx && Math.random() < 0.085 && zuluSpears.length < 5) {
+      // F. Phalanx Counter-Volley: Blazing Roman Pilum Javelins & Trojan Arrows Hurling Left at Olympus!
+      if (anyFx && Math.random() < 0.09 && trojanJavelins.length < 5) {
         const launcher = [w0, w1, w2][Math.floor(Math.random() * 3)];
-        zuluSpears.push({
+        trojanJavelins.push({
           x: launcher.x - 10,
           y: launcher.y - 14 + (Math.random() - 0.5) * 6,
-          vx: -4.0 - Math.random() * 1.4,
-          vy: -0.55 + (Math.random() - 0.5) * 0.4,
+          vx: -4.2 - Math.random() * 1.4,
+          vy: -0.5 + (Math.random() - 0.5) * 0.4,
           age: 0,
         });
       }
-      for (let z = zuluSpears.length - 1; z >= 0; z--) {
-        const sp = zuluSpears[z];
+      for (let z = trojanJavelins.length - 1; z >= 0; z--) {
+        const sp = trojanJavelins[z];
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.vy += 0.024;
+        sp.vy += 0.022;
         sp.age += 0.024;
         if (sp.x < scopeX + 4 || sp.age >= 1.0) {
-          zuluSpears.splice(z, 1);
+          trojanJavelins.splice(z, 1);
           continue;
         }
         ctx.save();
@@ -2132,21 +2440,21 @@ export function HiltonDubScopeCanvas({
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 1.45;
         ctx.beginPath();
-        ctx.moveTo(-8.5, 0);
+        ctx.moveTo(-9, 0);
         ctx.lineTo(7, 0);
         ctx.stroke();
-        ctx.fillStyle = "#00ffa3";
+        ctx.fillStyle = "#ff1e42";
         ctx.beginPath();
         ctx.moveTo(11.5, 0);
-        ctx.lineTo(5, -2.3);
-        ctx.lineTo(5, 2.3);
+        ctx.lineTo(5, -2.2);
+        ctx.lineTo(5, 2.2);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
 
-      // F. Savannah Ground Horizon, Tubby High-Pass Mist & Shield Deflection Sparks
-      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.58)";
+      // G. Trojan Plain Ground Horizon, Tubby High-Pass Mist & Bronze Shield Sparks
+      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.62)";
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(scopeX, 65);
@@ -2609,8 +2917,9 @@ export function HiltonDubScopeCanvas({
       const speed = anyFx ? 0.055 : st.isPlaying ? 0.035 : 0.018;
       phase = (phase + speed) % (Math.PI * 200);
 
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = 316;
+      const H = 82;
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
       ctx.fillStyle = "#04070e";
@@ -2622,12 +2931,16 @@ export function HiltonDubScopeCanvas({
 
       const scopeX = 94;
       const scopeW = W - scopeX - 2;
-      const zuluTargetNow = getZuluWarriorTarget(targetStructIdx, phase, anyFx);
+      const trojanTargetNow = getTrojanCenturionTarget(
+        targetStructIdx,
+        phase,
+        anyFx
+      );
       const activeTarget =
         st.sceneMode === "jungle"
           ? getVillageTarget(targetStructIdx, phase)
-          : st.sceneMode === "zulu"
-          ? { x: zuluTargetNow.x - 8, y: zuluTargetNow.y - 10 }
+          : st.sceneMode === "trojan"
+          ? { x: trojanTargetNow.x - 8, y: trojanTargetNow.y - 10 }
           : { x: 204, y: 21 };
 
       // Advance active impact shockwaves
@@ -2638,11 +2951,11 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // 1. Render Active Scope Scene (Jungle Village Raid | Trojan vs Zulu Impi | Pharaoh Mandelbrot Pyramids)
+      // 1. Render Active Scope Scene (Jungle Village Raid | Olympus vs Trojans & Centurions | Pharaoh Mandelbrot Pyramids)
       if (st.sceneMode === "jungle") {
         drawJungleVillageScope(scopeX, scopeW, H, st, anyFx, hpNorm);
-      } else if (st.sceneMode === "zulu") {
-        drawZuluWarriorScope(scopeX, scopeW, H, st, anyFx, hpNorm);
+      } else if (st.sceneMode === "trojan") {
+        drawTrojanOlympusScope(scopeX, scopeW, H, st, anyFx, hpNorm);
       } else {
         drawUnidirectionalMandelbrot(scopeX, 2, scopeW, H - 4, st, hpNorm);
       }
@@ -2650,8 +2963,8 @@ export function HiltonDubScopeCanvas({
       // 1B. If ⚡ THUNDER (or Lightning Crack) is triggered, strike a jagged forked lightning bolt from the sky!
       if (st.activePulseFx === "thunder") {
         const boltX =
-          st.sceneMode === "zulu"
-            ? zuluTargetNow.x - 8
+          st.sceneMode === "trojan"
+            ? trojanTargetNow.x - 8
             : st.sceneMode === "mandel"
             ? 204
             : scopeX + scopeW * 0.48 + Math.sin(phase * 11) * 28;
@@ -2675,7 +2988,7 @@ export function HiltonDubScopeCanvas({
         ctx.restore();
       }
 
-      // 2. Advance & Render Traveling Hero Laser Bolts (Predator Plasma / Trojan Spear Beam / Pharaoh Uraeus Solar Beam)
+      // 2. Advance & Render Traveling Hero Laser Bolts (Predator Plasma / Zeus Thunderbolt / Pharaoh Uraeus Solar Beam)
       const startX = 65;
       const startY = 26.5;
       let hasMuzzleFlash = false;
@@ -2686,22 +2999,22 @@ export function HiltonDubScopeCanvas({
         shot.prog += shot.speed;
         if (shot.prog < 0.2) hasMuzzleFlash = true;
 
-        const zTgt = getZuluWarriorTarget(shot.targetIdx, phase, anyFx);
+        const tTgt = getTrojanCenturionTarget(shot.targetIdx, phase, anyFx);
         const destX =
           st.sceneMode === "jungle"
             ? shot.targetIdx === 3
               ? hueyNow.x
               : shot.destX
-            : st.sceneMode === "zulu"
-            ? zTgt.x - 8
+            : st.sceneMode === "trojan"
+            ? tTgt.x - 8
             : 204;
         const destY =
           st.sceneMode === "jungle"
             ? shot.targetIdx === 3
               ? hueyNow.y
               : shot.destY
-            : st.sceneMode === "zulu"
-            ? zTgt.y - 10
+            : st.sceneMode === "trojan"
+            ? tTgt.y - 10
             : 22 + shot.yOffset * 0.5;
 
         if (shot.prog >= 1.0) {
@@ -2715,7 +3028,7 @@ export function HiltonDubScopeCanvas({
             strength: shot.strength,
           });
 
-          if (st.sceneMode === "jungle" || st.sceneMode === "zulu") {
+          if (st.sceneMode === "jungle" || st.sceneMode === "trojan") {
             const hitSlot = shot.targetIdx % 4;
             hutDamage[hitSlot] = Math.min(
               1.0,
@@ -2734,7 +3047,7 @@ export function HiltonDubScopeCanvas({
                 vRot: (Math.random() - 0.5) * 0.35,
                 age: 0,
                 color:
-                  st.sceneMode === "zulu" && p % 2 === 1
+                  st.sceneMode === "trojan" && p % 2 === 1
                     ? "#00ffa3"
                     : p % 2 === 0
                     ? "#ff1e42"
@@ -2765,9 +3078,9 @@ export function HiltonDubScopeCanvas({
         const tailX = startX + (destX - startX) * tailProg;
         const tailY = startY + (destY - startY) * tailProg;
 
-        // Outer Beam Glow (Cyan/Mint for Trojan, Solar Gold for Pharaoh, Crimson Plasma for Predator)
+        // Outer Beam Glow (Olympus Cyan/Gold for Zeus, Solar Gold for Pharaoh, Crimson Plasma for Predator)
         ctx.strokeStyle =
-          st.sceneMode === "zulu"
+          st.sceneMode === "trojan"
             ? "rgba(0, 255, 163, 0.95)"
             : st.sceneMode === "mandel"
             ? "rgba(253, 224, 71, 0.95)"
@@ -2797,7 +3110,7 @@ export function HiltonDubScopeCanvas({
         if (imp.age < 0.65) {
           const ringAlpha = (1 - imp.age / 0.65) * 0.9;
           ctx.strokeStyle =
-            st.sceneMode === "zulu"
+            st.sceneMode === "trojan"
               ? `rgba(0, 255, 163, ${ringAlpha})`
               : st.sceneMode === "mandel"
               ? `rgba(253, 224, 71, ${ringAlpha})`
@@ -2830,7 +3143,7 @@ export function HiltonDubScopeCanvas({
       ctx.rotate(-phase * (anyFx ? 1.4 : 0.4));
       const triRad = anyFx ? 5.2 : 3.8;
       ctx.fillStyle = anyFx
-        ? st.sceneMode === "zulu"
+        ? st.sceneMode === "trojan"
           ? "#00ffa3"
           : st.sceneMode === "mandel"
           ? "#fde047"
@@ -2851,11 +3164,11 @@ export function HiltonDubScopeCanvas({
       ctx.restore();
 
       // 5. Draw Mode-Matched Hero Silhouette on the Left:
-      //    - "jungle": OP-1 Predator Hunter Silhouette
-      //    - "zulu":   OP-1 Trojan Hoplite Warrior Silhouette firing at the Zulu Impi Warriors
+      //    - "jungle": Upgraded OP-1 Predator Hunter Silhouette
+      //    - "trojan": OP-1 Olympian God Zeus Silhouette hurling Thunderbolts at the Trojan & Centurion Phalanx
       //    - "mandel": OP-1 Egyptian Pharaoh Silhouette firing into the Mandelbrot Pyramids
-      if (st.sceneMode === "zulu") {
-        drawOp1TrojanSilhouette(
+      if (st.sceneMode === "trojan") {
+        drawOp1OlympianZeusSilhouette(
           st,
           anyFx,
           hpNorm,
@@ -2896,10 +3209,10 @@ export function HiltonDubScopeCanvas({
           ? anyFx
             ? "JUNGLE RAID"
             : "JUNGLE RECON"
-          : st.sceneMode === "zulu"
+          : st.sceneMode === "trojan"
           ? anyFx
-            ? "TROJAN VS ZULU"
-            : "ZULU IMPI"
+            ? "ZEUS VS TROY"
+            : "OLYMPUS TROY"
           : "PYRAMID MANDEL";
       let tagColor = anyFx ? "#ff1e42" : "#00ffa3";
 
@@ -2948,8 +3261,8 @@ export function HiltonDubScopeCanvas({
       }
 
       const heroLabel =
-        st.sceneMode === "zulu"
-          ? "OP-1 TROJAN"
+        st.sceneMode === "trojan"
+          ? "OP-1 OLYMPUS"
           : st.sceneMode === "mandel"
           ? "OP-1 PHARAOH"
           : "OP-1 PREDATOR";
@@ -2978,14 +3291,14 @@ export function HiltonDubScopeCanvas({
       label: "JNG",
       longLabel: "🎯 JNG: PREDATOR VS JUNGLE VILLAGE",
       title:
-        "Predator firing at the Viet Cong Jungle Village & UH-1 Huey Helicopter",
+        "Upgraded Yautja Predator firing at the Viet Cong Jungle Village & UH-1 Huey Helicopter",
     },
     {
-      id: "zulu",
-      label: "ZLU",
-      longLabel: "🛡️ ZLU: TROJAN VS ZULU WARRIORS",
+      id: "trojan",
+      label: "TRJ",
+      longLabel: "⚡ TRJ: GREEK GODS VS TROJANS & CENTURIONS",
       title:
-        "Trojan Hoplite Warrior firing at a 3-Warrior Zulu Impi formation with Nguni shields & flying Assegai spears",
+        "Greek God Zeus of Olympus hurling Thunderbolts at the Trojan Hoplite & Roman Centurion Phalanx + Trojan Horse",
     },
     {
       id: "mandel",
@@ -3023,12 +3336,12 @@ export function HiltonDubScopeCanvas({
         <div
           className="hdc_scope_canvas_frame"
           onClick={() => fireShotRef.current?.()}
-          title="Click anywhere on the widescreen OLED scope to fire a Predator Red Plasma Bolt!"
+          title="Click anywhere on the widescreen OLED scope to fire!"
         >
           <canvas
             ref={canvasRef}
-            width={316}
-            height={82}
+            width={316 * hiDpiScale}
+            height={82 * hiDpiScale}
             className="hdc_widescreen_canvas"
           />
         </div>
@@ -3041,12 +3354,12 @@ export function HiltonDubScopeCanvas({
       <div
         className="av_hilton_scope_screen"
         onClick={() => fireShotRef.current?.()}
-        title="OP-1 Predator Scope: Switch between JNG (Viet Cong Jungle Raid), ZLU (Shaka Zulu Warrior vs Predator), and MND (14-Octave Deep-Zoom Mandelbrot)"
+        title="OP-1 Hilton Scope: Switch between JNG (Predator vs Jungle Village), TRJ (Olympus Greek Gods vs Trojans & Centurions), and MND (Pharaoh Mandelbrot Pyramids)"
       >
         <canvas
           ref={canvasRef}
-          width={316}
-          height={82}
+          width={316 * hiDpiScale}
+          height={82 * hiDpiScale}
           className="av_hilton_scope_canvas"
         />
       </div>
