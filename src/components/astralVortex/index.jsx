@@ -3211,9 +3211,9 @@ export function HiltonDubScopeCanvas({
             : "JUNGLE RECON"
           : st.sceneMode === "trojan"
           ? anyFx
-            ? "ZEUS VS TROY"
-            : "OLYMPUS TROY"
-          : "PYRAMID MANDEL";
+            ? "TROY CLASH"
+            : "TROY PHALANX"
+          : "GIZA MANDEL";
       let tagColor = anyFx ? "#ff1e42" : "#00ffa3";
 
       if (st.activePulseFx === "spring") {
@@ -3262,12 +3262,12 @@ export function HiltonDubScopeCanvas({
 
       const heroLabel =
         st.sceneMode === "trojan"
-          ? "OP-1 OLYMPUS"
+          ? "CENTURIONS"
           : st.sceneMode === "mandel"
-          ? "OP-1 PHARAOH"
-          : "OP-1 PREDATOR";
+          ? "PHARAOH"
+          : "PREDATOR";
       ctx.font = "800 10px Menlo, Monaco, Consolas, monospace";
-      ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.88)";
       ctx.fillText(heroLabel, 6, 11);
 
       ctx.fillStyle = "rgba(4, 7, 14, 0.72)";
@@ -3288,22 +3288,28 @@ export function HiltonDubScopeCanvas({
   const scopeTabs = [
     {
       id: "jungle",
-      label: "JNG",
-      longLabel: "🎯 JNG: PREDATOR VS JUNGLE VILLAGE",
+      code: "01",
+      label: "PREDATOR",
+      shortCode: "PRD",
+      accent: "predator",
       title:
-        "Upgraded Yautja Predator firing at the Viet Cong Jungle Village & UH-1 Huey Helicopter",
+        "Predator firing at the Viet Cong Jungle Village & UH-1 Huey Helicopter",
     },
     {
       id: "trojan",
-      label: "TRJ",
-      longLabel: "⚡ TRJ: GREEK GODS VS TROJANS & CENTURIONS",
+      code: "02",
+      label: "CENTURIONS",
+      shortCode: "CNT",
+      accent: "centurions",
       title:
-        "Greek God Zeus of Olympus hurling Thunderbolts at the Trojan Hoplite & Roman Centurion Phalanx + Trojan Horse",
+        "Olympus Greek Gods vs. Trojan Hoplite & Roman Centurion Phalanx + Trojan Horse",
     },
     {
       id: "mandel",
-      label: "MND",
-      longLabel: "🌀 MND: PHARAOH MANDELBROT PYRAMIDS",
+      code: "03",
+      label: "PHARAOH",
+      shortCode: "PHR",
+      accent: "pharaoh",
       title:
         "Egyptian Pharaoh firing into a 14-Octave Deep-Zoom Mandelbrot Great Pyramid & Sphinx Desert Scene",
     },
@@ -3313,30 +3319,36 @@ export function HiltonDubScopeCanvas({
     return (
       <div>
         <div className="hdc_scope_top_bar">
-          <div
-            className="hdc_scope_scene_pills"
-            role="group"
-            aria-label="Select Widescreen Scope Scene"
-          >
-            {scopeTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`hdc_scene_pill ${
-                  sceneMode === tab.id ? "is_active" : ""
-                }`}
-                onClick={() => setSceneMode(tab.id)}
-                title={tab.title}
-              >
-                {tab.longLabel}
-              </button>
-            ))}
+          <div className="hdc_scope_bank_left">
+            <span className="hdc_scope_bank_tag">PRESET</span>
+            <div
+              className="hdc_scope_scene_pills"
+              role="group"
+              aria-label="Select Visual Scope Preset"
+            >
+              {scopeTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`hdc_scene_pill accent_${tab.accent} ${
+                    sceneMode === tab.id ? "is_active" : ""
+                  }`}
+                  onClick={() => setSceneMode(tab.id)}
+                  title={tab.title}
+                >
+                  <span className="hdc_preset_led" />
+                  <span className="hdc_preset_code">{tab.code}</span>
+                  <span className="hdc_preset_name">{tab.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
+          <span className="hdc_scope_engine_tag">RETINA VECTOR SCOPE</span>
         </div>
         <div
           className="hdc_scope_canvas_frame"
           onClick={() => fireShotRef.current?.()}
-          title="Click anywhere on the widescreen OLED scope to fire!"
+          title="Click anywhere on the widescreen scope to fire!"
         >
           <canvas
             ref={canvasRef}
@@ -3354,7 +3366,7 @@ export function HiltonDubScopeCanvas({
       <div
         className="av_hilton_scope_screen"
         onClick={() => fireShotRef.current?.()}
-        title="OP-1 Hilton Scope: Switch between JNG (Predator vs Jungle Village), TRJ (Olympus Greek Gods vs Trojans & Centurions), and MND (Pharaoh Mandelbrot Pyramids)"
+        title="Hilton Sound Vector Scope: Switch between PREDATOR, CENTURIONS, and PHARAOH"
       >
         <canvas
           ref={canvasRef}
@@ -3366,7 +3378,7 @@ export function HiltonDubScopeCanvas({
       <div
         className="av_scope_avatar_tabs"
         role="group"
-        aria-label="Select Scope Scene"
+        aria-label="Select Scope Preset"
       >
         {scopeTabs.map((tab) => (
           <button
@@ -3378,7 +3390,7 @@ export function HiltonDubScopeCanvas({
             onClick={() => setSceneMode(tab.id)}
             title={tab.title}
           >
-            {tab.label}
+            {tab.shortCode}
           </button>
         ))}
       </div>
@@ -13708,7 +13720,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                   <span>{BLANK_TAPE_PRESET.code}</span>
                 </button>
 
-                {/* Preset Category Switcher: 🌌 VORTEX (V1–V10) | 🥁 BEATS (B1–B5) */}
+                {/* Preset Category Switcher: VORTEX (V1–V10) | BEATS (B1–B5) */}
                 <div
                   className="av_preset_cat_switch"
                   role="group"
@@ -13731,17 +13743,18 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         if (firstVortex) handleSelectPreset(firstVortex);
                       }
                     }}
-                    data-av-tooltip="🌌 VORTEX AMBIENT (V1–V10) — Ambient tape loops, Beyond The Dunes Egyptian desert soundscape, asynchronous guitar swells, Eno airports & harmonic meditation patches"
+                    data-av-tooltip="VORTEX AMBIENT (V1–V10) — Ambient tape loops, Beyond The Dunes Egyptian desert soundscape, asynchronous guitar swells, Eno airports & harmonic meditation patches"
                     onMouseEnter={() =>
                       setHoveredTopInfo({
                         group: "presets",
-                        badge: "CATEGORY: 🌌 VORTEX AMBIENT (V1–V10)",
+                        badge: "CATEGORY: VORTEX AMBIENT (V1–V10)",
                         desc: "Ambient tape loop soundscapes, Beyond The Dunes (V10) Egyptian mystic desert survival score, asynchronous polyrhythmic guitar swells, and harmonic meditation patches.",
                         links: "Presets V1 through V10 (Beyond The Dunes)",
                       })
                     }
                   >
-                    🌌 VORTEX
+                    <span className="av_preset_cat_led" />
+                    <span>VORTEX</span>
                   </button>
                   <button
                     type="button"
@@ -13760,18 +13773,19 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
                         if (firstBukem) handleSelectPreset(firstBukem);
                       }
                     }}
-                    data-av-tooltip="🥁 BEATS 60s (B1–B5) — Intelligent 90s Drum & Bass patches: 175 BPM Breakbeat timekeeper + Lush Super Saw, Dm9/Cm9 Dual Resolve, JV-1080, Rhodes & 808 Sub swells over a 60s tape"
+                    data-av-tooltip="BEATS 60s (B1–B5) — Intelligent 90s Drum & Bass patches: 175 BPM Breakbeat timekeeper + Lush Super Saw, Dm9/Cm9 Dual Resolve, JV-1080, Rhodes & 808 Sub swells over a 60s tape"
                     onMouseEnter={() =>
                       setHoveredTopInfo({
                         group: "presets",
-                        badge: "CATEGORY: 🥁 BEATS (B1–B5)",
+                        badge: "CATEGORY: BEATS (B1–B5)",
                         desc: "60-second tape patches using Drum & Bass breakbeats as the rhythmic timekeeper under lush evolving Super Saw, Dm9/Cm9 Dual Resolve, JV-1080, Rhodes & 808/Reese sub progressions.",
                         links:
                           "Presets B1 (Horizon 60s), B2 (Super Saw), B3 (GLR Rhodes), B4 (Amen Vortex), B5 (Dm9/Cm9 Resolve)",
                       })
                     }
                   >
-                    🥁 BEATS
+                    <span className="av_preset_cat_led" />
+                    <span>BEATS</span>
                   </button>
                 </div>
 

@@ -957,7 +957,7 @@ export function HiltonDubChamberLauncher({
               : "Show Hilton Sound Dub Chamber Panel (All 10 FX Buttons & Scope)"
           }
         >
-          <span>{isExpanded ? "▾ HIDE" : "⤢ PANEL"}</span>
+          <span>{isExpanded ? "HIDE" : "PANEL"}</span>
         </button>
 
         {onUnpatch && (
@@ -967,7 +967,7 @@ export function HiltonDubChamberLauncher({
             onClick={onUnpatch}
             title={`Unpatch Hilton Sound Dub Chamber from ${hostName} Signal Chain (Return to Dry Bypass)`}
           >
-            ✕ BYPASS
+            BYPASS
           </button>
         )}
       </div>
@@ -1086,33 +1086,33 @@ export function HiltonDubChamberRack({
           >
             <button
               type="button"
-              className={`hdc_scene_pill ${
+              className={`hdc_view_mode_btn ${
                 viewMode === "split" ? "is_active" : ""
               }`}
               onClick={() => setViewMode("split")}
               title="Split View: Retina Scope on Left + 4 Pots & All 10 Dub FX Buttons on Right"
             >
-              ⊞ SPLIT
+              SPLIT
             </button>
             <button
               type="button"
-              className={`hdc_scene_pill ${
+              className={`hdc_view_mode_btn ${
                 viewMode === "compact" ? "is_active" : ""
               }`}
               onClick={() => setViewMode("compact")}
               title="Compact Deck View: Low-profile strip showing 4 Pots & All 10 Dub FX Buttons"
             >
-              ▬ COMPACT
+              COMPACT
             </button>
             <button
               type="button"
-              className={`hdc_scene_pill ${
+              className={`hdc_view_mode_btn ${
                 viewMode === "theater" ? "is_active" : ""
               }`}
               onClick={() => setViewMode("theater")}
               title="Theater Scope View: Extra-large Widescreen Scope above a 10-column Dub Pad strip"
             >
-              ⤢ THEATER
+              THEATER
             </button>
           </div>
 
@@ -1123,7 +1123,7 @@ export function HiltonDubChamberRack({
               onClick={onClose}
               title="Hide Hilton Sound Dub Chamber Panel (keeps signal chain patched)"
             >
-              ▾ HIDE
+              HIDE
             </button>
           )}
 
@@ -1134,7 +1134,7 @@ export function HiltonDubChamberRack({
               onClick={onUnpatch}
               title={`Unpatch Hilton Sound Dub Chamber from ${hostName} Signal Chain`}
             >
-              ✕ BYPASS
+              BYPASS
             </button>
           )}
         </div>
@@ -1149,7 +1149,7 @@ export function HiltonDubChamberRack({
             : ""
         }`}
       >
-        {/* LEFT / TOP: WIDESCREEN HIGH-RES OP-1 VECTOR OLED SCOPE (Hidden in Compact Deck mode) */}
+        {/* LEFT / TOP: WIDESCREEN HIGH-RES VECTOR OLED SCOPE (Hidden in Compact Deck mode) */}
         {viewMode !== "compact" && (
           <div className="hdc_widescreen_scope_stage">
             <HiltonDubScopeCanvas
@@ -1167,10 +1167,7 @@ export function HiltonDubChamberRack({
               isWidescreen
             />
             <div className="hdc_scope_footer_hint">
-              <span>
-                🎯 JNG: Predator vs Village &amp; Huey • ⚡ TRJ: Greek Gods vs
-                Trojans &amp; Centurions • 🌀 MND: Pharaoh Mandelbrot Pyramids
-              </span>
+              <span>PRESETS: PREDATOR • CENTURIONS • PHARAOH</span>
               <span>CLICK SCOPE TO FIRE</span>
             </div>
           </div>
