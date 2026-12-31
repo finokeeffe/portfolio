@@ -1449,28 +1449,29 @@ export const FluxCentauriSynth = ({ ref, initialPresetId }) => {
             </div>
           </div>
 
-          {/* Standalone Hilton Sound // Dub Chamber Plug-In Launcher & Expandable Studio Rack */}
+          {/* Modular FX Insert Signal Chain Slot & Hilton Sound Dub Chamber Console */}
           <div className="mt-3">
             <HiltonDubChamberLauncher
+              hostVariant="fullwidth"
+              hostName="FLUX CENTAURI FO-1"
+              isPatched={dubEngine.isChamberEnabled}
+              onPatch={dubEngine.patchSignalChain}
+              onUnpatch={dubEngine.unpatchSignalChain}
               isExpanded={dubEngine.isExpanded}
               onToggleExpand={() => dubEngine.setIsExpanded((v) => !v)}
               isDubThrowing={dubEngine.isDubThrowing}
-              onToggleThrow={dubEngine.toggleDubThrow}
               isTubbyFilterActive={dubEngine.isTubbyFilterActive}
               biPhaseOn={dubEngine.biPhaseOn}
               flangeOn={dubEngine.flangeOn}
               ringModOn={dubEngine.ringModOn}
               isDubSirenActive={dubEngine.isDubSirenActive}
-              onStartSiren={dubEngine.startDubSiren}
-              onStopSiren={dubEngine.stopDubSiren}
               activePulseFx={dubEngine.activePulseFx}
-              onTriggerThunder={dubEngine.triggerDubThunder}
-              onTogglePower={() => dubEngine.setIsExpanded((v) => !v)}
             />
 
             <HiltonDubChamberRack
-              isOpen={dubEngine.isExpanded}
+              isOpen={dubEngine.isChamberEnabled && dubEngine.isExpanded}
               onClose={() => dubEngine.setIsExpanded(false)}
+              onUnpatch={dubEngine.unpatchSignalChain}
               hostName="FLUX CENTAURI FO-1"
               isPlaying={isPlaying}
               isDubThrowing={dubEngine.isDubThrowing}

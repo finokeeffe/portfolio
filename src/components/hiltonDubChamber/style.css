@@ -1,133 +1,188 @@
 /* ==========================================================================
-   HILTON SOUND // DUB CHAMBER — Standalone Plug-In Studio Rack & Widescreen Scope
-   Can be embedded as a compact 1-line launcher bar or expanded into a full-width
-   hardware Dub Studio Rack inside Astral Vortex FO-3, Flux Centauri FO-1, etc.
+   HILTON SOUND DUB CHAMBER — Modular FX Insert Slot & Adaptive Console
+   Supports:
+   - Event Horizon FO-2 (Full-width FX Insert & Console)
+   - Flux Centauri FO-1 (Full-width FX Insert & Console)
+   - Astral Vortex FO-3 (Narrow Master Bus Sidebar Slot + Full-width Console)
    ========================================================================== */
 
 .hdc_launcher_bar {
+    container-type: inline-size;
     width: 100%;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    background: linear-gradient(180deg, rgba(13, 20, 32, 0.96) 0%, rgba(6, 10, 17, 0.99) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.42);
-    border-radius: 7px;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(12, 18, 30, 0.96) 0%, rgba(6, 10, 17, 0.99) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 6px;
     padding: 5px 8px;
     box-shadow:
-        inset 0 1px 0 rgba(56, 189, 248, 0.16),
-        0 0 14px rgba(56, 189, 248, 0.1);
+        inset 0 1px 0 rgba(56, 189, 248, 0.14),
+        0 2px 10px rgba(0, 0, 0, 0.35);
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+}
+
+.hdc_launcher_bar.is_unpatched {
+    border-style: dashed;
+    border-color: rgba(148, 163, 184, 0.38);
+    background: linear-gradient(180deg, rgba(10, 15, 25, 0.92) 0%, rgba(5, 8, 14, 0.96) 100%);
+}
+
+.hdc_launcher_bar.is_unpatched:hover {
+    border-color: rgba(56, 189, 248, 0.65);
 }
 
 .hdc_launcher_bar.is_engaged {
+    border-style: solid;
     border-color: #00ffa3;
     box-shadow:
         inset 0 1px 0 rgba(0, 255, 163, 0.22),
-        0 0 16px rgba(0, 255, 163, 0.18);
+        0 0 14px rgba(0, 255, 163, 0.16);
 }
 
 .hdc_launcher_left {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
 }
 
-.hdc_power_btn {
+.hdc_insert_jack_dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid #38bdf8;
+    background: #04070e;
+    flex-shrink: 0;
+}
+
+.hdc_insert_slot_tag {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.42rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 3px;
+    padding: 2px 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.hdc_fx_unit_select {
+    flex: 1 1 auto;
+    min-width: 80px;
+    max-width: 240px;
+    background: #070b13;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    color: #e2e8f0;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 3px 6px;
+    cursor: pointer;
+    outline: none;
+    text-overflow: ellipsis;
+}
+
+.hdc_fx_unit_select:hover,
+.hdc_fx_unit_select:focus {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.hdc_launcher_actions {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: linear-gradient(180deg, #1b2230 0%, #0e131b 100%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+}
+
+.hdc_patch_connect_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.65) 0%, rgba(4, 47, 46, 0.85) 100%);
+    border: 1px solid #00ffa3;
     border-radius: 4px;
-    padding: 3.5px 7px;
-    color: rgba(255, 255, 255, 0.78);
+    padding: 3.5px 8px;
+    color: #00ffa3;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.44rem;
+    font-size: 0.42rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     cursor: pointer;
     transition: all 0.14s ease;
     white-space: nowrap;
 }
 
-.hdc_power_btn:hover {
-    border-color: #38bdf8;
+.hdc_patch_connect_btn:hover {
+    background: linear-gradient(180deg, #059669 0%, #047857 100%);
     color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.45);
 }
 
-.hdc_power_btn.is_on {
-    background: linear-gradient(180deg, #0d3b2e 0%, #062119 100%);
-    border-color: #00ffa3;
+.hdc_patch_btn_short {
+    display: none;
+}
+
+/* Container Query for Narrow Sidebar Slots (e.g. Astral Vortex Master Bus ~300px) */
+@container (max-width: 380px) {
+    .hdc_insert_slot_tag {
+        display: none;
+    }
+
+    .hdc_patch_btn_full {
+        display: none;
+    }
+
+    .hdc_patch_btn_short {
+        display: inline;
+    }
+
+    .hdc_fx_unit_select {
+        font-size: 0.4rem;
+        padding: 2.5px 4px;
+    }
+}
+
+.hdc_chain_status_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.39rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
     color: #00ffa3;
-    box-shadow: 0 0 10px rgba(0, 255, 163, 0.35);
+    background: rgba(0, 255, 163, 0.12);
+    border: 1px solid rgba(0, 255, 163, 0.38);
+    border-radius: 3px;
+    padding: 2px 5.5px;
+    white-space: nowrap;
+}
+
+.hdc_chain_status_pill.has_active_fx {
+    color: #fde047;
+    background: rgba(250, 204, 21, 0.16);
+    border-color: #fde047;
 }
 
 .hdc_power_led {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.28);
-    transition: all 0.14s ease;
-}
-
-.hdc_power_btn.is_on .hdc_power_led {
     background: #00ffa3;
-    box-shadow: 0 0 8px #00ffa3;
-}
-
-.hdc_launcher_actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-}
-
-.hdc_quick_pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background: linear-gradient(180deg, #1e2432 0%, #11151e 100%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 4px;
-    padding: 3px 5.5px;
-    color: rgba(255, 255, 255, 0.82);
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.39rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition: all 0.12s ease;
-    white-space: nowrap;
-    user-select: none;
-}
-
-.hdc_quick_pill:hover {
-    border-color: #38bdf8;
-    color: #ffffff;
-}
-
-.hdc_quick_pill.active_throw {
-    background: linear-gradient(180deg, #52360b 0%, #271804 100%);
-    border-color: #fbbf24;
-    color: #fde68a;
-    box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
-}
-
-.hdc_quick_pill.active_siren {
-    background: linear-gradient(180deg, #4c1120 0%, #2b0811 100%);
-    border-color: #fb7185;
-    color: #fecdd3;
-    box-shadow: 0 0 8px rgba(244, 63, 94, 0.45);
-}
-
-.hdc_quick_pill.active_thunder {
-    background: linear-gradient(180deg, #4d3d08 0%, #261e03 100%);
-    border-color: #fde047;
-    color: #fef08a;
-    box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+    box-shadow: 0 0 6px #00ffa3;
+    flex-shrink: 0;
 }
 
 .hdc_expand_btn {
@@ -140,9 +195,9 @@
     padding: 3.5px 7.5px;
     color: #e0f2fe;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.42rem;
+    font-size: 0.41rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     cursor: pointer;
     transition: all 0.14s ease;
     white-space: nowrap;
@@ -153,13 +208,37 @@
     background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
     border-color: #7dd3fc;
     color: #ffffff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+.hdc_unpatch_btn {
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(69, 10, 10, 0.55) 0%, rgba(38, 6, 6, 0.8) 100%);
+    border: 1px solid rgba(244, 63, 94, 0.48);
+    border-radius: 4px;
+    padding: 3.5px 6.5px;
+    color: #fda4af;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.39rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.hdc_unpatch_btn:hover {
+    background: linear-gradient(180deg, #be123c 0%, #881337 100%);
+    border-color: #fb7185;
+    color: #ffffff;
 }
 
 /* ==========================================================================
-   FULL-WIDTH EXPANDED HILTON SOUND DUB CHAMBER STUDIO RACK
+   FULL-WIDTH ADAPTIVE HILTON SOUND DUB CHAMBER CONSOLE
    ========================================================================== */
 .hdc_rack_drawer {
+    container-type: inline-size;
     width: 100%;
     margin-top: 12px;
     background:
@@ -168,11 +247,12 @@
         linear-gradient(180deg, #101622 0%, #070b12 100%);
     border: 1.5px solid rgba(56, 189, 248, 0.52);
     border-radius: 9px;
-    padding: 12px 14px;
+    padding: 11px 13px;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 16px 38px rgba(0, 0, 0, 0.68),
-        0 0 22px rgba(56, 189, 248, 0.14);
+        0 14px 34px rgba(0, 0, 0, 0.65),
+        0 0 20px rgba(56, 189, 248, 0.14);
+    box-sizing: border-box;
 }
 
 .hdc_rack_header {
@@ -181,8 +261,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-bottom: 9px;
-    margin-bottom: 11px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
     border-bottom: 1px solid rgba(56, 189, 248, 0.22);
 }
 
@@ -190,18 +270,51 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
-.hdc_rack_sub_badge {
+/* Confirmed Signal Chain Routing Path Pill */
+.hdc_signal_chain_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.48rem;
+    font-size: 0.44rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #00ffa3;
-    background: rgba(0, 255, 163, 0.1);
-    border: 1px solid rgba(0, 255, 163, 0.35);
+    letter-spacing: 0.05em;
+    background: rgba(4, 12, 24, 0.9);
+    border: 1px solid rgba(0, 255, 163, 0.42);
     border-radius: 4px;
-    padding: 2.5px 7px;
+    padding: 3px 8px;
+    white-space: nowrap;
+}
+
+.hdc_chain_led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00ffa3;
+    box-shadow: 0 0 7px #00ffa3;
+}
+
+.hdc_chain_lbl {
+    color: rgba(148, 163, 184, 0.85);
+}
+
+.hdc_chain_host {
+    color: #38bdf8;
+}
+
+.hdc_chain_arrow {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.hdc_chain_unit {
+    color: #00ffa3;
+}
+
+.hdc_chain_out {
+    color: #fde047;
 }
 
 .hdc_rack_hdr_controls {
@@ -211,20 +324,35 @@
     flex-wrap: wrap;
 }
 
+.hdc_layout_mode_group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(4, 7, 14, 0.7);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 5px;
+    padding: 2px;
+}
+
 .hdc_rack_body {
     display: grid;
-    grid-template-columns: minmax(320px, 1.15fr) minmax(340px, 1.25fr);
-    gap: 14px;
+    grid-template-columns: minmax(300px, 1.08fr) minmax(360px, 1.32fr);
+    gap: 12px;
     align-items: stretch;
 }
 
-.hdc_rack_body.is_theater_scope {
+.hdc_rack_body.is_theater_scope,
+.hdc_rack_body.is_compact_deck {
     grid-template-columns: 1fr;
 }
 
-@media (max-width: 991px) {
+@container (max-width: 780px) {
     .hdc_rack_body {
         grid-template-columns: 1fr;
+    }
+
+    .hdc_chain_lbl {
+        display: none;
     }
 }
 
@@ -261,14 +389,15 @@
     background: linear-gradient(180deg, #1b2230 0%, #0f141d 100%);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 4px;
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(255, 255, 255, 0.72);
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.46rem;
+    font-size: 0.44rem;
     font-weight: 800;
     letter-spacing: 0.05em;
-    padding: 3px 8px;
+    padding: 3px 7px;
     cursor: pointer;
     transition: all 0.14s ease;
+    white-space: nowrap;
 }
 
 .hdc_scene_pill:hover {
@@ -315,28 +444,36 @@
     gap: 8px;
     margin-top: 5px;
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.42rem;
+    font-size: 0.41rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     color: rgba(148, 163, 184, 0.78);
 }
 
-/* Right Column: 4 Dedicated Dub Studio Rotary Pots + 2x5 Backlit Pad Matrix */
+/* Right / Bottom Controls Column: 4 Dedicated Dub Pots + All 10 Hardware Pads */
 .hdc_controls_column {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 9px;
+    min-width: 0;
 }
 
 .hdc_pots_strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-    background: rgba(6, 10, 17, 0.82);
-    border: 1px solid rgba(56, 189, 248, 0.24);
+    background: rgba(6, 10, 17, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.26);
     border-radius: 6px;
     padding: 7px 10px;
+}
+
+@container (max-width: 420px) {
+    .hdc_pots_strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .hdc_pot_cell {
@@ -344,15 +481,20 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    min-width: 0;
 }
 
 .hdc_pot_lbl {
     font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.44rem;
+    font-size: 0.42rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.75);
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.78);
     text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
 .hdc_pot_val {
@@ -369,36 +511,217 @@
     cursor: pointer;
 }
 
-/* Expanded Rack 2x5 Hardware Pad Matrix (Larger & More Tactile than Sidebar) */
+/* ==========================================================================
+   ALL 10 DUB FX HARDWARE PADS — Self-Contained, Uniform & Non-Wrapping
+   ========================================================================== */
 .hdc_rack_pad_grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
+    width: 100%;
 }
 
-@media (max-width: 575px) {
-    .hdc_rack_pad_grid {
+/* In Theater or Compact full-width modes on wide containers, allow 10 columns in 1 slick row! */
+.hdc_rack_body.is_theater_scope .hdc_rack_pad_grid,
+.hdc_rack_body.is_compact_deck .hdc_rack_pad_grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+@container (max-width: 720px) {
+    .hdc_rack_body.is_theater_scope .hdc_rack_pad_grid,
+    .hdc_rack_body.is_compact_deck .hdc_rack_pad_grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 370px) {
+    .hdc_rack_pad_grid,
+    .hdc_rack_body.is_theater_scope .hdc_rack_pad_grid,
+    .hdc_rack_body.is_compact_deck .hdc_rack_pad_grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
+/* Self-contained backlit hardware pad styling so all 3 synths render identical slick pads */
 .hdc_rack_pad_grid .av_dub_fx_pad {
-    padding: 6px 5px 5px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    min-height: 42px;
+    padding: 6px 6px 5px;
     border-radius: 5px;
-    gap: 2px;
+    background: linear-gradient(180deg, #1b2130 0%, #0e131c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.14s ease;
+    overflow: hidden;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad:hover {
+    border-color: rgba(56, 189, 248, 0.68);
+    transform: translateY(-0.5px);
+}
+
+.hdc_rack_pad_grid .av_dub_pad_led {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    transition: all 0.14s ease;
+}
+
+.hdc_rack_pad_grid .av_dub_pad_top {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 8px);
+    overflow: hidden;
 }
 
 .hdc_rack_pad_grid .av_dub_pad_svg {
     width: 11px;
     height: 11px;
+    flex-shrink: 0;
 }
 
 .hdc_rack_pad_grid .av_dub_pad_title {
-    font-size: 0.48rem;
-    letter-spacing: 0.04em;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .hdc_rack_pad_grid .av_dub_pad_sub {
-    font-size: 0.36rem;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.35rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
     opacity: 0.68;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Active Backlit States for All 10 Dub FX Pads */
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_throw.is_active {
+    background: linear-gradient(180deg, #4d3209 0%, #241603 100%);
+    border-color: #fbbf24;
+    color: #fef08a;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_throw.is_active .av_dub_pad_led {
+    background: #fbbf24;
+    box-shadow: 0 0 6px #fbbf24;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_tubby.is_active {
+    background: linear-gradient(180deg, #064e3b 0%, #03261d 100%);
+    border-color: #00ffa3;
+    color: #a7f3d0;
+    box-shadow: 0 0 12px rgba(0, 255, 163, 0.35);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_tubby.is_active .av_dub_pad_led {
+    background: #00ffa3;
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_biphase.is_active {
+    background: linear-gradient(180deg, #4a1259 0%, #24072c 100%);
+    border-color: #e879f9;
+    color: #f5d0fe;
+    box-shadow: 0 0 12px rgba(232, 121, 249, 0.35);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_biphase.is_active .av_dub_pad_led {
+    background: #e879f9;
+    box-shadow: 0 0 6px #e879f9;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_flange.is_active {
+    background: linear-gradient(180deg, #0f3f3c 0%, #071f1e 100%);
+    border-color: #2dd4bf;
+    color: #99f6e4;
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.35);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_flange.is_active .av_dub_pad_led {
+    background: #2dd4bf;
+    box-shadow: 0 0 6px #2dd4bf;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_ringmod.is_active {
+    background: linear-gradient(180deg, #501337 0%, #27081a 100%);
+    border-color: #f472b6;
+    color: #fbcfe8;
+    box-shadow: 0 0 12px rgba(244, 114, 182, 0.35);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_ringmod.is_active .av_dub_pad_led {
+    background: #f472b6;
+    box-shadow: 0 0 6px #f472b6;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_spring.is_active {
+    background: linear-gradient(180deg, #0c3b5e 0%, #061c2e 100%);
+    border-color: #38bdf8;
+    color: #bae6fd;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_spring.is_active .av_dub_pad_led {
+    background: #38bdf8;
+    box-shadow: 0 0 6px #38bdf8;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_siren.is_active {
+    background: linear-gradient(180deg, #571123 0%, #2b0710 100%);
+    border-color: #fb7185;
+    color: #fecdd3;
+    box-shadow: 0 0 12px rgba(251, 113, 133, 0.45);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_siren.is_active .av_dub_pad_led {
+    background: #fb7185;
+    box-shadow: 0 0 6px #fb7185;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_syndrum.is_active {
+    background: linear-gradient(180deg, #0e414f 0%, #061e26 100%);
+    border-color: #22d3ee;
+    color: #a5f3fc;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_syndrum.is_active .av_dub_pad_led {
+    background: #22d3ee;
+    box-shadow: 0 0 6px #22d3ee;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_horn.is_active {
+    background: linear-gradient(180deg, #4f3108 0%, #261703 100%);
+    border-color: #fbbf24;
+    color: #fde68a;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_horn.is_active .av_dub_pad_led {
+    background: #fbbf24;
+    box-shadow: 0 0 6px #fbbf24;
+}
+
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_thunder.is_active {
+    background: linear-gradient(180deg, #4d3d08 0%, #261e03 100%);
+    border-color: #fde047;
+    color: #fef08a;
+    box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+}
+.hdc_rack_pad_grid .av_dub_fx_pad.pad_thunder.is_active .av_dub_pad_led {
+    background: #fde047;
+    box-shadow: 0 0 6px #fde047;
 }

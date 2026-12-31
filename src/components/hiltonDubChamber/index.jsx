@@ -62,9 +62,26 @@ function createStandaloneNoiseBuffer(ctx, mode = "white") {
 }
 
 /**
- * Reusable Standalone Web Audio DSP Hook for the Hilton Sound // Dub Chamber
- * Can be plugged into ANY Web Audio instrument (Flux Centauri FO-1, Event Horizon FO-2, etc.)
+ * Extensible Registry of Independent External FX Units for the Atlantis Signal Chain
+ */
+export const AVAILABLE_FX_UNITS = [
+  {
+    id: "none",
+    label: "NONE (DRY SIGNAL BYPASS)",
+    shortLabel: "DRY BYPASS",
+  },
+  {
+    id: "hilton-dub",
+    label: "HILTON SOUND — DUB CHAMBER",
+    shortLabel: "HILTON DUB CHAMBER",
+  },
+];
+
+/**
+ * Reusable Standalone Web Audio DSP Hook for the Hilton Sound Dub Chamber
+ * Can be plugged into ANY Web Audio instrument (Astral Vortex FO-3, Event Horizon FO-2, Flux Centauri FO-1)
  * by passing `getAudioContext` and `getDestinationNode` (plus optional `getInputTapNode`).
+ * Starts unpatched (`isPatched = false`) on initialization until selected into the signal chain.
  */
 export function useStandaloneHiltonDubEngine({
   getAudioContext,
@@ -86,7 +103,7 @@ export function useStandaloneHiltonDubEngine({
   const [dubThunderStep, setDubThunderStep] = useState(0);
   const [activePulseFx, setActivePulseFx] = useState(null);
 
-  // Dedicated Rack Rotary Controls
+  // Dedicated Rotary Controls
   const [echoTimeMs, setEchoTimeMs] = useState(380);
   const [echoFeedback, setEchoFeedback] = useState(0.68);
   const [springMix, setSpringMix] = useState(0.54);
@@ -286,10 +303,16 @@ export function useStandaloneHiltonDubEngine({
     g.subShelf.gain.setTargetAtTime(subWeightDb, now, 0.04);
   }, [echoFeedback, echoTimeMs, isDubThrowing, springMix, subWeightDb]);
 
-  // Sync Host Tap Send when any Row-1 processor is active
+  // Sync Host Tap Send when any Row-1 processor is active AND Chamber is patched into the signal chain
   useEffect(() => {
     const g = graphRef.current;
     if (!g || !g.ctx) return;
+    if (!isChamberEnabled) {
+      g.hostTapSend.gain.setTargetAtTime(0.0, g.ctx.currentTime, 0.03);
+      g.chamberOut.gain.setTargetAtTime(0.0, g.ctx.currentTime, 0.03);
+      return;
+    }
+    g.chamberOut.gain.setTargetAtTime(0.88, g.ctx.currentTime, 0.03);
     const anyProc =
       isDubThrowing ||
       isTubbyFilterActive ||
@@ -301,7 +324,14 @@ export function useStandaloneHiltonDubEngine({
       g.ctx.currentTime,
       0.05
     );
-  }, [biPhaseOn, flangeOn, isDubThrowing, isTubbyFilterActive, ringModOn]);
+  }, [
+    biPhaseOn,
+    flangeOn,
+    isChamberEnabled,
+    isDubThrowing,
+    isTubbyFilterActive,
+    ringModOn,
+  ]);
 
   const toggleDubThrow = useCallback(() => {
     const g = ensureDubGraph();
@@ -720,9 +750,53 @@ export function useStandaloneHiltonDubEngine({
     }
   }, [dubThunderStep, ensureDubGraph, triggerScopePulse]);
 
+  const patchSignalChain = useCallback(() => {
+    const g = ensureDubGraph();
+    if (g?.ctx) {
+      const tap = getInputTapNode?.();
+      if (tap && !g.tapConnected) {
+        try {
+          tap.connect(g.hostTapSend);
+          g.tapConnected = true;
+        } catch {
+          // ignore
+        }
+      }
+      g.chamberOut.gain.setTargetAtTime(0.88, g.ctx.currentTime, 0.03);
+    }
+    setIsChamberEnabled(true);
+    setIsExpanded(true);
+  }, [ensureDubGraph, getInputTapNode]);
+
+  const unpatchSignalChain = useCallback(() => {
+    stopDubSiren();
+    if (tubbyTimerRef.current) clearInterval(tubbyTimerRef.current);
+    setIsDubThrowing(false);
+    setIsTubbyFilterActive(false);
+    setTubbyStepFreq(42);
+    setBiPhaseOn(false);
+    setFlangeOn(false);
+    setRingModOn(false);
+    setActivePulseFx(null);
+    setIsChamberEnabled(false);
+    setIsExpanded(false);
+    const g = graphRef.current;
+    if (g?.ctx) {
+      const now = g.ctx.currentTime;
+      g.hostTapSend.gain.setTargetAtTime(0.0, now, 0.03);
+      g.chamberOut.gain.setTargetAtTime(0.0, now, 0.03);
+      g.biPhaseWet.gain.setTargetAtTime(0.0, now, 0.03);
+      g.flangeWet.gain.setTargetAtTime(0.0, now, 0.03);
+      g.ringModWet.gain.setTargetAtTime(0.0, now, 0.03);
+      g.tubbyHp.frequency.setTargetAtTime(42, now, 0.04);
+    }
+  }, [stopDubSiren]);
+
   return {
     isChamberEnabled,
     setIsChamberEnabled,
+    patchSignalChain,
+    unpatchSignalChain,
     isExpanded,
     setIsExpanded,
     isDubThrowing,
@@ -758,24 +832,27 @@ export function useStandaloneHiltonDubEngine({
 }
 
 /**
- * Compact 1-Line Hardware Launcher Bar for Hilton Sound // Dub Chamber
- * Saves vertical space inside any synth's master section while giving 1-click ON/OFF,
- * quick dub triggers (THROW, SIREN, THUNDER), and an "EXPAND RACK" toggle!
+ * Host-Aware Modular FX Insert Signal Chain Slot
+ * - Starts unpatched (`isPatched = false`) on init so no external FX unit is connected until selected.
+ * - Adapts automatically via `hostVariant="sidebar" | "fullwidth"` and CSS `@container` queries
+ *   so it fits cleanly on a single line in both narrow Master Bus columns (Astral Vortex FO-3)
+ *   and full-width synth decks (Event Horizon FO-2 & Flux Centauri FO-1).
  */
 export function HiltonDubChamberLauncher({
+  hostVariant = "fullwidth",
+  hostName = "ASTRAL VORTEX FO-3",
+  isPatched = false,
+  onPatch,
+  onUnpatch,
   isExpanded = false,
   onToggleExpand,
   isDubThrowing = false,
-  onToggleThrow,
   isTubbyFilterActive = false,
   biPhaseOn = false,
   flangeOn = false,
   ringModOn = false,
   isDubSirenActive = false,
-  onStartSiren,
-  onStopSiren,
   activePulseFx = null,
-  onTriggerThunder,
   onTogglePower,
 }) {
   const activeCount =
@@ -786,16 +863,66 @@ export function HiltonDubChamberLauncher({
     (ringModOn ? 1 : 0) +
     (isDubSirenActive ? 1 : 0) +
     (activePulseFx ? 1 : 0);
-  const isEngaged = isExpanded || activeCount > 0;
+
+  const handlePatchActivate = () => {
+    if (onPatch) onPatch();
+    else if (onTogglePower) onTogglePower();
+    else if (onToggleExpand) onToggleExpand();
+  };
+
+  if (!isPatched) {
+    return (
+      <div
+        className={`hdc_launcher_bar is_unpatched variant_${hostVariant}`}
+        role="region"
+        aria-label={`External FX Insert Slot for ${hostName}`}
+      >
+        <div className="hdc_launcher_left">
+          <span className="hdc_insert_jack_dot" aria-hidden="true" />
+          <span className="hdc_insert_slot_tag">FX INSERT</span>
+          <select
+            className="hdc_fx_unit_select"
+            value="none"
+            onChange={(e) => {
+              if (e.target.value === "hilton-dub") {
+                handlePatchActivate();
+              }
+            }}
+            aria-label="Select External Effect Unit for Signal Chain"
+            title={`Select an independent FX unit to patch into the ${hostName} signal chain`}
+          >
+            {AVAILABLE_FX_UNITS.map((unit) => (
+              <option key={unit.id} value={unit.id}>
+                {hostVariant === "sidebar" ? unit.shortLabel : unit.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="hdc_launcher_actions">
+          <button
+            type="button"
+            className="hdc_patch_connect_btn"
+            onClick={handlePatchActivate}
+            title={`Patch Hilton Sound Dub Chamber into ${hostName} Signal Chain & Open Console`}
+          >
+            <span className="hdc_power_led" />
+            <span className="hdc_patch_btn_full">PATCH DUB CHAMBER</span>
+            <span className="hdc_patch_btn_short">PATCH DUB</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className={`hdc_launcher_bar ${isEngaged ? "is_engaged" : ""}`}
+      className={`hdc_launcher_bar is_engaged variant_${hostVariant}`}
       role="region"
-      aria-label="Hilton Sound Dub Chamber Launcher"
+      aria-label="Hilton Sound Dub Chamber Patched in Signal Chain"
     >
       <div className="hdc_launcher_left">
-        <TrojanDubEmblem size={22} />
+        <TrojanDubEmblem size={20} />
         <div className="av_hilton_text_stack">
           <span className="av_hilton_justified" aria-label="HILTON SOUND">
             {"HILTON SOUND".split("").map((ch, idx) => (
@@ -806,106 +933,58 @@ export function HiltonDubChamberLauncher({
             <span className="av_dub_matrix_wordmark">DUB CHAMBER</span>
           </div>
         </div>
-      </div>
-
-      <div className="hdc_launcher_actions">
-        <button
-          type="button"
-          className={`hdc_power_btn ${isEngaged ? "is_on" : ""}`}
-          onClick={() => {
-            if (onTogglePower) onTogglePower();
-            else if (onToggleExpand) onToggleExpand();
-          }}
-          title={
-            activeCount > 0
-              ? `${activeCount} Dub FX Active — Click to open or toggle Hilton Sound Dub Chamber`
-              : "Click to engage & open Hilton Sound Dub Chamber"
-          }
+        <span
+          className={`hdc_chain_status_pill ${
+            activeCount > 0 ? "has_active_fx" : ""
+          }`}
+          title={`Signal Chain Confirmed: ${hostName} ➔ Hilton Sound Dub Chamber ➔ Master Out`}
         >
           <span className="hdc_power_led" />
           <span>
-            {activeCount > 0
-              ? `ON (${activeCount} FX)`
-              : isExpanded
-              ? "CHAMBER ON"
-              : "DUB ON"}
+            {activeCount > 0 ? `${activeCount} FX ON` : "PATCHED"}
           </span>
-        </button>
+        </span>
+      </div>
 
-        {onToggleThrow && (
-          <button
-            type="button"
-            className={`hdc_quick_pill ${isDubThrowing ? "active_throw" : ""}`}
-            onClick={onToggleThrow}
-            title="Quick Toggle: ⚡ RE-201 Dub Echo Throw"
-          >
-            ⚡ {isDubThrowing ? "ECHO ON" : "THROW"}
-          </button>
-        )}
-
-        {onStartSiren && (
-          <button
-            type="button"
-            className={`hdc_quick_pill ${isDubSirenActive ? "active_siren" : ""}`}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              onStartSiren();
-            }}
-            onPointerUp={(e) => {
-              try {
-                e.currentTarget.releasePointerCapture(e.pointerId);
-              } catch {
-                // ignore
-              }
-              onStopSiren?.();
-            }}
-            onPointerCancel={onStopSiren}
-            title="Quick Hold: 🚨 NJD Analog Dub Siren"
-          >
-            🚨 SIREN
-          </button>
-        )}
-
-        {onTriggerThunder && (
-          <button
-            type="button"
-            className={`hdc_quick_pill ${
-              activePulseFx === "thunder" ? "active_thunder" : ""
-            }`}
-            onClick={onTriggerThunder}
-            title="Quick Trigger: ⚡ King Tubby Lightning Crack / Pablo Melodica / Rimshot"
-          >
-            ⚡ THUNDER
-          </button>
-        )}
-
+      <div className="hdc_launcher_actions">
         <button
           type="button"
           className={`hdc_expand_btn ${isExpanded ? "is_expanded" : ""}`}
           onClick={onToggleExpand}
           title={
             isExpanded
-              ? "Collapse Hilton Sound Dub Chamber"
-              : "Expand Hilton Sound Dub Chamber & Widescreen Scope"
+              ? "Hide Hilton Sound Dub Chamber Panel (keeps audio patched)"
+              : "Show Hilton Sound Dub Chamber Panel (All 10 FX Buttons & Scope)"
           }
         >
-          <span>{isExpanded ? "▾ HIDE" : "⤢ EXPAND"}</span>
+          <span>{isExpanded ? "▾ HIDE" : "⤢ PANEL"}</span>
         </button>
+
+        {onUnpatch && (
+          <button
+            type="button"
+            className="hdc_unpatch_btn"
+            onClick={onUnpatch}
+            title={`Unpatch Hilton Sound Dub Chamber from ${hostName} Signal Chain (Return to Dry Bypass)`}
+          >
+            ✕ BYPASS
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
 /**
- * Full-Width Expanded Hilton Sound Dub Chamber
- * Gives the Dub Chamber its own dedicated space with a 2.5x larger Widescreen OLED Scope
- * (Predator vs Viet Cong Jungle + Helicopter | Trojan vs Zulu Impi Warriors | Pharaoh Mandelbrot Pyramids),
- * 4 dedicated Dub Parameter Pots, and the 2x5 Backlit Hardware Pad Matrix!
+ * Full-Width Adaptive Hilton Sound Dub Chamber Console
+ * Displays the confirmed Signal Chain routing, Widescreen Retina Scope,
+ * 4 dedicated Dub Parameter Pots, and ALL 10 Backlit Dub FX Buttons in a clean,
+ * non-wrapping responsive grid that adapts to any host instrument!
  */
 export function HiltonDubChamberRack({
   isOpen = false,
   onClose,
+  onUnpatch,
   hostName = "ASTRAL VORTEX FO-3",
   isPlaying = false,
   isDubThrowing = false,
@@ -959,19 +1038,20 @@ export function HiltonDubChamberRack({
   subStep = 0.5,
   onChangeSub,
 }) {
-  const [theaterScope, setTheaterScope] = useState(false);
+  // Layout modes: "split" (Scope Left + Controls Right) | "compact" (Sleek All-Buttons Deck) | "theater" (Large Scope Top + 10-Col Controls Bottom)
+  const [viewMode, setViewMode] = useState("split");
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="hdc_rack_drawer"
+      className={`hdc_rack_drawer layout_${viewMode}`}
       role="region"
       aria-label="Hilton Sound Dub Chamber"
     >
       <div className="hdc_rack_header">
         <div className="hdc_rack_brand">
-          <TrojanDubEmblem size={28} />
+          <TrojanDubEmblem size={26} />
           <div className="av_hilton_text_stack">
             <span className="av_hilton_justified" aria-label="HILTON SOUND">
               {"HILTON SOUND".split("").map((ch, idx) => (
@@ -982,28 +1062,79 @@ export function HiltonDubChamberRack({
               <span className="av_dub_matrix_wordmark">DUB CHAMBER</span>
             </div>
           </div>
-          <span className="hdc_rack_sub_badge">
-            CONNECTED TO: {hostName}
-          </span>
+
+          {/* Signal Chain Routing Confirmation Badge */}
+          <div
+            className="hdc_signal_chain_badge"
+            title={`Active Signal Chain: ${hostName} routed through Hilton Sound Dub Chamber to Master Output`}
+          >
+            <span className="hdc_chain_led" />
+            <span className="hdc_chain_lbl">SIGNAL CHAIN:</span>
+            <span className="hdc_chain_host">{hostName}</span>
+            <span className="hdc_chain_arrow">➔</span>
+            <span className="hdc_chain_unit">DUB CHAMBER</span>
+            <span className="hdc_chain_arrow">➔</span>
+            <span className="hdc_chain_out">OUT</span>
+          </div>
         </div>
 
         <div className="hdc_rack_hdr_controls">
-          <button
-            type="button"
-            className={`hdc_scene_pill ${theaterScope ? "is_active" : ""}`}
-            onClick={() => setTheaterScope((v) => !v)}
-            title="Toggle Extra-Large Theater Scope View"
+          <div
+            className="hdc_layout_mode_group"
+            role="group"
+            aria-label="Dub Chamber Layout Mode"
           >
-            {theaterScope ? "⊟ SPLIT VIEW" : "⤢ MAXIMIZE SCOPE"}
-          </button>
+            <button
+              type="button"
+              className={`hdc_scene_pill ${
+                viewMode === "split" ? "is_active" : ""
+              }`}
+              onClick={() => setViewMode("split")}
+              title="Split View: Retina Scope on Left + 4 Pots & All 10 Dub FX Buttons on Right"
+            >
+              ⊞ SPLIT
+            </button>
+            <button
+              type="button"
+              className={`hdc_scene_pill ${
+                viewMode === "compact" ? "is_active" : ""
+              }`}
+              onClick={() => setViewMode("compact")}
+              title="Compact Deck View: Low-profile strip showing 4 Pots & All 10 Dub FX Buttons"
+            >
+              ▬ COMPACT
+            </button>
+            <button
+              type="button"
+              className={`hdc_scene_pill ${
+                viewMode === "theater" ? "is_active" : ""
+              }`}
+              onClick={() => setViewMode("theater")}
+              title="Theater Scope View: Extra-large Widescreen Scope above a 10-column Dub Pad strip"
+            >
+              ⤢ THEATER
+            </button>
+          </div>
+
           {onClose && (
             <button
               type="button"
               className="hdc_expand_btn is_expanded"
               onClick={onClose}
-              title="Collapse Hilton Sound Dub Chamber"
+              title="Hide Hilton Sound Dub Chamber Panel (keeps signal chain patched)"
             >
-              ▾ COLLAPSE
+              ▾ HIDE
+            </button>
+          )}
+
+          {onUnpatch && (
+            <button
+              type="button"
+              className="hdc_unpatch_btn"
+              onClick={onUnpatch}
+              title={`Unpatch Hilton Sound Dub Chamber from ${hostName} Signal Chain`}
+            >
+              ✕ BYPASS
             </button>
           )}
         </div>
@@ -1011,35 +1142,41 @@ export function HiltonDubChamberRack({
 
       <div
         className={`hdc_rack_body ${
-          theaterScope ? "is_theater_scope" : ""
+          viewMode === "theater"
+            ? "is_theater_scope"
+            : viewMode === "compact"
+            ? "is_compact_deck"
+            : ""
         }`}
       >
-        {/* LEFT / TOP: WIDESCREEN HIGH-RES OP-1 VECTOR OLED SCOPE */}
-        <div className="hdc_widescreen_scope_stage">
-          <HiltonDubScopeCanvas
-            isDubThrowing={isDubThrowing}
-            isTubbyFilterActive={isTubbyFilterActive}
-            tubbyStepFreq={tubbyStepFreq}
-            biPhaseOn={biPhaseOn}
-            flangeOn={flangeOn}
-            ringModOn={ringModOn}
-            isDubSirenActive={isDubSirenActive}
-            activePulseFx={activePulseFx}
-            dubHornMode={(dubHornStep + 2) % 3}
-            dubThunderMode={(dubThunderStep + 2) % 3}
-            isPlaying={isPlaying}
-            isWidescreen
-          />
-          <div className="hdc_scope_footer_hint">
-            <span>
-              🎯 JNG: Predator vs Village &amp; Huey • ⚡ TRJ: Greek Gods vs
-              Trojans &amp; Centurions • 🌀 MND: Pharaoh Mandelbrot Pyramids
-            </span>
-            <span>CLICK SCOPE TO FIRE</span>
+        {/* LEFT / TOP: WIDESCREEN HIGH-RES OP-1 VECTOR OLED SCOPE (Hidden in Compact Deck mode) */}
+        {viewMode !== "compact" && (
+          <div className="hdc_widescreen_scope_stage">
+            <HiltonDubScopeCanvas
+              isDubThrowing={isDubThrowing}
+              isTubbyFilterActive={isTubbyFilterActive}
+              tubbyStepFreq={tubbyStepFreq}
+              biPhaseOn={biPhaseOn}
+              flangeOn={flangeOn}
+              ringModOn={ringModOn}
+              isDubSirenActive={isDubSirenActive}
+              activePulseFx={activePulseFx}
+              dubHornMode={(dubHornStep + 2) % 3}
+              dubThunderMode={(dubThunderStep + 2) % 3}
+              isPlaying={isPlaying}
+              isWidescreen
+            />
+            <div className="hdc_scope_footer_hint">
+              <span>
+                🎯 JNG: Predator vs Village &amp; Huey • ⚡ TRJ: Greek Gods vs
+                Trojans &amp; Centurions • 🌀 MND: Pharaoh Mandelbrot Pyramids
+              </span>
+              <span>CLICK SCOPE TO FIRE</span>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* RIGHT / BOTTOM: 4 DEDICATED DUB POTS + 2x5 BACKLIT HARDWARE PAD MATRIX */}
+        {/* RIGHT / BOTTOM: 4 DEDICATED DUB POTS + ALL 10 BACKLIT HARDWARE PADS */}
         <div className="hdc_controls_column">
           <div className="hdc_pots_strip">
             <label className="hdc_pot_cell">

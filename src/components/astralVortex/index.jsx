@@ -7865,7 +7865,8 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [dubHornStep, setDubHornStep] = useState(0); // 📯 DUB HORN Cycles 3 Sound-System Horn / Laser / Sub-Bomb triggers
   const [dubThunderStep, setDubThunderStep] = useState(0); // ⚡ THUNDER Cycles 3 Classic Dub FX (0: Lightning Crack, 1: Augustus Pablo Melodica Skank, 2: King Tubby Spring Rimshot)
   const [activePulseFx, setActivePulseFx] = useState(null); // Momentary scope trigger pulse ("spring" | "syndrum" | "horn" | "thunder" | null)
-  const [isDubChamberExpanded, setIsDubChamberExpanded] = useState(false); // Expands full-width Hilton Sound Dub Chamber Studio Rack below Row 3
+  const [isDubChamberPatched, setIsDubChamberPatched] = useState(false); // Starts unpatched/bypassed on init until selected into the signal chain
+  const [isDubChamberExpanded, setIsDubChamberExpanded] = useState(false); // Expands full-width Hilton Sound Dub Chamber below Row 3
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
@@ -17320,22 +17321,35 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             </div>
           </div>
 
-          {/* Compact 1-Line Hilton Sound // Dub Chamber Launcher Bar (Saves Master Bus Real Estate; Click to Expand Full-Width Rack!) */}
+          {/* Modular FX Insert Slot inside Master Bus (Starts Unpatched on Init; Patches Hilton Sound Dub Chamber into Signal Chain) */}
           <HiltonDubChamberLauncher
+            hostVariant="sidebar"
+            hostName="ASTRAL VORTEX FO-3"
+            isPatched={isDubChamberPatched}
+            onPatch={() => {
+              setIsDubChamberPatched(true);
+              setIsDubChamberExpanded(true);
+            }}
+            onUnpatch={() => {
+              if (isDubThrowing) toggleDubThrow();
+              if (isTubbyFilterActive) toggleTubbyFilter();
+              if (biPhaseOn) toggleBiPhase();
+              if (flangeOn) toggleDubFlange();
+              if (ringModOn) toggleRingMod();
+              if (isDubSirenActive) stopDubSiren();
+              setActivePulseFx(null);
+              setIsDubChamberPatched(false);
+              setIsDubChamberExpanded(false);
+            }}
             isExpanded={isDubChamberExpanded}
             onToggleExpand={() => setIsDubChamberExpanded((v) => !v)}
             isDubThrowing={isDubThrowing}
-            onToggleThrow={toggleDubThrow}
             isTubbyFilterActive={isTubbyFilterActive}
             biPhaseOn={biPhaseOn}
             flangeOn={flangeOn}
             ringModOn={ringModOn}
             isDubSirenActive={isDubSirenActive}
-            onStartSiren={startDubSiren}
-            onStopSiren={stopDubSiren}
             activePulseFx={activePulseFx}
-            onTriggerThunder={triggerDubThunder}
-            onTogglePower={() => setIsDubChamberExpanded((v) => !v)}
           />
 
           {/* 3-Band Master Sculpting Equalizer (LOW 95Hz | MID 650Hz | AIR 4.2kHz) */}
@@ -17495,10 +17509,21 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         </div>
       </div>
 
-      {/* EXPANDED FULL-WIDTH HILTON SOUND // DUB CHAMBER STUDIO RACK */}
+      {/* EXPANDED FULL-WIDTH HILTON SOUND DUB CHAMBER CONSOLE */}
       <HiltonDubChamberRack
-        isOpen={isDubChamberExpanded}
+        isOpen={isDubChamberPatched && isDubChamberExpanded}
         onClose={() => setIsDubChamberExpanded(false)}
+        onUnpatch={() => {
+          if (isDubThrowing) toggleDubThrow();
+          if (isTubbyFilterActive) toggleTubbyFilter();
+          if (biPhaseOn) toggleBiPhase();
+          if (flangeOn) toggleDubFlange();
+          if (ringModOn) toggleRingMod();
+          if (isDubSirenActive) stopDubSiren();
+          setActivePulseFx(null);
+          setIsDubChamberPatched(false);
+          setIsDubChamberExpanded(false);
+        }}
         hostName="ASTRAL VORTEX FO-3"
         isPlaying={isPlaying}
         isDubThrowing={isDubThrowing}

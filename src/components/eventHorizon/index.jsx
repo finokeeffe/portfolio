@@ -5,6 +5,11 @@ import React, {
   useCallback,
 } from "react";
 import "./style.css";
+import {
+  useStandaloneHiltonDubEngine,
+  HiltonDubChamberLauncher,
+  HiltonDubChamberRack,
+} from "../hiltonDubChamber";
 
 /**
  * Custom Wireframe Event Horizon FO-2 Emblem SVG (Roland Jupiter-X Inspired)
@@ -1826,6 +1831,12 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
     sweepMode,
     tankReverbType,
   ]);
+
+  const dubEngine = useStandaloneHiltonDubEngine({
+    getAudioContext: ensureAudioGraph,
+    getDestinationNode: () => masterGainRef.current,
+    getInputTapNode: () => filter2NodeRef.current,
+  });
 
   // Release a polyphonic voice smoothly using ENV 1 & ENV 2 Release sliders
   const releaseVoice = useCallback((midiNote, immediate = false) => {
@@ -4607,6 +4618,85 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Modular FX Insert Signal Chain Slot & Hilton Sound Dub Chamber Console */}
+          <div className="mt-3">
+            <HiltonDubChamberLauncher
+              hostVariant="fullwidth"
+              hostName="EVENT HORIZON FO-2"
+              isPatched={dubEngine.isChamberEnabled}
+              onPatch={dubEngine.patchSignalChain}
+              onUnpatch={dubEngine.unpatchSignalChain}
+              isExpanded={dubEngine.isExpanded}
+              onToggleExpand={() => dubEngine.setIsExpanded((v) => !v)}
+              isDubThrowing={dubEngine.isDubThrowing}
+              isTubbyFilterActive={dubEngine.isTubbyFilterActive}
+              biPhaseOn={dubEngine.biPhaseOn}
+              flangeOn={dubEngine.flangeOn}
+              ringModOn={dubEngine.ringModOn}
+              isDubSirenActive={dubEngine.isDubSirenActive}
+              activePulseFx={dubEngine.activePulseFx}
+            />
+
+            <HiltonDubChamberRack
+              isOpen={dubEngine.isChamberEnabled && dubEngine.isExpanded}
+              onClose={() => dubEngine.setIsExpanded(false)}
+              onUnpatch={dubEngine.unpatchSignalChain}
+              hostName="EVENT HORIZON FO-2"
+              isPlaying={isPlaying}
+              isDubThrowing={dubEngine.isDubThrowing}
+              onToggleThrow={dubEngine.toggleDubThrow}
+              isTubbyFilterActive={dubEngine.isTubbyFilterActive}
+              onToggleTubby={dubEngine.toggleTubbyFilter}
+              tubbyStepFreq={dubEngine.tubbyStepFreq}
+              biPhaseOn={dubEngine.biPhaseOn}
+              onToggleBiPhase={dubEngine.toggleBiPhase}
+              flangeOn={dubEngine.flangeOn}
+              onToggleFlange={dubEngine.toggleDubFlange}
+              ringModOn={dubEngine.ringModOn}
+              onToggleRingMod={dubEngine.toggleRingMod}
+              isDubSirenActive={dubEngine.isDubSirenActive}
+              onStartSiren={dubEngine.startDubSiren}
+              onStopSiren={dubEngine.stopDubSiren}
+              activePulseFx={dubEngine.activePulseFx}
+              onTriggerSpring={dubEngine.triggerDubSpringSplash}
+              onTriggerSyndrum={dubEngine.triggerDubSyndrum}
+              dubHornStep={dubEngine.dubHornStep}
+              onTriggerHorn={dubEngine.triggerDubHorn}
+              dubThunderStep={dubEngine.dubThunderStep}
+              onTriggerThunder={dubEngine.triggerDubThunder}
+              echoTimeLabel="RE-201 ECHO TIME"
+              echoValDisplay={`${Math.round(dubEngine.echoTimeMs)}ms`}
+              echoVal={dubEngine.echoTimeMs}
+              echoMin={90}
+              echoMax={750}
+              echoStep={10}
+              onChangeEcho={dubEngine.setEchoTimeMs}
+              springLabel="DUB FEEDBACK"
+              springValDisplay={`${Math.round(dubEngine.echoFeedback * 100)}%`}
+              springVal={dubEngine.echoFeedback}
+              springMin={0}
+              springMax={0.92}
+              springStep={0.01}
+              onChangeSpring={dubEngine.setEchoFeedback}
+              ageLabel="SPRING TANK MIX"
+              ageValDisplay={`${Math.round(dubEngine.springMix * 100)}%`}
+              ageVal={dubEngine.springMix}
+              ageMin={0}
+              ageMax={1}
+              ageStep={0.01}
+              onChangeAge={dubEngine.setSpringMix}
+              subLabel="SUB WEIGHT (65Hz)"
+              subValDisplay={`${
+                dubEngine.subWeightDb >= 0 ? "+" : ""
+              }${dubEngine.subWeightDb.toFixed(1)}dB`}
+              subVal={dubEngine.subWeightDb}
+              subMin={-6}
+              subMax={9}
+              subStep={0.5}
+              onChangeSub={dubEngine.setSubWeightDb}
+            />
           </div>
         </div>
       </div>
