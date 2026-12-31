@@ -6,6 +6,11 @@ import React, {
   useImperativeHandle,
 } from "react";
 import "./style.css";
+import {
+  useStandaloneHiltonDubEngine,
+  HiltonDubChamberLauncher,
+  HiltonDubChamberRack,
+} from "../hiltonDubChamber";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
@@ -445,6 +450,7 @@ export const FluxCentauriSynth = ({ ref, initialPresetId }) => {
   const recorderNodeRef = useRef(null);
 
   const audioCtxRef = useRef(null);
+  const masterGainNodeRef = useRef(null);
   const bufferCacheRef = useRef({});
   const sourceNodeRef = useRef(null);
   const loopTimerRef = useRef(null);
@@ -499,6 +505,7 @@ export const FluxCentauriSynth = ({ ref, initialPresetId }) => {
 
     const masterGain = ctx.createGain();
     masterGain.gain.value = 0.82;
+    masterGainNodeRef.current = masterGain;
 
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
@@ -595,6 +602,12 @@ export const FluxCentauriSynth = ({ ref, initialPresetId }) => {
 
     return ctx;
   }, [cutoff, delayFeedback, drive, flutterDepth, noiseLevel, noiseType, resonance, spaceMix]);
+
+  const dubEngine = useStandaloneHiltonDubEngine({
+    getAudioContext: ensureAudioGraph,
+    getDestinationNode: () => masterGainNodeRef.current,
+    getInputTapNode: () => filterNodeRef.current,
+  });
 
   const loadSampleBuffer = useCallback(async (ctx, preset) => {
     if (bufferCacheRef.current[preset.id]) {
@@ -1434,6 +1447,84 @@ export const FluxCentauriSynth = ({ ref, initialPresetId }) => {
                 />
               </div>
             </div>
+          </div>
+
+          {/* Standalone Hilton Sound // Dub Chamber Plug-In Launcher & Expandable Studio Rack */}
+          <div className="mt-3">
+            <HiltonDubChamberLauncher
+              isExpanded={dubEngine.isExpanded}
+              onToggleExpand={() => dubEngine.setIsExpanded((v) => !v)}
+              isDubThrowing={dubEngine.isDubThrowing}
+              onToggleThrow={dubEngine.toggleDubThrow}
+              isTubbyFilterActive={dubEngine.isTubbyFilterActive}
+              biPhaseOn={dubEngine.biPhaseOn}
+              flangeOn={dubEngine.flangeOn}
+              ringModOn={dubEngine.ringModOn}
+              isDubSirenActive={dubEngine.isDubSirenActive}
+              onStartSiren={dubEngine.startDubSiren}
+              onStopSiren={dubEngine.stopDubSiren}
+              activePulseFx={dubEngine.activePulseFx}
+              onTriggerThunder={dubEngine.triggerDubThunder}
+              onTogglePower={() => dubEngine.setIsExpanded((v) => !v)}
+            />
+
+            <HiltonDubChamberRack
+              isOpen={dubEngine.isExpanded}
+              onClose={() => dubEngine.setIsExpanded(false)}
+              hostName="FLUX CENTAURI FO-1"
+              isPlaying={isPlaying}
+              isDubThrowing={dubEngine.isDubThrowing}
+              onToggleThrow={dubEngine.toggleDubThrow}
+              isTubbyFilterActive={dubEngine.isTubbyFilterActive}
+              onToggleTubby={dubEngine.toggleTubbyFilter}
+              tubbyStepFreq={dubEngine.tubbyStepFreq}
+              biPhaseOn={dubEngine.biPhaseOn}
+              onToggleBiPhase={dubEngine.toggleBiPhase}
+              flangeOn={dubEngine.flangeOn}
+              onToggleFlange={dubEngine.toggleDubFlange}
+              ringModOn={dubEngine.ringModOn}
+              onToggleRingMod={dubEngine.toggleRingMod}
+              isDubSirenActive={dubEngine.isDubSirenActive}
+              onStartSiren={dubEngine.startDubSiren}
+              onStopSiren={dubEngine.stopDubSiren}
+              activePulseFx={dubEngine.activePulseFx}
+              onTriggerSpring={dubEngine.triggerDubSpringSplash}
+              onTriggerSyndrum={dubEngine.triggerDubSyndrum}
+              dubHornStep={dubEngine.dubHornStep}
+              onTriggerHorn={dubEngine.triggerDubHorn}
+              dubThunderStep={dubEngine.dubThunderStep}
+              onTriggerThunder={dubEngine.triggerDubThunder}
+              echoTimeLabel="RE-201 ECHO TIME"
+              echoValDisplay={`${Math.round(dubEngine.echoTimeMs)}ms`}
+              echoVal={dubEngine.echoTimeMs}
+              echoMin={90}
+              echoMax={750}
+              echoStep={10}
+              onChangeEcho={dubEngine.setEchoTimeMs}
+              springLabel="DUB FEEDBACK"
+              springValDisplay={`${Math.round(dubEngine.echoFeedback * 100)}%`}
+              springVal={dubEngine.echoFeedback}
+              springMin={0}
+              springMax={0.92}
+              springStep={0.01}
+              onChangeSpring={dubEngine.setEchoFeedback}
+              ageLabel="SPRING TANK MIX"
+              ageValDisplay={`${Math.round(dubEngine.springMix * 100)}%`}
+              ageVal={dubEngine.springMix}
+              ageMin={0}
+              ageMax={1}
+              ageStep={0.01}
+              onChangeAge={dubEngine.setSpringMix}
+              subLabel="SUB WEIGHT (65Hz)"
+              subValDisplay={`${
+                dubEngine.subWeightDb >= 0 ? "+" : ""
+              }${dubEngine.subWeightDb.toFixed(1)}dB`}
+              subVal={dubEngine.subWeightDb}
+              subMin={-6}
+              subMax={9}
+              subStep={0.5}
+              onChangeSub={dubEngine.setSubWeightDb}
+            />
           </div>
 
           {/* Discreet Hardware Chassis Silkscreen Signature */}

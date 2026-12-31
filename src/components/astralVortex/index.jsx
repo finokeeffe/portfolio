@@ -6,6 +6,10 @@ import React, {
 } from "react";
 import "../eventHorizon/style.css";
 import "./style.css";
+import {
+  HiltonDubChamberLauncher,
+  HiltonDubChamberRack,
+} from "../hiltonDubChamber";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
 import droidWav from "../../assets/sounds/Droid.wav";
@@ -338,6 +342,7 @@ export function HiltonDubScopeCanvas({
   dubHornMode = 0,
   dubThunderMode = 0,
   isPlaying = false,
+  isWidescreen = false,
 }) {
   const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Viet Cong / Jungle Village Raid) | "zulu" (Shaka Zulu Warrior vs Predator) | "mandel" (14-Octave Deep-Zoom Mandelbrot)
   const canvasRef = useRef(null);
@@ -753,6 +758,375 @@ export function HiltonDubScopeCanvas({
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(muzzleX + 2, muzzleY, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    // =========================================================================
+    // 1B. OP-1 STYLE TROJAN HOPLITE WARRIOR SILHOUETTE (ACTIVE IN ZLU MODE!)
+    //     Corinthian Helmet + Sweeping Multi-Ribbed Plume Crest + Bronze/Cyan
+    //     Cuirass + OP-1 Internal Reactor + Spear/Shoulder Sonic Cannon!
+    // =========================================================================
+    const drawOp1TrojanSilhouette = (
+      st,
+      anyFx,
+      hpNorm,
+      aimX,
+      aimY,
+      hasMuzzleFlash
+    ) => {
+      const breathe = Math.sin(phase * 1.4) * 1.0;
+      const recoil = hasMuzzleFlash
+        ? -2.5
+        : st.activePulseFx
+        ? Math.sin(phase * 8) * 1.8
+        : 0;
+
+      ctx.save();
+      ctx.translate(recoil, 0);
+
+      const outlineColor = st.isDubSirenActive
+        ? "#fb7185"
+        : st.biPhaseOn
+        ? "#e879f9"
+        : st.isDubThrowing
+        ? "#fbbf24"
+        : "#38bdf8";
+
+      // A. Sweeping Multi-Ribbed Trojan Horsehair Plume Crest (Neon Mint + Atlantis Cyan)
+      const plumeSway = Math.sin(phase * 2.1) * 1.5;
+      ctx.fillStyle = "rgba(0, 255, 163, 0.16)";
+      ctx.strokeStyle = "#00ffa3";
+      ctx.lineWidth = 1.65;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(22, 23 + plumeSway * 0.5);
+      ctx.bezierCurveTo(
+        20,
+        7,
+        46,
+        3,
+        62,
+        14 + plumeSway * 0.3
+      );
+      ctx.bezierCurveTo(
+        53,
+        14,
+        47,
+        17,
+        44,
+        20
+      );
+      ctx.bezierCurveTo(
+        36,
+        17,
+        28,
+        19,
+        22,
+        23 + plumeSway * 0.5
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Plume Crest Ribbing Lines
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(31, 18);
+      ctx.lineTo(34, 9);
+      ctx.moveTo(39, 17);
+      ctx.lineTo(44, 8);
+      ctx.moveTo(47, 17);
+      ctx.lineTo(54, 11);
+      ctx.stroke();
+
+      // Flowing Plume Tail Behind Helmet
+      ctx.strokeStyle = "#00ffa3";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(22, 23);
+      ctx.quadraticCurveTo(13, 30, 11 + plumeSway, 41);
+      ctx.moveTo(25, 25);
+      ctx.quadraticCurveTo(16, 33, 15 + plumeSway, 44);
+      ctx.stroke();
+
+      // B. Trojan Hoplite Upper-Body Armor Cuirass, Pauldrons & Raised Spear-Cannon Arm
+      const armLift = anyFx ? Math.sin(phase * 2.4) * 1.8 : breathe;
+      ctx.fillStyle = "#040812";
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      ctx.moveTo(21, 78);
+      ctx.lineTo(23, 50);
+      ctx.lineTo(18, 39);
+      ctx.lineTo(31, 33);
+      // Angular Corinthian Helmet Dome & Cheek Guards
+      ctx.lineTo(31, 21);
+      ctx.bezierCurveTo(31, 14, 54, 14, 56, 22);
+      ctx.lineTo(58, 33);
+      ctx.lineTo(50, 36);
+      ctx.lineTo(48, 30);
+      ctx.lineTo(55, 27);
+      ctx.lineTo(43, 26);
+      ctx.lineTo(41, 34);
+      // Right Shoulder Pauldron & Extended Arm
+      ctx.lineTo(62, 39);
+      ctx.lineTo(70, 48 - armLift);
+      ctx.lineTo(84, 43 - armLift);
+      ctx.lineTo(86, 48 - armLift);
+      ctx.lineTo(70, 56 - armLift);
+      ctx.lineTo(59, 53);
+      ctx.lineTo(57, 78);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Corinthian Visor Eye Slit
+      ctx.fillStyle =
+        hasMuzzleFlash || st.isDubSirenActive || st.activePulseFx
+          ? "#ff1e42"
+          : "#00ffa3";
+      ctx.beginPath();
+      ctx.arc(50.5, 24.2, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // C. OP-1 "CWO"-STYLE VISIBLE INTERNAL SIGNAL ORGAN / REACTOR INSIDE TORSO
+      const orgX = 41;
+      const orgY = 56;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 7);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 6);
+      ctx.clip();
+      if (st.isTubbyFilterActive) {
+        const fillH = Math.max(4, hpNorm * 26);
+        ctx.fillStyle = "rgba(0, 255, 163, 0.28)";
+        ctx.fillRect(orgX - 10, orgY + 13 - fillH, 20, fillH);
+      }
+      ctx.strokeStyle = anyFx ? "#00ffa3" : "#38bdf8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let wy = -12; wy <= 12; wy += 1.5) {
+        const normY = (wy + 12) / 24;
+        const wx =
+          orgX +
+          Math.sin(normY * Math.PI * 5 - phase * 3.2) *
+            (anyFx ? 7.2 : 4.2) *
+            Math.sin(normY * Math.PI);
+        if (wy === -12) ctx.moveTo(wx, orgY + wy);
+        else ctx.lineTo(wx, orgY + wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // D. Trojan Shoulder / Spear Sonic Laser Emitter (Muzzle at 65, 26.5)
+      const muzzleX = 65;
+      const muzzleY = 26.5;
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#00ffa3";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(52, 30);
+      ctx.lineTo(55, 24);
+      ctx.lineTo(66, 24);
+      ctx.lineTo(69, 26.5);
+      ctx.lineTo(66, 29);
+      ctx.lineTo(55, 29);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (anyFx || hasMuzzleFlash) {
+        ctx.strokeStyle = hasMuzzleFlash
+          ? "rgba(255, 30, 66, 0.85)"
+          : "rgba(0, 255, 163, 0.52)";
+        ctx.lineWidth = hasMuzzleFlash ? 1.3 : 0.9;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(muzzleX, muzzleY);
+        ctx.lineTo(aimX, aimY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (hasMuzzleFlash) {
+        ctx.fillStyle = "#ff1e42";
+        ctx.beginPath();
+        ctx.arc(muzzleX + 2, muzzleY, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(muzzleX + 2, muzzleY, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    // =========================================================================
+    // 1C. OP-1 STYLE EGYPTIAN PHARAOH SILHOUETTE (ACTIVE IN MND PYRAMID MODE!)
+    //     Striped Nemes Headdress + Royal Uraeus Cobra Brow Cannon + Braided
+    //     Pharaoh Beard + Glowing Ankh Torso Organ + Golden Scepter!
+    // =========================================================================
+    const drawOp1PharaohSilhouette = (
+      st,
+      anyFx,
+      hpNorm,
+      aimX,
+      aimY,
+      hasMuzzleFlash
+    ) => {
+      const breathe = Math.sin(phase * 1.3) * 1.0;
+      const recoil = hasMuzzleFlash ? -2.2 : 0;
+
+      ctx.save();
+      ctx.translate(recoil, 0);
+
+      const goldColor = st.isDubSirenActive
+        ? "#fb7185"
+        : st.biPhaseOn
+        ? "#e879f9"
+        : "#fbbf24";
+      const cyanColor = st.isTubbyFilterActive ? "#00ffa3" : "#38bdf8";
+
+      // A. Wide Striped Nemes Headdress Flaps Behind Head & Shoulders
+      ctx.fillStyle = "#060b16";
+      ctx.strokeStyle = goldColor;
+      ctx.lineWidth = 1.75;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(15, 48);
+      ctx.lineTo(13, 24);
+      ctx.lineTo(27, 10);
+      ctx.lineTo(52, 10);
+      ctx.lineTo(58, 22);
+      ctx.lineTo(54, 46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Nemes Horizontal Gold & Lapis-Cyan Stripes
+      ctx.strokeStyle = cyanColor;
+      ctx.lineWidth = 1.1;
+      for (let ny = 15; ny <= 42; ny += 5.5) {
+        ctx.beginPath();
+        ctx.moveTo(16, ny);
+        ctx.lineTo(31, ny);
+        ctx.stroke();
+      }
+
+      // B. Pharaoh Profile Face, Ceremonial Braided Beard (Postiche) & Upper Body
+      const armLift = anyFx ? Math.sin(phase * 2.0) * 1.6 : breathe;
+      ctx.fillStyle = "#04070e";
+      ctx.strokeStyle = goldColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(21, 78);
+      ctx.lineTo(22, 48);
+      ctx.lineTo(32, 38);
+      // Profile Forehead, Aquiline Nose, Lips & Chin
+      ctx.lineTo(34, 15);
+      ctx.lineTo(53, 15);
+      ctx.lineTo(57, 23);
+      ctx.lineTo(53, 26);
+      ctx.lineTo(55, 29);
+      ctx.lineTo(51, 33);
+      // Ceremonial Braided Royal Beard curving forward at tip
+      ctx.lineTo(55, 44);
+      ctx.lineTo(58, 43);
+      ctx.lineTo(52, 45);
+      ctx.lineTo(48, 34);
+      // Broad Usekh Collar & Raised Scepter Arm
+      ctx.lineTo(62, 40);
+      ctx.lineTo(71, 49 - armLift);
+      ctx.lineTo(83, 42 - armLift);
+      ctx.lineTo(85, 47 - armLift);
+      ctx.lineTo(70, 56 - armLift);
+      ctx.lineTo(58, 53);
+      ctx.lineTo(57, 78);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Eye of Horus Profile Eye
+      ctx.fillStyle = hasMuzzleFlash || anyFx ? "#00ffa3" : "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(43, 21.5);
+      ctx.lineTo(51, 21.5);
+      ctx.lineTo(47, 24);
+      ctx.closePath();
+      ctx.fill();
+
+      // C. Golden Was-Scepter / Crook Held in Raised Hand
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(81, 64 - armLift);
+      ctx.lineTo(83, 28 - armLift);
+      ctx.arc(80, 28 - armLift, 3.2, 0, Math.PI, true);
+      ctx.stroke();
+
+      // D. OP-1 "CWO"-STYLE GLOWING ANKH & SIGNAL ORGAN INSIDE TORSO
+      const orgX = 40;
+      const orgY = 57;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 7);
+      ctx.stroke();
+
+      // Glowing Sacred Ankh + Modulated Waveform inside Torso
+      ctx.strokeStyle = anyFx ? "#00ffa3" : "#fbbf24";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(orgX, orgY - 6, 4.2, 0, Math.PI * 2);
+      ctx.moveTo(orgX - 6, orgY - 1);
+      ctx.lineTo(orgX + 6, orgY - 1);
+      ctx.moveTo(orgX, orgY - 1.5);
+      ctx.lineTo(orgX, orgY + 10);
+      ctx.stroke();
+
+      // E. Royal Uraeus Golden Cobra on Brow (Fires the Solar Beam at 65, 26.5!)
+      const muzzleX = 65;
+      const muzzleY = 26.5;
+      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#fde047";
+      ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(52, 17);
+      ctx.quadraticCurveTo(61, 12, 62, 21);
+      ctx.quadraticCurveTo(63, 26.5, muzzleX, muzzleY);
+      ctx.stroke();
+
+      if (anyFx || hasMuzzleFlash) {
+        ctx.strokeStyle = hasMuzzleFlash
+          ? "rgba(255, 30, 66, 0.88)"
+          : "rgba(251, 191, 36, 0.55)";
+        ctx.lineWidth = hasMuzzleFlash ? 1.35 : 0.95;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(muzzleX, muzzleY);
+        ctx.lineTo(aimX, aimY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (hasMuzzleFlash) {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(muzzleX + 2, muzzleY, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(muzzleX + 2, muzzleY, 2.0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1368,20 +1742,219 @@ export function HiltonDubScopeCanvas({
     };
 
     // =========================================================================
-    // 2B. OP-1 STYLE "SHAKA A ZULU WARRIOR VS PREDATOR" (ZLU MODE)
-    //     African Savannah & Kraal Village where Shaka (feather plume, Nguni
-    //     cowhide shield, Iklwa & flying Assegai spears) clashes with the Predator!
+    // 2B. OP-1 STYLE "TROJAN HOPLITE VS ZULU IMPI WARRIORS" (ZLU MODE)
+    //     Detailed 3-Warrior Zulu Impi "Horns of the Buffalo" Battle Formation
+    //     with Full-Body Muscular Silhouettes, Two-Tone Spotted Nguni Cowhide
+    //     Shields (Isihlangu), Crane Feather Plumes, Iklwa Spears & Flying Assegais!
     // =========================================================================
     const zuluSpears = [];
-    const getShakaPos = (ph, anyFx) => {
-      const chargeX = anyFx
-        ? 172 + Math.sin(ph * 2.1) * 24
-        : 194 + Math.sin(ph * 0.65) * 10;
-      const leapY =
-        anyFx && Math.sin(ph * 3.2) > 0.35
-          ? 56 - Math.abs(Math.sin(ph * 3.2)) * 11
-          : 58;
-      return { x: chargeX, y: leapY };
+    const getZuluWarriorTarget = (idx, ph, anyFx) => {
+      const march = Math.sin(ph * (anyFx ? 2.4 : 0.8)) * (anyFx ? 10 : 4);
+      if (idx === 0) return { x: 148 + march * 0.8, y: 51, label: "LEFT HORN" };
+      if (idx === 1) return { x: 196 + march, y: 48, label: "SHAKA KING" };
+      if (idx === 2) return { x: 244 + march * 0.7, y: 51, label: "RIGHT HORN" };
+      return { x: 284, y: 56, label: "KRAAL DOME" };
+    };
+
+    const drawDetailedZuluWarrior = (
+      wx,
+      wy,
+      scale,
+      isKing,
+      dmg,
+      ph,
+      anyFx,
+      isThermal,
+      ringMod
+    ) => {
+      const stride = Math.sin(ph * (anyFx ? 5.2 : 2.0) + wx * 0.05) * 4.5;
+      const thrust = anyFx || dmg > 0.1 ? Math.sin(ph * 7.2 + wx) * 5.5 : 0;
+
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.scale(scale, scale);
+
+      const skinFill = isThermal ? "#3b0764" : "#07101e";
+      const rimColor =
+        dmg > 0.15
+          ? "#ffffff"
+          : isKing
+          ? "#00ffa3"
+          : isThermal
+          ? "#fbbf24"
+          : "#38bdf8";
+
+      // 1. Rear Cocked Spear Arm & Long Iklwa / Assegai Spear Held Overhead
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.65;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(2, -19);
+      ctx.lineTo(10, -24);
+      ctx.lineTo(6 - thrust * 0.4, -30);
+      ctx.stroke();
+
+      // Wooden Spear Shaft + Broad Glowing Iron Leaf Blade (Iklwa)
+      const spTipX = -15 - thrust;
+      const spTipY = -31;
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(19 - thrust * 0.4, -27);
+      ctx.lineTo(spTipX + 6, spTipY + 0.5);
+      ctx.stroke();
+
+      ctx.fillStyle = ringMod ? "#e879f9" : "#00ffa3";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(spTipX, spTipY);
+      ctx.lineTo(spTipX + 7.5, spTipY - 2.2);
+      ctx.lineTo(spTipX + 6.2, spTipY + 0.4);
+      ctx.lineTo(spTipX + 7.5, spTipY + 2.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Full-Body Muscular Warrior Silhouette (Head, Shoulders, Chest, Kilt & Striding Legs)
+      ctx.fillStyle = skinFill;
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.5;
+
+      // Sculpted Head & Jaw Profile Facing Left
+      ctx.beginPath();
+      ctx.arc(0, -26, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Leopard-Skin Headring (Isicoco) & Tall Royal Blue Crane / Lourie Feather Plume
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(-4.2, -28.5, 8.4, 2.0);
+      ctx.strokeStyle = isKing ? "#fde047" : "#00ffa3";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -28.5);
+      ctx.quadraticCurveTo(4, -36, 8 + Math.sin(ph * 3) * 1.8, -39);
+      if (isKing) {
+        ctx.moveTo(-1, -28.5);
+        ctx.quadraticCurveTo(2, -35, 4, -38);
+        ctx.moveTo(1.5, -28.5);
+        ctx.quadraticCurveTo(6, -33, 10, -35);
+      }
+      ctx.stroke();
+
+      // Muscular Upper Torso + Leopard/Fur Chest Band + Ceremonial Kilt (Amabeshu)
+      ctx.fillStyle = skinFill;
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-4.5, -21.5);
+      ctx.lineTo(5.2, -21.5);
+      ctx.lineTo(4.0, -11);
+      ctx.lineTo(6.5, -5.5);
+      ctx.lineTo(-6.5, -5.5);
+      ctx.lineTo(-3.8, -11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ceremonial Kilt Strips (Amabeshu) & Leopard Pelt Sash
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-4, -21);
+      ctx.lineTo(3.5, -11);
+      ctx.moveTo(-3, -11);
+      ctx.lineTo(-4.5, -5.5);
+      ctx.moveTo(0, -11);
+      ctx.lineTo(0, -5.5);
+      ctx.moveTo(3, -11);
+      ctx.lineTo(4.5, -5.5);
+      ctx.stroke();
+
+      // Striding Athletic Legs + White Ox-Tail Knee/Ankle Fringes (Imishokobezi)
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      // Front Leg
+      ctx.moveTo(-2.5, -5.5);
+      ctx.lineTo(-5.5 - stride * 0.5, 1.5);
+      ctx.lineTo(-7.5 - stride, 8.5);
+      // Back Leg
+      ctx.moveTo(2.5, -5.5);
+      ctx.lineTo(5.5 + stride * 0.5, 1.5);
+      ctx.lineTo(7.5 + stride, 8.5);
+      ctx.stroke();
+
+      // White Cowtail Leg Tufts
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-5.5 - stride * 0.5, 1.5);
+      ctx.lineTo(-2.2 - stride * 0.5, 2.8);
+      ctx.moveTo(5.5 + stride * 0.5, 1.5);
+      ctx.lineTo(8.8 + stride * 0.5, 2.8);
+      ctx.stroke();
+
+      // 3. Iconic Full-Length Pointed Oval NGUNI COWHIDE SHIELD (Isihlangu) Held in Front!
+      const shX = -9.5 - (dmg > 0.1 ? -2.4 : 0);
+      const shY = -11.5;
+      ctx.save();
+      ctx.translate(shX, shY);
+      ctx.rotate(-0.1 + dmg * 0.25);
+
+      // Central Wooden Shield Pole (Mgobo) with Genet-Fur Tuft Top
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(0, -17);
+      ctx.lineTo(0, 15.5);
+      ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(0, -17, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pointed Oval Nguni Cowhide Shield Body
+      ctx.fillStyle =
+        dmg > 0.15
+          ? "rgba(255, 30, 66, 0.8)"
+          : isKing
+          ? "#0f1e36"
+          : "#131c2e";
+      ctx.strokeStyle =
+        dmg > 0.15
+          ? "#ffffff"
+          : isKing
+          ? "#fde047"
+          : "#38bdf8";
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(0, -14.5);
+      ctx.quadraticCurveTo(7.8, 0, 0, 14.5);
+      ctx.quadraticCurveTo(-7.8, 0, 0, -14.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Authentic Two-Tone Spotted Nguni Cowhide Patches + Center Stitching Ladder (Amabelo)
+      ctx.fillStyle = isKing
+        ? "rgba(254, 240, 138, 0.85)"
+        : "rgba(56, 189, 248, 0.75)";
+      ctx.beginPath();
+      ctx.arc(-2.6, -5.5, 2.2, 0, Math.PI * 2);
+      ctx.arc(2.5, 4.8, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#00ffa3";
+      for (let mk = -8.5; mk <= 8.5; mk += 3.4) {
+        ctx.fillRect(-2.2, mk - 0.7, 1.6, 1.3);
+        ctx.fillRect(0.6, mk - 0.7, 1.6, 1.3);
+      }
+
+      ctx.restore();
+      ctx.restore();
     };
 
     const drawZuluWarriorScope = (
@@ -1398,296 +1971,147 @@ export function HiltonDubScopeCanvas({
       ctx.clip();
 
       const isThermal = st.biPhaseOn;
-      const shaka = getShakaPos(phase, anyFx);
-      const shieldDmg = hutDamage[1] || 0;
 
-      // A. African Savannah Sunset / Thermal Infrared Backdrop
+      // A. African Savannah Crimson-Gold Sunset Sky Backdrop
       const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
       if (isThermal) {
         skyGrad.addColorStop(0, "#12052c");
         skyGrad.addColorStop(0.65, "#3b0764");
         skyGrad.addColorStop(1, "#7c2d12");
       } else {
-        skyGrad.addColorStop(0, "#050b16");
-        skyGrad.addColorStop(0.6, "#171326");
-        skyGrad.addColorStop(1, "#2a160d");
+        skyGrad.addColorStop(0, "#050a14");
+        skyGrad.addColorStop(0.55, "#191224");
+        skyGrad.addColorStop(1, "#33180c");
       }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(scopeX, 2, scopeW, H - 4);
 
-      // Large African Blood-Gold Sun / Moon Disc on Horizon
+      // Blazing Savannah Sun Disc Above Drakensberg Horizon
       ctx.fillStyle = isThermal
-        ? "rgba(254, 240, 138, 0.32)"
-        : "rgba(251, 191, 36, 0.18)";
-      ctx.strokeStyle = isThermal ? "#fef08a" : "rgba(251, 191, 36, 0.65)";
-      ctx.lineWidth = 1.2;
+        ? "rgba(254, 240, 138, 0.34)"
+        : "rgba(251, 191, 36, 0.22)";
+      ctx.strokeStyle = isThermal ? "#fef08a" : "rgba(251, 191, 36, 0.75)";
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.arc(248, 36, 14, 0, Math.PI * 2);
+      ctx.arc(258, 30, 13, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // B. Distant Drakensberg Escarpment Mesa & Flat-Topped Acacia Trees
-      ctx.fillStyle = "rgba(8, 12, 22, 0.85)";
-      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.35)";
-      ctx.lineWidth = 1.05;
+      // B. Distant Drakensberg Amphitheatre Escarpment & Flat-Topped Acacia Trees
+      ctx.fillStyle = "rgba(7, 11, 20, 0.88)";
+      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.38)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(scopeX, 65);
-      ctx.lineTo(scopeX, 49);
-      ctx.lineTo(122, 39);
-      ctx.lineTo(156, 39);
-      ctx.lineTo(170, 50);
-      ctx.lineTo(275, 44);
-      ctx.lineTo(295, 36);
-      ctx.lineTo(314, 38);
+      ctx.lineTo(scopeX, 48);
+      ctx.lineTo(122, 37);
+      ctx.lineTo(158, 37);
+      ctx.lineTo(174, 49);
+      ctx.lineTo(270, 44);
+      ctx.lineTo(292, 35);
+      ctx.lineTo(314, 37);
       ctx.lineTo(314, 65);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Flat-Topped Savannah Acacia Trees (x: 132 & x: 288)
+      // Flat-Topped Savannah Acacia Trees
       [
-        { tx: 130, ty: 65, h: 28, span: 18 },
-        { tx: 290, ty: 65, h: 31, span: 20 },
+        { tx: 122, ty: 65, h: 27, span: 17 },
+        { tx: 300, ty: 65, h: 30, span: 18 },
       ].forEach((ac, idx) => {
-        const sway = Math.sin(phase * 1.1 + idx) * 1.4;
+        const sway = Math.sin(phase * 1.1 + idx) * 1.3;
         const topX = ac.tx + sway;
         const topY = ac.ty - ac.h;
-        ctx.strokeStyle = isThermal ? "#fb923c" : "rgba(251, 191, 36, 0.58)";
+        ctx.strokeStyle = isThermal ? "#fb923c" : "rgba(251, 191, 36, 0.6)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(ac.tx, ac.ty);
-        ctx.lineTo(topX, topY + 6);
+        ctx.lineTo(topX, topY + 5);
         ctx.lineTo(topX - ac.span * 0.55, topY);
-        ctx.moveTo(topX, topY + 6);
+        ctx.moveTo(topX, topY + 5);
         ctx.lineTo(topX + ac.span * 0.55, topY);
         ctx.stroke();
 
-        // Flat Acacia Canopy
         ctx.fillStyle = isThermal
           ? "rgba(234, 88, 12, 0.42)"
           : "rgba(0, 255, 163, 0.22)";
         ctx.strokeStyle = isThermal ? "#fde047" : "#00ffa3";
-        ctx.lineWidth = 1.15;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.ellipse(topX, topY, ac.span * 0.72, 3.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(topX, topY, ac.span * 0.72, 3.0, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
 
-      // C. Traditional Zulu Kraal Beehive Dome Huts (iQukwane) at x: 232 & x: 266
-      [
-        { kx: 232, r: 12, dmgIdx: 0 },
-        { kx: 266, r: 14, dmgIdx: 2 },
-      ].forEach((hut) => {
-        const dmg = hutDamage[hut.dmgIdx] || 0;
-        const shk = dmg * Math.sin(phase * 18) * 2.5;
-        const hx = hut.kx + shk;
+      // C. Traditional Zulu Royal Kraal Beehive Dome Hut (iQukwane) on Right (x: 284)
+      {
+        const dmg = hutDamage[3] || 0;
+        const hx = 284 + dmg * Math.sin(phase * 18) * 2.5;
         ctx.fillStyle =
-          dmg > 0.15
-            ? "rgba(255, 30, 66, 0.48)"
-            : isThermal
-            ? "rgba(249, 115, 22, 0.32)"
-            : "rgba(15, 23, 42, 0.92)";
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#38bdf8";
+          dmg > 0.15 ? "rgba(255, 30, 66, 0.5)" : "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle = dmg > 0.15 ? "#ff1e42" : "#fbbf24";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.arc(hx, 65, hut.r, Math.PI, 0, false);
+        ctx.arc(hx, 65, 13, Math.PI, 0, false);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Woven Grass Arch Ribs & Low Arched Doorway
         ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
         ctx.lineWidth = 0.85;
         ctx.beginPath();
-        ctx.arc(hx, 65, hut.r * 0.68, Math.PI, 0, false);
-        ctx.stroke();
-
-        ctx.fillStyle = dmg > 0.15 ? "#ffffff" : "#fbbf24";
-        ctx.beginPath();
-        ctx.arc(hx, 65, 3.6, Math.PI, 0, false);
-        ctx.fill();
-      });
-
-      // D. Secondary Impi Warrior Silhouette in Background (Chestnut Bull Horn Formation)
-      {
-        const impiX = 216 + Math.cos(phase * 1.4) * 6;
-        const impiY = 60;
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        // Head + Plume
-        ctx.arc(impiX, impiY - 14, 2.2, 0, Math.PI * 2);
-        ctx.moveTo(impiX, impiY - 16);
-        ctx.lineTo(impiX + 3, impiY - 21);
-        // Torso & Running Legs
-        ctx.moveTo(impiX, impiY - 12);
-        ctx.lineTo(impiX, impiY - 3);
-        ctx.lineTo(impiX - 4, impiY + 5);
-        ctx.moveTo(impiX, impiY - 3);
-        ctx.lineTo(impiX + 4, impiY + 5);
-        // Raised Spear
-        ctx.moveTo(impiX - 5, impiY - 12);
-        ctx.lineTo(impiX + 6, impiY - 17);
+        ctx.arc(hx, 65, 8.5, Math.PI, 0, false);
         ctx.stroke();
       }
 
-      // E. SHAKA — THE ZULU WARRIOR KING (Foreground Hero Silhouette Facing Predator!)
-      {
-        const sx = shaka.x;
-        const sy = shaka.y;
-        const stepSwing = Math.sin(phase * (anyFx ? 5.5 : 2.2)) * 5.5;
-        const spearThrust =
-          anyFx || shieldDmg > 0.1 ? Math.sin(phase * 7.5) * 6.5 : 0;
+      // D. 3-WARRIOR ZULU IMPI "HORNS OF THE BUFFALO" FORMATION CHARGING AGAINST THE TROJAN!
+      const w0 = getZuluWarriorTarget(0, phase, anyFx);
+      const w1 = getZuluWarriorTarget(1, phase, anyFx);
+      const w2 = getZuluWarriorTarget(2, phase, anyFx);
 
-        ctx.save();
-        ctx.translate(sx, sy);
+      // Draw Right Horn Warrior (Back Flank), Left Horn Warrior (Front Flank), and King Shaka (Center Chief)
+      drawDetailedZuluWarrior(
+        w2.x,
+        58,
+        0.86,
+        false,
+        hutDamage[2] || 0,
+        phase + 1.8,
+        anyFx,
+        isThermal,
+        st.ringModOn
+      );
+      drawDetailedZuluWarrior(
+        w0.x,
+        58,
+        0.9,
+        false,
+        hutDamage[0] || 0,
+        phase + 0.9,
+        anyFx,
+        isThermal,
+        st.ringModOn
+      );
+      drawDetailedZuluWarrior(
+        w1.x,
+        57,
+        1.04,
+        true,
+        hutDamage[1] || 0,
+        phase,
+        anyFx,
+        isThermal,
+        st.ringModOn
+      );
 
-        const warriorColor =
-          shieldDmg > 0.15
-            ? "#ffffff"
-            : st.activePulseFx === "thunder"
-            ? "#fde047"
-            : isThermal
-            ? "#fbbf24"
-            : "#00ffa3";
-
-        // 1. Athletic Warrior Silhouette (Head, Royal Lourie/Crane Feather Plume, Headband, Muscular Torso & Striding Legs)
-        ctx.strokeStyle = warriorColor;
-        ctx.fillStyle = "#050b14";
-        ctx.lineWidth = 1.75;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        // Head
-        ctx.beginPath();
-        ctx.arc(0, -24, 3.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Royal Tall Feather Plume & Leopard-Skin Headring (Isicoco)
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-3.5, -26);
-        ctx.lineTo(3.5, -26);
-        ctx.moveTo(0, -27.5);
-        ctx.quadraticCurveTo(4, -34, 7 + Math.sin(phase * 3) * 2, -37);
-        ctx.moveTo(1, -27.5);
-        ctx.quadraticCurveTo(6, -32, 9, -33);
-        ctx.stroke();
-
-        // Torso & Flowing Ceremonial Kilt (Amabeshu)
-        ctx.strokeStyle = warriorColor;
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.moveTo(0, -20);
-        ctx.lineTo(-1, -7);
-        // Front & Back Striding Legs + White Cowtail Leglets (Imishokobezi)
-        ctx.moveTo(-1, -7);
-        ctx.lineTo(-5 - stepSwing * 0.6, 0);
-        ctx.lineTo(-7 - stepSwing, 7);
-        ctx.moveTo(-1, -7);
-        ctx.lineTo(5 + stepSwing * 0.6, 0);
-        ctx.lineTo(7 + stepSwing, 7);
-        ctx.stroke();
-
-        // White Cowtail Knee/Ankle Fringes
-        ctx.strokeStyle = "#f8fafc";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-5 - stepSwing * 0.6, 0);
-        ctx.lineTo(-2 - stepSwing * 0.6, 1.5);
-        ctx.moveTo(5 + stepSwing * 0.6, 0);
-        ctx.lineTo(8 + stepSwing * 0.6, 1.5);
-        ctx.stroke();
-
-        // 2. Rear Arm Cocked Back Wielding the Iconic Short-Stabbing Spear (IKLWA!)
-        ctx.strokeStyle = warriorColor;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(0, -18);
-        ctx.lineTo(8, -22);
-        ctx.lineTo(4 - spearThrust * 0.5, -26);
-        ctx.stroke();
-
-        // Iklwa Spear Shaft & Broad Leaf-Shaped Iron Blade Pointed at Predator (Left)
-        const spX = -4 - spearThrust;
-        const spY = -25;
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.moveTo(14 - spearThrust * 0.4, -23);
-        ctx.lineTo(spX, spY);
-        ctx.stroke();
-
-        // Broad Glowing Leaf Blade (Iklwa Tip)
-        ctx.fillStyle = st.ringModOn ? "#e879f9" : "#00ffa3";
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.moveTo(spX, spY);
-        ctx.lineTo(spX - 7.5, spY - 0.5);
-        ctx.lineTo(spX - 2.5, spY - 2.6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 3. Iconic Full-Length Oval NGUNI COWHIDE SHIELD (Isihlangu) Held Forward Facing Predator!
-        const shX = -11 - (shieldDmg > 0.1 ? -2.2 : 0);
-        const shY = -12;
-        ctx.save();
-        ctx.translate(shX, shY);
-        ctx.rotate(-0.12 + shieldDmg * 0.22);
-
-        // Central Wooden Shield Staff (Mgobo) with Fur Tuft Top
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(0, -15);
-        ctx.lineTo(0, 14);
-        ctx.stroke();
-
-        // pointed Oval Nguni Shield Body
-        ctx.fillStyle =
-          shieldDmg > 0.15
-            ? "rgba(255, 30, 66, 0.72)"
-            : isThermal
-            ? "rgba(234, 88, 12, 0.55)"
-            : "rgba(15, 28, 46, 0.95)";
-        ctx.strokeStyle =
-          shieldDmg > 0.15
-            ? "#ffffff"
-            : st.ringModOn
-            ? "#e879f9"
-            : "#38bdf8";
-        ctx.lineWidth = 1.55;
-        ctx.beginPath();
-        ctx.moveTo(0, -13);
-        ctx.quadraticCurveTo(6.5, 0, 0, 13);
-        ctx.quadraticCurveTo(-6.5, 0, 0, -13);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Traditional Zulu Cowhide Symmetrical Slit Markings (Amabelo) Down Center
-        ctx.fillStyle = "#00ffa3";
-        for (let mk = -7; mk <= 7; mk += 3.5) {
-          ctx.fillRect(-2.4, mk - 0.8, 1.8, 1.4);
-          ctx.fillRect(0.6, mk - 0.8, 1.8, 1.4);
-        }
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      // F. Shaka Counter-Attack: Spawn & Render Flying Glowing Assegai Spears Hurling Left Toward Predator!
-      if (anyFx && Math.random() < 0.075 && zuluSpears.length < 4) {
+      // E. Zulu Impi Counter-Attack: Volley of Glowing Assegai Spears Hurling Left at the Trojan!
+      if (anyFx && Math.random() < 0.085 && zuluSpears.length < 5) {
+        const launcher = [w0, w1, w2][Math.floor(Math.random() * 3)];
         zuluSpears.push({
-          x: shaka.x - 10,
-          y: shaka.y - 22 + (Math.random() - 0.5) * 6,
-          vx: -3.8 - Math.random() * 1.4,
+          x: launcher.x - 10,
+          y: launcher.y - 14 + (Math.random() - 0.5) * 6,
+          vx: -4.0 - Math.random() * 1.4,
           vy: -0.55 + (Math.random() - 0.5) * 0.4,
           age: 0,
         });
@@ -1696,8 +2120,8 @@ export function HiltonDubScopeCanvas({
         const sp = zuluSpears[z];
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.vy += 0.025;
-        sp.age += 0.025;
+        sp.vy += 0.024;
+        sp.age += 0.024;
         if (sp.x < scopeX + 4 || sp.age >= 1.0) {
           zuluSpears.splice(z, 1);
           continue;
@@ -1705,27 +2129,25 @@ export function HiltonDubScopeCanvas({
         ctx.save();
         ctx.translate(sp.x, sp.y);
         ctx.rotate(Math.atan2(sp.vy, sp.vx));
-        // Glowing Assegai Spear Shaft
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.45;
         ctx.beginPath();
-        ctx.moveTo(-8, 0);
+        ctx.moveTo(-8.5, 0);
         ctx.lineTo(7, 0);
         ctx.stroke();
-        // Cyan/White Iron Spearhead
         ctx.fillStyle = "#00ffa3";
         ctx.beginPath();
-        ctx.moveTo(11, 0);
-        ctx.lineTo(5, -2.2);
-        ctx.lineTo(5, 2.2);
+        ctx.moveTo(11.5, 0);
+        ctx.lineTo(5, -2.3);
+        ctx.lineTo(5, 2.3);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
 
-      // G. Savannah Ground Horizon, Tubby High-Pass Mist, Debris & Smoke
-      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.55)";
-      ctx.lineWidth = 1.2;
+      // F. Savannah Ground Horizon, Tubby High-Pass Mist & Shield Deflection Sparks
+      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.58)";
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(scopeX, 65);
       ctx.lineTo(scopeX + scopeW, 65);
@@ -1991,9 +2413,162 @@ export function HiltonDubScopeCanvas({
       }
 
       offCtx.putImageData(imgData, 0, 0);
+
+      // =======================================================================
+      // MANDELBROT PYRAMID & GREAT SPHINX DESERT SCENE COMPOSITE!
+      // Renders the Egyptian desert night sky, twin stars/moons, golden dunes,
+      // and clips the live 14-octave Deep-Zoom Mandelbrot inside the 3 Great
+      // Pyramids of Giza + glowing Eye of Horus capstone & Great Sphinx!
+      // =======================================================================
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(scopeX, scopeY, scopeW, scopeH);
+      ctx.clip();
+
+      // 1. Mystic Egyptian Night Sky & Golden Desert Horizon
+      const desertSky = ctx.createLinearGradient(0, scopeY, 0, scopeY + scopeH);
+      desertSky.addColorStop(0, "#040711");
+      desertSky.addColorStop(0.68, "#130d24");
+      desertSky.addColorStop(1, "#2b1708");
+      ctx.fillStyle = desertSky;
+      ctx.fillRect(scopeX, scopeY, scopeW, scopeH);
+
+      // Faint Background Mandelbrot Nebula Aura in the Sky (24% opacity)
+      ctx.save();
+      ctx.globalAlpha = 0.24;
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(offCanvas, scopeX, scopeY, scopeW, scopeH);
+      ctx.restore();
+
+      // 2. Clip the Full-Brightness 14-Octave Mandelbrot Inside the 3 Great Pyramids of Giza!
+      ctx.save();
+      ctx.beginPath();
+      // Left Pyramid (Menkaure: apex 136, 28)
+      ctx.moveTo(100, 66);
+      ctx.lineTo(136, 28);
+      ctx.lineTo(172, 66);
+      ctx.closePath();
+      // Center Great Pyramid of Khufu (Apex 204, 12)
+      ctx.moveTo(148, 66);
+      ctx.lineTo(204, 12);
+      ctx.lineTo(260, 66);
+      ctx.closePath();
+      // Right Pyramid (Khafre: apex 272, 25)
+      ctx.moveTo(234, 66);
+      ctx.lineTo(272, 25);
+      ctx.lineTo(310, 66);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offCanvas, scopeX, scopeY, scopeW, scopeH);
+      ctx.restore();
+
+      // 3. Draw Sacred 3D Wireframe Edges, Ridge Lines & Glowing Eye of Horus Capstone on the Pyramids
+      const pyrStroke = st.isDubThrowing
+        ? "#fde047"
+        : st.biPhaseOn
+        ? "#e879f9"
+        : "#fbbf24";
+      ctx.strokeStyle = pyrStroke;
+      ctx.lineWidth = 1.45;
+      ctx.lineJoin = "round";
+
+      // Left & Right Flanking Pyramids + 3D Center Ridge
+      [
+        { lx: 100, ax: 136, ay: 28, rx: 172, midX: 144 },
+        { lx: 234, ax: 272, ay: 25, rx: 310, midX: 280 },
+      ].forEach((p) => {
+        ctx.beginPath();
+        ctx.moveTo(p.lx, 66);
+        ctx.lineTo(p.ax, p.ay);
+        ctx.lineTo(p.rx, 66);
+        ctx.closePath();
+        ctx.moveTo(p.ax, p.ay);
+        ctx.lineTo(p.midX, 66);
+        ctx.stroke();
+      });
+
+      // Center Great Pyramid of Khufu + 3D Ridge + Illuminated Golden Capstone (Pyramidion)
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(148, 66);
+      ctx.lineTo(204, 12);
+      ctx.lineTo(260, 66);
+      ctx.closePath();
+      ctx.moveTo(204, 12);
+      ctx.lineTo(214, 66);
+      ctx.stroke();
+
+      // Glowing Pyramidion Capstone Triangle + Eye of Ra / Horus at Apex (x: 204, y: 12..25)
+      ctx.fillStyle = "rgba(254, 240, 138, 0.24)";
+      ctx.strokeStyle = "#00ffa3";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(204, 12);
+      ctx.lineTo(190, 26);
+      ctx.lineTo(218, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // All-Seeing Eye Inside Capstone
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(204, 21, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Twin Hieroglyphic Obelisks & Great Sphinx Silhouette on the Desert Dunes
+      ctx.fillStyle = "#060b14";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.15;
+      // Left Obelisk (x: 112)
+      ctx.beginPath();
+      ctx.moveTo(109, 66);
+      ctx.lineTo(110.5, 42);
+      ctx.lineTo(112, 38);
+      ctx.lineTo(113.5, 42);
+      ctx.lineTo(115, 66);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Great Sphinx Guardian Silhouette in Foreground Right (x: 244..274, y: 54..66)
+      ctx.fillStyle = "#070d19";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(242, 66);
+      ctx.lineTo(242, 62);
+      ctx.lineTo(250, 62);
+      ctx.lineTo(252, 53);
+      ctx.lineTo(258, 52);
+      ctx.lineTo(261, 58);
+      ctx.lineTo(274, 59);
+      ctx.lineTo(276, 66);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sweeping Golden Desert Dune Horizon Lines (y: 66..78)
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 66);
+      ctx.quadraticCurveTo(165, 63, 215, 66);
+      ctx.quadraticCurveTo(268, 69, scopeX + scopeW, 65);
+      ctx.stroke();
+
+      if (st.isTubbyFilterActive) {
+        const mistH = Math.max(6, hpNorm * 38);
+        const mistGrad = ctx.createLinearGradient(0, scopeY + scopeH - mistH, 0, scopeY + scopeH);
+        mistGrad.addColorStop(0, "rgba(0, 255, 163, 0.0)");
+        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.34)");
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(scopeX, scopeY + scopeH - mistH, scopeW, mistH);
+      }
+
       ctx.restore();
     };
 
@@ -2047,13 +2622,13 @@ export function HiltonDubScopeCanvas({
 
       const scopeX = 94;
       const scopeW = W - scopeX - 2;
-      const shakaNow = getShakaPos(phase, anyFx);
+      const zuluTargetNow = getZuluWarriorTarget(targetStructIdx, phase, anyFx);
       const activeTarget =
         st.sceneMode === "jungle"
           ? getVillageTarget(targetStructIdx, phase)
           : st.sceneMode === "zulu"
-          ? { x: shakaNow.x - 10, y: shakaNow.y - 12 }
-          : { x: scopeX + scopeW * 0.52, y: 44 };
+          ? { x: zuluTargetNow.x - 8, y: zuluTargetNow.y - 10 }
+          : { x: 204, y: 21 };
 
       // Advance active impact shockwaves
       for (let i = impactWaves.length - 1; i >= 0; i--) {
@@ -2063,7 +2638,7 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // 1. Render Active Scope Scene (Jungle Village Raid | Shaka Zulu vs Predator | 14-Octave Deep-Zoom Mandelbrot)
+      // 1. Render Active Scope Scene (Jungle Village Raid | Trojan vs Zulu Impi | Pharaoh Mandelbrot Pyramids)
       if (st.sceneMode === "jungle") {
         drawJungleVillageScope(scopeX, scopeW, H, st, anyFx, hpNorm);
       } else if (st.sceneMode === "zulu") {
@@ -2076,7 +2651,9 @@ export function HiltonDubScopeCanvas({
       if (st.activePulseFx === "thunder") {
         const boltX =
           st.sceneMode === "zulu"
-            ? shakaNow.x - 10
+            ? zuluTargetNow.x - 8
+            : st.sceneMode === "mandel"
+            ? 204
             : scopeX + scopeW * 0.48 + Math.sin(phase * 11) * 28;
         ctx.save();
         ctx.strokeStyle = "#fde047";
@@ -2098,7 +2675,7 @@ export function HiltonDubScopeCanvas({
         ctx.restore();
       }
 
-      // 2. Advance & Render Traveling Predator RED LASER BOLTS
+      // 2. Advance & Render Traveling Hero Laser Bolts (Predator Plasma / Trojan Spear Beam / Pharaoh Uraeus Solar Beam)
       const startX = 65;
       const startY = 26.5;
       let hasMuzzleFlash = false;
@@ -2109,28 +2686,23 @@ export function HiltonDubScopeCanvas({
         shot.prog += shot.speed;
         if (shot.prog < 0.2) hasMuzzleFlash = true;
 
+        const zTgt = getZuluWarriorTarget(shot.targetIdx, phase, anyFx);
         const destX =
           st.sceneMode === "jungle"
             ? shot.targetIdx === 3
               ? hueyNow.x
               : shot.destX
             : st.sceneMode === "zulu"
-            ? shot.targetIdx % 2 === 1
-              ? shakaNow.x - 10
-              : shot.targetIdx === 0
-              ? 232
-              : 266
-            : scopeX + scopeW * 0.52;
+            ? zTgt.x - 8
+            : 204;
         const destY =
           st.sceneMode === "jungle"
             ? shot.targetIdx === 3
               ? hueyNow.y
               : shot.destY
             : st.sceneMode === "zulu"
-            ? shot.targetIdx % 2 === 1
-              ? shakaNow.y - 12
-              : 58
-            : 44 + shot.yOffset;
+            ? zTgt.y - 10
+            : 22 + shot.yOffset * 0.5;
 
         if (shot.prog >= 1.0) {
           // Bolt hit target!
@@ -2144,10 +2716,7 @@ export function HiltonDubScopeCanvas({
           });
 
           if (st.sceneMode === "jungle" || st.sceneMode === "zulu") {
-            const hitSlot =
-              st.sceneMode === "zulu" && shot.targetIdx % 2 === 1
-                ? 1
-                : shot.targetIdx;
+            const hitSlot = shot.targetIdx % 4;
             hutDamage[hitSlot] = Math.min(
               1.0,
               (hutDamage[hitSlot] || 0) + 0.85
@@ -2196,8 +2765,13 @@ export function HiltonDubScopeCanvas({
         const tailX = startX + (destX - startX) * tailProg;
         const tailY = startY + (destY - startY) * tailProg;
 
-        // Outer Crimson Plasma Glow
-        ctx.strokeStyle = "rgba(255, 24, 64, 0.95)";
+        // Outer Beam Glow (Cyan/Mint for Trojan, Solar Gold for Pharaoh, Crimson Plasma for Predator)
+        ctx.strokeStyle =
+          st.sceneMode === "zulu"
+            ? "rgba(0, 255, 163, 0.95)"
+            : st.sceneMode === "mandel"
+            ? "rgba(253, 224, 71, 0.95)"
+            : "rgba(255, 24, 64, 0.95)";
         ctx.lineWidth = 3.5;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -2217,12 +2791,17 @@ export function HiltonDubScopeCanvas({
         ctx.stroke();
       }
 
-      // 3. Draw Expanding Red-Gold Fireball / Echo Shockwave Rings at Impact Site
+      // 3. Draw Expanding Fireball / Echo Shockwave Rings at Impact Site
       for (let i = 0; i < impactWaves.length; i++) {
         const imp = impactWaves[i];
         if (imp.age < 0.65) {
           const ringAlpha = (1 - imp.age / 0.65) * 0.9;
-          ctx.strokeStyle = `rgba(255, 30, 66, ${ringAlpha})`;
+          ctx.strokeStyle =
+            st.sceneMode === "zulu"
+              ? `rgba(0, 255, 163, ${ringAlpha})`
+              : st.sceneMode === "mandel"
+              ? `rgba(253, 224, 71, ${ringAlpha})`
+              : `rgba(255, 30, 66, ${ringAlpha})`;
           ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.arc(imp.x, imp.y, 3 + imp.age * 28, 0, Math.PI * 2);
@@ -2237,18 +2816,26 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // 4. Predator Red Tri-Laser Reticle (∴) Scanning / Locked onto Target
+      // 4. Target Reticle Scanning / Locked onto Target
       const scanX = anyFx
         ? activeTarget.x
-        : 205 + Math.sin(phase * 0.7) * 55;
+        : 204 + Math.sin(phase * 0.7) * 52;
       const scanY = anyFx
         ? activeTarget.y
+        : st.sceneMode === "mandel"
+        ? 24 + Math.cos(phase * 1.1) * 4
         : 48 + Math.cos(phase * 1.1) * 6;
       ctx.save();
       ctx.translate(scanX, scanY);
       ctx.rotate(-phase * (anyFx ? 1.4 : 0.4));
       const triRad = anyFx ? 5.2 : 3.8;
-      ctx.fillStyle = anyFx ? "#ff1e42" : "rgba(255, 30, 66, 0.55)";
+      ctx.fillStyle = anyFx
+        ? st.sceneMode === "zulu"
+          ? "#00ffa3"
+          : st.sceneMode === "mandel"
+          ? "#fde047"
+          : "#ff1e42"
+        : "rgba(255, 30, 66, 0.55)";
       for (let k = 0; k < 3; k++) {
         const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
         ctx.beginPath();
@@ -2263,17 +2850,40 @@ export function HiltonDubScopeCanvas({
       }
       ctx.restore();
 
-      // 5. Draw OP-1 "CWO"-Style Predator Man Silhouette on the Left
-      drawOp1PredatorSilhouette(
-        st,
-        anyFx,
-        hpNorm,
-        scanX,
-        scanY,
-        hasMuzzleFlash
-      );
+      // 5. Draw Mode-Matched Hero Silhouette on the Left:
+      //    - "jungle": OP-1 Predator Hunter Silhouette
+      //    - "zulu":   OP-1 Trojan Hoplite Warrior Silhouette firing at the Zulu Impi Warriors
+      //    - "mandel": OP-1 Egyptian Pharaoh Silhouette firing into the Mandelbrot Pyramids
+      if (st.sceneMode === "zulu") {
+        drawOp1TrojanSilhouette(
+          st,
+          anyFx,
+          hpNorm,
+          scanX,
+          scanY,
+          hasMuzzleFlash
+        );
+      } else if (st.sceneMode === "mandel") {
+        drawOp1PharaohSilhouette(
+          st,
+          anyFx,
+          hpNorm,
+          scanX,
+          scanY,
+          hasMuzzleFlash
+        );
+      } else {
+        drawOp1PredatorSilhouette(
+          st,
+          anyFx,
+          hpNorm,
+          scanX,
+          scanY,
+          hasMuzzleFlash
+        );
+      }
 
-      // 6. Chamber Divider & Top Status Readouts
+      // 6. Chamber Divider & Clean Top Status Readouts (No "//")
       ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -2284,39 +2894,39 @@ export function HiltonDubScopeCanvas({
       let modeTag =
         st.sceneMode === "jungle"
           ? anyFx
-            ? "JUNGLE // RAID"
-            : "JUNGLE // RECON"
+            ? "JUNGLE RAID"
+            : "JUNGLE RECON"
           : st.sceneMode === "zulu"
           ? anyFx
-            ? "SHAKA // CLASH"
-            : "ZULU // KRAAL"
-          : "MANDEL // 14-OCT";
+            ? "TROJAN VS ZULU"
+            : "ZULU IMPI"
+          : "PYRAMID MANDEL";
       let tagColor = anyFx ? "#ff1e42" : "#00ffa3";
 
       if (st.activePulseFx === "spring") {
-        modeTag = "SPRING // STRIKE";
+        modeTag = "SPRING STRIKE";
         tagColor = "#38bdf8";
       } else if (st.isDubSirenActive) {
-        modeTag = "SIREN // SALVO";
+        modeTag = "SIREN SALVO";
         tagColor = "#ff1e42";
       } else if (st.activePulseFx === "syndrum") {
-        modeTag = "SYNDRUM // BLAST";
+        modeTag = "SYNDRUM BLAST";
         tagColor = "#22d3ee";
       } else if (st.activePulseFx === "thunder") {
         modeTag =
           st.dubThunderMode === 1
-            ? "PABLO // MELODICA"
+            ? "PABLO MELODICA"
             : st.dubThunderMode === 2
-            ? "TUBBY // RIMSHOT"
-            : "THUNDER // BOLT";
+            ? "TUBBY RIMSHOT"
+            : "THUNDER BOLT";
         tagColor = "#fde047";
       } else if (st.activePulseFx === "horn") {
         modeTag =
           st.dubHornMode === 1
-            ? "LASER // STRIKE"
+            ? "LASER STRIKE"
             : st.dubHornMode === 2
-            ? "SUB // NAPALM"
-            : "HORN // RAID";
+            ? "SUB NAPALM"
+            : "HORN RAID";
         tagColor = "#fbbf24";
       } else if (anyFx) {
         const activeNames = [];
@@ -2337,9 +2947,15 @@ export function HiltonDubScopeCanvas({
           : "#2dd4bf";
       }
 
+      const heroLabel =
+        st.sceneMode === "zulu"
+          ? "OP-1 TROJAN"
+          : st.sceneMode === "mandel"
+          ? "OP-1 PHARAOH"
+          : "OP-1 PREDATOR";
       ctx.font = "800 10px Menlo, Monaco, Consolas, monospace";
-      ctx.fillStyle = "rgba(56, 189, 248, 0.82)";
-      ctx.fillText("OP-1 // YAUTJA", 6, 11);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.fillText(heroLabel, 6, 11);
 
       ctx.fillStyle = "rgba(4, 7, 14, 0.72)";
       ctx.fillRect(scopeX + 3, 3, 114, 12);
@@ -2355,6 +2971,70 @@ export function HiltonDubScopeCanvas({
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
+
+  const scopeTabs = [
+    {
+      id: "jungle",
+      label: "JNG",
+      longLabel: "🎯 JNG: PREDATOR VS JUNGLE VILLAGE",
+      title:
+        "Predator firing at the Viet Cong Jungle Village & UH-1 Huey Helicopter",
+    },
+    {
+      id: "zulu",
+      label: "ZLU",
+      longLabel: "🛡️ ZLU: TROJAN VS ZULU WARRIORS",
+      title:
+        "Trojan Hoplite Warrior firing at a 3-Warrior Zulu Impi formation with Nguni shields & flying Assegai spears",
+    },
+    {
+      id: "mandel",
+      label: "MND",
+      longLabel: "🌀 MND: PHARAOH MANDELBROT PYRAMIDS",
+      title:
+        "Egyptian Pharaoh firing into a 14-Octave Deep-Zoom Mandelbrot Great Pyramid & Sphinx Desert Scene",
+    },
+  ];
+
+  if (isWidescreen) {
+    return (
+      <div>
+        <div className="hdc_scope_top_bar">
+          <div
+            className="hdc_scope_scene_pills"
+            role="group"
+            aria-label="Select Widescreen Scope Scene"
+          >
+            {scopeTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`hdc_scene_pill ${
+                  sceneMode === tab.id ? "is_active" : ""
+                }`}
+                onClick={() => setSceneMode(tab.id)}
+                title={tab.title}
+              >
+                {tab.longLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div
+          className="hdc_scope_canvas_frame"
+          onClick={() => fireShotRef.current?.()}
+          title="Click anywhere on the widescreen OLED scope to fire a Predator Red Plasma Bolt!"
+        >
+          <canvas
+            ref={canvasRef}
+            width={316}
+            height={82}
+            className="hdc_widescreen_canvas"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="av_hilton_scope_wrap">
@@ -2375,23 +3055,7 @@ export function HiltonDubScopeCanvas({
         role="group"
         aria-label="Select Scope Scene"
       >
-        {[
-          {
-            id: "jungle",
-            label: "JNG",
-            title: "Jungle Village Raid Scene (Predator vs Viet Cong Village & UH-1 Huey Helicopter)",
-          },
-          {
-            id: "zulu",
-            label: "ZLU",
-            title: "Shaka Zulu Warrior vs Predator Mode (Shaka deflects plasma with his Nguni shield & hurls Assegai spears and lightning!)",
-          },
-          {
-            id: "mandel",
-            label: "MND",
-            title: "Complete 14-Octave Deep-Zoom Mandelbrot Fractal (1x -> 16,384x Seahorse Valley Dive)",
-          },
-        ].map((tab) => (
+        {scopeTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -6888,6 +7552,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
   const [dubHornStep, setDubHornStep] = useState(0); // 📯 DUB HORN Cycles 3 Sound-System Horn / Laser / Sub-Bomb triggers
   const [dubThunderStep, setDubThunderStep] = useState(0); // ⚡ THUNDER Cycles 3 Classic Dub FX (0: Lightning Crack, 1: Augustus Pablo Melodica Skank, 2: King Tubby Spring Rimshot)
   const [activePulseFx, setActivePulseFx] = useState(null); // Momentary scope trigger pulse ("spring" | "syndrum" | "horn" | "thunder" | null)
+  const [isDubChamberExpanded, setIsDubChamberExpanded] = useState(false); // Expands full-width Hilton Sound Dub Chamber Studio Rack below Row 3
   const [asyncReels, setAsyncReels] = useState(
     Boolean(initialPreset.asyncReels)
   ); // ∞ ASYNC Polyrhythmic prime loop ratios per track
@@ -16342,265 +17007,23 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
             </div>
           </div>
 
-          {/* Hilton Sound // Dub Chamber (OP-1 Style Functional Vector Display + 2x4 Hardware Dub Studio Matrix) */}
-          <div
-            className="av_dub_fx_strip"
-            role="group"
-            aria-label="Hilton Sound Dub Chamber"
-          >
-            <div className="av_dub_fx_hdr">
-              <div className="av_hilton_brand_group">
-                <div className="av_hilton_text_stack">
-                  <span
-                    className="av_hilton_justified"
-                    aria-label="HILTON SOUND"
-                  >
-                    {"HILTON SOUND".split("").map((ch, idx) => (
-                      <span key={idx}>{ch === " " ? "\u00A0" : ch}</span>
-                    ))}
-                  </span>
-                  <div className="av_dub_matrix_title_row">
-                    <span className="av_dub_matrix_wordmark">DUB CHAMBER</span>
-                  </div>
-                </div>
-              </div>
-
-              <HiltonDubScopeCanvas
-                isDubThrowing={isDubThrowing}
-                isTubbyFilterActive={isTubbyFilterActive}
-                tubbyStepFreq={tubbyStepFreq}
-                biPhaseOn={biPhaseOn}
-                flangeOn={flangeOn}
-                ringModOn={ringModOn}
-                isDubSirenActive={isDubSirenActive}
-                activePulseFx={activePulseFx}
-                dubHornMode={(dubHornStep + 2) % 3}
-                dubThunderMode={(dubThunderStep + 2) % 3}
-                isPlaying={isPlaying}
-              />
-            </div>
-
-            <div className="av_dub_fx_grid">
-              {/* ROW 1: 5 LATCHING DUB PROCESSORS (THROW | TUBBY HP | BI-PHASE | FLANGE | RING MOD) */}
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_throw ${
-                  isDubThrowing ? "is_active" : ""
-                }`}
-                onClick={toggleDubThrow}
-                title="⚡ DUB THROW (Toggle ON/OFF) — Smoothly routes tracks into a warm 78% RE-201 Space Echo feedback swell without clipping. Click again to toggle OFF."
-                data-av-tooltip={`⚡ DUB THROW [${
-                  isDubThrowing ? "ON" : "OFF"
-                }] — Toggle warm RE-201 Space Echo dub swell ON/OFF`}
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="throw" />
-                  <span className="av_dub_pad_title">
-                    {isDubThrowing ? "THROW ON" : "THROW"}
-                  </span>
-                </div>
-                <span className="av_dub_pad_sub">RE-201 ECHO</span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_tubby ${
-                  isTubbyFilterActive ? "is_active" : ""
-                }`}
-                onClick={toggleTubbyFilter}
-                title="🎛️ TUBBY HP (Toggle ON/OFF) — King Tubby's Altec passive stepped high-pass dub sweep (110Hz–640Hz, 0dB flat passband). Hollows out the bass smoothly; click again to drop the sub-bass right back in!"
-                data-av-tooltip={`🎛️ TUBBY HP [${
-                  isTubbyFilterActive ? "ON" : "OFF"
-                }] — Toggle King Tubby stepped high-pass dub sweep ON/OFF`}
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="tubby" />
-                  <span className="av_dub_pad_title">
-                    {isTubbyFilterActive ? "TUBBY ON" : "TUBBY HP"}
-                  </span>
-                </div>
-                <span className="av_dub_pad_sub">
-                  {isTubbyFilterActive ? `${tubbyStepFreq}Hz STEP` : "ALTEC HP"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_biphase ${
-                  biPhaseOn ? "is_active" : ""
-                }`}
-                onClick={toggleBiPhase}
-                title="🌀 BI-PHASE (Toggle ON/OFF) — Lee 'Scratch' Perry Black Ark 4-stage optical all-pass dub phaser swept by a slow 0.22Hz LFO across the dub mix."
-                data-av-tooltip={`🌀 BI-PHASE [${
-                  biPhaseOn ? "ON" : "OFF"
-                }] — Toggle Lee 'Scratch' Perry Black Ark 4-stage optical dub phaser ON/OFF`}
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="biphase" />
-                  <span className="av_dub_pad_title">
-                    {biPhaseOn ? "PHASE ON" : "BI-PHASE"}
-                  </span>
-                </div>
-                <span className="av_dub_pad_sub">OPTICAL 4-STG</span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_flange ${
-                  flangeOn ? "is_active" : ""
-                }`}
-                onClick={toggleDubFlange}
-                title="🪐 TAPE FLANGE (Toggle ON/OFF) — Kingston through-zero style tape reel flanger (1.4ms–5.8ms comb sweep) across the dub mix & triggers!"
-                data-av-tooltip={`🪐 TAPE FLANGE [${
-                  flangeOn ? "ON" : "OFF"
-                }] — Toggle Kingston through-zero tape reel flanger ON/OFF`}
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="flange" />
-                  <span className="av_dub_pad_title">
-                    {flangeOn ? "FLANGE ON" : "FLANGE"}
-                  </span>
-                </div>
-                <span className="av_dub_pad_sub">REEL JET</span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_ringmod ${
-                  ringModOn ? "is_active" : ""
-                }`}
-                onClick={toggleRingMod}
-                title="💍 RING MOD (Toggle ON/OFF) — Scientist / Jah Shaka 110Hz analog carrier ring modulator with slow LFO drift across the dub mix & triggers!"
-                data-av-tooltip={`💍 RING MOD [${
-                  ringModOn ? "ON" : "OFF"
-                }] — Toggle Scientist / Jah Shaka metallic ring modulator ON/OFF`}
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="ringmod" />
-                  <span className="av_dub_pad_title">
-                    {ringModOn ? "RING ON" : "RING MOD"}
-                  </span>
-                </div>
-                <span className="av_dub_pad_sub">SHAKA 110Hz</span>
-              </button>
-
-              {/* ROW 2: 5 DUB SOUND-SYSTEM TRIGGERS ROUTED THROUGH ACTIVE FX ABOVE (SPRING | SIREN | SYNDRUM | DUB HORN | THUNDER) */}
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_spring ${
-                  activePulseFx === "spring" ? "is_active" : ""
-                }`}
-                onClick={triggerDubSpringSplash}
-                title="🌊 SPRING SPLASH (Click) — Fires a King Tubby / Fisher SpaceXpander mechanical dual-spring tank coil crash through any active Dub FX above into the Tape Echo & Reverb!"
-                data-av-tooltip="🌊 SPRING SPLASH — Mechanical spring-tank coil crash routed through active Dub FX above"
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="spring" />
-                  <span className="av_dub_pad_title">SPRING</span>
-                </div>
-                <span className="av_dub_pad_sub">TANK CRASH</span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_siren ${
-                  isDubSirenActive ? "is_active" : ""
-                }`}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  startDubSiren();
-                }}
-                onPointerUp={(e) => {
-                  try {
-                    e.currentTarget.releasePointerCapture(e.pointerId);
-                  } catch {
-                    // ignore
-                  }
-                  stopDubSiren();
-                }}
-                onPointerCancel={stopDubSiren}
-                title="🚨 DUB SIREN (Hold) — Fires a classic NJD / Jah Shaka LFO-modulated analog dub siren through any active Dub FX above into the Tape Echo & Reverb! Cycles 3 LFO patterns on each press."
-                data-av-tooltip="🚨 DUB SIREN (HOLD) — Classic NJD analog LFO dub siren routed through active Dub FX above"
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="siren" />
-                  <span className="av_dub_pad_title">SIREN</span>
-                </div>
-                <span className="av_dub_pad_sub">HOLD N.J.D.</span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_syndrum ${
-                  activePulseFx === "syndrum" ? "is_active" : ""
-                }`}
-                onClick={triggerDubSyndrum}
-                title="💥 SYNDRUM ZAP (Click) — Scientist / Mad Professor Pollard Syndrum exponential pitch-drop analog tom/laser zap routed through any active Dub FX above!"
-                data-av-tooltip="💥 SYNDRUM ZAP — Pollard Syndrum exponential pitch-drop dub zap routed through active Dub FX"
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="syndrum" />
-                  <span className="av_dub_pad_title">SYNDRUM</span>
-                </div>
-                <span className="av_dub_pad_sub">PITCH ZAP</span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_horn ${
-                  activePulseFx === "horn" ? "is_active" : ""
-                }`}
-                onClick={triggerDubHorn}
-                title="📯 DUB HORN / LASER / SUB (Click) — Cycles 3 Sound System blasts (1: Roots Brass Horn Skank, 2: Jah Shaka Sci-Fi Laser, 3: Sub-Sonic Bass Bomb) routed through any active Dub FX above!"
-                data-av-tooltip="📯 DUB HORN — Cycles Brass Horn Skank, Sci-Fi Laser & Sub-Sonic Bass Bomb through active Dub FX"
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="horn" />
-                  <span className="av_dub_pad_title">DUB HORN</span>
-                </div>
-                <span className="av_dub_pad_sub">
-                  {dubHornStep % 3 === 0
-                    ? "BRASS SKANK"
-                    : dubHornStep % 3 === 1
-                    ? "LASER BEAM"
-                    : "SUB BOMB"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className={`av_dub_fx_pad pad_thunder ${
-                  activePulseFx === "thunder" ? "is_active" : ""
-                }`}
-                onClick={triggerDubThunder}
-                title="⚡ THUNDER / MELODICA / RIMSHOT (Click) — Cycles 3 classic Dub Sound System hits (1: King Tubby Forked Lightning & Rolling Thunder Clap, 2: Augustus Pablo Dub Melodica Minor Skank, 3: Channel One Spring-Tank Rimshot) routed through any active Dub FX above!"
-                data-av-tooltip="⚡ THUNDER — Cycles King Tubby Lightning Thunder Clap, Augustus Pablo Melodica Skank & Channel One Spring Rimshot"
-              >
-                <span className="av_dub_pad_led" />
-                <div className="av_dub_pad_top">
-                  <DubPadVectorIcon type="thunder" />
-                  <span className="av_dub_pad_title">THUNDER</span>
-                </div>
-                <span className="av_dub_pad_sub">
-                  {dubThunderStep % 3 === 0
-                    ? "BOLT CLAP"
-                    : dubThunderStep % 3 === 1
-                    ? "MELODICA"
-                    : "RIM SKANK"}
-                </span>
-              </button>
-            </div>
-          </div>
+          {/* Compact 1-Line Hilton Sound // Dub Chamber Launcher Bar (Saves Master Bus Real Estate; Click to Expand Full-Width Rack!) */}
+          <HiltonDubChamberLauncher
+            isExpanded={isDubChamberExpanded}
+            onToggleExpand={() => setIsDubChamberExpanded((v) => !v)}
+            isDubThrowing={isDubThrowing}
+            onToggleThrow={toggleDubThrow}
+            isTubbyFilterActive={isTubbyFilterActive}
+            biPhaseOn={biPhaseOn}
+            flangeOn={flangeOn}
+            ringModOn={ringModOn}
+            isDubSirenActive={isDubSirenActive}
+            onStartSiren={startDubSiren}
+            onStopSiren={stopDubSiren}
+            activePulseFx={activePulseFx}
+            onTriggerThunder={triggerDubThunder}
+            onTogglePower={() => setIsDubChamberExpanded((v) => !v)}
+          />
 
           {/* 3-Band Master Sculpting Equalizer (LOW 95Hz | MID 650Hz | AIR 4.2kHz) */}
           <div
@@ -16758,6 +17181,73 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
           </button>
         </div>
       </div>
+
+      {/* EXPANDED FULL-WIDTH HILTON SOUND // DUB CHAMBER STUDIO RACK */}
+      <HiltonDubChamberRack
+        isOpen={isDubChamberExpanded}
+        onClose={() => setIsDubChamberExpanded(false)}
+        hostName="ASTRAL VORTEX FO-3"
+        isPlaying={isPlaying}
+        isDubThrowing={isDubThrowing}
+        onToggleThrow={toggleDubThrow}
+        isTubbyFilterActive={isTubbyFilterActive}
+        onToggleTubby={toggleTubbyFilter}
+        tubbyStepFreq={tubbyStepFreq}
+        biPhaseOn={biPhaseOn}
+        onToggleBiPhase={toggleBiPhase}
+        flangeOn={flangeOn}
+        onToggleFlange={toggleDubFlange}
+        ringModOn={ringModOn}
+        onToggleRingMod={toggleRingMod}
+        isDubSirenActive={isDubSirenActive}
+        onStartSiren={startDubSiren}
+        onStopSiren={stopDubSiren}
+        activePulseFx={activePulseFx}
+        onTriggerSpring={triggerDubSpringSplash}
+        onTriggerSyndrum={triggerDubSyndrum}
+        dubHornStep={dubHornStep}
+        onTriggerHorn={triggerDubHorn}
+        dubThunderStep={dubThunderStep}
+        onTriggerThunder={triggerDubThunder}
+        echoTimeLabel="EL CAP DELAY MIX"
+        echoValDisplay={
+          delayMix < 0.01 ? "OFF" : `${Math.round(delayMix * 100)}%`
+        }
+        echoVal={delayMix}
+        echoMin={0}
+        echoMax={0.95}
+        echoStep={0.01}
+        onChangeEcho={setDelayMix}
+        springLabel="REVERB / SPRING"
+        springValDisplay={
+          reverbMix < 0.01 ? "OFF" : `${Math.round(reverbMix * 100)}%`
+        }
+        springVal={reverbMix}
+        springMin={0}
+        springMax={1}
+        springStep={0.01}
+        onChangeSpring={setReverbMix}
+        ageLabel="TAPE AGE OXIDE"
+        ageValDisplay={
+          tapeAge < 0.01 ? "OFF" : `${Math.round(tapeAge * 100)}%`
+        }
+        ageVal={tapeAge}
+        ageMin={0}
+        ageMax={1}
+        ageStep={0.01}
+        onChangeAge={setTapeAge}
+        subLabel="SUB WEIGHT (95Hz)"
+        subValDisplay={
+          Math.abs(masterEqLow) < 0.1
+            ? "0dB"
+            : `${masterEqLow > 0 ? "+" : ""}${masterEqLow.toFixed(1)}dB`
+        }
+        subVal={masterEqLow}
+        subMin={-12}
+        subMax={6}
+        subStep={0.5}
+        onChangeSub={setMasterEqLow}
+      />
 
       {/* Hardware Silkscreen Signature Bar */}
       <div className="chassis_signature_bar mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
