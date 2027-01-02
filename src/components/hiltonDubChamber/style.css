@@ -387,188 +387,38 @@
     }
 }
 
-/* Widescreen High-Resolution Vector OLED Scope Stage */
+/* Widescreen High-Resolution OP-1 Vector OLED Scope Stage */
 .hdc_widescreen_scope_stage {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    background: #04070e;
-    border: 1.5px solid rgba(56, 189, 248, 0.52);
+    background: #02050b;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
     border-radius: 7px;
-    padding: 7px 9px;
+    padding: 4px;
     box-shadow:
-        inset 0 2px 12px rgba(0, 0, 0, 0.92),
-        0 0 16px rgba(56, 189, 248, 0.15);
-}
-
-/* Machined Atlantis Hardware Segmented Preset Bank Above Scope */
-.hdc_scope_top_bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-}
-
-.hdc_scope_bank_left {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
-}
-
-.hdc_scope_bank_tag {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.41rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: rgba(148, 163, 184, 0.72);
-    text-transform: uppercase;
-}
-
-.hdc_scope_engine_tag {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.39rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: rgba(56, 189, 248, 0.62);
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-@container (max-width: 520px) {
-    .hdc_scope_engine_tag {
-        display: none;
-    }
-}
-
-.hdc_scope_scene_pills {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background: #050811;
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    border-radius: 5px;
-    padding: 2.5px;
-    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-.hdc_scene_pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: linear-gradient(180deg, #1d2434 0%, #0e131d 100%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 3.5px;
-    color: rgba(226, 232, 240, 0.76);
-    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.44rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 4px 9px;
-    cursor: pointer;
-    transition: all 0.14s ease;
-    white-space: nowrap;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
-.hdc_scene_pill:hover {
-    border-color: rgba(56, 189, 248, 0.6);
-    color: #ffffff;
-    background: linear-gradient(180deg, #242d40 0%, #131926 100%);
-}
-
-.hdc_preset_led {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.24);
-    transition: all 0.14s ease;
-    flex-shrink: 0;
-}
-
-.hdc_preset_code {
-    font-size: 0.38rem;
-    font-weight: 800;
-    color: rgba(148, 163, 184, 0.65);
-    letter-spacing: 0.04em;
-}
-
-.hdc_preset_name {
-    letter-spacing: 0.08em;
-}
-
-.hdc_scene_pill.is_active {
-    background: linear-gradient(180deg, rgba(6, 78, 59, 0.72) 0%, rgba(4, 38, 30, 0.92) 100%);
-    border-color: #00ffa3;
-    color: #ffffff;
-    box-shadow:
-        inset 0 1px 0 rgba(0, 255, 163, 0.32),
-        0 0 12px rgba(0, 255, 163, 0.3);
-}
-
-.hdc_scene_pill.is_active .hdc_preset_led {
-    background: #00ffa3;
-    box-shadow: 0 0 6px #00ffa3;
-}
-
-.hdc_scene_pill.is_active .hdc_preset_code {
-    color: #00ffa3;
-}
-
-.hdc_scene_pill.accent_centurions.is_active {
-    background: linear-gradient(180deg, rgba(14, 116, 144, 0.55) 0%, rgba(8, 47, 73, 0.88) 100%);
-    border-color: #38bdf8;
-    box-shadow:
-        inset 0 1px 0 rgba(125, 211, 252, 0.35),
-        0 0 12px rgba(56, 189, 248, 0.32);
-}
-
-.hdc_scene_pill.accent_centurions.is_active .hdc_preset_led {
-    background: #38bdf8;
-    box-shadow: 0 0 6px #38bdf8;
-}
-
-.hdc_scene_pill.accent_centurions.is_active .hdc_preset_code {
-    color: #7dd3fc;
-}
-
-.hdc_scene_pill.accent_pharaoh.is_active {
-    background: linear-gradient(180deg, rgba(120, 53, 15, 0.62) 0%, rgba(69, 26, 3, 0.9) 100%);
-    border-color: #fbbf24;
-    box-shadow:
-        inset 0 1px 0 rgba(253, 224, 71, 0.35),
-        0 0 12px rgba(251, 191, 36, 0.32);
-}
-
-.hdc_scene_pill.accent_pharaoh.is_active .hdc_preset_led {
-    background: #fde047;
-    box-shadow: 0 0 6px #fde047;
-}
-
-.hdc_scene_pill.accent_pharaoh.is_active .hdc_preset_code {
-    color: #fde047;
+        inset 0 2px 14px rgba(0, 0, 0, 0.95),
+        0 0 16px rgba(56, 189, 248, 0.12);
 }
 
 .hdc_scope_canvas_frame {
     position: relative;
     width: 100%;
-    height: 138px;
-    border-radius: 5px;
+    height: 100%;
+    min-height: 142px;
+    border-radius: 4px;
     overflow: hidden;
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    background: #04070e;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    background: #02050b;
     cursor: crosshair;
 }
 
 .hdc_rack_body.is_theater_scope .hdc_scope_canvas_frame {
-    height: 220px;
+    min-height: 224px;
+    height: 224px;
 }
 
 .hdc_scope_canvas_frame:hover {
-    border-color: #00ffa3;
+    border-color: rgba(0, 255, 163, 0.65);
 }
 
 .hdc_widescreen_canvas {

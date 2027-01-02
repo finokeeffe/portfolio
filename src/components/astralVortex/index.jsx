@@ -344,12 +344,10 @@ export function HiltonDubScopeCanvas({
   isPlaying = false,
   isWidescreen = false,
 }) {
-  const [sceneMode, setSceneMode] = useState("jungle"); // "jungle" (Predator vs Jungle Village) | "trojan" (Olympus Greek Gods vs Trojans & Centurions) | "mandel" (Pharaoh Mandelbrot Pyramids)
   const hiDpiScale = isWidescreen ? 3 : 2;
   const canvasRef = useRef(null);
   const fireShotRef = useRef(null);
   const stateRef = useRef({
-    sceneMode,
     isDubThrowing,
     isTubbyFilterActive,
     tubbyStepFreq,
@@ -365,7 +363,6 @@ export function HiltonDubScopeCanvas({
 
   useEffect(() => {
     stateRef.current = {
-      sceneMode,
       isDubThrowing,
       isTubbyFilterActive,
       tubbyStepFreq,
@@ -379,7 +376,6 @@ export function HiltonDubScopeCanvas({
       isPlaying,
     };
   }, [
-    sceneMode,
     isDubThrowing,
     isTubbyFilterActive,
     tubbyStepFreq,
@@ -399,99 +395,82 @@ export function HiltonDubScopeCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
+    // 1. Native 1:1 Physical Hi-DPI Canvas Sizing via ResizeObserver (Zero CSS Stretching)
+    const updateCanvasDpiSize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.max(2.75, (window.devicePixelRatio || 2) * 1.25);
+      const nextW = Math.max(790, Math.round((rect.width || 316) * dpr));
+      const nextH = Math.max(205, Math.round((rect.height || 82) * dpr));
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW;
+        canvas.height = nextH;
+      }
+    };
+    updateCanvasDpiSize();
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(updateCanvasDpiSize);
+      resizeObserver.observe(canvas);
+    }
+
+    // 2. OP-1 Sub-Pixel Hairline Vector Stroke Scaler ("Smaller DPI" / Ultra-Crisp Lines)
+    const protoLineWidth = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(ctx),
+      "lineWidth"
+    );
+    const hairlineScale = 0.56;
+    if (protoLineWidth && protoLineWidth.set && protoLineWidth.get) {
+      Object.defineProperty(ctx, "lineWidth", {
+        configurable: true,
+        get() {
+          return protoLineWidth.get.call(this) / hairlineScale;
+        },
+        set(val) {
+          protoLineWidth.set.call(this, Math.max(0.32, val * hairlineScale));
+        },
+      });
+    }
+
     let rafId = null;
     let phase = 0;
-
-    /* =========================================================================
-       PRESERVED TROJAN & PREDATOR BIO-MASK AVATAR CORES (COMMENTED FOR REFERENCE)
-       =========================================================================
-    const drawTrojanCore = (cx, cy, s, st, anyFx, hpNorm) => {
-      const jawLift = hpNorm * 9 * s;
-      const recoilX =
-        st.activePulseFx === "syndrum" || st.activePulseFx === "horn"
-          ? Math.sin(phase * 9) * 2.2 * s
-          : st.isDubSirenActive
-          ? Math.sin(phase * 6) * 1.4 * s
-          : 0;
-
-      ctx.save();
-      ctx.translate(cx + recoilX, cy - jawLift * 0.3);
-      ctx.scale(s, s);
-      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
-      ctx.strokeStyle = st.biPhaseOn ? "#e879f9" : "#38bdf8";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(-17, -6);
-      ctx.bezierCurveTo(-17, -17, 11, -17, 14, -4);
-      ctx.lineTo(16, 14 - jawLift);
-      ctx.lineTo(4, 21 - jawLift);
-      ctx.lineTo(-1, 9 - jawLift * 0.6);
-      ctx.lineTo(9, 4 - jawLift * 0.4);
-      ctx.lineTo(-7, 2 - jawLift * 0.4);
-      ctx.lineTo(-10, 19 - jawLift);
-      ctx.lineTo(-19, 13 - jawLift);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    const drawPredatorCore = (cx, cy, s, st, anyFx, hpNorm) => {
-      const mandibleLift = hpNorm * 8.5 * s;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(s, s);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(0, -25);
-      ctx.lineTo(14, -20);
-      ctx.lineTo(18, -7);
-      ctx.lineTo(15, 7 - mandibleLift * 0.4);
-      ctx.lineTo(9, 19 - mandibleLift);
-      ctx.lineTo(0, 17 - mandibleLift);
-      ctx.lineTo(-9, 19 - mandibleLift);
-      ctx.lineTo(-15, 7 - mandibleLift * 0.4);
-      ctx.lineTo(-18, -7);
-      ctx.lineTo(-14, -20);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-    };
-    ========================================================================= */
-
+    let introProg = 0.0; // 0.0 -> 1.0: "Apocalypse Now" 3D Perspective Helicopter Squadron Startup Sequence
     let fractalTime = 0;
     let colorCyclePhase = 0;
     let juliaMixSmooth = 0;
     let foldMixSmooth = 0;
     let tubbyMixSmooth = 0;
     let throwMixSmooth = 0;
-    let autoShotCooldown = 18;
+    let fractalWeaveSmooth = 0;
+    let pyramidWeaveSmooth = 0;
+    let springEnergy = 0;
+    let thunderEnergy = 0;
+    let subWaveEnergy = 0;
+    let autoShotCooldown = 22;
     let targetStructIdx = 1;
     const laserShots = [];
     const impactWaves = [];
-    const hutDamage = [0, 0, 0, 0]; // Blast recoil for: [0] River House, [1] VC Command Bunker, [2] Sniper Watchtower, [3] UH-1 Huey Helicopter
+    const hutDamage = [0, 0, 0, 0]; // [0] River House, [1] Command Bunker, [2] Watchtower, [3] UH-1 Huey
     const debrisParticles = [];
     const smokePlumes = [];
     let prevFxSignature = "";
 
+    // Slow, weighted high-altitude UH-1 Huey reconnaissance arc (no fast toy ping-ponging!)
     const getHueyPos = (ph) => {
-      const hx = 204 + Math.sin(ph * 0.42) * 54;
-      const hy = 19.5 + Math.sin(ph * 1.15) * 2.2;
-      const facing = Math.cos(ph * 0.42) >= 0 ? 1 : -1;
+      const hx = 204 + Math.sin(ph * 0.22) * 54;
+      const hy = 19.5 + Math.sin(ph * 0.55) * 1.4;
+      const facing = Math.cos(ph * 0.22) >= 0 ? 1 : -1;
       return { x: hx, y: hy, facing };
     };
 
-    // 4 Viet Cong Jungle Raid Targets: [0] Stilted River House, [1] VC Command Bunker, [2] Sniper Watchtower, [3] UH-1 Huey Helicopter
     const getVillageTarget = (idx, ph) => {
-      if (idx === 0) return { x: 138, y: 53, label: "RIVER HUT" };
-      if (idx === 1) return { x: 204, y: 52, label: "VC BUNKER" };
-      if (idx === 2) return { x: 272, y: 38, label: "WATCHTOWER" };
+      if (idx === 0) return { x: 138, y: 53 };
+      if (idx === 1) return { x: 204, y: 52 };
+      if (idx === 2) return { x: 272, y: 38 };
       const hPos = getHueyPos(ph);
-      return { x: hPos.x, y: hPos.y, label: "UH-1 HUEY" };
+      return { x: hPos.x, y: hPos.y };
     };
 
-    // Offscreen high-detail pixel-shader canvas (176 x 64) for 60 FPS Unidirectional Spawning Mandelbrot mode
+    // Offscreen high-detail pixel-shader canvas (176 x 64) for dynamic Mandelbrot Fractal & Pyramid Weave
     const mandelW = 176;
     const mandelH = 64;
     const offCanvas = document.createElement("canvas");
@@ -506,23 +485,22 @@ export function HiltonDubScopeCanvas({
         const tgt = getVillageTarget(targetStructIdx, phase);
         laserShots.push({
           prog: 0,
-          speed: 0.06 + Math.random() * 0.015,
+          speed: 0.055 + Math.random() * 0.012,
           targetIdx: targetStructIdx,
-          destX: tgt.x + (Math.random() - 0.5) * 6,
-          destY: tgt.y + (Math.random() - 0.5) * 4,
-          yOffset: (Math.random() - 0.5) * 6,
+          destX: tgt.x + (Math.random() - 0.5) * 5,
+          destY: tgt.y + (Math.random() - 0.5) * 3.5,
+          yOffset: (Math.random() - 0.5) * 5,
           strength,
+          fxType: stateRef.current.activePulseFx || "laser",
         });
       }
     };
     fireShotRef.current = () => spawnRedLaserShot(1.35);
 
     // =========================================================================
-    // 1. UPGRADED OP-1 STYLE YAUTJA PREDATOR CREATURE SILHOUETTE (JNG MODE)
-    //    Sculpted Yautja Cranium & Brow Ridge + Flared Cheek Mandible Tusks +
-    //    Recessed Thermal Visor Lenses + 7 Articulated Dreadlocks with Gold
-    //    Dread Rings + Cross-Hatched Body Mesh + Segmented Pauldrons + Dual
-    //    Extended Razor Wrist-Blades + Articulated Tri-Barrel Plasma Caster!
+    // 1. PRECISION OP-1 VECTOR PREDATOR SILHOUETTE (LEFT CHAMBER)
+    //    Razor-sharp 1px/1.4px vector geometry, calm weighted stance when idle,
+    //    reactive internal CWO signal-organ & plasma caster when FX are active.
     // =========================================================================
     const drawOp1PredatorSilhouette = (
       st,
@@ -532,79 +510,80 @@ export function HiltonDubScopeCanvas({
       aimY,
       hasMuzzleFlash
     ) => {
-      const breathe = Math.sin(phase * 1.4) * 0.9;
+      const breathe = Math.sin(phase * 0.9) * 0.45;
       const recoil = hasMuzzleFlash
-        ? -2.5
+        ? -2.2
         : st.activePulseFx === "syndrum" || st.activePulseFx === "horn"
-        ? Math.sin(phase * 8) * 1.8
+        ? Math.sin(phase * 9) * 1.4
         : 0;
-      const armLift = anyFx ? Math.sin(phase * 2.3) * 1.8 : breathe;
+      const armLift = anyFx ? Math.sin(phase * 1.6) * 1.2 : breathe;
 
       ctx.save();
       ctx.translate(recoil, 0);
 
-      const outlineColor = st.isDubSirenActive
-        ? "#fb7185"
-        : st.biPhaseOn
-        ? "#e879f9"
-        : st.isDubThrowing
-        ? "#fbbf24"
-        : st.isTubbyFilterActive
-        ? "#00ffa3"
-        : "#38bdf8";
+      const outlineColor =
+        thunderEnergy > 0.35
+          ? "#ffffff"
+          : st.isDubSirenActive
+          ? "#fb7185"
+          : st.biPhaseOn
+          ? "#e879f9"
+          : st.isDubThrowing
+          ? "#fbbf24"
+          : st.isTubbyFilterActive
+          ? "#00ffa3"
+          : "#38bdf8";
 
-      // A. 7 Articulated Biomechanical Yautja Dreadlocks with Gold/Emerald Dread Rings
+      // A. 7 Precision Vector Yautja Dreadlocks with Minimalist Gold/Mint Nodes
       for (let d = 0; d < 7; d++) {
-        const sway = Math.sin(phase * 2.1 + d * 0.55) * (1.8 + d * 0.35);
+        const swayAmp = anyFx ? 1.4 + d * 0.25 : 0.25 + d * 0.05;
+        const sway =
+          Math.sin(phase * 1.5 + d * 0.55) * swayAmp +
+          subWaveEnergy * Math.sin(phase * 14 + d) * 2.2;
         const startX = 36 - d * 1.7;
         const startY = 12.5 + d * 2.6;
         const ctrlX = 16 - d * 2.1;
-        const ctrlY = 19 + d * 3.8 + sway * 0.55;
+        const ctrlY = 19 + d * 3.8 + sway * 0.5;
         const endX = 5.5 + (d % 2) * 3.2;
         const endY = 31 + d * 4.5 + sway;
 
-        // Dark dreadlock core
-        ctx.strokeStyle = "#060b16";
-        ctx.lineWidth = 3.2 - d * 0.16;
+        ctx.strokeStyle = "#040812";
+        ctx.lineWidth = 2.8 - d * 0.14;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
         ctx.stroke();
 
-        // Neon rim highlight
         ctx.strokeStyle =
-          d % 2 === 0 ? outlineColor : "rgba(56, 189, 248, 0.68)";
-        ctx.lineWidth = 1.45 - d * 0.08;
+          d % 2 === 0 ? outlineColor : "rgba(56, 189, 248, 0.58)";
+        ctx.lineWidth = 1.2 - d * 0.05;
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
         ctx.stroke();
 
-        // Metallic Gold & Mint Yautja Dreadlock Beads/Rings along each braid
         const ring1X = startX * 0.55 + ctrlX * 0.45;
         const ring1Y = startY * 0.55 + ctrlY * 0.45;
         const ring2X = ctrlX * 0.52 + endX * 0.48;
         const ring2Y = ctrlY * 0.52 + endY * 0.48;
         ctx.fillStyle = "#fbbf24";
-        ctx.fillRect(ring1X - 1.1, ring1Y - 1.1, 2.2, 2.2);
+        ctx.fillRect(ring1X - 0.9, ring1Y - 0.9, 1.8, 1.8);
         ctx.fillStyle = st.isDubThrowing ? "#fde047" : "#00ffa3";
-        ctx.fillRect(ring2X - 0.9, ring2Y - 0.9, 1.8, 1.8);
+        ctx.fillRect(ring2X - 0.8, ring2Y - 0.8, 1.6, 1.6);
       }
 
-      // B. Muscular Yautja Upper Torso, Layered Shoulder Pauldrons & Gauntlet Arm
-      ctx.fillStyle = "#040812";
+      // B. Sculpted Upper Torso, Layered Pauldrons & Forearm Gauntlet
+      ctx.fillStyle = "#03060d";
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.75;
+      ctx.lineWidth = 1.45;
       ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(19, 78);
       ctx.lineTo(21, 53);
-      // Left Segmented Shoulder Pauldron
       ctx.lineTo(16, 42);
       ctx.lineTo(21, 34);
       ctx.lineTo(31, 31);
-      // Right Shoulder Armor & Extended Forearm Gauntlet
       ctx.lineTo(52, 32);
       ctx.lineTo(62, 37);
       ctx.lineTo(69, 47 - armLift);
@@ -617,9 +596,9 @@ export function HiltonDubScopeCanvas({
       ctx.fill();
       ctx.stroke();
 
-      // Layered Shoulder Pauldron Plates & Armor Seams
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.58)";
-      ctx.lineWidth = 1.1;
+      // Precision Pauldron Seams & Yautja Thermal Body Netting
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(18, 41);
       ctx.lineTo(29, 36);
@@ -629,11 +608,10 @@ export function HiltonDubScopeCanvas({
       ctx.lineTo(61, 41);
       ctx.stroke();
 
-      // C. Iconic Yautja Cross-Hatched Thermal Body Netting across Chest & Obliques
       ctx.strokeStyle = st.biPhaseOn
-        ? "rgba(232, 121, 249, 0.34)"
-        : "rgba(56, 189, 248, 0.24)";
-      ctx.lineWidth = 0.75;
+        ? "rgba(232, 121, 249, 0.3)"
+        : "rgba(56, 189, 248, 0.18)";
+      ctx.lineWidth = 0.65;
       for (let m = 0; m < 4; m++) {
         ctx.beginPath();
         ctx.moveTo(23, 44 + m * 8);
@@ -643,33 +621,30 @@ export function HiltonDubScopeCanvas({
         ctx.stroke();
       }
 
-      // D. Sculpted Yautja Cranium Crown, Brow Ridge, Bio-Mask & Mandible Tusks
+      // C. Sculpted Yautja Cranium, Brow Ridge, Bio-Mask & Mandible Tusks
       const mandibleFlare =
-        (anyFx || hasMuzzleFlash ? 1.8 : 0) + hpNorm * 2.2;
-      ctx.fillStyle = "#08101f";
+        (anyFx || hasMuzzleFlash ? 1.5 : 0) + hpNorm * 2.0;
+      ctx.fillStyle = "#060c18";
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.65;
+      ctx.lineWidth = 1.45;
       ctx.beginPath();
-      // Elongated Sloped Predator Cranium Dome with Crown Crest
       ctx.moveTo(30, 29);
       ctx.lineTo(29, 17);
       ctx.quadraticCurveTo(34, 8.5, 48, 10.5);
       ctx.lineTo(56, 14.5);
-      // Heavy Supraorbital Brow Ridge & Recessed Eye Socket
       ctx.lineTo(59, 19);
       ctx.lineTo(55, 20.5);
-      // Angular Cheek Guard & Respirator Mask
       ctx.lineTo(58.5, 24.5);
-      ctx.lineTo(55.5, 30.5 + mandibleFlare * 0.4);
-      ctx.lineTo(46, 32 + mandibleFlare * 0.4);
+      ctx.lineTo(55.5, 30.5 + mandibleFlare * 0.35);
+      ctx.lineTo(46, 32 + mandibleFlare * 0.35);
       ctx.lineTo(37, 30);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Cranium Forehead Crest & Bio-Mask Cheekbone Engraving
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.62)";
-      ctx.lineWidth = 1.0;
+      // Bio-Mask Cheekbone Vector Lines & Respirator Slots
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.52)";
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(34, 14.5);
       ctx.lineTo(48, 13.5);
@@ -679,65 +654,51 @@ export function HiltonDubScopeCanvas({
       ctx.lineTo(55, 30);
       ctx.stroke();
 
-      // Vertical Respirator Grill Slots on Lower Bio-Mask
-      ctx.strokeStyle = "#00ffa3";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(51, 26.5);
-      ctx.lineTo(51, 30.2);
-      ctx.moveTo(53.5, 26.2);
-      ctx.lineTo(53.5, 29.8);
-      ctx.stroke();
-
-      // Twin External Yautja Mandible Tusks (Upper & Lower Flared Fangs!)
+      // External Mandible Tusks
       ctx.fillStyle = "#fde047";
       ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 0.95;
-      // Upper Cheek Tusk
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(55, 24);
-      ctx.lineTo(61.5 + mandibleFlare * 0.6, 22.2 - mandibleFlare * 0.4);
+      ctx.lineTo(61.2 + mandibleFlare * 0.5, 22.3 - mandibleFlare * 0.35);
       ctx.lineTo(57.2, 26.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Lower Jaw Mandible Tusk
+
       ctx.beginPath();
       ctx.moveTo(53.5, 28.5);
-      ctx.lineTo(60.8 + mandibleFlare * 0.7, 30.8 + mandibleFlare * 0.5);
+      ctx.lineTo(60.5 + mandibleFlare * 0.6, 30.6 + mandibleFlare * 0.4);
       ctx.lineTo(54.8, 31.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Recessed Slanted Glowing Bio-Mask Visor Eyes (Primary + Far-Side Lens)
-      const visorColor =
+      // Recessed Slanted Visor Lens
+      ctx.fillStyle =
         hasMuzzleFlash || st.isDubSirenActive || st.activePulseFx
           ? "#ff1e42"
           : st.isDubThrowing
           ? "#fbbf24"
           : "#00ffa3";
-      ctx.fillStyle = visorColor;
       ctx.beginPath();
       ctx.moveTo(44.5, 19.2);
       ctx.lineTo(54.5, 20.6);
-      ctx.lineTo(52.0, 23.6);
+      ctx.lineTo(52.0, 23.4);
       ctx.lineTo(43.8, 21.8);
       ctx.closePath();
       ctx.fill();
-
-      // Specular White Glint inside Visor Eye
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(48.5, 20.3, 2.4, 1.0);
+      ctx.fillRect(48.5, 20.3, 2.2, 0.9);
 
-      // E. Optical Camo Stealth Shimmer Lines when BI-PHASE or FLANGE is ON
+      // D. Optical Camo Stealth Shimmer Lines when BI-PHASE or FLANGE is ON
       if (st.biPhaseOn || st.flangeOn) {
         ctx.strokeStyle = st.biPhaseOn
-          ? "rgba(232, 121, 249, 0.38)"
-          : "rgba(45, 212, 191, 0.38)";
-        ctx.lineWidth = 1;
+          ? "rgba(232, 121, 249, 0.36)"
+          : "rgba(45, 212, 191, 0.36)";
+        ctx.lineWidth = 0.9;
         for (let sy = 18; sy < 74; sy += 8) {
-          const offset = Math.sin(phase * 2.6 + sy * 0.2) * 3;
+          const offset = Math.sin(phase * 3.0 + sy * 0.2) * 2.8;
           ctx.beginPath();
           ctx.moveTo(24 + offset, sy);
           ctx.lineTo(55 + offset, sy - 2.5);
@@ -745,17 +706,19 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // F. OP-1 "CWO"-STYLE VISIBLE INTERNAL SIGNAL ORGAN / REACTOR INSIDE TORSO
+      // E. OP-1 "CWO"-STYLE INTERNAL SIGNAL ORGAN / FREQUENCY REACTOR IN TORSO
       const orgX = 40;
       const orgY = 56;
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = anyFx
+        ? "rgba(0, 255, 163, 0.65)"
+        : "rgba(56, 189, 248, 0.38)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 7);
+      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 6);
       ctx.stroke();
 
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.15;
+      ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.moveTo(47, 31);
       ctx.lineTo(43, 36);
@@ -764,12 +727,12 @@ export function HiltonDubScopeCanvas({
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 6);
+      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 5);
       ctx.clip();
 
       if (st.isTubbyFilterActive) {
         const fillH = Math.max(4, hpNorm * 26);
-        ctx.fillStyle = "rgba(0, 255, 163, 0.28)";
+        ctx.fillStyle = "rgba(0, 255, 163, 0.24)";
         ctx.fillRect(orgX - 10, orgY + 13 - fillH, 20, fillH);
       }
 
@@ -779,32 +742,39 @@ export function HiltonDubScopeCanvas({
         ? "#fbbf24"
         : st.biPhaseOn
         ? "#e879f9"
+        : st.ringModOn
+        ? "#f472b6"
         : "#00ffa3";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.35;
       ctx.beginPath();
-      for (let wy = -12; wy <= 12; wy += 1.5) {
+      for (let wy = -12; wy <= 12; wy += 1.2) {
         const normY = (wy + 12) / 24;
-        const freq = st.isTubbyFilterActive ? 4 + hpNorm * 6 : 5;
+        const freq = st.isTubbyFilterActive
+          ? 4 + hpNorm * 6
+          : st.ringModOn
+          ? 9
+          : 5;
+        const amp = anyFx ? 7.4 : st.isPlaying ? 2.8 : 1.1;
         const wx =
           orgX +
-          Math.sin(normY * Math.PI * freq - phase * 3) *
-            (anyFx ? 7.2 : 4.2) *
+          Math.sin(normY * Math.PI * freq - phase * (anyFx ? 4.5 : 1.8)) *
+            amp *
             Math.sin(normY * Math.PI);
         if (wy === -12) ctx.moveTo(wx, orgY + wy);
         else ctx.lineTo(wx, orgY + wy);
       }
       ctx.stroke();
 
-      if (st.biPhaseOn || st.isDubThrowing) {
+      if (st.biPhaseOn || st.isDubThrowing || st.ringModOn) {
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
-        for (let wy = -12; wy <= 12; wy += 2) {
+        for (let wy = -12; wy <= 12; wy += 1.5) {
           const normY = (wy + 12) / 24;
           const wx =
             orgX -
-            Math.sin(normY * Math.PI * 5 - phase * 3) *
-              6.6 *
+            Math.sin(normY * Math.PI * 5 - phase * 4.2) *
+              6.4 *
               Math.sin(normY * Math.PI);
           if (wy === -12) ctx.moveTo(wx, orgY + wy);
           else ctx.lineTo(wx, orgY + wy);
@@ -813,58 +783,53 @@ export function HiltonDubScopeCanvas({
       }
       ctx.restore();
 
-      // G. Wrist-Computer Red LEDs & Dual Extended Razor Wrist-Blades (===>>) on Forearm Gauntlet!
-      ctx.fillStyle = "#ff1e42";
-      ctx.fillRect(72, 46.5 - armLift, 1.8, 1.8);
-      ctx.fillRect(75, 45.2 - armLift, 1.8, 1.8);
-      ctx.fillRect(78, 44.0 - armLift, 1.8, 1.8);
+      // F. Gauntlet Self-Destruct LEDs, Dual Razor Wrist-Blades & Target Diamond
+      ctx.fillStyle = anyFx ? "#ff1e42" : "rgba(255, 30, 66, 0.55)";
+      ctx.fillRect(72, 46.5 - armLift, 1.6, 1.6);
+      ctx.fillRect(75, 45.2 - armLift, 1.6, 1.6);
+      ctx.fillRect(78, 44.0 - armLift, 1.6, 1.6);
 
-      const bladeExt = anyFx ? 3.5 : 1.0;
+      const bladeExt = anyFx ? 3.5 : 0.8;
       ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 1.35;
+      ctx.lineWidth = 1.15;
       ctx.beginPath();
-      // Upper Razor Wrist-Blade
       ctx.moveTo(81, 41.5 - armLift);
-      ctx.lineTo(91.5 + bladeExt, 36.8 - armLift);
+      ctx.lineTo(91.0 + bladeExt, 36.8 - armLift);
       ctx.lineTo(84, 43.2 - armLift);
-      // Lower Parallel Razor Wrist-Blade
       ctx.moveTo(82, 44.8 - armLift);
-      ctx.lineTo(92.5 + bladeExt, 40.2 - armLift);
+      ctx.lineTo(92.0 + bladeExt, 40.2 - armLift);
       ctx.stroke();
 
-      // Floating Tactical Target Hologram Above Gauntlet
       const holoX = 81;
       const holoY = 31 - armLift;
       ctx.save();
       ctx.translate(holoX, holoY);
-      ctx.rotate(phase * 1.15);
-      ctx.strokeStyle = anyFx ? "#00ffa3" : "rgba(0, 255, 163, 0.55)";
-      ctx.lineWidth = 1.1;
+      ctx.rotate(phase * (anyFx ? 1.8 : 0.5));
+      ctx.strokeStyle = anyFx ? "#00ffa3" : "rgba(0, 255, 163, 0.42)";
+      ctx.lineWidth = 1.0;
       ctx.beginPath();
-      ctx.moveTo(0, -4.5);
-      ctx.lineTo(4.5, 0);
-      ctx.lineTo(0, 4.5);
-      ctx.lineTo(-4.5, 0);
+      ctx.moveTo(0, -4.2);
+      ctx.lineTo(4.2, 0);
+      ctx.lineTo(0, 4.2);
+      ctx.lineTo(-4.2, 0);
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
 
-      // H. Articulated Left-Shoulder Tri-Barrel Plasma Caster Cannon
+      // G. Articulated Shoulder Tri-Barrel Plasma Caster Cannon
       const muzzleX = 65;
       const muzzleY = 26.5;
-      // Pivoting mechanical mount arm from shoulder (47, 32) to cannon body
       ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(46, 32);
       ctx.lineTo(49, 25.5);
       ctx.lineTo(53, 25.5);
       ctx.stroke();
 
-      // Tri-Barrel Plasma Caster Housing
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = "#0b1324";
       ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#38bdf8";
-      ctx.lineWidth = 1.45;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(52, 23.5);
       ctx.lineTo(63, 23.5);
@@ -876,414 +841,15 @@ export function HiltonDubScopeCanvas({
       ctx.fill();
       ctx.stroke();
 
-      // Glowing Plasma Chamber Core on Cannon Side
       ctx.fillStyle = hasMuzzleFlash ? "#ff1e42" : "#00ffa3";
-      ctx.fillRect(55, 25.6, 5.5, 1.8);
-
-      // Red Laser Targeting Sight Line ONLY illuminates when FX are active!
-      if (anyFx || hasMuzzleFlash) {
-        ctx.strokeStyle = hasMuzzleFlash
-          ? "rgba(255, 30, 66, 0.88)"
-          : "rgba(255, 30, 66, 0.52)";
-        ctx.lineWidth = hasMuzzleFlash ? 1.3 : 0.9;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(muzzleX, muzzleY);
-        ctx.lineTo(aimX, aimY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      if (hasMuzzleFlash) {
-        ctx.fillStyle = "#ff1e42";
-        ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 2.0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-    };
-
-    // =========================================================================
-    // 1B. OP-1 STYLE GREEK GOD ZEUS OF OLYMPUS SILHOUETTE (ACTIVE IN TRJ MODE!)
-    //     Completely distinct from the Predator body:
-    //     Sculpted Bearded Olympian Deity Profile + Golden Laurel Wreath Crown +
-    //     Billowing Greek Chiton Mantle with Meander Trim + Muscled Bronze
-    //     Aegis Cuirass + Raised Hand Hurling the Winged Master Thunderbolt!
-    // =========================================================================
-    const drawOp1OlympianZeusSilhouette = (
-      st,
-      anyFx,
-      hpNorm,
-      aimX,
-      aimY,
-      hasMuzzleFlash
-    ) => {
-      const breathe = Math.sin(phase * 1.35) * 0.9;
-      const recoil = hasMuzzleFlash
-        ? -2.2
-        : st.activePulseFx
-        ? Math.sin(phase * 8) * 1.6
-        : 0;
-      const armLift = anyFx ? Math.sin(phase * 2.5) * 2.0 : breathe;
-
-      ctx.save();
-      ctx.translate(recoil, 0);
-
-      const divineGold = st.isDubSirenActive
-        ? "#fb7185"
-        : st.biPhaseOn
-        ? "#e879f9"
-        : "#fde047";
-      const olympusCyan = st.isTubbyFilterActive ? "#00ffa3" : "#38bdf8";
-
-      // A. Billowing Olympian Chiton Cloak / Divine Mantle Streaming Behind Shoulders
-      const capeWave = Math.sin(phase * 2.0) * 2.2;
-      ctx.fillStyle = "rgba(14, 26, 48, 0.85)";
-      ctx.strokeStyle = olympusCyan;
-      ctx.lineWidth = 1.45;
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(26, 33);
-      ctx.quadraticCurveTo(11, 41 + capeWave * 0.4, 7 + capeWave, 62);
-      ctx.lineTo(18 + capeWave * 0.5, 76);
-      ctx.lineTo(25, 76);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Radiant Olympian Lightning Halo Behind Zeus's Head
-      ctx.strokeStyle = anyFx
-        ? "rgba(253, 224, 71, 0.55)"
-        : "rgba(56, 189, 248, 0.28)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.arc(41, 21, 14.5 + Math.sin(phase * 3) * 1.0, Math.PI * 0.75, Math.PI * 2.15);
-      ctx.stroke();
-
-      // B. Heroic Muscled Olympian Bronze/Marble Cuirass & Pteruges Shoulder Strips
-      ctx.fillStyle = "#050a16";
-      ctx.strokeStyle = divineGold;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(20, 78);
-      ctx.lineTo(22, 49);
-      ctx.lineTo(18, 37);
-      ctx.lineTo(31, 32);
-      ctx.lineTo(54, 33);
-      // Raised Right Arm Holding the Master Thunderbolt High!
-      ctx.lineTo(64, 36 - armLift * 0.6);
-      ctx.lineTo(72, 27 - armLift);
-      ctx.lineTo(76, 31 - armLift);
-      ctx.lineTo(65, 44 - armLift * 0.6);
-      ctx.lineTo(57, 48);
-      ctx.lineTo(56, 78);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Classical Greek Shoulder Pteruges & Pectoral Armor Contour
-      ctx.strokeStyle = olympusCyan;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(20, 38);
-      ctx.lineTo(30, 42);
-      ctx.moveTo(22, 43);
-      ctx.lineTo(30, 46);
-      ctx.moveTo(25, 74);
-      ctx.lineTo(53, 74);
-      ctx.stroke();
-
-      // C. Sculpted Classical Greek Deity Head, Flowing Curled Beard & Locks
-      ctx.fillStyle = "#060c1a";
-      ctx.strokeStyle = divineGold;
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      // Flowing wavy hair locks at back of head (x: 27..35, y: 12..31)
-      ctx.moveTo(31, 31);
-      ctx.quadraticCurveTo(25, 25, 27, 17);
-      ctx.quadraticCurveTo(30, 9, 43, 10);
-      // Classical Greek Profile Forehead & Straight Bridge Nose
-      ctx.lineTo(52, 13);
-      ctx.lineTo(53, 18);
-      ctx.lineTo(56.5, 22.5);
-      ctx.lineTo(53, 24);
-      // Full Flowing Sculpted Beard of Zeus (x: 56 -> 45, y: 25..37)
-      ctx.quadraticCurveTo(57.5, 28, 55, 34);
-      ctx.quadraticCurveTo(50, 38, 43, 35);
-      ctx.quadraticCurveTo(36, 34, 31, 31);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Sculpted Beard & Hair Wave Curls
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
-      ctx.lineWidth = 1.0;
-      ctx.beginPath();
-      ctx.moveTo(46, 26);
-      ctx.quadraticCurveTo(51, 29, 53, 33);
-      ctx.moveTo(41, 27);
-      ctx.quadraticCurveTo(46, 31, 48, 35);
-      ctx.moveTo(31, 18);
-      ctx.quadraticCurveTo(36, 21, 33, 27);
-      ctx.stroke();
-
-      // Golden Olympian Laurel Wreath Crown Across Brow
-      ctx.strokeStyle = "#00ffa3";
-      ctx.fillStyle = "#fde047";
-      ctx.lineWidth = 1.3;
-      for (let lf = 0; lf < 5; lf++) {
-        const lx = 33 + lf * 4.2;
-        const ly = 16.5 - lf * 0.65;
-        ctx.beginPath();
-        ctx.ellipse(lx, ly, 2.3, 1.0, -0.35, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // Glowing Electric-White / Cyan Eye of Zeus
-      ctx.fillStyle =
-        hasMuzzleFlash || st.isDubSirenActive || st.activePulseFx
-          ? "#ffffff"
-          : "#00ffa3";
-      ctx.beginPath();
-      ctx.arc(49.5, 19.5, 2.0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // D. OP-1 "CWO"-STYLE OLYMPIAN LIGHTNING REACTOR INSIDE AEGIS TORSO
-      const orgX = 39;
-      const orgY = 56;
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 6);
-      ctx.stroke();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(orgX - 10, orgY - 14, 20, 27, 5);
-      ctx.clip();
-      if (st.isTubbyFilterActive) {
-        const fillH = Math.max(4, hpNorm * 26);
-        ctx.fillStyle = "rgba(0, 255, 163, 0.28)";
-        ctx.fillRect(orgX - 10, orgY + 13 - fillH, 20, fillH);
-      }
-      // Crackling High-Voltage Thunder Waveform inside Zeus's Chest
-      ctx.strokeStyle = anyFx ? "#fde047" : "#00ffa3";
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      for (let wy = -12; wy <= 12; wy += 1.5) {
-        const normY = (wy + 12) / 24;
-        const jag =
-          Math.sin(normY * Math.PI * 6 - phase * 3.8) *
-          (anyFx ? 7.4 : 4.2) *
-          Math.sin(normY * Math.PI);
-        if (wy === -12) ctx.moveTo(orgX + jag, orgY + wy);
-        else ctx.lineTo(orgX + jag, orgY + wy);
-      }
-      ctx.stroke();
-      ctx.restore();
-
-      // E. Winged Master Thunderbolt Held in Raised Right Hand (Fires from 65, 26.5!)
-      const muzzleX = 65;
-      const muzzleY = 26.5;
-      const boltY = 26.5 - armLift * 0.5;
-      ctx.strokeStyle = "#fde047";
-      ctx.fillStyle = "#ffffff";
-      ctx.lineWidth = 1.75;
-      ctx.beginPath();
-      // Double-ended jagged Olympian Master Thunderbolt
-      ctx.moveTo(54, boltY + 4);
-      ctx.lineTo(63, boltY - 2);
-      ctx.lineTo(61, boltY + 1.5);
-      ctx.lineTo(74, boltY - 3.5);
-      ctx.lineTo(66, boltY + 2.5);
-      ctx.lineTo(68, boltY - 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Crackling Cyan Electric Arcs Around Hand When FX Are Active
-      if (anyFx || hasMuzzleFlash) {
-        ctx.strokeStyle = "#00ffa3";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(64, boltY - 5);
-        ctx.lineTo(69, boltY - 8);
-        ctx.lineTo(73, boltY - 4);
-        ctx.stroke();
-
-        ctx.strokeStyle = hasMuzzleFlash
-          ? "rgba(253, 224, 71, 0.9)"
-          : "rgba(0, 255, 163, 0.55)";
-        ctx.lineWidth = hasMuzzleFlash ? 1.35 : 0.95;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(muzzleX, muzzleY);
-        ctx.lineTo(aimX, aimY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      if (hasMuzzleFlash) {
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(muzzleX + 3, muzzleY, 4.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(muzzleX + 3, muzzleY, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-    };
-
-    // =========================================================================
-    // 1C. OP-1 STYLE EGYPTIAN PHARAOH SILHOUETTE (ACTIVE IN MND PYRAMID MODE!)
-    //     Striped Nemes Headdress + Royal Uraeus Cobra Brow Cannon + Braided
-    //     Pharaoh Beard + Glowing Ankh Torso Organ + Golden Scepter!
-    // =========================================================================
-    const drawOp1PharaohSilhouette = (
-      st,
-      anyFx,
-      hpNorm,
-      aimX,
-      aimY,
-      hasMuzzleFlash
-    ) => {
-      const breathe = Math.sin(phase * 1.3) * 1.0;
-      const recoil = hasMuzzleFlash ? -2.2 : 0;
-
-      ctx.save();
-      ctx.translate(recoil, 0);
-
-      const goldColor = st.isDubSirenActive
-        ? "#fb7185"
-        : st.biPhaseOn
-        ? "#e879f9"
-        : "#fbbf24";
-      const cyanColor = st.isTubbyFilterActive ? "#00ffa3" : "#38bdf8";
-
-      // A. Wide Striped Nemes Headdress Flaps Behind Head & Shoulders
-      ctx.fillStyle = "#060b16";
-      ctx.strokeStyle = goldColor;
-      ctx.lineWidth = 1.75;
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(15, 48);
-      ctx.lineTo(13, 24);
-      ctx.lineTo(27, 10);
-      ctx.lineTo(52, 10);
-      ctx.lineTo(58, 22);
-      ctx.lineTo(54, 46);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Nemes Horizontal Gold & Lapis-Cyan Stripes
-      ctx.strokeStyle = cyanColor;
-      ctx.lineWidth = 1.1;
-      for (let ny = 15; ny <= 42; ny += 5.5) {
-        ctx.beginPath();
-        ctx.moveTo(16, ny);
-        ctx.lineTo(31, ny);
-        ctx.stroke();
-      }
-
-      // B. Pharaoh Profile Face, Ceremonial Braided Beard (Postiche) & Upper Body
-      const armLift = anyFx ? Math.sin(phase * 2.0) * 1.6 : breathe;
-      ctx.fillStyle = "#04070e";
-      ctx.strokeStyle = goldColor;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(21, 78);
-      ctx.lineTo(22, 48);
-      ctx.lineTo(32, 38);
-      // Profile Forehead, Aquiline Nose, Lips & Chin
-      ctx.lineTo(34, 15);
-      ctx.lineTo(53, 15);
-      ctx.lineTo(57, 23);
-      ctx.lineTo(53, 26);
-      ctx.lineTo(55, 29);
-      ctx.lineTo(51, 33);
-      // Ceremonial Braided Royal Beard curving forward at tip
-      ctx.lineTo(55, 44);
-      ctx.lineTo(58, 43);
-      ctx.lineTo(52, 45);
-      ctx.lineTo(48, 34);
-      // Broad Usekh Collar & Raised Scepter Arm
-      ctx.lineTo(62, 40);
-      ctx.lineTo(71, 49 - armLift);
-      ctx.lineTo(83, 42 - armLift);
-      ctx.lineTo(85, 47 - armLift);
-      ctx.lineTo(70, 56 - armLift);
-      ctx.lineTo(58, 53);
-      ctx.lineTo(57, 78);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Glowing Eye of Horus Profile Eye
-      ctx.fillStyle = hasMuzzleFlash || anyFx ? "#00ffa3" : "#38bdf8";
-      ctx.beginPath();
-      ctx.moveTo(43, 21.5);
-      ctx.lineTo(51, 21.5);
-      ctx.lineTo(47, 24);
-      ctx.closePath();
-      ctx.fill();
-
-      // C. Golden Was-Scepter / Crook Held in Raised Hand
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(81, 64 - armLift);
-      ctx.lineTo(83, 28 - armLift);
-      ctx.arc(80, 28 - armLift, 3.2, 0, Math.PI, true);
-      ctx.stroke();
-
-      // D. OP-1 "CWO"-STYLE GLOWING ANKH & SIGNAL ORGAN INSIDE TORSO
-      const orgX = 40;
-      const orgY = 57;
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.roundRect(orgX - 11, orgY - 15, 22, 29, 7);
-      ctx.stroke();
-
-      // Glowing Sacred Ankh + Modulated Waveform inside Torso
-      ctx.strokeStyle = anyFx ? "#00ffa3" : "#fbbf24";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(orgX, orgY - 6, 4.2, 0, Math.PI * 2);
-      ctx.moveTo(orgX - 6, orgY - 1);
-      ctx.lineTo(orgX + 6, orgY - 1);
-      ctx.moveTo(orgX, orgY - 1.5);
-      ctx.lineTo(orgX, orgY + 10);
-      ctx.stroke();
-
-      // E. Royal Uraeus Golden Cobra on Brow (Fires the Solar Beam at 65, 26.5!)
-      const muzzleX = 65;
-      const muzzleY = 26.5;
-      ctx.strokeStyle = hasMuzzleFlash ? "#ff1e42" : "#fde047";
-      ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
-      ctx.lineWidth = 1.55;
-      ctx.beginPath();
-      ctx.moveTo(52, 17);
-      ctx.quadraticCurveTo(61, 12, 62, 21);
-      ctx.quadraticCurveTo(63, 26.5, muzzleX, muzzleY);
-      ctx.stroke();
+      ctx.fillRect(55, 25.7, 5.2, 1.6);
 
       if (anyFx || hasMuzzleFlash) {
         ctx.strokeStyle = hasMuzzleFlash
           ? "rgba(255, 30, 66, 0.88)"
-          : "rgba(251, 191, 36, 0.55)";
-        ctx.lineWidth = hasMuzzleFlash ? 1.35 : 0.95;
-        ctx.setLineDash([3, 3]);
+          : "rgba(255, 30, 66, 0.45)";
+        ctx.lineWidth = hasMuzzleFlash ? 1.2 : 0.8;
+        ctx.setLineDash([2.5, 2.5]);
         ctx.beginPath();
         ctx.moveTo(muzzleX, muzzleY);
         ctx.lineTo(aimX, aimY);
@@ -1292,13 +858,13 @@ export function HiltonDubScopeCanvas({
       }
 
       if (hasMuzzleFlash) {
-        ctx.fillStyle = "#fde047";
+        ctx.fillStyle = "#ff1e42";
         ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 4.6, 0, Math.PI * 2);
+        ctx.arc(muzzleX + 2, muzzleY, 4.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(muzzleX + 2, muzzleY, 2.0, 0, Math.PI * 2);
+        ctx.arc(muzzleX + 2, muzzleY, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1306,1205 +872,8 @@ export function HiltonDubScopeCanvas({
     };
 
     // =========================================================================
-    // 2. OP-1 STYLE "VIET CONG JUNGLE VILLAGE + UH-1 HUEY HELICOPTER" SCENE
-    // =========================================================================
-    const drawJungleVillageScope = (
-      scopeX,
-      scopeW,
-      H,
-      st,
-      anyFx,
-      hpNorm
-    ) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(scopeX, 2, scopeW, H - 4);
-      ctx.clip();
-
-      const isThermal = st.biPhaseOn; // 🌀 BI-PHASE activates 1987 Predator Thermal Infrared Vision!
-      const huey = getHueyPos(phase);
-      const hueyDmg = hutDamage[3] || 0;
-
-      // A. Night Sky / Predator Thermal Infrared Sky Backdrop
-      if (isThermal) {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-        skyGrad.addColorStop(0, "#12052c");
-        skyGrad.addColorStop(0.65, "#28094d");
-        skyGrad.addColorStop(1, "#4c0519");
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(scopeX, 2, scopeW, H - 4);
-      }
-
-      // Crescent Moon / Thermal Sun Orb in Upper Right Sky
-      ctx.strokeStyle = isThermal ? "#fbbf24" : "rgba(56, 189, 248, 0.52)";
-      ctx.fillStyle = isThermal
-        ? "rgba(251, 191, 36, 0.35)"
-        : "rgba(56, 189, 248, 0.1)";
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.arc(298, 15, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // B. Steep Southeast Asian Karst Limestone Mountain Peaks (Ha Long / Annamite Style)
-      ctx.fillStyle = isThermal
-        ? "rgba(59, 7, 100, 0.65)"
-        : "rgba(9, 19, 32, 0.8)";
-      ctx.strokeStyle = isThermal
-        ? "#c084fc"
-        : st.flangeOn
-        ? "#2dd4bf"
-        : "rgba(56, 189, 248, 0.28)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(scopeX, 65);
-      ctx.lineTo(scopeX, 48);
-      ctx.lineTo(112, 34);
-      ctx.lineTo(124, 34);
-      ctx.lineTo(135, 49);
-      ctx.lineTo(162, 27);
-      ctx.lineTo(173, 29);
-      ctx.lineTo(188, 48);
-      ctx.lineTo(226, 26);
-      ctx.lineTo(238, 30);
-      ctx.lineTo(254, 47);
-      ctx.lineTo(286, 31);
-      ctx.lineTo(314, 45);
-      ctx.lineTo(314, 65);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // C. UH-1 "HUEY" HELICOPTER SWEEPING SEARCHLIGHT CONE (Shining Down on Village!)
-      {
-        const beamSwing = Math.sin(phase * 1.5) * 18;
-        const noseX = huey.x + huey.facing * 10;
-        const noseY = huey.y + 3;
-        const groundX = huey.x + huey.facing * 24 + beamSwing;
-        const beamGrad = ctx.createLinearGradient(noseX, noseY, groundX, 66);
-        beamGrad.addColorStop(
-          0,
-          anyFx
-            ? "rgba(255, 30, 66, 0.36)"
-            : isThermal
-            ? "rgba(254, 240, 138, 0.34)"
-            : "rgba(56, 189, 248, 0.26)"
-        );
-        beamGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(noseX, noseY);
-        ctx.lineTo(groundX - 18, 66);
-        ctx.lineTo(groundX + 18, 66);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // D. Swaying Tropical Jungle Palm Trees & Bamboo Groves (Whip in Rotor Wash & Laser Blast!)
-      const blastWind =
-        (hutDamage[0] + hutDamage[1] + hutDamage[2] + hueyDmg) *
-        Math.sin(phase * 14) *
-        4.2;
-      [
-        { tx: 112, ty: 65, h: 31 },
-        { tx: 170, ty: 65, h: 34 },
-        { tx: 242, ty: 65, h: 32 },
-        { tx: 298, ty: 65, h: 29 },
-      ].forEach((tree, tIdx) => {
-        const rotorWash =
-          Math.abs(huey.x - tree.tx) < 36
-            ? Math.sin(phase * 12) * 1.8
-            : 0;
-        const sway =
-          Math.sin(phase * 1.3 + tIdx * 1.4) * 2.0 + blastWind + rotorWash;
-        const crownX = tree.tx + sway;
-        const crownY = tree.ty - tree.h;
-
-        ctx.strokeStyle = isThermal ? "#f97316" : "rgba(0, 255, 163, 0.5)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(tree.tx, tree.ty);
-        ctx.quadraticCurveTo(
-          tree.tx + sway * 0.4,
-          tree.ty - tree.h * 0.5,
-          crownX,
-          crownY
-        );
-        ctx.stroke();
-
-        ctx.strokeStyle = isThermal ? "#fbbf24" : "#00ffa3";
-        ctx.lineWidth = 1.1;
-        [-1.3, -0.65, 0, 0.65, 1.3].forEach((ang) => {
-          const fx = crownX + Math.sin(ang) * 10.5 + sway * 0.35;
-          const fy = crownY + Math.abs(ang) * 4.8 - 1.5;
-          ctx.beginPath();
-          ctx.moveTo(crownX, crownY);
-          ctx.quadraticCurveTo((crownX + fx) * 0.5, crownY - 3.8, fx, fy);
-          ctx.stroke();
-        });
-      });
-
-      // Decay Blast Recoil for All 4 Targets
-      for (let h = 0; h < 4; h++) {
-        hutDamage[h] = (hutDamage[h] || 0) * 0.91;
-      }
-
-      // E. Structure 0: Left Stilted Bamboo River House with Dock Ladder & Curved Thatch Eaves (x: 138)
-      {
-        const dmg = hutDamage[0];
-        const shkX = dmg * Math.sin(phase * 18) * 3;
-        const roofLift = dmg * 9;
-        const hx = 138 + shkX;
-
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
-        ctx.fillStyle = isThermal
-          ? "rgba(249, 115, 22, 0.28)"
-          : "rgba(10, 22, 36, 0.92)";
-        ctx.lineWidth = 1.35;
-
-        // Stilts in River + River Dock Ladder on Left
-        ctx.beginPath();
-        ctx.moveTo(hx - 10, 61);
-        ctx.lineTo(hx - 10, 70);
-        ctx.moveTo(hx, 61);
-        ctx.lineTo(hx, 69);
-        ctx.moveTo(hx + 10, 61);
-        ctx.lineTo(hx + 10, 70);
-        // Dock Ladder
-        ctx.moveTo(hx - 14, 58);
-        ctx.lineTo(hx - 17, 68);
-        ctx.moveTo(hx - 12, 58);
-        ctx.lineTo(hx - 15, 68);
-        ctx.stroke();
-
-        // Woven Bamboo Hut Body
-        ctx.beginPath();
-        ctx.rect(hx - 12, 49, 24, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        // Cross-Hatched Bamboo Weave Texture
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(hx - 11, 50);
-        ctx.lineTo(hx - 4, 60);
-        ctx.moveTo(hx + 4, 50);
-        ctx.lineTo(hx + 11, 60);
-        ctx.stroke();
-
-        // Glowing Lantern Window
-        ctx.fillStyle =
-          dmg > 0.15 ? "#ffffff" : isThermal ? "#fef08a" : "#fbbf24";
-        ctx.fillRect(hx - 3.5, 52.5, 7, 4.5);
-
-        // Curved Southeast Asian Overhanging Thatch Roof
-        ctx.save();
-        ctx.translate(hx, 49 - roofLift);
-        ctx.rotate(dmg * 0.35);
-        ctx.fillStyle =
-          dmg > 0.15
-            ? "rgba(255, 30, 66, 0.58)"
-            : isThermal
-            ? "rgba(234, 88, 12, 0.48)"
-            : "rgba(0, 255, 163, 0.2)";
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-17, 1);
-        ctx.quadraticCurveTo(-7, -3, 0, -11);
-        ctx.quadraticCurveTo(7, -3, 17, 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // F. Structure 1: Center Viet Cong Command Bunker, Pagoda-Roofed Longhouse & Radio Whip Antenna (x: 204)
-      {
-        const dmg = hutDamage[1];
-        const shkX = dmg * Math.cos(phase * 18) * 3.5;
-        const roofLift = dmg * 11;
-        const hx = 204 + shkX;
-
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
-        ctx.fillStyle = isThermal
-          ? "rgba(249, 115, 22, 0.32)"
-          : "rgba(10, 22, 36, 0.94)";
-        ctx.lineWidth = 1.45;
-
-        // Longhouse Walls
-        ctx.beginPath();
-        ctx.rect(hx - 18, 49, 36, 15);
-        ctx.fill();
-        ctx.stroke();
-
-        // Sandbag Bunker Parapet Along Base (x: hx-20..hx+20, y: 60..65)
-        ctx.fillStyle = isThermal
-          ? "rgba(192, 132, 252, 0.35)"
-          : "rgba(30, 41, 59, 0.95)";
-        ctx.strokeStyle = isThermal ? "#e879f9" : "rgba(0, 255, 163, 0.55)";
-        ctx.lineWidth = 1.0;
-        for (let sb = -18; sb <= 12; sb += 6) {
-          ctx.fillRect(hx + sb, 60.5, 5.5, 3.5);
-          ctx.strokeRect(hx + sb, 60.5, 5.5, 3.5);
-        }
-
-        // Glowing Slit Windows + Bunker Doorway
-        ctx.fillStyle =
-          dmg > 0.15 ? "#ffffff" : isThermal ? "#fef08a" : "#fbbf24";
-        ctx.fillRect(hx - 13, 52.5, 6, 4.5);
-        ctx.fillRect(hx + 7, 52.5, 6, 4.5);
-        ctx.fillStyle = isThermal ? "#ff1e42" : "#00ffa3";
-        ctx.fillRect(hx - 2.5, 53, 5, 7.5);
-
-        // Two-Tiered Curved Thatch/Pagoda Roof + Radio Whip Antenna
-        ctx.save();
-        ctx.translate(hx, 49 - roofLift);
-        ctx.rotate(-dmg * 0.28);
-
-        // Radio Whip Antenna & Blinking Red Beacon on Roof
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(10, -8);
-        ctx.lineTo(12, -21);
-        ctx.stroke();
-        if (Math.sin(phase * 4) > 0 || anyFx) {
-          ctx.fillStyle = "#ff1e42";
-          ctx.beginPath();
-          ctx.arc(12, -21, 1.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle =
-          dmg > 0.15
-            ? "rgba(255, 30, 66, 0.58)"
-            : isThermal
-            ? "rgba(234, 88, 12, 0.48)"
-            : "rgba(0, 255, 163, 0.2)";
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
-        ctx.lineWidth = 1.4;
-        // Lower Tier Eaves
-        ctx.beginPath();
-        ctx.moveTo(-23, 1);
-        ctx.quadraticCurveTo(-14, -4, -9, -7);
-        ctx.lineTo(9, -7);
-        ctx.quadraticCurveTo(14, -4, 23, 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Upper Tier Crest
-        ctx.beginPath();
-        ctx.moveTo(-12, -6);
-        ctx.quadraticCurveTo(-5, -9, 0, -13);
-        ctx.quadraticCurveTo(5, -9, 12, -6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // G. Structure 2: Right Bamboo Jungle Sniper Watchtower (x: 272)
-      {
-        const dmg = hutDamage[2];
-        const swayX = dmg * Math.sin(phase * 20) * 4;
-        const roofLift = dmg * 10;
-        const tx = 272 + swayX;
-
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
-        ctx.lineWidth = 1.35;
-
-        // Tall Cross-Braced Bamboo Tower Legs & Ladder Rungs
-        ctx.beginPath();
-        ctx.moveTo(tx - 8, 65);
-        ctx.lineTo(tx - 5, 38);
-        ctx.moveTo(tx + 8, 65);
-        ctx.lineTo(tx + 5, 38);
-        ctx.moveTo(tx - 7, 58);
-        ctx.lineTo(tx + 6, 46);
-        ctx.moveTo(tx + 7, 58);
-        ctx.lineTo(tx - 6, 46);
-        ctx.stroke();
-
-        // Watchtower Guard Box
-        ctx.fillStyle = isThermal
-          ? "rgba(254, 240, 138, 0.35)"
-          : "rgba(10, 22, 36, 0.92)";
-        ctx.beginPath();
-        ctx.rect(tx - 8, 31, 16, 8);
-        ctx.fill();
-        ctx.stroke();
-
-        // Conical Nón-Lá Style Watchtower Roof
-        ctx.save();
-        ctx.translate(tx, 31 - roofLift);
-        ctx.rotate(dmg * 0.4);
-        ctx.fillStyle =
-          dmg > 0.15 ? "rgba(255, 30, 66, 0.6)" : "rgba(0, 255, 163, 0.22)";
-        ctx.strokeStyle =
-          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
-        ctx.beginPath();
-        ctx.moveTo(-12, 1);
-        ctx.quadraticCurveTo(-4, -3, 0, -9);
-        ctx.quadraticCurveTo(4, -3, 12, 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // H. Structure 3: Animated OP-1 Vector UH-1 "HUEY" HELICOPTER GUNSHIP!
-      {
-        ctx.save();
-        ctx.translate(huey.x, huey.y);
-        // Bank in flight direction + jolt sharply when hit by Predator laser!
-        const bankAngle =
-          huey.facing * 0.08 + hueyDmg * Math.sin(phase * 22) * 0.42;
-        ctx.rotate(bankAngle);
-        ctx.scale(huey.facing, 1);
-
-        const hStroke =
-          hueyDmg > 0.15
-            ? "#ff1e42"
-            : isThermal
-            ? "#fef08a"
-            : "#38bdf8";
-        const hFill =
-          hueyDmg > 0.15
-            ? "rgba(255, 30, 66, 0.48)"
-            : isThermal
-            ? "rgba(249, 115, 22, 0.42)"
-            : "rgba(12, 26, 42, 0.94)";
-
-        // 1. Landing Skids & Struts
-        ctx.strokeStyle = hStroke;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-7, 6.5);
-        ctx.lineTo(9, 6.5);
-        ctx.lineTo(11.5, 4.8);
-        ctx.moveTo(-4, 4);
-        ctx.lineTo(-4, 6.5);
-        ctx.moveTo(5, 4);
-        ctx.lineTo(5, 6.5);
-        ctx.stroke();
-
-        // 2. UH-1 Huey Fuselage, Nose Bubble & Tailboom
-        ctx.fillStyle = hFill;
-        ctx.strokeStyle = hStroke;
-        ctx.lineWidth = 1.4;
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(-19, -1); // Tailboom tip
-        ctx.lineTo(-22, -6.5); // Vertical tail fin top
-        ctx.lineTo(-18, -6.5);
-        ctx.lineTo(-15, -2.2);
-        ctx.lineTo(-7, -3.8); // Engine cowling back
-        ctx.lineTo(6, -3.8); // Cabin roof
-        ctx.quadraticCurveTo(12, -3.2, 13.5, 1.2); // Curved Huey nose windshield
-        ctx.quadraticCurveTo(12, 4.2, 7, 4.2); // Chin bubble
-        ctx.lineTo(-7, 4.2); // Cabin floor
-        ctx.lineTo(-19, 0.6); // Tailboom underside
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 3. Open Troop Cabin Door & Glowing Cockpit Window
-        ctx.fillStyle = isThermal ? "#ffffff" : "rgba(0, 255, 163, 0.28)";
-        ctx.fillRect(-3.5, -2, 6, 4.5);
-        ctx.fillStyle =
-          hueyDmg > 0.15 ? "#ff1e42" : isThermal ? "#fef08a" : "#38bdf8";
-        ctx.beginPath();
-        ctx.moveTo(6.5, -2.5);
-        ctx.lineTo(11.5, 0.5);
-        ctx.lineTo(6.5, 1.2);
-        ctx.closePath();
-        ctx.fill();
-
-        // 4. Main Rotor Mast & High-RPM Blurred Rotor Blades
-        ctx.strokeStyle = "#00ffa3";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(0, -3.8);
-        ctx.lineTo(0, -6.5);
-        ctx.stroke();
-
-        const bladeSpan = 19 * Math.cos(phase * 18);
-        ctx.strokeStyle =
-          hueyDmg > 0.15 ? "#fbbf24" : "rgba(0, 255, 163, 0.88)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-bladeSpan, -6.6);
-        ctx.lineTo(bladeSpan, -6.6);
-        ctx.stroke();
-
-        // Full width faint rotor motion blur disc
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.32)";
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(-19, -6.6);
-        ctx.lineTo(19, -6.6);
-        ctx.stroke();
-
-        // 5. Spinning Tail Rotor
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.arc(-20, -4.2, 3.2, phase * 16, phase * 16 + Math.PI * 1.3);
-        ctx.stroke();
-
-        ctx.restore();
-
-        // If Huey is under fire or Siren/Horn is active, fire amber door-gunner tracer streaks!
-        if ((anyFx && Math.sin(phase * 6) > 0.3) || hueyDmg > 0.2) {
-          const trProg = (phase * 3.5) % 1;
-          const tx1 = huey.x + (180 - huey.x) * trProg;
-          const ty1 = huey.y + 4 + (58 - huey.y) * trProg;
-          ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(tx1, ty1);
-          ctx.lineTo(tx1 + (180 - huey.x) * 0.14, ty1 + (58 - huey.y) * 0.14);
-          ctx.stroke();
-        }
-      }
-
-      // I. Foreground Mekong River Bank, Shimmering Water Ripples & Drifting Sampan Boat (y: 65..78)
-      ctx.strokeStyle = isThermal ? "#f43f5e" : "rgba(56, 189, 248, 0.48)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(scopeX, 65);
-      ctx.lineTo(scopeX + scopeW, 65);
-      ctx.stroke();
-
-      // Shimmering River Reflection Lines
-      ctx.strokeStyle = isThermal
-        ? "rgba(251, 191, 36, 0.35)"
-        : "rgba(56, 189, 248, 0.24)";
-      ctx.lineWidth = 1.0;
-      for (let rx = scopeX + 12; rx < scopeX + scopeW - 12; rx += 32) {
-        const ripShift = Math.sin(phase * 2 + rx * 0.1) * 4;
-        ctx.beginPath();
-        ctx.moveTo(rx + ripShift, 70);
-        ctx.lineTo(rx + 14 + ripShift, 70);
-        ctx.moveTo(rx + 5 - ripShift, 74);
-        ctx.lineTo(rx + 16 - ripShift, 74);
-        ctx.stroke();
-      }
-
-      // Drifting Vietnamese Wooden Sampan Boat with Conical-Hat (Nón lá) Oarsman!
-      {
-        const boatX = 172 + Math.sin(phase * 0.32) * 26;
-        const boatY = 71 + Math.sin(phase * 2.4) * 0.7;
-        ctx.save();
-        ctx.translate(boatX, boatY);
-        ctx.fillStyle = isThermal ? "#f97316" : "#0b192c";
-        ctx.strokeStyle = isThermal ? "#fef08a" : "#00ffa3";
-        ctx.lineWidth = 1.25;
-        // Curved Sampan Hull
-        ctx.beginPath();
-        ctx.moveTo(-11, -1.5);
-        ctx.quadraticCurveTo(0, 3.2, 11, -1.5);
-        ctx.lineTo(7, 1.8);
-        ctx.lineTo(-7, 1.8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Oarsman Silhouette + Conical Hat (Nón lá) & Bamboo Pole
-        ctx.strokeStyle = isThermal ? "#fef08a" : "#38bdf8";
-        ctx.beginPath();
-        ctx.moveTo(-3, -1.5);
-        ctx.lineTo(-3, -6);
-        // Conical Nón lá Hat
-        ctx.moveTo(-6.5, -5.5);
-        ctx.lineTo(-3, -8.2);
-        ctx.lineTo(0.5, -5.5);
-        ctx.closePath();
-        // Bamboo Oar
-        ctx.moveTo(-2, -4);
-        ctx.lineTo(-7, 3.5);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // J. Rising Emerald High-Pass Radar Mist when 🎛️ TUBBY HP is ON
-      if (st.isTubbyFilterActive) {
-        const mistH = Math.max(6, hpNorm * 42);
-        const mistGrad = ctx.createLinearGradient(0, H - mistH, 0, H);
-        mistGrad.addColorStop(0, "rgba(0, 255, 163, 0.0)");
-        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.34)");
-        ctx.fillStyle = mistGrad;
-        ctx.fillRect(scopeX, H - mistH, scopeW, mistH);
-
-        ctx.strokeStyle = "#00ffa3";
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(scopeX, H - mistH);
-        ctx.lineTo(scopeX + scopeW, H - mistH);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // K. Update & Draw Rising Dub Smoke Plumes & Flying Bamboo Debris from Laser Hits!
-      for (let s = smokePlumes.length - 1; s >= 0; s--) {
-        const sm = smokePlumes[s];
-        sm.x += sm.vx;
-        sm.y += sm.vy;
-        sm.rad += 0.22;
-        sm.age += 0.022;
-        if (sm.age >= 1.0) {
-          smokePlumes.splice(s, 1);
-          continue;
-        }
-        const alpha = (1 - sm.age) * 0.65;
-        ctx.strokeStyle = st.isDubThrowing
-          ? `rgba(251, 191, 36, ${alpha})`
-          : `rgba(148, 163, 184, ${alpha})`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(sm.x, sm.y, sm.rad, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      for (let p = debrisParticles.length - 1; p >= 0; p--) {
-        const pt = debrisParticles[p];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.14;
-        pt.rot += pt.vRot;
-        pt.age += 0.032;
-        if (pt.age >= 1.0) {
-          debrisParticles.splice(p, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        ctx.rotate(pt.rot);
-        ctx.strokeStyle = pt.color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-3.5, 0);
-        ctx.lineTo(3.5, 0);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // L. Yautja Phase-Comb Interference Grid when 🪐 FLANGE is ON
-      if (st.flangeOn) {
-        const combShift = (phase * 8) % 18;
-        ctx.strokeStyle = "rgba(45, 212, 191, 0.26)";
-        ctx.lineWidth = 1;
-        for (let gx = scopeX + combShift; gx < scopeX + scopeW; gx += 18) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 4);
-          ctx.lineTo(gx - 10, H - 4);
-          ctx.stroke();
-        }
-      }
-
-      ctx.restore();
-    };
-
-    // =========================================================================
-    // 2B. OP-1 STYLE "OLYMPUS & TROY: GREEK GODS VS TROJANS & CENTURIONS" (TRJ MODE)
-    //     Mount Olympus Parthenon Temple + Poseidon's Glowing Trident +
-    //     Colossal Wooden Trojan Horse on Wheels + Elite 3-Warrior Phalanx of
-    //     Trojan Hoplites (Corinthian Crests & Lambda Hoplon Shields) and
-    //     Imperial Roman Centurions (Transverse Galea Crest, Lorica Segmentata
-    //     & Curved Scutum Shield) Hurling Bronze Pilum Javelins!
-    // =========================================================================
-    const trojanJavelins = [];
-    const getTrojanCenturionTarget = (idx, ph, anyFx) => {
-      const march = Math.sin(ph * (anyFx ? 2.2 : 0.75)) * (anyFx ? 8 : 3.5);
-      if (idx === 0)
-        return { x: 146 + march * 0.85, y: 50, label: "TROJAN HOPLITE" };
-      if (idx === 1)
-        return { x: 194 + march, y: 47, label: "CENTURION LEGATE" };
-      if (idx === 2)
-        return { x: 238 + march * 0.75, y: 50, label: "HECTOR GUARD" };
-      return { x: 282, y: 44, label: "TROJAN HORSE" };
-    };
-
-    const drawDetailedTrojanOrCenturion = (
-      wx,
-      wy,
-      scale,
-      isCenturion,
-      dmg,
-      ph,
-      anyFx,
-      isThermal,
-      ringMod
-    ) => {
-      const stride = Math.sin(ph * (anyFx ? 4.8 : 1.9) + wx * 0.05) * 4.0;
-      const thrust = anyFx || dmg > 0.1 ? Math.sin(ph * 6.8 + wx) * 5.2 : 0;
-
-      ctx.save();
-      ctx.translate(wx, wy);
-      ctx.scale(scale, scale);
-
-      const armorFill = isThermal ? "#3b0764" : "#081120";
-      const goldTrim =
-        dmg > 0.15
-          ? "#ffffff"
-          : isCenturion
-          ? "#fde047"
-          : isThermal
-          ? "#fb923c"
-          : "#fbbf24";
-      const cyanTrim = isCenturion ? "#ff1e42" : "#00ffa3";
-
-      // 1. Flowing Crimson Centurion Paludamentum / Trojan Cape Behind Shoulders
-      const capeSway = Math.sin(ph * 2.8 + wx) * 2.0;
-      ctx.fillStyle = isCenturion
-        ? "rgba(225, 29, 72, 0.45)"
-        : "rgba(14, 165, 233, 0.32)";
-      ctx.strokeStyle = isCenturion ? "#fb7185" : "#38bdf8";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(4, -21);
-      ctx.quadraticCurveTo(13 + capeSway, -13, 14 + capeSway, -2);
-      ctx.lineTo(5, -4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // 2. Rear Cocked Spear Arm & Long Dory Spear / Roman Pilum Javelin
-      ctx.strokeStyle = goldTrim;
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(2, -19);
-      ctx.lineTo(10, -24);
-      ctx.lineTo(6 - thrust * 0.4, -29);
-      ctx.stroke();
-
-      // Long Ash-Wood Spear Shaft + Weighted Pilum Shank & Leaf-Bladed Tip
-      const spTipX = -18 - thrust;
-      const spTipY = -28.5;
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 1.35;
-      ctx.beginPath();
-      ctx.moveTo(19 - thrust * 0.4, -26.5);
-      ctx.lineTo(spTipX + 5.5, spTipY + 0.3);
-      ctx.stroke();
-
-      // Bronze Butt-Spike (Sauroter) at rear of spear
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.moveTo(22 - thrust * 0.4, -26.2);
-      ctx.lineTo(18.5 - thrust * 0.4, -27.5);
-      ctx.lineTo(18.5 - thrust * 0.4, -25.0);
-      ctx.closePath();
-      ctx.fill();
-
-      // Gleaming Leaf Spearhead / Barbed Roman Pilum Point
-      ctx.fillStyle = ringMod ? "#e879f9" : "#00ffa3";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(spTipX, spTipY);
-      ctx.lineTo(spTipX + 7.2, spTipY - 2.1);
-      ctx.lineTo(spTipX + 5.8, spTipY + 0.2);
-      ctx.lineTo(spTipX + 7.2, spTipY + 2.2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // 3. Sculpted Helmet & Crest:
-      //    - Centurion: Imperial Roman Galea with Wide Transverse Fan-Shaped Horsehair Crest
-      //    - Trojan Hoplite: Classical Corinthian Bronze Helmet with Sweeping High Plume Crest
-      if (isCenturion) {
-        // Wide Fan-Shaped Transverse Centurion Crest (Crista Transversa)
-        ctx.fillStyle = "rgba(255, 30, 66, 0.72)";
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.moveTo(-7.5, -31);
-        ctx.quadraticCurveTo(0, -41.5, 8.5, -31);
-        ctx.lineTo(4.8, -28.5);
-        ctx.quadraticCurveTo(0, -32.5, -4.8, -28.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Crest Feather Ribs
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(-3, -29.5);
-        ctx.lineTo(-4.5, -35.5);
-        ctx.moveTo(0, -30);
-        ctx.lineTo(0, -37);
-        ctx.moveTo(3, -29.5);
-        ctx.lineTo(4.5, -35.5);
-        ctx.stroke();
-
-        // Roman Galea Helmet Bowl, Brow Guard & Cheek Plates (Bucculae)
-        ctx.fillStyle = armorFill;
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.arc(0, -25.8, 4.4, Math.PI * 0.9, Math.PI * 2.15);
-        ctx.lineTo(5.2, -23.5);
-        ctx.lineTo(2.5, -21.5);
-        ctx.lineTo(-1.8, -21.5);
-        ctx.lineTo(-4.8, -24.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        // Sweeping High Corinthian Trojan Horsehair Plume Crest
-        ctx.fillStyle = "rgba(0, 255, 163, 0.35)";
-        ctx.strokeStyle = "#00ffa3";
-        ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.moveTo(-6.5, -29.5);
-        ctx.bezierCurveTo(-5, -39, 7, -39, 10.5, -26);
-        ctx.quadraticCurveTo(8, -22, 6, -24);
-        ctx.quadraticCurveTo(3, -31, -4.5, -28.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Full-Face Enclosed Corinthian Bronze Helmet with Angular Cheek & Nasal Guard
-        ctx.fillStyle = armorFill;
-        ctx.strokeStyle = goldTrim;
-        ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(-4.8, -24.5);
-        ctx.quadraticCurveTo(-4.5, -30.5, 4.2, -29.5);
-        ctx.lineTo(4.8, -22);
-        ctx.lineTo(-2.5, -21.5);
-        ctx.lineTo(-4.8, -23);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // Glowing Helmet Visor Eye Slit Facing Left
-      ctx.fillStyle = cyanTrim;
-      ctx.fillRect(-3.8, -26.2, 2.4, 1.3);
-
-      // 4. Segmented Lorica Segmentata / Bronze Cuirass & Pleated Pteruges Kilt
-      ctx.fillStyle = armorFill;
-      ctx.strokeStyle = goldTrim;
-      ctx.lineWidth = 1.45;
-      ctx.beginPath();
-      ctx.moveTo(-5.0, -21.2);
-      ctx.lineTo(5.5, -21.2);
-      ctx.lineTo(4.4, -10.5);
-      ctx.lineTo(7.0, -4.8);
-      ctx.lineTo(-7.0, -4.8);
-      ctx.lineTo(-4.2, -10.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Horizontal Lorica Segmentata Steel Bands + Vertical Leather Pteruges Strips
-      ctx.strokeStyle = isCenturion ? "#38bdf8" : "#00ffa3";
-      ctx.lineWidth = 0.95;
-      ctx.beginPath();
-      ctx.moveTo(-4.6, -18);
-      ctx.lineTo(4.8, -18);
-      ctx.moveTo(-4.3, -14.5);
-      ctx.lineTo(4.5, -14.5);
-      // Pteruges Kilt Strips
-      ctx.moveTo(-3.5, -10.5);
-      ctx.lineTo(-4.8, -4.8);
-      ctx.moveTo(0, -10.5);
-      ctx.lineTo(0, -4.8);
-      ctx.moveTo(3.5, -10.5);
-      ctx.lineTo(4.8, -4.8);
-      ctx.stroke();
-
-      // 5. Striding Legs with Bronze Greaves (Ocreae)
-      ctx.strokeStyle = goldTrim;
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(-2.6, -4.8);
-      ctx.lineTo(-5.4 - stride * 0.5, 2.0);
-      ctx.lineTo(-7.2 - stride, 8.8);
-      ctx.moveTo(2.6, -4.8);
-      ctx.lineTo(5.4 + stride * 0.5, 2.0);
-      ctx.lineTo(7.2 + stride, 8.8);
-      ctx.stroke();
-
-      // Shining Bronze Shin Greave Highlights
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-5.6 - stride * 0.5, 2.0);
-      ctx.lineTo(-7.2 - stride, 7.8);
-      ctx.moveTo(5.2 + stride * 0.5, 2.0);
-      ctx.lineTo(7.0 + stride, 7.8);
-      ctx.stroke();
-
-      // 6. Iconic Shield Held in Front:
-      //    - Centurion: Curved Rectangular Roman Scutum Shield with Jove Eagle/Lightning Emblem
-      //    - Trojan Hoplite: Round Concave Bronze Hoplon (Aspis) Shield with Greek Lambda (Λ)!
-      const shX = -8.5 - (dmg > 0.1 ? -2.4 : 0);
-      const shY = -11.5;
-      ctx.save();
-      ctx.translate(shX, shY);
-      ctx.rotate(-0.08 + dmg * 0.25);
-
-      if (isCenturion) {
-        // Curved Rectangular Imperial Roman Scutum Shield
-        ctx.fillStyle =
-          dmg > 0.15 ? "rgba(255, 30, 66, 0.88)" : "rgba(127, 29, 29, 0.92)";
-        ctx.strokeStyle = dmg > 0.15 ? "#ffffff" : "#fde047";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(-6.5, -13.5, 13.0, 27.0, 2.5);
-        ctx.fill();
-        ctx.stroke();
-
-        // Golden Winged Thunderbolt & Central Iron Umbo Boss on Roman Scutum
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        ctx.moveTo(-4.2, -8.5);
-        ctx.lineTo(4.2, 8.5);
-        ctx.moveTo(4.2, -8.5);
-        ctx.lineTo(-4.2, 8.5);
-        ctx.stroke();
-
-        ctx.fillStyle = "#00ffa3";
-        ctx.beginPath();
-        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Round Concave Bronze Trojan Hoplon (Aspis) Shield
-        ctx.fillStyle =
-          dmg > 0.15 ? "rgba(255, 30, 66, 0.85)" : "rgba(12, 25, 46, 0.94)";
-        ctx.strokeStyle = dmg > 0.15 ? "#ffffff" : "#fbbf24";
-        ctx.lineWidth = 1.7;
-        ctx.beginPath();
-        ctx.arc(0, 0, 11.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Inner Brazen Rim Ring
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.arc(0, 0, 8.6, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Iconic Greek Lambda (Λ) Emblem Painted on Shield Face!
-        ctx.strokeStyle = "#00ffa3";
-        ctx.lineWidth = 1.75;
-        ctx.beginPath();
-        ctx.moveTo(-4.2, 4.5);
-        ctx.lineTo(0, -5.2);
-        ctx.lineTo(4.2, 4.5);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-      ctx.restore();
-    };
-
-    const drawTrojanOlympusScope = (
-      scopeX,
-      scopeW,
-      H,
-      st,
-      anyFx,
-      hpNorm
-    ) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(scopeX, 2, scopeW, H - 4);
-      ctx.clip();
-
-      const isThermal = st.biPhaseOn;
-
-      // A. Mythic Aegean Storm & Golden Mount Olympus Twilight Backdrop
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-      if (isThermal) {
-        skyGrad.addColorStop(0, "#12052c");
-        skyGrad.addColorStop(0.6, "#3b0764");
-        skyGrad.addColorStop(1, "#7c2d12");
-      } else {
-        skyGrad.addColorStop(0, "#040814");
-        skyGrad.addColorStop(0.55, "#0f1c36");
-        skyGrad.addColorStop(1, "#27170a");
-      }
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(scopeX, 2, scopeW, H - 4);
-
-      // B. Mount Olympus Peak & Classical Greek Parthenon Temple on Left-Center Horizon (x: 102..162)
-      ctx.fillStyle = "rgba(8, 14, 28, 0.9)";
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(scopeX, 65);
-      ctx.lineTo(scopeX, 42);
-      ctx.lineTo(114, 28);
-      ctx.lineTo(156, 28);
-      ctx.lineTo(176, 48);
-      ctx.lineTo(252, 46);
-      ctx.lineTo(268, 36);
-      ctx.lineTo(314, 36);
-      ctx.lineTo(314, 65);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Acropolis / Mount Olympus Parthenon Temple Silhouette (x: 116..154, y: 12..28)
-      ctx.fillStyle = "#060c1a";
-      ctx.strokeStyle = isThermal ? "#fde047" : "#38bdf8";
-      ctx.lineWidth = 1.15;
-      // Triangular Pediment Roof
-      ctx.beginPath();
-      ctx.moveTo(115, 19);
-      ctx.lineTo(135, 11.5);
-      ctx.lineTo(155, 19);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      // Fluted Doric Columns & Stylobate Base
-      for (let colX = 118; colX <= 152; colX += 6.8) {
-        ctx.beginPath();
-        ctx.moveTo(colX, 19);
-        ctx.lineTo(colX, 28);
-        ctx.stroke();
-      }
-
-      // C. Poseidon's Glowing Three-Pronged Golden Trident Rising from the Aegean Horizon (x: 174)
-      const tridentLift = anyFx ? Math.sin(phase * 3.2) * 3.5 : 0;
-      const trX = 171;
-      const trY = 23 - tridentLift;
-      ctx.strokeStyle = "#00ffa3";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(trX, 45);
-      ctx.lineTo(trX, trY);
-      // Outer Trident Prongs
-      ctx.moveTo(trX - 5, trY + 5);
-      ctx.lineTo(trX + 5, trY + 5);
-      ctx.moveTo(trX - 5, trY + 5);
-      ctx.lineTo(trX - 5, trY - 1);
-      ctx.moveTo(trX + 5, trY + 5);
-      ctx.lineTo(trX + 5, trY - 1);
-      ctx.stroke();
-
-      // D. The Colossal Wooden Trojan Horse on Spoked Wheels & Walls of Troy (Right Target [3]: x = 282)
-      {
-        const dmg = hutDamage[3] || 0;
-        const hx = 283 + dmg * Math.sin(phase * 18) * 2.5;
-        const hy = 65;
-
-        // Crenellated Stone Battlements of Troy Behind the Horse
-        ctx.fillStyle = "rgba(12, 19, 34, 0.9)";
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.moveTo(258, 65);
-        ctx.lineTo(258, 34);
-        for (let bx = 258; bx <= 308; bx += 8) {
-          ctx.lineTo(bx, 31);
-          ctx.lineTo(bx + 4, 31);
-          ctx.lineTo(bx + 4, 34);
-        }
-        ctx.lineTo(312, 65);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Colossal Wooden Trojan Horse Silhouette on Platform & Twin Wheels
-        ctx.fillStyle =
-          dmg > 0.15 ? "rgba(255, 30, 66, 0.65)" : "rgba(24, 16, 10, 0.95)";
-        ctx.strokeStyle = dmg > 0.15 ? "#ffffff" : "#fbbf24";
-        ctx.lineWidth = 1.45;
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        // Rolling Timber Base Platform
-        ctx.moveTo(hx - 16, hy - 3);
-        ctx.lineTo(hx + 15, hy - 3);
-        // Rear Horse Legs, Barrel Torso, Arched Neck, Ears & Snout Facing Left!
-        ctx.moveTo(hx + 10, hy - 3);
-        ctx.lineTo(hx + 8, hy - 16);
-        ctx.lineTo(hx + 11, hy - 25);
-        ctx.lineTo(hx - 4, hy - 26);
-        ctx.lineTo(hx - 7, hy - 38);
-        ctx.lineTo(hx - 9, hy - 41);
-        ctx.lineTo(hx - 15, hy - 35);
-        ctx.lineTo(hx - 13, hy - 31);
-        ctx.lineTo(hx - 9, hy - 32);
-        ctx.lineTo(hx - 8, hy - 23);
-        ctx.lineTo(hx - 11, hy - 3);
-        ctx.stroke();
-        ctx.fill();
-
-        // Wooden Plank Ribbing on Trojan Horse Belly + Glowing Eye
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(hx - 2, hy - 25);
-        ctx.lineTo(hx - 2, hy - 15);
-        ctx.moveTo(hx + 3, hy - 25);
-        ctx.lineTo(hx + 3, hy - 15);
-        ctx.stroke();
-
-        ctx.fillStyle = "#ff1e42";
-        ctx.beginPath();
-        ctx.arc(hx - 11, hy - 36, 1.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Twin Spoked Timber Wheels Under Trojan Horse
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.25;
-        [-9, 8].forEach((wxOff) => {
-          ctx.beginPath();
-          ctx.arc(hx + wxOff, hy - 2.5, 3.0, 0, Math.PI * 2);
-          ctx.stroke();
-        });
-      }
-
-      // E. ELITE 3-WARRIOR PHALANX OF TROJAN HOPLITES & ROMAN CENTURIONS!
-      const w0 = getTrojanCenturionTarget(0, phase, anyFx);
-      const w1 = getTrojanCenturionTarget(1, phase, anyFx);
-      const w2 = getTrojanCenturionTarget(2, phase, anyFx);
-
-      // Draw Rear Trojan Guard (w2), Front Trojan Champion (w0), and Center Roman Centurion Legate (w1)
-      drawDetailedTrojanOrCenturion(
-        w2.x,
-        58,
-        0.86,
-        false,
-        hutDamage[2] || 0,
-        phase + 1.8,
-        anyFx,
-        isThermal,
-        st.ringModOn
-      );
-      drawDetailedTrojanOrCenturion(
-        w0.x,
-        58,
-        0.92,
-        false,
-        hutDamage[0] || 0,
-        phase + 0.9,
-        anyFx,
-        isThermal,
-        st.ringModOn
-      );
-      drawDetailedTrojanOrCenturion(
-        w1.x,
-        57,
-        1.05,
-        true,
-        hutDamage[1] || 0,
-        phase,
-        anyFx,
-        isThermal,
-        st.ringModOn
-      );
-
-      // F. Phalanx Counter-Volley: Blazing Roman Pilum Javelins & Trojan Arrows Hurling Left at Olympus!
-      if (anyFx && Math.random() < 0.09 && trojanJavelins.length < 5) {
-        const launcher = [w0, w1, w2][Math.floor(Math.random() * 3)];
-        trojanJavelins.push({
-          x: launcher.x - 10,
-          y: launcher.y - 14 + (Math.random() - 0.5) * 6,
-          vx: -4.2 - Math.random() * 1.4,
-          vy: -0.5 + (Math.random() - 0.5) * 0.4,
-          age: 0,
-        });
-      }
-      for (let z = trojanJavelins.length - 1; z >= 0; z--) {
-        const sp = trojanJavelins[z];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.vy += 0.022;
-        sp.age += 0.024;
-        if (sp.x < scopeX + 4 || sp.age >= 1.0) {
-          trojanJavelins.splice(z, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.translate(sp.x, sp.y);
-        ctx.rotate(Math.atan2(sp.vy, sp.vx));
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(-9, 0);
-        ctx.lineTo(7, 0);
-        ctx.stroke();
-        ctx.fillStyle = "#ff1e42";
-        ctx.beginPath();
-        ctx.moveTo(11.5, 0);
-        ctx.lineTo(5, -2.2);
-        ctx.lineTo(5, 2.2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // G. Trojan Plain Ground Horizon, Tubby High-Pass Mist & Bronze Shield Sparks
-      ctx.strokeStyle = isThermal ? "#f97316" : "rgba(251, 191, 36, 0.62)";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(scopeX, 65);
-      ctx.lineTo(scopeX + scopeW, 65);
-      ctx.stroke();
-
-      for (let h = 0; h < 4; h++) {
-        hutDamage[h] = (hutDamage[h] || 0) * 0.9;
-      }
-
-      if (st.isTubbyFilterActive) {
-        const mistH = Math.max(6, hpNorm * 40);
-        const mistGrad = ctx.createLinearGradient(0, H - mistH, 0, H);
-        mistGrad.addColorStop(0, "rgba(0, 255, 163, 0.0)");
-        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.32)");
-        ctx.fillStyle = mistGrad;
-        ctx.fillRect(scopeX, H - mistH, scopeW, mistH);
-      }
-
-      for (let p = debrisParticles.length - 1; p >= 0; p--) {
-        const pt = debrisParticles[p];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.14;
-        pt.rot += pt.vRot;
-        pt.age += 0.035;
-        if (pt.age >= 1.0) {
-          debrisParticles.splice(p, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        ctx.rotate(pt.rot);
-        ctx.strokeStyle = pt.color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-3.2, 0);
-        ctx.lineTo(3.2, 0);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.restore();
-    };
-
-    // =========================================================================
-    // 3. COMPLETE 14-OCTAVE DEEP-ZOOM MANDELBROT SEQUENCE (MND MODE)
-    //    Travels continuously from 1x overview down to 16,384x (2^14) deep inside
-    //    Seahorse Valley (-0.743643887, +0.131825904) over a full 40-second dive
-    //    with adaptive iteration depth (24 -> 64) and a smooth end-of-journey crossfade!
+    // 2. DYNAMIC MANDELBROT FRACTAL SHADER (WEAVES INTO PREDATOR SKY & PYRAMID
+    //    WHENEVER BI-PHASE, FLANGE, RING MOD, OR DUB THROW IS ENGAGED!)
     // =========================================================================
     const evalMandelPixel = (
       pRe,
@@ -2556,17 +925,17 @@ export function HiltonDubScopeCanvas({
       if (!res.escaped) {
         const redHit = Math.min(255, laserHeat * 240);
         return [
-          Math.min(255, 5 + redHit),
-          Math.min(255, 9 + redHit * 0.25),
-          18,
+          Math.min(255, 4 + redHit),
+          Math.min(255, 7 + redHit * 0.25),
+          14,
         ];
       }
       const t =
         res.smooth * (0.2 + thMix * 0.08 + rMod * 0.14) - colorPhase;
       let r =
         (0.5 + 0.5 * Math.cos(t + jMix * 1.4 + thMix * 0.8 + rMod * 1.2)) *
-        220;
-      let g = (0.5 + 0.5 * Math.cos(t + 2.094 - tMix * 1.1)) * 242;
+        210;
+      let g = (0.5 + 0.5 * Math.cos(t + 2.094 - tMix * 1.1)) * 238;
       let b = (0.5 + 0.5 * Math.cos(t + 4.188)) * 255;
 
       if (tMix > 0.02) {
@@ -2582,14 +951,7 @@ export function HiltonDubScopeCanvas({
       return [r, g, b];
     };
 
-    const drawUnidirectionalMandelbrot = (
-      scopeX,
-      scopeY,
-      scopeW,
-      scopeH,
-      st,
-      hpNorm
-    ) => {
+    const updateMandelbrotBuffer = (st, hpNorm) => {
       if (!offCtx || !imgData) return;
       const data = imgData.data;
 
@@ -2604,17 +966,14 @@ export function HiltonDubScopeCanvas({
       tubbyMixSmooth += (targetTubby - tubbyMixSmooth) * 0.05;
       throwMixSmooth += (targetThrow - throwMixSmooth) * 0.05;
 
-      // Strictly forward time across a full 14-octave (16,384x) deep zoom sequence (~40s full journey!)
-      fractalTime += st.isPlaying ? 0.0055 : 0.0038;
-      colorCyclePhase += 0.026 + throwMixSmooth * 0.08;
+      fractalTime += 0.0045;
+      colorCyclePhase += 0.022 + throwMixSmooth * 0.06;
 
-      const maxOctaves = 14.0; // 2^14 = 16,384x deep zoom into Seahorse Valley!
+      const maxOctaves = 14.0;
       const zoomOctaves = fractalTime % maxOctaves;
       const scaleCur = 1.55 * Math.pow(0.5, zoomOctaves);
-      // Adaptive iteration count grows smoothly from 24 to 62 as magnification deepens so filaments stay razor-sharp
-      const maxIter = Math.round(24 + (zoomOctaves / maxOctaves) * 38);
+      const maxIter = Math.round(24 + (zoomOctaves / maxOctaves) * 36);
 
-      // Smooth cosine crossfade back to 1x overview only during the final 1.2 octaves (after 91% of the deep zoom is complete!)
       const xfadeAlpha =
         zoomOctaves > maxOctaves - 1.2
           ? 0.5 -
@@ -2626,10 +985,8 @@ export function HiltonDubScopeCanvas({
       const scaleNextWrap =
         1.55 * Math.pow(0.5, Math.max(0, zoomOctaves - maxOctaves));
 
-      // Famous Seahorse Valley spiral & mini-Mandelbrot filament coordinates
       const targetRe = -0.743643887037159;
       const targetIm = 0.131825904205312;
-      // Gently glide from full-set center (-0.55, 0.0) onto the Seahorse Valley target during the first 2 octaves
       const panLock = Math.min(1.0, zoomOctaves / 2.2);
       const centerRe = -0.55 + (targetRe - -0.55) * panLock;
       const centerIm = targetIm * panLock;
@@ -2721,160 +1078,1137 @@ export function HiltonDubScopeCanvas({
       }
 
       offCtx.putImageData(imgData, 0, 0);
+    };
 
-      // =======================================================================
-      // MANDELBROT PYRAMID & GREAT SPHINX DESERT SCENE COMPOSITE!
-      // Renders the Egyptian desert night sky, twin stars/moons, golden dunes,
-      // and clips the live 14-octave Deep-Zoom Mandelbrot inside the 3 Great
-      // Pyramids of Giza + glowing Eye of Horus capstone & Great Sphinx!
-      // =======================================================================
+    // =========================================================================
+    // 3. UNIFIED OP-1 VECTOR PREDATOR JUNGLE + FRACTAL & PYRAMID WEAVE SCOPE
+    // =========================================================================
+    const drawJungleVillageScope = (
+      scopeX,
+      scopeW,
+      H,
+      st,
+      anyFx,
+      hpNorm
+    ) => {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(scopeX, scopeY, scopeW, scopeH);
+      ctx.rect(scopeX, 2, scopeW, H - 4);
       ctx.clip();
 
-      // 1. Mystic Egyptian Night Sky & Golden Desert Horizon
-      const desertSky = ctx.createLinearGradient(0, scopeY, 0, scopeY + scopeH);
-      desertSky.addColorStop(0, "#040711");
-      desertSky.addColorStop(0.68, "#130d24");
-      desertSky.addColorStop(1, "#2b1708");
-      ctx.fillStyle = desertSky;
-      ctx.fillRect(scopeX, scopeY, scopeW, scopeH);
+      const isThermal = st.biPhaseOn;
+      const huey = getHueyPos(phase);
+      const hueyDmg = hutDamage[3] || 0;
 
-      // Faint Background Mandelbrot Nebula Aura in the Sky (24% opacity)
-      ctx.save();
-      ctx.globalAlpha = 0.24;
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(offCanvas, scopeX, scopeY, scopeW, scopeH);
-      ctx.restore();
+      // A. Deep OLED Backdrop + Lightning Phosphor Flash + Dynamic Mandelbrot Sky Weave
+      if (isThermal) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, "#100426");
+        skyGrad.addColorStop(0.65, "#230842");
+        skyGrad.addColorStop(1, "#3f0617");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(scopeX, 2, scopeW, H - 4);
+      }
 
-      // 2. Clip the Full-Brightness 14-Octave Mandelbrot Inside the 3 Great Pyramids of Giza!
-      ctx.save();
-      ctx.beginPath();
-      // Left Pyramid (Menkaure: apex 136, 28)
-      ctx.moveTo(100, 66);
-      ctx.lineTo(136, 28);
-      ctx.lineTo(172, 66);
-      ctx.closePath();
-      // Center Great Pyramid of Khufu (Apex 204, 12)
-      ctx.moveTo(148, 66);
-      ctx.lineTo(204, 12);
-      ctx.lineTo(260, 66);
-      ctx.closePath();
-      // Right Pyramid (Khafre: apex 272, 25)
-      ctx.moveTo(234, 66);
-      ctx.lineTo(272, 25);
-      ctx.lineTo(310, 66);
-      ctx.closePath();
-      ctx.clip();
+      if (thunderEnergy > 0.05) {
+        ctx.fillStyle = `rgba(224, 242, 254, ${thunderEnergy * 0.24})`;
+        ctx.fillRect(scopeX, 2, scopeW, H - 4);
+      }
 
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(offCanvas, scopeX, scopeY, scopeW, scopeH);
-      ctx.restore();
+      // Weave the 14-Octave Deep-Zoom Mandelbrot Fractal into the Sky & Sacred Pyramid when FX are active!
+      if (fractalWeaveSmooth > 0.015) {
+        updateMandelbrotBuffer(st, hpNorm);
+        ctx.save();
+        ctx.globalAlpha = fractalWeaveSmooth * 0.42;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offCanvas, scopeX, 2, scopeW, H - 16);
+        ctx.restore();
+      }
 
-      // 3. Draw Sacred 3D Wireframe Edges, Ridge Lines & Glowing Eye of Horus Capstone on the Pyramids
-      const pyrStroke = st.isDubThrowing
-        ? "#fde047"
-        : st.biPhaseOn
-        ? "#e879f9"
-        : "#fbbf24";
-      ctx.strokeStyle = pyrStroke;
-      ctx.lineWidth = 1.45;
-      ctx.lineJoin = "round";
+      // B. Sacred 3D Giza Pyramid Wireframe & Concentric Echo Delay Rings (Emerges with THROW / BI-PHASE / RING MOD / FLANGE!)
+      if (pyramidWeaveSmooth > 0.015) {
+        ctx.save();
+        ctx.globalAlpha = pyramidWeaveSmooth;
 
-      // Left & Right Flanking Pyramids + 3D Center Ridge
-      [
-        { lx: 100, ax: 136, ay: 28, rx: 172, midX: 144 },
-        { lx: 234, ax: 272, ay: 25, rx: 310, midX: 280 },
-      ].forEach((p) => {
+        // Clip bright Mandelbrot fractal inside the Sacred Pyramid core when fractalWeave is active
+        if (fractalWeaveSmooth > 0.02) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(154, 65);
+          ctx.lineTo(204, 10);
+          ctx.lineTo(254, 65);
+          ctx.closePath();
+          ctx.clip();
+          ctx.globalAlpha = fractalWeaveSmooth * 0.85;
+          ctx.drawImage(offCanvas, scopeX, 2, scopeW, H - 4);
+          ctx.restore();
+        }
+
+        // Expanding Concentric RE-201 Space Echo Delay-Tap Rings from Pyramid Apex (204, 20)
+        if (st.isDubThrowing || st.ringModOn) {
+          for (let rIdx = 0; rIdx < 3; rIdx++) {
+            const rProg = ((phase * 0.85 + rIdx * 0.333) % 1.0);
+            const rRad = 8 + rProg * 64;
+            const rAlpha = (1 - rProg) * 0.55 * pyramidWeaveSmooth;
+            ctx.strokeStyle = st.ringModOn
+              ? `rgba(244, 114, 182, ${rAlpha})`
+              : `rgba(251, 191, 36, ${rAlpha})`;
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.arc(204, 20, rRad, Math.PI * 1.08, Math.PI * 1.92);
+            ctx.stroke();
+          }
+        }
+
+        // Precision OP-1 3D Sacred Pyramid Wireframe + Floating Eye of Horus Capstone
+        ctx.strokeStyle = st.biPhaseOn
+          ? "rgba(232, 121, 249, 0.72)"
+          : st.ringModOn
+          ? "rgba(244, 114, 182, 0.72)"
+          : "rgba(251, 191, 36, 0.72)";
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.moveTo(p.lx, 66);
-        ctx.lineTo(p.ax, p.ay);
-        ctx.lineTo(p.rx, 66);
-        ctx.closePath();
-        ctx.moveTo(p.ax, p.ay);
-        ctx.lineTo(p.midX, 66);
+        ctx.moveTo(154, 65);
+        ctx.lineTo(204, 10);
+        ctx.lineTo(254, 65);
+        ctx.moveTo(204, 10);
+        ctx.lineTo(214, 65);
         ctx.stroke();
+
+        // Illuminated Pyramidion Capstone Triangle
+        ctx.fillStyle = "rgba(253, 224, 71, 0.16)";
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(204, 10);
+        ctx.lineTo(192, 23);
+        ctx.lineTo(216, 23);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(204, 18.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Crescent Moon / Thermal Orb in Upper Right Sky
+      ctx.strokeStyle = isThermal ? "#fbbf24" : "rgba(56, 189, 248, 0.45)";
+      ctx.fillStyle = isThermal
+        ? "rgba(251, 191, 36, 0.28)"
+        : "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(298, 14, 5.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // C. Steep Southeast Asian Karst Limestone Mountain Peaks
+      ctx.fillStyle = isThermal
+        ? "rgba(46, 16, 101, 0.58)"
+        : "rgba(6, 13, 24, 0.78)";
+      ctx.strokeStyle =
+        thunderEnergy > 0.3
+          ? "#e0f2fe"
+          : isThermal
+          ? "#c084fc"
+          : st.flangeOn
+          ? "#2dd4bf"
+          : "rgba(56, 189, 248, 0.3)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(scopeX, 65);
+      ctx.lineTo(scopeX, 48);
+      ctx.lineTo(112, 34);
+      ctx.lineTo(124, 34);
+      ctx.lineTo(135, 49);
+      ctx.lineTo(162, 27);
+      ctx.lineTo(173, 29);
+      ctx.lineTo(188, 48);
+      ctx.lineTo(226, 26);
+      ctx.lineTo(238, 30);
+      ctx.lineTo(254, 47);
+      ctx.lineTo(286, 31);
+      ctx.lineTo(314, 45);
+      ctx.lineTo(314, 65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // D. UH-1 "HUEY" HELICOPTER SWEEPING SEARCHLIGHT CONE
+      {
+        const beamSwing = Math.sin(phase * 0.75) * 14;
+        const noseX = huey.x + huey.facing * 10;
+        const noseY = huey.y + 3;
+        const groundX = huey.x + huey.facing * 24 + beamSwing;
+        const beamGrad = ctx.createLinearGradient(noseX, noseY, groundX, 65);
+        beamGrad.addColorStop(
+          0,
+          anyFx
+            ? "rgba(255, 30, 66, 0.32)"
+            : isThermal
+            ? "rgba(254, 240, 138, 0.28)"
+            : "rgba(56, 189, 248, 0.2)"
+        );
+        beamGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(noseX, noseY);
+        ctx.lineTo(groundX - 16, 65);
+        ctx.lineTo(groundX + 16, 65);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // E. Tropical Jungle Palm Trees (Calm when idle; whip with Sub-Bass / Blast / Rotor Wash!)
+      const blastWind =
+        (hutDamage[0] +
+          hutDamage[1] +
+          hutDamage[2] +
+          hueyDmg +
+          subWaveEnergy * 1.4 +
+          thunderEnergy * 1.2) *
+        Math.sin(phase * 14) *
+        3.6;
+      [
+        { tx: 112, ty: 65, h: 31 },
+        { tx: 170, ty: 65, h: 34 },
+        { tx: 242, ty: 65, h: 32 },
+        { tx: 298, ty: 65, h: 29 },
+      ].forEach((tree, tIdx) => {
+        const rotorWash =
+          Math.abs(huey.x - tree.tx) < 34
+            ? Math.sin(phase * 9) * (anyFx ? 1.4 : 0.45)
+            : 0;
+        const idleSway = Math.sin(phase * 0.65 + tIdx * 1.4) * (anyFx ? 1.6 : 0.35);
+        const sway = idleSway + blastWind + rotorWash;
+        const crownX = tree.tx + sway;
+        const crownY = tree.ty - tree.h;
+
+        ctx.strokeStyle = isThermal ? "#f97316" : "rgba(0, 255, 163, 0.46)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(tree.tx, tree.ty);
+        ctx.quadraticCurveTo(
+          tree.tx + sway * 0.4,
+          tree.ty - tree.h * 0.5,
+          crownX,
+          crownY
+        );
+        ctx.stroke();
+
+        ctx.strokeStyle = isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.lineWidth = 0.95;
+        [-1.3, -0.65, 0, 0.65, 1.3].forEach((ang) => {
+          const fx = crownX + Math.sin(ang) * 10.0 + sway * 0.35;
+          const fy = crownY + Math.abs(ang) * 4.5 - 1.5;
+          ctx.beginPath();
+          ctx.moveTo(crownX, crownY);
+          ctx.quadraticCurveTo((crownX + fx) * 0.5, crownY - 3.5, fx, fy);
+          ctx.stroke();
+        });
       });
 
-      // Center Great Pyramid of Khufu + 3D Ridge + Illuminated Golden Capstone (Pyramidion)
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 1.75;
+      for (let h = 0; h < 4; h++) {
+        hutDamage[h] = (hutDamage[h] || 0) * 0.91;
+      }
+
+      // F. Structure 0: Left Stilted Bamboo River House (x: 138)
+      {
+        const dmg = hutDamage[0];
+        const shkX = dmg * Math.sin(phase * 18) * 2.8;
+        const roofLift = dmg * 8;
+        const hx = 138 + shkX;
+
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
+        ctx.fillStyle = isThermal
+          ? "rgba(249, 115, 22, 0.25)"
+          : "rgba(8, 18, 32, 0.92)";
+        ctx.lineWidth = 1.15;
+
+        ctx.beginPath();
+        ctx.moveTo(hx - 10, 61);
+        ctx.lineTo(hx - 10, 70);
+        ctx.moveTo(hx, 61);
+        ctx.lineTo(hx, 69);
+        ctx.moveTo(hx + 10, 61);
+        ctx.lineTo(hx + 10, 70);
+        ctx.moveTo(hx - 14, 58);
+        ctx.lineTo(hx - 17, 68);
+        ctx.moveTo(hx - 12, 58);
+        ctx.lineTo(hx - 15, 68);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.rect(hx - 12, 49, 24, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle =
+          dmg > 0.15 ? "#ffffff" : isThermal ? "#fef08a" : "#fbbf24";
+        ctx.fillRect(hx - 3.5, 52.5, 7, 4.5);
+
+        ctx.save();
+        ctx.translate(hx, 49 - roofLift);
+        ctx.rotate(dmg * 0.32);
+        ctx.fillStyle =
+          dmg > 0.15
+            ? "rgba(255, 30, 66, 0.55)"
+            : isThermal
+            ? "rgba(234, 88, 12, 0.45)"
+            : "rgba(0, 255, 163, 0.18)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-17, 1);
+        ctx.quadraticCurveTo(-7, -3, 0, -11);
+        ctx.quadraticCurveTo(7, -3, 17, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // G. Structure 1: Center Command Bunker & Longhouse (x: 204)
+      {
+        const dmg = hutDamage[1];
+        const shkX = dmg * Math.cos(phase * 18) * 3.0;
+        const roofLift = dmg * 10;
+        const hx = 204 + shkX;
+
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
+        ctx.fillStyle = isThermal
+          ? "rgba(249, 115, 22, 0.28)"
+          : "rgba(8, 18, 32, 0.94)";
+        ctx.lineWidth = 1.2;
+
+        ctx.beginPath();
+        ctx.rect(hx - 18, 49, 36, 15);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isThermal
+          ? "rgba(192, 132, 252, 0.32)"
+          : "rgba(24, 34, 50, 0.95)";
+        ctx.strokeStyle = isThermal ? "#e879f9" : "rgba(0, 255, 163, 0.5)";
+        ctx.lineWidth = 0.9;
+        for (let sb = -18; sb <= 12; sb += 6) {
+          ctx.fillRect(hx + sb, 60.5, 5.5, 3.5);
+          ctx.strokeRect(hx + sb, 60.5, 5.5, 3.5);
+        }
+
+        ctx.fillStyle =
+          dmg > 0.15 ? "#ffffff" : isThermal ? "#fef08a" : "#fbbf24";
+        ctx.fillRect(hx - 13, 52.5, 6, 4.5);
+        ctx.fillRect(hx + 7, 52.5, 6, 4.5);
+        ctx.fillStyle = isThermal ? "#ff1e42" : "#00ffa3";
+        ctx.fillRect(hx - 2.5, 53, 5, 7.5);
+
+        ctx.save();
+        ctx.translate(hx, 49 - roofLift);
+        ctx.rotate(-dmg * 0.25);
+
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(10, -8);
+        ctx.lineTo(12, -21);
+        ctx.stroke();
+        if (anyFx) {
+          ctx.fillStyle = "#ff1e42";
+          ctx.beginPath();
+          ctx.arc(12, -21, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle =
+          dmg > 0.15
+            ? "rgba(255, 30, 66, 0.55)"
+            : isThermal
+            ? "rgba(234, 88, 12, 0.45)"
+            : "rgba(0, 255, 163, 0.18)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-23, 1);
+        ctx.quadraticCurveTo(-14, -4, -9, -7);
+        ctx.lineTo(9, -7);
+        ctx.quadraticCurveTo(14, -4, 23, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-12, -6);
+        ctx.quadraticCurveTo(-5, -9, 0, -13);
+        ctx.quadraticCurveTo(5, -9, 12, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // H. Structure 2: Right Bamboo Watchtower (x: 272)
+      {
+        const dmg = hutDamage[2];
+        const swayX = dmg * Math.sin(phase * 20) * 3.5;
+        const roofLift = dmg * 9;
+        const tx = 272 + swayX;
+
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#f97316" : "#38bdf8";
+        ctx.lineWidth = 1.15;
+
+        ctx.beginPath();
+        ctx.moveTo(tx - 8, 65);
+        ctx.lineTo(tx - 5, 38);
+        ctx.moveTo(tx + 8, 65);
+        ctx.lineTo(tx + 5, 38);
+        ctx.moveTo(tx - 7, 58);
+        ctx.lineTo(tx + 6, 46);
+        ctx.moveTo(tx + 7, 58);
+        ctx.lineTo(tx - 6, 46);
+        ctx.stroke();
+
+        ctx.fillStyle = isThermal
+          ? "rgba(254, 240, 138, 0.32)"
+          : "rgba(8, 18, 32, 0.92)";
+        ctx.beginPath();
+        ctx.rect(tx - 8, 31, 16, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(tx, 31 - roofLift);
+        ctx.rotate(dmg * 0.35);
+        ctx.fillStyle =
+          dmg > 0.15 ? "rgba(255, 30, 66, 0.55)" : "rgba(0, 255, 163, 0.2)";
+        ctx.strokeStyle =
+          dmg > 0.15 ? "#ff1e42" : isThermal ? "#fbbf24" : "#00ffa3";
+        ctx.beginPath();
+        ctx.moveTo(-12, 1);
+        ctx.quadraticCurveTo(-4, -3, 0, -9);
+        ctx.quadraticCurveTo(4, -3, 12, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // I. Structure 3: Authentic Vietnam-Era Bell UH-1D "HUEY" Helicopter in Valley Scope
+      {
+        ctx.save();
+        ctx.translate(huey.x, huey.y);
+        const bankAngle =
+          huey.facing * 0.05 + hueyDmg * Math.sin(phase * 22) * 0.38;
+        ctx.rotate(bankAngle);
+        ctx.scale(huey.facing, 1);
+
+        const hStroke =
+          hueyDmg > 0.15
+            ? "#ff1e42"
+            : isThermal
+            ? "#fef08a"
+            : "#38bdf8";
+        const hFill =
+          hueyDmg > 0.15
+            ? "rgba(255, 30, 66, 0.45)"
+            : isThermal
+            ? "rgba(249, 115, 22, 0.38)"
+            : "rgba(8, 18, 32, 0.95)";
+
+        // Low Tubular Landing Skids & Cross Struts
+        ctx.strokeStyle = hStroke;
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(-7.5, 6.6);
+        ctx.lineTo(9.5, 6.6);
+        ctx.lineTo(12.0, 5.0);
+        ctx.moveTo(-4.2, 4.0);
+        ctx.lineTo(-4.8, 6.6);
+        ctx.moveTo(4.8, 4.0);
+        ctx.lineTo(4.4, 6.6);
+        ctx.stroke();
+
+        // Bell UH-1D Airframe: Swept Tail Fin, Tapered Tail Boom, Boxy Troop Cabin & Rounded Nose
+        ctx.fillStyle = hFill;
+        ctx.strokeStyle = hStroke;
+        ctx.lineWidth = 1.2;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(-20, -1.2);
+        ctx.lineTo(-23.5, -7.2);
+        ctx.lineTo(-19.5, -7.2);
+        ctx.lineTo(-16.2, -2.4);
+        ctx.lineTo(-7.5, -3.4);
+        // Stepped Lycoming T53 Turbine Doghouse Cowling on Roof
+        ctx.lineTo(-6.2, -5.0);
+        ctx.lineTo(1.5, -5.0);
+        ctx.lineTo(2.6, -3.8);
+        ctx.lineTo(7.2, -3.8);
+        ctx.quadraticCurveTo(12.5, -3.0, 14.0, 1.2);
+        ctx.quadraticCurveTo(12.5, 4.2, 7.2, 4.2);
+        ctx.lineTo(-7.5, 4.2);
+        ctx.lineTo(-20, 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Open Sliding Troop Cargo Door + Door-Gunner Silhouette
+        ctx.fillStyle = "#02050b";
+        ctx.fillRect(-4.8, -2.4, 7.2, 5.4);
+        ctx.strokeStyle = "rgba(0, 255, 163, 0.55)";
+        ctx.lineWidth = 0.85;
+        ctx.strokeRect(-4.8, -2.4, 7.2, 5.4);
+        ctx.beginPath();
+        ctx.moveTo(-1.2, -2.4);
+        ctx.lineTo(-1.2, 3.0);
+        ctx.stroke();
+
+        // Forward Cockpit Greenhouse Windscreen & Chin Bubble
+        ctx.fillStyle =
+          hueyDmg > 0.15 ? "#ff1e42" : isThermal ? "#fef08a" : "rgba(56, 189, 248, 0.38)";
+        ctx.beginPath();
+        ctx.moveTo(4.2, -2.8);
+        ctx.lineTo(11.2, -1.2);
+        ctx.lineTo(12.2, 1.2);
+        ctx.lineTo(4.2, 1.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rotor Mast + Perpendicular Bell Stabilizer Gyro-Bar
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-1.2, -5.0);
+        ctx.lineTo(-1.2, -7.4);
+        const gyroSpan = 4.8 * Math.sin(phase * (anyFx ? 20 : 11));
+        ctx.moveTo(-1.2 - gyroSpan, -6.2);
+        ctx.lineTo(-1.2 + gyroSpan, -6.2);
+        ctx.stroke();
+
+        // Wide 2-Blade Teetering Main Rotor
+        const bladeSpan = 20.5 * Math.cos(phase * (anyFx ? 20 : 11));
+        ctx.strokeStyle =
+          hueyDmg > 0.15 ? "#fbbf24" : "rgba(0, 255, 163, 0.9)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-1.2 - bladeSpan, -7.5);
+        ctx.lineTo(-1.2 + bladeSpan, -7.5);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(-21.7, -7.5);
+        ctx.lineTo(19.3, -7.5);
+        ctx.stroke();
+
+        // Tail Rotor Disc
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.arc(-21.5, -5.0, 2.8, phase * 16, phase * 16 + Math.PI * 1.3);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // J. Foreground River Horizon, Calm Ripples & Drifting Sampan Boat (y: 65..78)
+      ctx.strokeStyle = isThermal ? "#f43f5e" : "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(148, 66);
-      ctx.lineTo(204, 12);
-      ctx.lineTo(260, 66);
-      ctx.closePath();
-      ctx.moveTo(204, 12);
-      ctx.lineTo(214, 66);
+      ctx.moveTo(scopeX, 65);
+      ctx.lineTo(scopeX + scopeW, 65);
       ctx.stroke();
 
-      // Glowing Pyramidion Capstone Triangle + Eye of Ra / Horus at Apex (x: 204, y: 12..25)
-      ctx.fillStyle = "rgba(254, 240, 138, 0.24)";
-      ctx.strokeStyle = "#00ffa3";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(204, 12);
-      ctx.lineTo(190, 26);
-      ctx.lineTo(218, 26);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.strokeStyle = isThermal
+        ? "rgba(251, 191, 36, 0.3)"
+        : "rgba(56, 189, 248, 0.2)";
+      ctx.lineWidth = 0.85;
+      for (let rx = scopeX + 12; rx < scopeX + scopeW - 12; rx += 32) {
+        const ripShift = Math.sin(phase * 1.2 + rx * 0.1) * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(rx + ripShift, 70);
+        ctx.lineTo(rx + 14 + ripShift, 70);
+        ctx.moveTo(rx + 5 - ripShift, 74);
+        ctx.lineTo(rx + 16 - ripShift, 74);
+        ctx.stroke();
+      }
 
-      // All-Seeing Eye Inside Capstone
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(204, 21, 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      {
+        const boatX = 172 + Math.sin(phase * 0.18) * 24;
+        const boatY = 71 + Math.sin(phase * 1.4) * 0.45;
+        ctx.save();
+        ctx.translate(boatX, boatY);
+        ctx.fillStyle = isThermal ? "#f97316" : "#081424";
+        ctx.strokeStyle = isThermal ? "#fef08a" : "#00ffa3";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-11, -1.5);
+        ctx.quadraticCurveTo(0, 3.0, 11, -1.5);
+        ctx.lineTo(7, 1.8);
+        ctx.lineTo(-7, 1.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-      // 4. Twin Hieroglyphic Obelisks & Great Sphinx Silhouette on the Desert Dunes
-      ctx.fillStyle = "#060b14";
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.15;
-      // Left Obelisk (x: 112)
-      ctx.beginPath();
-      ctx.moveTo(109, 66);
-      ctx.lineTo(110.5, 42);
-      ctx.lineTo(112, 38);
-      ctx.lineTo(113.5, 42);
-      ctx.lineTo(115, 66);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+        ctx.strokeStyle = isThermal ? "#fef08a" : "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(-3, -1.5);
+        ctx.lineTo(-3, -5.8);
+        ctx.moveTo(-6.2, -5.3);
+        ctx.lineTo(-3, -8.0);
+        ctx.lineTo(0.2, -5.3);
+        ctx.closePath();
+        ctx.moveTo(-2, -4);
+        ctx.lineTo(-7, 3.2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Great Sphinx Guardian Silhouette in Foreground Right (x: 244..274, y: 54..66)
-      ctx.fillStyle = "#070d19";
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(242, 66);
-      ctx.lineTo(242, 62);
-      ctx.lineTo(250, 62);
-      ctx.lineTo(252, 53);
-      ctx.lineTo(258, 52);
-      ctx.lineTo(261, 58);
-      ctx.lineTo(274, 59);
-      ctx.lineTo(276, 66);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      // K. OP-1 Helical Dual-Spring Tank Coil Along River Floor (Driven by 🌊 SPRING & ⚡ DUB THROW!)
+      if (springEnergy > 0.02) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(1, springEnergy * 0.95)})`;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        const coilStart = scopeX + 10;
+        const coilEnd = scopeX + scopeW - 10;
+        const turns = 22 + Math.sin(phase * 18) * 3 * springEnergy;
+        for (let cx = coilStart; cx <= coilEnd; cx += 1.5) {
+          const norm = (cx - coilStart) / (coilEnd - coilStart);
+          const env = Math.sin(norm * Math.PI);
+          const cy =
+            73.5 +
+            Math.sin(norm * Math.PI * turns - phase * 22) *
+              (4.2 * springEnergy * env);
+          if (cx === coilStart) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Sweeping Golden Desert Dune Horizon Lines (y: 66..78)
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(scopeX, 66);
-      ctx.quadraticCurveTo(165, 63, 215, 66);
-      ctx.quadraticCurveTo(268, 69, scopeX + scopeW, 65);
-      ctx.stroke();
-
+      // L. OP-1 Subtractive High-Pass Cutoff Horizon Line when 🎛️ TUBBY HP is ON
       if (st.isTubbyFilterActive) {
-        const mistH = Math.max(6, hpNorm * 38);
-        const mistGrad = ctx.createLinearGradient(0, scopeY + scopeH - mistH, 0, scopeY + scopeH);
+        const mistH = Math.max(6, hpNorm * 42);
+        const mistGrad = ctx.createLinearGradient(0, H - mistH, 0, H);
         mistGrad.addColorStop(0, "rgba(0, 255, 163, 0.0)");
-        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.34)");
+        mistGrad.addColorStop(1, "rgba(0, 255, 163, 0.28)");
         ctx.fillStyle = mistGrad;
-        ctx.fillRect(scopeX, scopeY + scopeH - mistH, scopeW, mistH);
+        ctx.fillRect(scopeX, H - mistH, scopeW, mistH);
+
+        ctx.strokeStyle = "#00ffa3";
+        ctx.lineWidth = 1.15;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(scopeX, H - mistH);
+        ctx.lineTo(scopeX + scopeW, H - mistH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // M. Rising Dub Echo Smoke Rings & Flying Debris Sparks
+      for (let s = smokePlumes.length - 1; s >= 0; s--) {
+        const sm = smokePlumes[s];
+        sm.x += sm.vx;
+        sm.y += sm.vy;
+        sm.rad += 0.2;
+        sm.age += 0.02;
+        if (sm.age >= 1.0) {
+          smokePlumes.splice(s, 1);
+          continue;
+        }
+        const alpha = (1 - sm.age) * 0.6;
+        ctx.strokeStyle = st.isDubThrowing
+          ? `rgba(251, 191, 36, ${alpha})`
+          : `rgba(148, 163, 184, ${alpha})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let p = debrisParticles.length - 1; p >= 0; p--) {
+        const pt = debrisParticles[p];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.rot += pt.vRot;
+        pt.age += 0.032;
+        if (pt.age >= 1.0) {
+          debrisParticles.splice(p, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.strokeStyle = pt.color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-3.2, 0);
+        ctx.lineTo(3.2, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // N. Phase-Comb Interference Grid when 🪐 FLANGE is ON
+      if (st.flangeOn) {
+        const combShift = (phase * 5) % 18;
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.24)";
+        ctx.lineWidth = 0.9;
+        for (let gx = scopeX + combShift; gx < scopeX + scopeW; gx += 18) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 4);
+          ctx.lineTo(gx - 10, H - 4);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    };
+
+    // =========================================================================
+    // 4. "APOCALYPSE NOW REDUX" ATMOSPHERIC SUNDOWN HELICOPTER LINE
+    //    Photographic aerial-perspective silhouette blending ("less is more"):
+    //    - 4 foreground helicopters in a progressive-scale line (2 trailing
+    //      OH-6A Loach scouts + 2 leading Bell UH-1D Hueys) with true "evenodd"
+    //      sky-cutout windows and zero artificial wireframe borders
+    //    - 16 distant micro-silhouette helicopters blended into the golden haze
+    //    - Soft solar glare bloom wrapping over the silhouettes & subtle palm
+    //      fronds emerging from the smoky dusk mist below.
+    // =========================================================================
+    const drawMicroHeliSilhouette = (cx, cy, sc, rotorPh, alphaTint = 0.58) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const tone = `rgba(38, 19, 9, ${alphaTint})`;
+      ctx.fillStyle = tone;
+
+      // Tiny Tapered Tail Boom, Swept Fin & Cabin Pod facing right (no wireframe border)
+      ctx.beginPath();
+      ctx.moveTo(-14 * sc, -1.5 * sc);
+      ctx.lineTo(-16 * sc, -5.5 * sc);
+      ctx.lineTo(-14 * sc, -5.5 * sc);
+      ctx.lineTo(-12 * sc, -1.8 * sc);
+      ctx.lineTo(-4 * sc, -2.5 * sc);
+      ctx.lineTo(5 * sc, -2.5 * sc);
+      ctx.quadraticCurveTo(9 * sc, -1.5 * sc, 9.5 * sc, 1.5 * sc);
+      ctx.quadraticCurveTo(8 * sc, 3.2 * sc, 3 * sc, 3.2 * sc);
+      ctx.lineTo(-4 * sc, 2.8 * sc);
+      ctx.lineTo(-14 * sc, 0.2 * sc);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny Skids & Soft Motion-Blurred Flat Rotor
+      ctx.strokeStyle = tone;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-3 * sc, 4.4 * sc);
+      ctx.lineTo(6 * sc, 4.4 * sc);
+      ctx.moveTo(0, -2.5 * sc);
+      ctx.lineTo(0, -5.2 * sc);
+      const rSpan = (14 + Math.cos(rotorPh) * 2.5) * sc;
+      ctx.moveTo(-rSpan, -5.2 * sc);
+      ctx.lineTo(rSpan, -5.2 * sc);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawReduxForegroundHeli = (
+      cx,
+      cy,
+      sc,
+      isHuey,
+      rotorTiltRad,
+      rotorPh,
+      silColor
+    ) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (isHuey) {
+        // =====================================================================
+        // RIGHT 2 LEAD SHIPS: Atmospheric Bell UH-1D "Huey" Tonal Silhouette
+        // =====================================================================
+        // 1. Long Landing Skids & Cross Struts beneath belly
+        ctx.strokeStyle = silColor;
+        ctx.lineWidth = 1.25 * sc;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-7.5 * sc, 5.6 * sc);
+        ctx.lineTo(10.5 * sc, 5.6 * sc);
+        ctx.lineTo(12.0 * sc, 4.4 * sc);
+        ctx.moveTo(-4.2 * sc, 3.2 * sc);
+        ctx.lineTo(-4.8 * sc, 5.6 * sc);
+        ctx.moveTo(5.2 * sc, 3.2 * sc);
+        ctx.lineTo(4.8 * sc, 5.6 * sc);
+        ctx.stroke();
+
+        // 2. Long Tapered Tail Boom, Swept Vertical Fin, Stepped Turbine Roof & Boxy Cabin
+        //    Uses "evenodd" fill rule so cabin/cockpit windows are TRUE transparent cutouts
+        //    letting the actual sundown sky & solar glow behind the helicopter shine through!
+        ctx.fillStyle = silColor;
+        ctx.beginPath();
+        // Outer Fuselage Silhouette (Clockwise)
+        ctx.moveTo(-25.5 * sc, -2.6 * sc);
+        ctx.lineTo(-29.2 * sc, -8.5 * sc);
+        ctx.lineTo(-26.4 * sc, -8.7 * sc);
+        ctx.lineTo(-22.8 * sc, -3.4 * sc);
+        ctx.lineTo(-8.2 * sc, -1.8 * sc);
+        ctx.lineTo(-6.8 * sc, -4.4 * sc);
+        ctx.lineTo(1.8 * sc, -4.4 * sc);
+        ctx.lineTo(3.0 * sc, -3.2 * sc);
+        ctx.lineTo(8.2 * sc, -3.0 * sc);
+        ctx.quadraticCurveTo(13.2 * sc, -1.8 * sc, 14.2 * sc, 1.4 * sc);
+        ctx.quadraticCurveTo(13.0 * sc, 3.8 * sc, 8.0 * sc, 3.8 * sc);
+        ctx.lineTo(-7.8 * sc, 3.4 * sc);
+        ctx.lineTo(-25.5 * sc, -0.6 * sc);
+        ctx.closePath();
+
+        // True Sky-Cutout Window 1: Rear Troop Cargo Door Window
+        ctx.rect(-2.4 * sc, -1.8 * sc, 3.1 * sc, 2.7 * sc);
+        // True Sky-Cutout Window 2: Forward Cabin Door Window
+        ctx.rect(1.9 * sc, -1.8 * sc, 3.3 * sc, 2.7 * sc);
+        // True Sky-Cutout Window 3: Forward Pilot Windscreen
+        ctx.moveTo(6.6 * sc, -2.0 * sc);
+        ctx.lineTo(11.2 * sc, -0.8 * sc);
+        ctx.lineTo(11.6 * sc, 0.9 * sc);
+        ctx.lineTo(6.6 * sc, 0.9 * sc);
+        ctx.closePath();
+
+        ctx.fill("evenodd");
+
+        // Synchronized Elevator Fin on Tail Boom
+        ctx.strokeStyle = silColor;
+        ctx.lineWidth = 1.05 * sc;
+        ctx.beginPath();
+        ctx.moveTo(-19.5 * sc, -2.2 * sc);
+        ctx.lineTo(-22.2 * sc, -1.2 * sc);
+        ctx.stroke();
+
+        // 3. Tall Rotor Mast, Bell Stabilizer Bar & Forward-Tilted Wide 2-Blade Main Rotor
+        const mastX = -0.8 * sc;
+        const hubY = -7.6 * sc;
+        ctx.strokeStyle = silColor;
+        ctx.lineWidth = 1.2 * sc;
+        ctx.beginPath();
+        ctx.moveTo(mastX, -4.4 * sc);
+        ctx.lineTo(mastX, hubY);
+        const gyroW = 4.2 * sc;
+        ctx.moveTo(mastX - gyroW, -6.1 * sc);
+        ctx.lineTo(mastX + gyroW, -6.1 * sc);
+        ctx.stroke();
+
+        // Forward-Tilted (+7.5 deg) Wide 2-Blade Main Rotor with Natural Motion Blur
+        ctx.save();
+        ctx.translate(mastX, hubY);
+        ctx.rotate(rotorTiltRad);
+        const span = 24.5 * sc;
+        ctx.strokeStyle = silColor;
+        ctx.lineWidth = 1.15 * sc;
+        ctx.beginPath();
+        ctx.moveTo(-span, 0);
+        ctx.lineTo(span, 0);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // =====================================================================
+        // LEFT 2 TRAILING SHIPS: Compact OH-6A "Loach" Teardrop Scout Silhouette
+        // =====================================================================
+        // 1. High-Mounted Landing Skids & Struts
+        ctx.strokeStyle = silColor;
+        ctx.lineWidth = 1.2 * sc;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-5.5 * sc, 6.0 * sc);
+        ctx.lineTo(8.5 * sc, 6.0 * sc);
+        ctx.lineTo(9.8 * sc, 4.9 * sc);
+        ctx.moveTo(-2.5 * sc, 3.4 * sc);
+        ctx.lineTo(-3.2 * sc, 6.0 * sc);
+        ctx.moveTo(4.2 * sc, 3.4 * sc);
+        ctx.lineTo(3.8 * sc, 6.0 * sc);
+        ctx.stroke();
+
+        // 2. Rounded Egg/Teardrop Fuselage & Slender Boom with True "evenodd" Window Cutouts
+        ctx.fillStyle = silColor;
+        ctx.beginPath();
+        ctx.moveTo(-19.5 * sc, -2.2 * sc);
+        ctx.lineTo(-21.8 * sc, -6.5 * sc);
+        ctx.lineTo(-19.6 * sc, -6.5 * sc);
+        ctx.lineTo(-17.8 * sc, -2.6 * sc);
+        ctx.lineTo(-19.5 * sc, 1.5 * sc);
+        ctx.lineTo(-17.2 * sc, -1.2 * sc);
+        ctx.lineTo(-6.2 * sc, -1.6 * sc);
+        ctx.quadraticCurveTo(-1.0 * sc, -4.6 * sc, 5.5 * sc, -3.5 * sc);
+        ctx.quadraticCurveTo(11.2 * sc, -1.6 * sc, 11.4 * sc, 1.8 * sc);
+        ctx.quadraticCurveTo(10.0 * sc, 4.4 * sc, 3.5 * sc, 4.4 * sc);
+        ctx.quadraticCurveTo(-3.8 * sc, 4.2 * sc, -6.5 * sc, 0.2 * sc);
+        ctx.lineTo(-19.5 * sc, -1.2 * sc);
+        ctx.closePath();
+
+        // True Sky-Cutout Open Scout Door & Bubble Canopy
+        ctx.rect(-1.4 * sc, -1.8 * sc, 2.5 * sc, 4.0 * sc);
+        ctx.moveTo(3.0 * sc, -2.1 * sc);
+        ctx.quadraticCurveTo(8.3 * sc, -1.1 * sc, 8.6 * sc, 1.5 * sc);
+        ctx.lineTo(3.0 * sc, 1.5 * sc);
+        ctx.closePath();
+
+        ctx.fill("evenodd");
+
+        // 3. Rotor Mast & Level Main Rotor Disc
+        const mastX = 0.8 * sc;
+        const hubY = -6.0 * sc;
+        ctx.strokeStyle = silColor;
+        ctx.lineWidth = 1.1 * sc;
+        ctx.beginPath();
+        ctx.moveTo(mastX, -3.8 * sc);
+        ctx.lineTo(mastX, hubY);
+        const span = 18.5 * sc;
+        ctx.moveTo(mastX - span, hubY);
+        ctx.lineTo(mastX + span, hubY);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    };
+
+    const drawApocalypseStartupIntro = (W, H, prog, alpha) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Phase 1: CRT/OLED Horizontal Vector Aperture Unfold (prog: 0.0 -> 0.08)
+      const aperture =
+        prog < 0.08 ? Math.min(1, Math.pow(prog / 0.08, 0.65)) : 1.0;
+      const halfH = H * 0.5 * aperture;
+      const midY = H * 0.5;
+
+      ctx.beginPath();
+      ctx.rect(0, midY - halfH, W, halfH * 2);
+      ctx.clip();
+
+      // 1. Rich "Apocalypse Now Redux" Golden-Ochre & Warm Umber Sundown Sky Gradient
+      const sunSink = prog * 7.0; // Sun slowly sets over the 6-second sequence
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, "#4a2711");
+      skyGrad.addColorStop(0.28, "#7c3d16");
+      skyGrad.addColorStop(0.54, "#683314");
+      skyGrad.addColorStop(0.78, "#381d0d");
+      skyGrad.addColorStop(1, "#120a05");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Colossal Glowing Orange-Crimson Sundown Disc (Positioned Right-of-Center)
+      const sunX = 186;
+      const sunY = 23.5 + sunSink;
+      const sunR = 27.5;
+
+      // Warm Outer Atmospheric Solar Halo
+      const haloGrad = ctx.createRadialGradient(
+        sunX,
+        sunY,
+        sunR * 0.15,
+        sunX,
+        sunY,
+        sunR * 2.2
+      );
+      haloGrad.addColorStop(0, "rgba(254, 240, 138, 0.62)");
+      haloGrad.addColorStop(0.42, "rgba(249, 115, 22, 0.42)");
+      haloGrad.addColorStop(0.72, "rgba(220, 38, 38, 0.2)");
+      haloGrad.addColorStop(1, "rgba(120, 40, 15, 0.0)");
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Smooth Gradient Solar Disc (Bright Golden Top -> Deep Fiery Orange-Red Base)
+      const discGrad = ctx.createLinearGradient(
+        sunX,
+        sunY - sunR,
+        sunX,
+        sunY + sunR
+      );
+      discGrad.addColorStop(0, "#fde047");
+      discGrad.addColorStop(0.35, "#f97316");
+      discGrad.addColorStop(0.75, "#dc2626");
+      discGrad.addColorStop(1, "#991b1b");
+      ctx.fillStyle = discGrad;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft Drifting Amber-Umber Mist Veiling the Lower Half of the Sun & Mid-Sky
+      const hazeGrad = ctx.createLinearGradient(0, 30, 0, 62);
+      hazeGrad.addColorStop(0, "rgba(115, 56, 20, 0.0)");
+      hazeGrad.addColorStop(0.45, "rgba(96, 48, 19, 0.58)");
+      hazeGrad.addColorStop(0.78, "rgba(68, 35, 15, 0.76)");
+      hazeGrad.addColorStop(1, "rgba(36, 19, 9, 0.0)");
+      ctx.fillStyle = hazeGrad;
+      ctx.fillRect(0, 30, W, 32);
+
+      // 3. Distant Upper-Sky Swarm of 16 Micro-Silhouette Helicopters (Blended into the Haze)
+      const microSwarm = [
+        // Left Sky Cluster (5 ships)
+        { x: 14, y: 25.8, sc: 0.16, spd: 12, a: 0.48 },
+        { x: 22, y: 27.2, sc: 0.15, spd: 13, a: 0.44 },
+        { x: 36, y: 20.4, sc: 0.22, spd: 15, a: 0.62 },
+        { x: 50, y: 26.5, sc: 0.18, spd: 14, a: 0.52 },
+        { x: 62, y: 28.2, sc: 0.15, spd: 13, a: 0.45 },
+        // Left-Edge of Sun Cluster (5 ships)
+        { x: 108, y: 27.8, sc: 0.18, spd: 14, a: 0.58 },
+        { x: 116, y: 25.6, sc: 0.20, spd: 15, a: 0.64 },
+        { x: 124, y: 23.8, sc: 0.21, spd: 16, a: 0.68 },
+        { x: 127, y: 27.4, sc: 0.17, spd: 14, a: 0.55 },
+        { x: 150, y: 25.4, sc: 0.19, spd: 15, a: 0.58 },
+        // Across Right Half of Sun & Right Sky Cluster (6 ships)
+        { x: 178, y: 25.0, sc: 0.14, spd: 12, a: 0.42 },
+        { x: 204, y: 26.0, sc: 0.20, spd: 15, a: 0.62 },
+        { x: 214, y: 23.4, sc: 0.22, spd: 16, a: 0.66 },
+        { x: 230, y: 28.0, sc: 0.19, spd: 15, a: 0.56 },
+        { x: 264, y: 24.8, sc: 0.21, spd: 16, a: 0.58 },
+        { x: 286, y: 26.2, sc: 0.17, spd: 14, a: 0.48 },
+      ];
+
+      microSwarm.forEach((m, idx) => {
+        const mx = m.x + prog * m.spd;
+        const my = m.y + Math.sin(prog * 3.5 + idx) * 0.35;
+        drawMicroHeliSilhouette(mx, my, m.sc, prog * 140 + idx, m.a);
+      });
+
+      // 4. Minimalist Smoky Dusk Jungle Mist & Soft Palm Frond Silhouettes at Bottom (No Lumps or River!)
+      const lowerMistGrad = ctx.createLinearGradient(0, 52, 0, H);
+      lowerMistGrad.addColorStop(0, "rgba(42, 22, 10, 0.0)");
+      lowerMistGrad.addColorStop(0.5, "rgba(22, 12, 6, 0.72)");
+      lowerMistGrad.addColorStop(1, "rgba(10, 6, 3, 0.96)");
+      ctx.fillStyle = lowerMistGrad;
+      ctx.fillRect(0, 52, W, H - 52);
+
+      // Subtle, Soft-Blended Coconut Palm Silhouettes Emerging from the Lower Mist (No Outlines!)
+      const palmCrowns = [
+        { tx: 118, ty: 78, h: 14, lean: -1.8, a: 0.42 },
+        { tx: 132, ty: 77, h: 16, lean: 1.4, a: 0.52 },
+        { tx: 145, ty: 76, h: 17, lean: -1.5, a: 0.58 },
+        { tx: 158, ty: 77, h: 15, lean: 1.8, a: 0.50 },
+        { tx: 174, ty: 78, h: 14, lean: -1.2, a: 0.44 },
+        { tx: 224, ty: 78, h: 13, lean: 1.8, a: 0.38 },
+        { tx: 248, ty: 77, h: 14.5, lean: -1.5, a: 0.44 },
+      ];
+      palmCrowns.forEach((p, pIdx) => {
+        const sway = Math.sin(prog * 2.5 + pIdx) * 0.45;
+        const cx = p.tx + p.lean + sway;
+        const cy = p.ty - p.h;
+        const palmTone = `rgba(16, 9, 5, ${p.a})`;
+
+        ctx.strokeStyle = palmTone;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(p.tx, p.ty);
+        ctx.quadraticCurveTo(p.tx + p.lean * 0.4, p.ty - p.h * 0.5, cx, cy);
+        ctx.stroke();
+
+        ctx.lineWidth = 0.85;
+        [-1.3, -0.75, -0.25, 0.25, 0.75, 1.3].forEach((ang) => {
+          const fx = cx + Math.sin(ang) * 5.2;
+          const fy = cy + Math.abs(ang) * 2.3 - 0.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.quadraticCurveTo((cx + fx) * 0.5, cy - 1.8, fx, fy);
+          ctx.stroke();
+        });
+      });
+
+      // 5. Foreground Line of 4 Progressive-Scale Helicopters (Depth-Graded Atmospheric Tones)
+      const fgLine = [
+        // Left 2 Trailing OH-6A "Loach" Scouts (softer warm umber so they sit deep in the haze)
+        {
+          x0: 18,
+          y0: 46.5,
+          sc: 0.54,
+          isHuey: false,
+          tilt: 0.02,
+          spd: 20,
+          tone: "rgba(30, 16, 9, 0.80)",
+        },
+        {
+          x0: 74,
+          y0: 45.2,
+          sc: 0.70,
+          isHuey: false,
+          tilt: 0.03,
+          spd: 22,
+          tone: "rgba(25, 13, 7, 0.85)",
+        },
+        // Right 2 Lead Bell UH-1D "Huey" Slicks (deeper warm espresso-charcoal)
+        {
+          x0: 144,
+          y0: 43.8,
+          sc: 0.88,
+          isHuey: true,
+          tilt: 0.11,
+          spd: 24,
+          tone: "rgba(19, 10, 5, 0.90)",
+        },
+        {
+          x0: 238,
+          y0: 41.2,
+          sc: 1.14,
+          isHuey: true,
+          tilt: 0.13,
+          spd: 26,
+          tone: "rgba(15, 8, 4, 0.93)",
+        },
+      ];
+
+      fgLine.forEach((h, idx) => {
+        const hx = h.x0 + prog * h.spd;
+        const hy =
+          h.y0 -
+          prog * 1.5 +
+          Math.sin(prog * 3.0 + idx * 1.1) * 0.45;
+        drawReduxForegroundHeli(
+          hx,
+          hy,
+          h.sc,
+          h.isHuey,
+          h.tilt,
+          prog * 125 + idx * 1.3,
+          h.tone
+        );
+      });
+
+      // 6. Atmospheric Solar-Glare Bloom & Golden Mist Veil OVER the Helicopters
+      //    Wraps the warm sunset light across the silhouettes so they never look pasted on!
+      const lensVeil = ctx.createRadialGradient(
+        sunX,
+        sunY,
+        sunR * 0.3,
+        sunX,
+        sunY,
+        sunR * 3.0
+      );
+      lensVeil.addColorStop(0, "rgba(251, 191, 36, 0.22)");
+      lensVeil.addColorStop(0.5, "rgba(234, 88, 12, 0.14)");
+      lensVeil.addColorStop(1, "rgba(120, 53, 15, 0.05)");
+      ctx.fillStyle = lensVeil;
+      ctx.fillRect(0, 0, W, H);
+
+      // CRT Aperture Top & Bottom Scanline Bezel Lips during initial unfold
+      if (aperture < 0.99) {
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, midY - halfH);
+        ctx.lineTo(W, midY - halfH);
+        ctx.moveTo(0, midY + halfH);
+        ctx.lineTo(W, midY + halfH);
+        ctx.stroke();
       }
 
       ctx.restore();
@@ -2891,7 +2225,42 @@ export function HiltonDubScopeCanvas({
         st.isDubSirenActive ||
         Boolean(st.activePulseFx);
 
-      // STRICT RULE: Predator ONLY shoots when at least one Dub Effect or Trigger is active!
+      // Smoothly weave in Mandelbrot Fractal & Sacred 3D Pyramid based on active Dub FX!
+      const targetFractalWeave =
+        st.biPhaseOn || st.flangeOn || st.ringModOn
+          ? 0.95
+          : st.isDubThrowing
+          ? 0.45
+          : 0.0;
+      const targetPyramidWeave =
+        st.isDubThrowing || st.ringModOn || st.biPhaseOn || st.flangeOn
+          ? 0.92
+          : 0.0;
+
+      fractalWeaveSmooth += (targetFractalWeave - fractalWeaveSmooth) * 0.045;
+      pyramidWeaveSmooth += (targetPyramidWeave - pyramidWeaveSmooth) * 0.05;
+
+      if (st.activePulseFx === "spring") {
+        springEnergy = Math.max(springEnergy, 1.0);
+      } else if (st.isDubThrowing) {
+        springEnergy = Math.max(springEnergy * 0.96, 0.36);
+      } else {
+        springEnergy *= 0.93;
+      }
+
+      if (st.activePulseFx === "thunder") {
+        thunderEnergy = Math.max(thunderEnergy, 1.0);
+      } else {
+        thunderEnergy *= 0.94;
+      }
+
+      if (st.activePulseFx === "horn" || st.activePulseFx === "syndrum") {
+        subWaveEnergy = Math.max(subWaveEnergy, 1.0);
+      } else {
+        subWaveEnergy *= 0.92;
+      }
+
+      // Predator ONLY fires when at least one Dub Effect or Trigger is active
       const curSig = `${st.isDubThrowing ? 1 : 0}-${
         st.isTubbyFilterActive ? st.tubbyStepFreq : 0
       }-${st.biPhaseOn ? 1 : 0}-${st.flangeOn ? 1 : 0}-${
@@ -2905,24 +2274,29 @@ export function HiltonDubScopeCanvas({
       if (anyFx) {
         autoShotCooldown -= 1;
         const fireInterval =
-          st.isDubSirenActive || st.activePulseFx ? 18 : 38;
+          st.isDubSirenActive || st.activePulseFx ? 20 : 42;
         if (autoShotCooldown <= 0) {
           spawnRedLaserShot(1.15);
           autoShotCooldown = fireInterval;
         }
       } else {
-        autoShotCooldown = 12;
+        autoShotCooldown = 14;
       }
 
-      const speed = anyFx ? 0.055 : st.isPlaying ? 0.035 : 0.018;
+      // Calm, weighted OP-1 motion cadence: near-still when idle (0.0032), responsive when FX are active (0.015)
+      const speed = anyFx ? 0.015 : st.isPlaying ? 0.0055 : 0.0032;
       phase = (phase + speed) % (Math.PI * 200);
+      if (introProg < 1.0) {
+        introProg = Math.min(1.0, introProg + 0.00265);
+      }
 
       const W = 316;
       const H = 82;
-      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      // +0.5px physical pixel-center alignment for ultra-crisp OP-1 hairline strokes
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0.5, 0.5);
+      ctx.clearRect(-1, -1, W + 2, H + 2);
 
-      ctx.fillStyle = "#04070e";
+      ctx.fillStyle = "#02050b";
       ctx.fillRect(0, 0, W, H);
 
       const hpNorm = st.isTubbyFilterActive
@@ -2931,64 +2305,74 @@ export function HiltonDubScopeCanvas({
 
       const scopeX = 94;
       const scopeW = W - scopeX - 2;
-      const trojanTargetNow = getTrojanCenturionTarget(
-        targetStructIdx,
-        phase,
-        anyFx
-      );
-      const activeTarget =
-        st.sceneMode === "jungle"
-          ? getVillageTarget(targetStructIdx, phase)
-          : st.sceneMode === "trojan"
-          ? { x: trojanTargetNow.x - 8, y: trojanTargetNow.y - 10 }
-          : { x: 204, y: 21 };
+      const activeTarget = getVillageTarget(targetStructIdx, phase);
 
-      // Advance active impact shockwaves
       for (let i = impactWaves.length - 1; i >= 0; i--) {
-        impactWaves[i].age += 0.022;
+        impactWaves[i].age += 0.02;
         if (impactWaves[i].age >= 1.0) {
           impactWaves.splice(i, 1);
         }
       }
 
-      // 1. Render Active Scope Scene (Jungle Village Raid | Olympus vs Trojans & Centurions | Pharaoh Mandelbrot Pyramids)
-      if (st.sceneMode === "jungle") {
+      // Smooth 6-second Sundown Dissolve from "Apocalypse Now Redux" Helicopter Line (0.0 -> 1.0) into Tactical Valley Scope (0.76 -> 1.0)
+      const valleyAlpha =
+        introProg < 0.76 ? 0.0 : Math.min(1.0, (introProg - 0.76) / 0.24);
+
+      if (valleyAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = valleyAlpha;
+        // 1. Render Unified OP-1 Predator Jungle + Fractal/Pyramid Weave Scene
         drawJungleVillageScope(scopeX, scopeW, H, st, anyFx, hpNorm);
-      } else if (st.sceneMode === "trojan") {
-        drawTrojanOlympusScope(scopeX, scopeW, H, st, anyFx, hpNorm);
-      } else {
-        drawUnidirectionalMandelbrot(scopeX, 2, scopeW, H - 4, st, hpNorm);
+        ctx.restore();
       }
 
-      // 1B. If ⚡ THUNDER (or Lightning Crack) is triggered, strike a jagged forked lightning bolt from the sky!
-      if (st.activePulseFx === "thunder") {
-        const boltX =
-          st.sceneMode === "trojan"
-            ? trojanTargetNow.x - 8
-            : st.sceneMode === "mandel"
-            ? 204
-            : scopeX + scopeW * 0.48 + Math.sin(phase * 11) * 28;
+      if (introProg < 0.995) {
+        const introAlpha =
+          introProg < 0.76
+            ? 1.0
+            : Math.max(0.0, 1.0 - (introProg - 0.76) / 0.24);
+        if (introAlpha > 0.01) {
+          drawApocalypseStartupIntro(W, H, introProg, introAlpha);
+        }
+      }
+
+      // 1B. Multi-Branch High-Voltage Lightning Tree & Seismic Rings when ⚡ THUNDER is triggered!
+      if (thunderEnergy > 0.12) {
+        const boltX = 204 + Math.sin(phase * 7) * 22;
         ctx.save();
+        ctx.globalAlpha = Math.min(1, thunderEnergy * 1.15);
         ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(boltX - 8, 2);
-        ctx.lineTo(boltX + 4, 21);
-        ctx.lineTo(boltX - 5, 34);
-        ctx.lineTo(boltX + 7, 50);
-        ctx.lineTo(boltX, 65);
-        // Forked secondary branch
-        ctx.moveTo(boltX - 5, 34);
-        ctx.lineTo(boltX - 18, 52);
+        ctx.moveTo(boltX - 6, 2);
+        ctx.lineTo(boltX + 5, 18);
+        ctx.lineTo(boltX - 4, 31);
+        ctx.lineTo(boltX + 6, 47);
+        ctx.lineTo(boltX - 1, 65);
+        // Left & Right Forked Branches
+        ctx.moveTo(boltX + 5, 18);
+        ctx.lineTo(boltX + 21, 36);
+        ctx.lineTo(boltX + 26, 49);
+        ctx.moveTo(boltX - 4, 31);
+        ctx.lineTo(boltX - 19, 48);
+        ctx.lineTo(boltX - 14, 59);
         ctx.stroke();
 
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+
+        // Seismic Ground Shockwave Oval at Lightning Strike Point
+        const groundRad = (1.0 - thunderEnergy) * 38 + 6;
+        ctx.strokeStyle = `rgba(253, 224, 71, ${thunderEnergy * 0.8})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(boltX - 1, 66, groundRad, groundRad * 0.22, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      // 2. Advance & Render Traveling Hero Laser Bolts (Predator Plasma / Zeus Thunderbolt / Pharaoh Uraeus Solar Beam)
+      // 2. Advance & Render Traveling Predator Plasma Bolts
       const startX = 65;
       const startY = 26.5;
       let hasMuzzleFlash = false;
@@ -2999,26 +2383,10 @@ export function HiltonDubScopeCanvas({
         shot.prog += shot.speed;
         if (shot.prog < 0.2) hasMuzzleFlash = true;
 
-        const tTgt = getTrojanCenturionTarget(shot.targetIdx, phase, anyFx);
-        const destX =
-          st.sceneMode === "jungle"
-            ? shot.targetIdx === 3
-              ? hueyNow.x
-              : shot.destX
-            : st.sceneMode === "trojan"
-            ? tTgt.x - 8
-            : 204;
-        const destY =
-          st.sceneMode === "jungle"
-            ? shot.targetIdx === 3
-              ? hueyNow.y
-              : shot.destY
-            : st.sceneMode === "trojan"
-            ? tTgt.y - 10
-            : 22 + shot.yOffset * 0.5;
+        const destX = shot.targetIdx === 3 ? hueyNow.x : shot.destX;
+        const destY = shot.targetIdx === 3 ? hueyNow.y : shot.destY;
 
         if (shot.prog >= 1.0) {
-          // Bolt hit target!
           impactWaves.push({
             age: 0.01,
             x: destX,
@@ -3026,46 +2394,38 @@ export function HiltonDubScopeCanvas({
             cx: 0.0,
             cy: (shot.yOffset / 40) * 0.5,
             strength: shot.strength,
+            fxType: shot.fxType,
           });
 
-          if (st.sceneMode === "jungle" || st.sceneMode === "trojan") {
-            const hitSlot = shot.targetIdx % 4;
-            hutDamage[hitSlot] = Math.min(
-              1.0,
-              (hutDamage[hitSlot] || 0) + 0.85
-            );
-            // Spawn flying shield/bamboo sparks
-            for (let p = 0; p < 7; p++) {
-              const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
-              const spd = 1.4 + Math.random() * 2.4;
-              debrisParticles.push({
-                x: destX,
-                y: destY - 4,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 0.8,
-                rot: Math.random() * Math.PI,
-                vRot: (Math.random() - 0.5) * 0.35,
-                age: 0,
-                color:
-                  st.sceneMode === "trojan" && p % 2 === 1
-                    ? "#00ffa3"
-                    : p % 2 === 0
-                    ? "#ff1e42"
-                    : "#fbbf24",
-              });
-            }
-            // Spawn rising dub smoke rings
-            const smokeCount = st.isDubThrowing ? 3 : 1;
-            for (let sm = 0; sm < smokeCount; sm++) {
-              smokePlumes.push({
-                x: destX + (sm - 0.5) * 5,
-                y: destY - 6 - sm * 3,
-                vx: (Math.random() - 0.5) * 0.35,
-                vy: -0.45 - sm * 0.15,
-                rad: 3 + sm * 2,
-                age: 0,
-              });
-            }
+          const hitSlot = shot.targetIdx % 4;
+          hutDamage[hitSlot] = Math.min(
+            1.0,
+            (hutDamage[hitSlot] || 0) + 0.85
+          );
+          for (let p = 0; p < 6; p++) {
+            const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+            const spd = 1.3 + Math.random() * 2.2;
+            debrisParticles.push({
+              x: destX,
+              y: destY - 4,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.8,
+              rot: Math.random() * Math.PI,
+              vRot: (Math.random() - 0.5) * 0.32,
+              age: 0,
+              color: p % 2 === 0 ? "#ff1e42" : "#fbbf24",
+            });
+          }
+          const smokeCount = st.isDubThrowing ? 3 : 1;
+          for (let sm = 0; sm < smokeCount; sm++) {
+            smokePlumes.push({
+              x: destX + (sm - 0.5) * 5,
+              y: destY - 6 - sm * 3,
+              vx: (Math.random() - 0.5) * 0.3,
+              vy: -0.4 - sm * 0.12,
+              rad: 3 + sm * 2,
+              age: 0,
+            });
           }
 
           laserShots.splice(i, 1);
@@ -3078,23 +2438,16 @@ export function HiltonDubScopeCanvas({
         const tailX = startX + (destX - startX) * tailProg;
         const tailY = startY + (destY - startY) * tailProg;
 
-        // Outer Beam Glow (Olympus Cyan/Gold for Zeus, Solar Gold for Pharaoh, Crimson Plasma for Predator)
-        ctx.strokeStyle =
-          st.sceneMode === "trojan"
-            ? "rgba(0, 255, 163, 0.95)"
-            : st.sceneMode === "mandel"
-            ? "rgba(253, 224, 71, 0.95)"
-            : "rgba(255, 24, 64, 0.95)";
-        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "rgba(255, 24, 64, 0.95)";
+        ctx.lineWidth = 3.0;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(tailX, tailY);
         ctx.lineTo(headX, headY);
         ctx.stroke();
 
-        // Inner White-Hot Laser Core
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.moveTo(
           tailX + (headX - tailX) * 0.35,
@@ -3104,88 +2457,78 @@ export function HiltonDubScopeCanvas({
         ctx.stroke();
       }
 
-      // 3. Draw Expanding Fireball / Echo Shockwave Rings at Impact Site
+      // 3. Draw Expanding Cymatic Hexagons / Shockwave Rings at Impact Site
       for (let i = 0; i < impactWaves.length; i++) {
         const imp = impactWaves[i];
         if (imp.age < 0.65) {
-          const ringAlpha = (1 - imp.age / 0.65) * 0.9;
+          const ringAlpha = (1 - imp.age / 0.65) * 0.88;
+          const rad = 3 + imp.age * 28;
           ctx.strokeStyle =
-            st.sceneMode === "trojan"
-              ? `rgba(0, 255, 163, ${ringAlpha})`
-              : st.sceneMode === "mandel"
-              ? `rgba(253, 224, 71, ${ringAlpha})`
+            imp.fxType === "syndrum"
+              ? `rgba(34, 211, 238, ${ringAlpha})`
               : `rgba(255, 30, 66, ${ringAlpha})`;
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(imp.x, imp.y, 3 + imp.age * 28, 0, Math.PI * 2);
+          if (imp.fxType === "syndrum") {
+            // Hexagonal OP-1 Cymatic Shockwave for Syndrum!
+            for (let k = 0; k < 6; k++) {
+              const a = (k * Math.PI) / 3 + imp.age * 1.5;
+              const hx = imp.x + Math.cos(a) * rad;
+              const hy = imp.y + Math.sin(a) * rad;
+              if (k === 0) ctx.moveTo(hx, hy);
+              else ctx.lineTo(hx, hy);
+            }
+            ctx.closePath();
+          } else {
+            ctx.arc(imp.x, imp.y, rad, 0, Math.PI * 2);
+          }
           ctx.stroke();
 
           if (imp.age < 0.28) {
-            ctx.fillStyle = `rgba(251, 191, 36, ${(1 - imp.age / 0.28) * 0.75})`;
+            ctx.fillStyle = `rgba(251, 191, 36, ${(1 - imp.age / 0.28) * 0.72})`;
             ctx.beginPath();
-            ctx.arc(imp.x, imp.y, 6 * (1 - imp.age / 0.28), 0, Math.PI * 2);
+            ctx.arc(imp.x, imp.y, 5.5 * (1 - imp.age / 0.28), 0, Math.PI * 2);
             ctx.fill();
           }
         }
       }
 
-      // 4. Target Reticle Scanning / Locked onto Target
+      // 4. Predator 3-Dot Triangular Laser Reticle (∴) & Optical Stealth De-Cloak (introProg: 0.76 -> 1.0)
+      const predatorAlpha =
+        introProg < 0.76 ? 0.0 : Math.min(1.0, (introProg - 0.76) / 0.24);
+
       const scanX = anyFx
         ? activeTarget.x
-        : 204 + Math.sin(phase * 0.7) * 52;
+        : 204 + Math.sin(phase * 0.55) * 46;
       const scanY = anyFx
         ? activeTarget.y
-        : st.sceneMode === "mandel"
-        ? 24 + Math.cos(phase * 1.1) * 4
-        : 48 + Math.cos(phase * 1.1) * 6;
-      ctx.save();
-      ctx.translate(scanX, scanY);
-      ctx.rotate(-phase * (anyFx ? 1.4 : 0.4));
-      const triRad = anyFx ? 5.2 : 3.8;
-      ctx.fillStyle = anyFx
-        ? st.sceneMode === "trojan"
-          ? "#00ffa3"
-          : st.sceneMode === "mandel"
-          ? "#fde047"
-          : "#ff1e42"
-        : "rgba(255, 30, 66, 0.55)";
-      for (let k = 0; k < 3; k++) {
-        const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
-        ctx.beginPath();
-        ctx.arc(
-          Math.cos(a) * triRad,
-          Math.sin(a) * triRad,
-          1.5,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-      ctx.restore();
+        : 48 + Math.cos(phase * 0.8) * 4.5;
 
-      // 5. Draw Mode-Matched Hero Silhouette on the Left:
-      //    - "jungle": Upgraded OP-1 Predator Hunter Silhouette
-      //    - "trojan": OP-1 Olympian God Zeus Silhouette hurling Thunderbolts at the Trojan & Centurion Phalanx
-      //    - "mandel": OP-1 Egyptian Pharaoh Silhouette firing into the Mandelbrot Pyramids
-      if (st.sceneMode === "trojan") {
-        drawOp1OlympianZeusSilhouette(
-          st,
-          anyFx,
-          hpNorm,
-          scanX,
-          scanY,
-          hasMuzzleFlash
-        );
-      } else if (st.sceneMode === "mandel") {
-        drawOp1PharaohSilhouette(
-          st,
-          anyFx,
-          hpNorm,
-          scanX,
-          scanY,
-          hasMuzzleFlash
-        );
-      } else {
+      if (predatorAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = predatorAlpha;
+
+        ctx.save();
+        ctx.translate(scanX, scanY);
+        ctx.rotate(-phase * (anyFx ? 1.8 : 0.35));
+        const triRad =
+          (anyFx ? 5.0 : 3.6) + (1.0 - predatorAlpha) * 14.0;
+        ctx.fillStyle = anyFx ? "#ff1e42" : "rgba(255, 30, 66, 0.55)";
+        for (let k = 0; k < 3; k++) {
+          const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(
+            Math.cos(a) * triRad,
+            Math.sin(a) * triRad,
+            1.35,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 5. Render Left-Chamber Predator Silhouette
         drawOp1PredatorSilhouette(
           st,
           anyFx,
@@ -3194,169 +2537,89 @@ export function HiltonDubScopeCanvas({
           scanY,
           hasMuzzleFlash
         );
+
+        // Yautja Optical Stealth De-Cloak Scan Sweep during startup transition (0.72 -> 0.99)
+        if (predatorAlpha < 0.99) {
+          const scanLineY = 8 + predatorAlpha * 70;
+          ctx.strokeStyle = "#00ffa3";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(6, scanLineY);
+          ctx.lineTo(90, scanLineY);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+          ctx.lineWidth = 0.85;
+          for (let cy = 12; cy < 76; cy += 7) {
+            const jx = Math.sin(introProg * 65 + cy) * (1 - predatorAlpha) * 8;
+            ctx.beginPath();
+            ctx.moveTo(16 + jx, cy);
+            ctx.lineTo(76 + jx, cy);
+            ctx.stroke();
+          }
+        }
+
+        // 6. Minimalist OP-1 Technical Graticule & Divider (Zero Game Text Clutter!)
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(scopeX, 3);
+        ctx.lineTo(scopeX, H - 3);
+        // Precision calibration tick marks along divider
+        for (let ty = 10; ty < H - 6; ty += 12) {
+          ctx.moveTo(scopeX - 2, ty);
+          ctx.lineTo(scopeX + 2, ty);
+        }
+        // Subtle top & bottom horizon ruler ticks
+        for (let tx = scopeX + 20; tx < W - 10; tx += 28) {
+          ctx.moveTo(tx, 2);
+          ctx.lineTo(tx, 4.5);
+          ctx.moveTo(tx, H - 2);
+          ctx.lineTo(tx, H - 4.5);
+        }
+        ctx.stroke();
+
+        ctx.restore();
       }
 
-      // 6. Chamber Divider & Clean Top Status Readouts (No "//")
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
-      ctx.lineWidth = 1;
+      // Minimalist OP-1 Status LED Dot in Upper Right Corner of Scope
+      ctx.fillStyle = anyFx ? "#ff1e42" : "#00ffa3";
       ctx.beginPath();
-      ctx.moveTo(scopeX, 3);
-      ctx.lineTo(scopeX, H - 3);
-      ctx.stroke();
-
-      let modeTag =
-        st.sceneMode === "jungle"
-          ? anyFx
-            ? "JUNGLE RAID"
-            : "JUNGLE RECON"
-          : st.sceneMode === "trojan"
-          ? anyFx
-            ? "TROY CLASH"
-            : "TROY PHALANX"
-          : "GIZA MANDEL";
-      let tagColor = anyFx ? "#ff1e42" : "#00ffa3";
-
-      if (st.activePulseFx === "spring") {
-        modeTag = "SPRING STRIKE";
-        tagColor = "#38bdf8";
-      } else if (st.isDubSirenActive) {
-        modeTag = "SIREN SALVO";
-        tagColor = "#ff1e42";
-      } else if (st.activePulseFx === "syndrum") {
-        modeTag = "SYNDRUM BLAST";
-        tagColor = "#22d3ee";
-      } else if (st.activePulseFx === "thunder") {
-        modeTag =
-          st.dubThunderMode === 1
-            ? "PABLO MELODICA"
-            : st.dubThunderMode === 2
-            ? "TUBBY RIMSHOT"
-            : "THUNDER BOLT";
-        tagColor = "#fde047";
-      } else if (st.activePulseFx === "horn") {
-        modeTag =
-          st.dubHornMode === 1
-            ? "LASER STRIKE"
-            : st.dubHornMode === 2
-            ? "SUB NAPALM"
-            : "HORN RAID";
-        tagColor = "#fbbf24";
-      } else if (anyFx) {
-        const activeNames = [];
-        if (st.isDubThrowing) activeNames.push("ECHO");
-        if (st.isTubbyFilterActive) activeNames.push(`${st.tubbyStepFreq}Hz`);
-        if (st.biPhaseOn) activeNames.push("THERMAL");
-        if (st.flangeOn) activeNames.push("CLOAK");
-        if (st.ringModOn) activeNames.push("RING");
-        modeTag = activeNames.join("+");
-        tagColor = st.isDubThrowing
-          ? "#fbbf24"
-          : st.isTubbyFilterActive
-          ? "#00ffa3"
-          : st.biPhaseOn
-          ? "#e879f9"
-          : st.ringModOn
-          ? "#f472b6"
-          : "#2dd4bf";
-      }
-
-      const heroLabel =
-        st.sceneMode === "trojan"
-          ? "CENTURIONS"
-          : st.sceneMode === "mandel"
-          ? "PHARAOH"
-          : "PREDATOR";
-      ctx.font = "800 10px Menlo, Monaco, Consolas, monospace";
-      ctx.fillStyle = "rgba(56, 189, 248, 0.88)";
-      ctx.fillText(heroLabel, 6, 11);
-
-      ctx.fillStyle = "rgba(4, 7, 14, 0.72)";
-      ctx.fillRect(scopeX + 3, 3, 114, 12);
-      ctx.font = "800 10px Menlo, Monaco, Consolas, monospace";
-      ctx.fillStyle = tagColor;
-      ctx.fillText(modeTag, scopeX + 6, 12);
+      ctx.arc(W - 8, 8, 2.0, 0, Math.PI * 2);
+      ctx.fill();
 
       rafId = requestAnimationFrame(renderFrame);
+    };
+
+    fireShotRef.current = (replayIntro = false) => {
+      if (replayIntro) {
+        introProg = 0.0;
+      } else {
+        spawnRedLaserShot(1.35);
+      }
     };
 
     rafId = requestAnimationFrame(renderFrame);
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      if (resizeObserver) resizeObserver.disconnect();
     };
   }, []);
 
-  const scopeTabs = [
-    {
-      id: "jungle",
-      code: "01",
-      label: "PREDATOR",
-      shortCode: "PRD",
-      accent: "predator",
-      title:
-        "Predator firing at the Viet Cong Jungle Village & UH-1 Huey Helicopter",
-    },
-    {
-      id: "trojan",
-      code: "02",
-      label: "CENTURIONS",
-      shortCode: "CNT",
-      accent: "centurions",
-      title:
-        "Olympus Greek Gods vs. Trojan Hoplite & Roman Centurion Phalanx + Trojan Horse",
-    },
-    {
-      id: "mandel",
-      code: "03",
-      label: "PHARAOH",
-      shortCode: "PHR",
-      accent: "pharaoh",
-      title:
-        "Egyptian Pharaoh firing into a 14-Octave Deep-Zoom Mandelbrot Great Pyramid & Sphinx Desert Scene",
-    },
-  ];
-
   if (isWidescreen) {
     return (
-      <div>
-        <div className="hdc_scope_top_bar">
-          <div className="hdc_scope_bank_left">
-            <span className="hdc_scope_bank_tag">PRESET</span>
-            <div
-              className="hdc_scope_scene_pills"
-              role="group"
-              aria-label="Select Visual Scope Preset"
-            >
-              {scopeTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  className={`hdc_scene_pill accent_${tab.accent} ${
-                    sceneMode === tab.id ? "is_active" : ""
-                  }`}
-                  onClick={() => setSceneMode(tab.id)}
-                  title={tab.title}
-                >
-                  <span className="hdc_preset_led" />
-                  <span className="hdc_preset_code">{tab.code}</span>
-                  <span className="hdc_preset_name">{tab.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <span className="hdc_scope_engine_tag">RETINA VECTOR SCOPE</span>
-        </div>
-        <div
-          className="hdc_scope_canvas_frame"
-          onClick={() => fireShotRef.current?.()}
-          title="Click anywhere on the widescreen scope to fire!"
-        >
-          <canvas
-            ref={canvasRef}
-            width={316 * hiDpiScale}
-            height={82 * hiDpiScale}
-            className="hdc_widescreen_canvas"
-          />
-        </div>
+      <div
+        className="hdc_scope_canvas_frame"
+        onClick={() => fireShotRef.current?.(false)}
+        onDoubleClick={() => fireShotRef.current?.(true)}
+        title="Hilton Sound Vector Scope — Click for Predator Plasma Pulse • Double-Click to Replay 3D Helicopter Intro"
+      >
+        <canvas
+          ref={canvasRef}
+          width={316 * hiDpiScale}
+          height={82 * hiDpiScale}
+          className="hdc_widescreen_canvas"
+        />
       </div>
     );
   }
@@ -3365,8 +2628,9 @@ export function HiltonDubScopeCanvas({
     <div className="av_hilton_scope_wrap">
       <div
         className="av_hilton_scope_screen"
-        onClick={() => fireShotRef.current?.()}
-        title="Hilton Sound Vector Scope: Switch between PREDATOR, CENTURIONS, and PHARAOH"
+        onClick={() => fireShotRef.current?.(false)}
+        onDoubleClick={() => fireShotRef.current?.(true)}
+        title="Hilton Sound Vector Scope — Click for Predator Plasma Pulse • Double-Click to Replay 3D Helicopter Intro"
       >
         <canvas
           ref={canvasRef}
@@ -3374,25 +2638,6 @@ export function HiltonDubScopeCanvas({
           height={82 * hiDpiScale}
           className="av_hilton_scope_canvas"
         />
-      </div>
-      <div
-        className="av_scope_avatar_tabs"
-        role="group"
-        aria-label="Select Scope Preset"
-      >
-        {scopeTabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            className={`av_scope_avatar_tab ${
-              sceneMode === tab.id ? "is_active" : ""
-            }`}
-            onClick={() => setSceneMode(tab.id)}
-            title={tab.title}
-          >
-            {tab.shortCode}
-          </button>
-        ))}
       </div>
     </div>
   );
@@ -12350,69 +11595,91 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [delayMix, ensureAudioEngine, isDubThrowing, reverbMix, stopDubThrow]);
 
-  // 🌊 SPRING: King Tubby / Fisher SpaceXpander Mechanical Spring Tank Crash into Tape Echo & Reverb
+  // 🌊 SPRING: King Tubby / Fisher SpaceXpander 6-Tap Dispersive Allpass Mechanical Spring Tank Crash
   const triggerDubSpringSplash = useCallback(() => {
     const ctx = ensureAudioEngine();
     const now = ctx.currentTime;
-    triggerScopePulse("spring", 850);
+    triggerScopePulse("spring", 1100);
 
-    // Ensure echo & reverb tails are audible for the spring splash
-    if (delayWetRef.current && delayMix < 0.25) {
-      delayWetRef.current.gain.setTargetAtTime(0.45, now, 0.02);
-      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.2, 0.5);
+    if (delayWetRef.current && delayMix < 0.28) {
+      delayWetRef.current.gain.setTargetAtTime(0.48, now, 0.02);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.6, 0.55);
     }
-    if (reverbWetRef.current && reverbMix < 0.35) {
-      reverbWetRef.current.gain.setTargetAtTime(0.65, now, 0.02);
-      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.4, 0.6);
+    if (reverbWetRef.current && reverbMix < 0.38) {
+      reverbWetRef.current.gain.setTargetAtTime(0.68, now, 0.02);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.8, 0.6);
     }
 
     const splashBus = ctx.createGain();
-    splashBus.gain.setValueAtTime(0.55, now);
-    splashBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+    splashBus.gain.setValueAtTime(0.58, now);
+    splashBus.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+    // 2-stage metallic coil dispersion allpass network
+    const ap1 = ctx.createBiquadFilter();
+    ap1.type = "allpass";
+    ap1.frequency.value = 640;
+    ap1.Q.value = 5.8;
+    const ap2 = ctx.createBiquadFilter();
+    ap2.type = "allpass";
+    ap2.frequency.value = 1580;
+    ap2.Q.value = 6.2;
+    splashBus.connect(ap1);
+    ap1.connect(ap2);
 
     if (dubFxBusRef.current) {
-      splashBus.connect(dubFxBusRef.current);
+      ap2.connect(dubFxBusRef.current);
     } else {
-      if (delayNode1Ref.current) splashBus.connect(delayNode1Ref.current);
-      if (convolverRef.current) splashBus.connect(convolverRef.current);
-      if (masterBusTargetRef.current)
-        splashBus.connect(masterBusTargetRef.current);
+      if (delayNode1Ref.current) ap2.connect(delayNode1Ref.current);
+      if (convolverRef.current) ap2.connect(convolverRef.current);
+      if (masterBusTargetRef.current) ap2.connect(masterBusTargetRef.current);
     }
 
-    // 1. High-to-Low Spring Dispersion Chirp ("Peeeow-boing" coil dispersion)
-    [0, 0.028, 0.062].forEach((offset, idx) => {
+    // 1. 6-Tap Golden-Ratio Spring Dispersion Chirps ("Peeeow-boing" helical coil reflections)
+    [0, 0.024, 0.055, 0.094, 0.142, 0.198].forEach((offset, idx) => {
       const chirp = ctx.createOscillator();
-      chirp.type = "triangle";
-      chirp.frequency.setValueAtTime(2600 - idx * 380, now + offset);
+      chirp.type = idx % 2 === 0 ? "triangle" : "sine";
+      chirp.frequency.setValueAtTime(3100 - idx * 360, now + offset);
       chirp.frequency.exponentialRampToValueAtTime(
-        115 + idx * 24,
-        now + offset + 0.055
+        98 + idx * 18,
+        now + offset + 0.068
       );
       const cGain = ctx.createGain();
-      cGain.gain.setValueAtTime(0.42 / (idx + 1), now + offset);
-      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+      cGain.gain.setValueAtTime(0.44 * Math.pow(0.76, idx), now + offset);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
       chirp.connect(cGain);
       cGain.connect(splashBus);
       chirp.start(now + offset);
-      chirp.stop(now + offset + 0.16);
+      chirp.stop(now + offset + 0.2);
     });
 
-    // 2. Metallic Coil Resonance & Filtered Tank Impact Burst
+    // 2. Physical 86Hz Spring-Tank Chassis Thump + Metallic Coil Shimmer Wash
+    const thumpOsc = ctx.createOscillator();
+    thumpOsc.type = "triangle";
+    thumpOsc.frequency.setValueAtTime(142, now);
+    thumpOsc.frequency.exponentialRampToValueAtTime(48, now + 0.18);
+    const thumpGain = ctx.createGain();
+    thumpGain.gain.setValueAtTime(0.45, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(splashBus);
+    thumpOsc.start(now);
+    thumpOsc.stop(now + 0.26);
+
     const noiseSrc = ctx.createBufferSource();
     noiseSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
     const tankBp = ctx.createBiquadFilter();
     tankBp.type = "bandpass";
-    tankBp.frequency.setValueAtTime(1450, now);
-    tankBp.frequency.exponentialRampToValueAtTime(420, now + 0.28);
-    tankBp.Q.value = 3.8;
+    tankBp.frequency.setValueAtTime(1850, now);
+    tankBp.frequency.exponentialRampToValueAtTime(380, now + 0.42);
+    tankBp.Q.value = 4.2;
     const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.65, now);
-    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    nGain.gain.setValueAtTime(0.68, now);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
     noiseSrc.connect(tankBp);
     tankBp.connect(nGain);
     nGain.connect(splashBus);
     noiseSrc.start(now);
-    noiseSrc.stop(now + 0.42);
+    noiseSrc.stop(now + 0.7);
   }, [delayMix, ensureAudioEngine, reverbMix, triggerScopePulse]);
 
   // 🚨 SIREN: Momentary NJD / Jah Shaka Analog LFO Dub Siren into Tape Echo & Reverb
@@ -12820,26 +12087,26 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [delayMix, dubHornStep, ensureAudioEngine, reverbMix, triggerScopePulse]);
 
-  // ⚡ THUNDER: 3-Mode Classic Dub Trigger (0: King Tubby Lightning & Thunder Clap | 1: Augustus Pablo Dub Melodica Skank | 2: Channel One Spring Rimshot)
+  // ⚡ THUNDER: 3-Mode Studio Dub Trigger (0: 3.4s Multi-Stage King Tubby Lightning & Rolling Thunder Clap | 1: Augustus Pablo Dub Melodica Skank | 2: Channel One Spring Rimshot)
   const triggerDubThunder = useCallback(() => {
     const ctx = ensureAudioEngine();
     const now = ctx.currentTime;
     const mode = dubThunderStep % 3;
     setDubThunderStep((s) => (s + 1) % 3);
-    triggerScopePulse("thunder", 950);
+    triggerScopePulse("thunder", 1350);
 
-    if (delayWetRef.current && delayMix < 0.34) {
-      delayWetRef.current.gain.setTargetAtTime(0.52, now, 0.02);
-      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 2.4, 0.5);
+    if (delayWetRef.current && delayMix < 0.36) {
+      delayWetRef.current.gain.setTargetAtTime(0.54, now, 0.02);
+      delayWetRef.current.gain.setTargetAtTime(delayMix, now + 3.4, 0.65);
     }
-    if (reverbWetRef.current && reverbMix < 0.38) {
-      reverbWetRef.current.gain.setTargetAtTime(0.62, now, 0.02);
-      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 2.6, 0.55);
+    if (reverbWetRef.current && reverbMix < 0.42) {
+      reverbWetRef.current.gain.setTargetAtTime(0.68, now, 0.02);
+      reverbWetRef.current.gain.setTargetAtTime(reverbMix, now + 3.6, 0.7);
     }
 
     const thunderBus = ctx.createGain();
-    thunderBus.gain.setValueAtTime(0.52, now);
-    thunderBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    thunderBus.gain.setValueAtTime(0.62, now);
+    thunderBus.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
 
     if (dubFxBusRef.current) {
       thunderBus.connect(dubFxBusRef.current);
@@ -12851,57 +12118,102 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
 
     if (mode === 0) {
-      // Mode 0: King Tubby / Jah Shaka Lightning Crack + Rolling Sub-Bass Thunder Peal
-      // 1. High-voltage forked lightning snap (multi-burst bandpass crack)
-      [0, 0.032, 0.075].forEach((offset, idx) => {
+      // Mode 0: Authentic 3.4s King Tubby / Scientist Spring-Tank Lightning Crack + Rolling Seismic Thunder Peal
+      // 1. 2-Stage Metallic Spring-Dispersion Allpass Network for the High-Voltage Whip-Crack
+      const dispAp1 = ctx.createBiquadFilter();
+      dispAp1.type = "allpass";
+      dispAp1.frequency.value = 580;
+      dispAp1.Q.value = 6.4;
+      const dispAp2 = ctx.createBiquadFilter();
+      dispAp2.type = "allpass";
+      dispAp2.frequency.value = 1520;
+      dispAp2.Q.value = 6.8;
+      dispAp1.connect(dispAp2);
+      dispAp2.connect(thunderBus);
+
+      // 5 Staggered Electrostatic Leader Snaps (0ms, 19ms, 46ms, 82ms, 128ms)
+      [0, 0.019, 0.046, 0.082, 0.128].forEach((offset, idx) => {
         const crackSrc = ctx.createBufferSource();
         crackSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
         const crackBp = ctx.createBiquadFilter();
         crackBp.type = "bandpass";
-        crackBp.frequency.setValueAtTime(2800 - idx * 550, now + offset);
+        crackBp.frequency.setValueAtTime(3200 - idx * 440, now + offset);
         crackBp.frequency.exponentialRampToValueAtTime(
-          420,
-          now + offset + 0.09
+          340,
+          now + offset + 0.11
         );
-        crackBp.Q.value = 2.6;
+        crackBp.Q.value = 2.4;
         const cGain = ctx.createGain();
-        cGain.gain.setValueAtTime(0.68 / (idx + 1), now + offset);
-        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+        cGain.gain.setValueAtTime(0.72 * Math.pow(0.82, idx), now + offset);
+        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
         crackSrc.connect(crackBp);
         crackBp.connect(cGain);
-        cGain.connect(thunderBus);
+        cGain.connect(dispAp1);
         crackSrc.start(now + offset);
-        crackSrc.stop(now + offset + 0.16);
+        crackSrc.stop(now + offset + 0.18);
       });
 
-      // 2. Rolling Deep Sub-Bass Thunder Rumble (Brown noise + swept 220Hz -> 52Hz lowpass + 95Hz -> 36Hz thunder shockwave)
+      // 2. Mid-Frequency Acoustic Shockwave Tear (35ms..580ms + Secondary Sky Reflection at 220ms)
+      const tearSrc = ctx.createBufferSource();
+      tearSrc.buffer = noiseBufferRef.current || whiteBufferRef.current;
+      const tearLp = ctx.createBiquadFilter();
+      tearLp.type = "lowpass";
+      tearLp.frequency.setValueAtTime(1950, now + 0.03);
+      tearLp.frequency.exponentialRampToValueAtTime(150, now + 0.65);
+      tearLp.Q.value = 2.2;
+      const tearGain = ctx.createGain();
+      tearGain.gain.setValueAtTime(0.001, now);
+      tearGain.gain.linearRampToValueAtTime(0.58, now + 0.035);
+      tearGain.gain.setValueAtTime(0.32, now + 0.16);
+      tearGain.gain.linearRampToValueAtTime(0.48, now + 0.22);
+      tearGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      tearSrc.connect(tearLp);
+      tearLp.connect(tearGain);
+      tearGain.connect(dispAp1);
+      tearSrc.start(now);
+      tearSrc.stop(now + 0.76);
+
+      // 3. 3.4-Second Rolling Deep Seismic Brown-Noise & Sub-Harmonic Thunder Peal
       const rumbleSrc = ctx.createBufferSource();
       rumbleSrc.buffer = brownBufferRef.current || noiseBufferRef.current;
       const rumbleLp = ctx.createBiquadFilter();
       rumbleLp.type = "lowpass";
-      rumbleLp.frequency.setValueAtTime(340, now);
-      rumbleLp.frequency.exponentialRampToValueAtTime(68, now + 1.1);
-      rumbleLp.Q.value = 1.8;
+      rumbleLp.frequency.setValueAtTime(380, now);
+      rumbleLp.frequency.exponentialRampToValueAtTime(125, now + 0.85);
+      rumbleLp.frequency.exponentialRampToValueAtTime(48, now + 3.2);
+      rumbleLp.Q.value = 1.9;
       const rGain = ctx.createGain();
-      rGain.gain.setValueAtTime(0.75, now);
-      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+      rGain.gain.setValueAtTime(0.01, now);
+      rGain.gain.linearRampToValueAtTime(0.82, now + 0.09);
+      // Dual rolling acoustic sky-reflection swells at 0.55s and 1.18s
+      rGain.gain.setValueAtTime(0.46, now + 0.38);
+      rGain.gain.linearRampToValueAtTime(0.68, now + 0.55);
+      rGain.gain.setValueAtTime(0.34, now + 0.92);
+      rGain.gain.linearRampToValueAtTime(0.48, now + 1.18);
+      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.35);
       rumbleSrc.connect(rumbleLp);
       rumbleLp.connect(rGain);
       rGain.connect(thunderBus);
       rumbleSrc.start(now);
-      rumbleSrc.stop(now + 1.3);
+      rumbleSrc.stop(now + 3.4);
 
+      // Seismic Sub-Bass Shockwave (135Hz -> 34Hz over 1.45s)
       const boltSub = ctx.createOscillator();
       boltSub.type = "triangle";
       boltSub.frequency.setValueAtTime(135, now);
-      boltSub.frequency.exponentialRampToValueAtTime(36, now + 0.58);
+      boltSub.frequency.exponentialRampToValueAtTime(44, now + 0.45);
+      boltSub.frequency.exponentialRampToValueAtTime(33, now + 1.4);
+      const subLp = ctx.createBiquadFilter();
+      subLp.type = "lowpass";
+      subLp.frequency.value = 130;
       const bSubGain = ctx.createGain();
-      bSubGain.gain.setValueAtTime(0.45, now);
-      bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
-      boltSub.connect(bSubGain);
+      bSubGain.gain.setValueAtTime(0.52, now);
+      bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      boltSub.connect(subLp);
+      subLp.connect(bSubGain);
       bSubGain.connect(thunderBus);
       boltSub.start(now);
-      boltSub.stop(now + 0.68);
+      boltSub.stop(now + 1.5);
     } else if (mode === 1) {
       // Mode 1: Augustus Pablo "East of the River Nile / Java" Dub Melodica Minor Skank (D5 - F5 - A5 breathy reed chord)
       const reedFilter = ctx.createBiquadFilter();
@@ -12917,7 +12229,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
       vibDepth.gain.value = 9;
       vib.connect(vibDepth);
       vib.start(now);
-      vib.stop(now + 0.55);
+      vib.stop(now + 0.65);
 
       [587.33, 698.46, 880.0].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -12928,51 +12240,49 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
 
         const mGain = ctx.createGain();
         mGain.gain.setValueAtTime(0.0001, now);
-        mGain.gain.linearRampToValueAtTime(0.22, now + 0.022);
-        mGain.gain.setValueAtTime(0.2, now + 0.16);
-        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        mGain.gain.linearRampToValueAtTime(0.24, now + 0.025);
+        mGain.gain.setValueAtTime(0.21, now + 0.18);
+        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
 
         osc.connect(mGain);
         mGain.connect(reedFilter);
         osc.start(now);
-        osc.stop(now + 0.52);
+        osc.stop(now + 0.62);
       });
     } else {
       // Mode 2: King Tubby / Channel One Spring-Tank Cross-Stick Rimshot Skank
-      // 1. Woody maple rim transient click (820Hz + 1680Hz resonant wood modes)
-      [820, 1680].forEach((freq, idx) => {
+      [780, 1620, 2480].forEach((freq, idx) => {
         const rimOsc = ctx.createOscillator();
         rimOsc.type = "triangle";
         rimOsc.frequency.setValueAtTime(freq, now);
         rimOsc.frequency.exponentialRampToValueAtTime(
-          freq * 0.62,
-          now + 0.045
+          freq * 0.58,
+          now + 0.048
         );
         const rGain = ctx.createGain();
-        rGain.gain.setValueAtTime(0.48 / (idx + 1), now);
-        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        rGain.gain.setValueAtTime(0.5 / (idx + 1), now);
+        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
         rimOsc.connect(rGain);
         rGain.connect(thunderBus);
         rimOsc.start(now);
-        rimOsc.stop(now + 0.075);
+        rimOsc.stop(now + 0.08);
       });
 
-      // 2. Snare wire + spring tank dispersion burst
       const snapSrc = ctx.createBufferSource();
       snapSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
       const snapBp = ctx.createBiquadFilter();
       snapBp.type = "bandpass";
-      snapBp.frequency.setValueAtTime(2200, now);
-      snapBp.frequency.exponentialRampToValueAtTime(780, now + 0.18);
-      snapBp.Q.value = 3.2;
+      snapBp.frequency.setValueAtTime(2400, now);
+      snapBp.frequency.exponentialRampToValueAtTime(680, now + 0.22);
+      snapBp.Q.value = 3.6;
       const sGain = ctx.createGain();
-      sGain.gain.setValueAtTime(0.58, now);
-      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      sGain.gain.setValueAtTime(0.62, now);
+      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
       snapSrc.connect(snapBp);
       snapBp.connect(sGain);
       sGain.connect(thunderBus);
       snapSrc.start(now);
-      snapSrc.stop(now + 0.26);
+      snapSrc.stop(now + 0.35);
     }
   }, [
     delayMix,

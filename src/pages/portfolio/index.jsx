@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./style.css";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Container, Row, Col } from "react-bootstrap";
@@ -36,6 +36,104 @@ function matchesCategory(item, filterId) {
 export const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [activeVideoItem, setActiveVideoItem] = useState(null);
+  const [gameAudioVol, setGameAudioVol] = useState(0.22);
+  const [soundscapeMixVol, setSoundscapeMixVol] = useState(1.15);
+  const videoModalRef = useRef(null);
+  const soundscapeAudioRef = useRef(null);
+  const soundscapeCtxRef = useRef(null);
+  const soundscapeGainRef = useRef(null);
+
+  // Logarithmic low-volume taper when mixing with an ambient soundscape so
+  // loud game SFX sit gently in the background (-38 dB at default 22%).
+  const toActualVideoVolume = (sliderVal, hasSoundscape) => {
+    if (!hasSoundscape) return Math.max(0, Math.min(1, sliderVal));
+    return Math.max(0, Math.min(1, Math.pow(sliderVal, 2.2) * 0.35));
+  };
+
+  useEffect(() => {
+    if (soundscapeAudioRef.current) {
+      soundscapeAudioRef.current.pause();
+      soundscapeAudioRef.current = null;
+    }
+    if (soundscapeCtxRef.current) {
+      soundscapeCtxRef.current.close().catch(() => {});
+      soundscapeCtxRef.current = null;
+      soundscapeGainRef.current = null;
+    }
+
+    if (!activeVideoItem) return undefined;
+
+    const hasSc = Boolean(activeVideoItem.soundscapeAudio);
+    const targetGameSlider = activeVideoItem.videoVolume ?? (hasSc ? 0.22 : 0.85);
+    setGameAudioVol(targetGameSlider);
+    if (videoModalRef.current) {
+      videoModalRef.current.volume = toActualVideoVolume(targetGameSlider, hasSc);
+    }
+
+    if (activeVideoItem.soundscapeAudio) {
+      const initialScVol = activeVideoItem.soundscapeVolume ?? 1.15;
+      setSoundscapeMixVol(initialScVol);
+      const scAudio = new Audio(activeVideoItem.soundscapeAudio);
+      scAudio.loop = true;
+      scAudio.volume = 1.0;
+
+      // Route through Web Audio API GainNode so the soundscape can be amplified up to 200% (2.0x)
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const src = ctx.createMediaElementSource(scAudio);
+          const gainNode = ctx.createGain();
+          gainNode.gain.value = initialScVol;
+          src.connect(gainNode);
+          gainNode.connect(ctx.destination);
+          soundscapeCtxRef.current = ctx;
+          soundscapeGainRef.current = gainNode;
+        } else {
+          scAudio.volume = Math.min(1, initialScVol);
+        }
+      } catch {
+        scAudio.volume = Math.min(1, initialScVol);
+      }
+
+      soundscapeAudioRef.current = scAudio;
+      scAudio.play().catch(() => {});
+    }
+
+    return () => {
+      if (soundscapeAudioRef.current) {
+        soundscapeAudioRef.current.pause();
+        soundscapeAudioRef.current = null;
+      }
+      if (soundscapeCtxRef.current) {
+        soundscapeCtxRef.current.close().catch(() => {});
+        soundscapeCtxRef.current = null;
+        soundscapeGainRef.current = null;
+      }
+    };
+  }, [activeVideoItem]);
+
+  const handleGameAudioVolChange = (e) => {
+    const nextVol = parseFloat(e.target.value);
+    setGameAudioVol(nextVol);
+    if (videoModalRef.current) {
+      const hasSc = Boolean(activeVideoItem?.soundscapeAudio);
+      videoModalRef.current.volume = toActualVideoVolume(nextVol, hasSc);
+      if (nextVol > 0 && videoModalRef.current.muted) {
+        videoModalRef.current.muted = false;
+      }
+    }
+  };
+
+  const handleSoundscapeVolChange = (e) => {
+    const nextVol = parseFloat(e.target.value);
+    setSoundscapeMixVol(nextVol);
+    if (soundscapeGainRef.current) {
+      soundscapeGainRef.current.gain.value = nextVol;
+    } else if (soundscapeAudioRef.current) {
+      soundscapeAudioRef.current.volume = Math.min(1, nextVol);
+    }
+  };
 
   const filteredItems = dataportfolio.filter((item) =>
     matchesCategory(item, activeFilter)
@@ -291,16 +389,67 @@ export const Portfolio = () => {
                     {activeVideoItem.title}
                   </h4>
                 </div>
-                <button
-                  type="button"
-                  className="portfolio_video_modal_close"
-                  onClick={() => setActiveVideoItem(null)}
-                  aria-label="Close gameplay video"
-                >
-                  ✕
-                </button>
+                <div className="d-flex align-items-center flex-wrap gap-3">
+                  <label
+                    className="d-flex align-items-center gap-2 mb-0"
+                    style={{
+                      fontSize: "0.7rem",
+                      letterSpacing: "0.08em",
+                      color: "#94a3b8",
+                      textTransform: "uppercase",
+                    }}
+                    title="Gameplay video native SFX & audio level"
+                  >
+                    <span>
+                      Game Vol ({Math.round(gameAudioVol * 100)}%)
+                    </span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      value={gameAudioVol}
+                      onChange={handleGameAudioVolChange}
+                      style={{ width: "74px", accentColor: "#00ffa3" }}
+                    />
+                  </label>
+                  {activeVideoItem.soundscapeAudio && (
+                    <label
+                      className="d-flex align-items-center gap-2 mb-0"
+                      style={{
+                        fontSize: "0.7rem",
+                        letterSpacing: "0.08em",
+                        color: "#38bdf8",
+                        textTransform: "uppercase",
+                      }}
+                      title="Ambient soundscape audio level"
+                    >
+                      <span>
+                        Soundscape ({Math.round(soundscapeMixVol * 100)}%)
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="2"
+                        step="0.02"
+                        value={soundscapeMixVol}
+                        onChange={handleSoundscapeVolChange}
+                        style={{ width: "74px", accentColor: "#38bdf8" }}
+                      />
+                    </label>
+                  )}
+                  <button
+                    type="button"
+                    className="portfolio_video_modal_close"
+                    onClick={() => setActiveVideoItem(null)}
+                    aria-label="Close gameplay video"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
               <video
+                ref={videoModalRef}
                 src={activeVideoItem.video}
                 poster={activeVideoItem.poster || undefined}
                 className="portfolio_video_modal_player"
@@ -308,6 +457,30 @@ export const Portfolio = () => {
                 autoPlay
                 loop
                 playsInline
+                onLoadedMetadata={(e) => {
+                  const hasSc = Boolean(activeVideoItem.soundscapeAudio);
+                  const initSlider = activeVideoItem.videoVolume ?? (hasSc ? 0.22 : 0.85);
+                  e.currentTarget.volume = toActualVideoVolume(initSlider, hasSc);
+                  setGameAudioVol(initSlider);
+                }}
+                onPlay={() => {
+                  if (soundscapeCtxRef.current?.state === "suspended") {
+                    soundscapeCtxRef.current.resume().catch(() => {});
+                  }
+                  if (soundscapeAudioRef.current) {
+                    soundscapeAudioRef.current.play().catch(() => {});
+                  }
+                }}
+                onPause={() => {
+                  if (soundscapeAudioRef.current) {
+                    soundscapeAudioRef.current.pause();
+                  }
+                }}
+                onVolumeChange={(e) => {
+                  if (soundscapeAudioRef.current) {
+                    soundscapeAudioRef.current.muted = e.currentTarget.muted;
+                  }
+                }}
               />
             </div>
           </div>

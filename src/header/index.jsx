@@ -4,7 +4,6 @@ import { VscGrabber, VscClose } from "react-icons/vsc";
 import { Link } from "react-router-dom";
 import { logotext, socialprofils, introdata } from "../content_option";
 import Themetoggle from "../components/themetoggle";
-import AmbientAudio from "../components/ambientaudio";
 
 const Headermain = () => {
   const [isActive, setActive] = useState("false");
@@ -33,7 +32,6 @@ const Headermain = () => {
             </span>
           </Link>
           <div className="d-flex align-items-center">
-          <AmbientAudio />
           <Themetoggle />
           <button className="menu__button  nav_ac" onClick={handleToggle}>
             {!isActive ? <VscClose /> : <VscGrabber />}

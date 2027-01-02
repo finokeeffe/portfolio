@@ -419,45 +419,68 @@ export function useStandaloneHiltonDubEngine({
     setIsChamberEnabled(true);
     const { ctx, dubFxBus, whiteBuf } = g;
     const now = ctx.currentTime;
-    triggerScopePulse("spring", 850);
+    triggerScopePulse("spring", 1100);
 
     const splashBus = ctx.createGain();
-    splashBus.gain.setValueAtTime(0.55, now);
-    splashBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-    splashBus.connect(dubFxBus);
+    splashBus.gain.setValueAtTime(0.58, now);
+    splashBus.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
 
-    [0, 0.028, 0.062].forEach((offset, idx) => {
+    const ap1 = ctx.createBiquadFilter();
+    ap1.type = "allpass";
+    ap1.frequency.value = 640;
+    ap1.Q.value = 5.8;
+    const ap2 = ctx.createBiquadFilter();
+    ap2.type = "allpass";
+    ap2.frequency.value = 1580;
+    ap2.Q.value = 6.2;
+    splashBus.connect(ap1);
+    ap1.connect(ap2);
+    ap2.connect(dubFxBus);
+
+    [0, 0.024, 0.055, 0.094, 0.142, 0.198].forEach((offset, idx) => {
       const chirp = ctx.createOscillator();
-      chirp.type = "triangle";
-      chirp.frequency.setValueAtTime(2600 - idx * 380, now + offset);
+      chirp.type = idx % 2 === 0 ? "triangle" : "sine";
+      chirp.frequency.setValueAtTime(3100 - idx * 360, now + offset);
       chirp.frequency.exponentialRampToValueAtTime(
-        115 + idx * 24,
-        now + offset + 0.055
+        98 + idx * 18,
+        now + offset + 0.068
       );
       const cGain = ctx.createGain();
-      cGain.gain.setValueAtTime(0.42 / (idx + 1), now + offset);
-      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+      cGain.gain.setValueAtTime(0.44 * Math.pow(0.76, idx), now + offset);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
       chirp.connect(cGain);
       cGain.connect(splashBus);
       chirp.start(now + offset);
-      chirp.stop(now + offset + 0.16);
+      chirp.stop(now + offset + 0.2);
     });
+
+    const thumpOsc = ctx.createOscillator();
+    thumpOsc.type = "triangle";
+    thumpOsc.frequency.setValueAtTime(142, now);
+    thumpOsc.frequency.exponentialRampToValueAtTime(48, now + 0.18);
+    const thumpGain = ctx.createGain();
+    thumpGain.gain.setValueAtTime(0.45, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(splashBus);
+    thumpOsc.start(now);
+    thumpOsc.stop(now + 0.26);
 
     const noiseSrc = ctx.createBufferSource();
     noiseSrc.buffer = whiteBuf;
     const tankBp = ctx.createBiquadFilter();
     tankBp.type = "bandpass";
-    tankBp.frequency.setValueAtTime(1450, now);
-    tankBp.frequency.exponentialRampToValueAtTime(420, now + 0.28);
-    tankBp.Q.value = 3.8;
+    tankBp.frequency.setValueAtTime(1850, now);
+    tankBp.frequency.exponentialRampToValueAtTime(380, now + 0.42);
+    tankBp.Q.value = 4.2;
     const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.65, now);
-    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    nGain.gain.setValueAtTime(0.68, now);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
     noiseSrc.connect(tankBp);
     tankBp.connect(nGain);
     nGain.connect(splashBus);
     noiseSrc.start(now);
-    noiseSrc.stop(now + 0.42);
+    noiseSrc.stop(now + 0.7);
   }, [ensureDubGraph, triggerScopePulse]);
 
   const stopDubSiren = useCallback(() => {
@@ -665,50 +688,107 @@ export function useStandaloneHiltonDubEngine({
     const now = ctx.currentTime;
     const mode = dubThunderStep % 3;
     setDubThunderStep((s) => (s + 1) % 3);
-    triggerScopePulse("thunder", 950);
+    triggerScopePulse("thunder", 1350);
 
     const thunderBus = ctx.createGain();
-    thunderBus.gain.setValueAtTime(0.52, now);
-    thunderBus.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    thunderBus.gain.setValueAtTime(0.62, now);
+    thunderBus.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
     thunderBus.connect(dubFxBus);
 
     if (mode === 0) {
-      [0, 0.032, 0.075].forEach((offset, idx) => {
+      // 1. 2-Stage Metallic Spring-Dispersion Allpass Network for High-Voltage Whip-Crack
+      const dispAp1 = ctx.createBiquadFilter();
+      dispAp1.type = "allpass";
+      dispAp1.frequency.value = 580;
+      dispAp1.Q.value = 6.4;
+      const dispAp2 = ctx.createBiquadFilter();
+      dispAp2.type = "allpass";
+      dispAp2.frequency.value = 1520;
+      dispAp2.Q.value = 6.8;
+      dispAp1.connect(dispAp2);
+      dispAp2.connect(thunderBus);
+
+      // 5 Staggered Electrostatic Leader Snaps (0ms, 19ms, 46ms, 82ms, 128ms)
+      [0, 0.019, 0.046, 0.082, 0.128].forEach((offset, idx) => {
         const crackSrc = ctx.createBufferSource();
         crackSrc.buffer = whiteBuf;
         const crackBp = ctx.createBiquadFilter();
         crackBp.type = "bandpass";
-        crackBp.frequency.setValueAtTime(2800 - idx * 550, now + offset);
+        crackBp.frequency.setValueAtTime(3200 - idx * 440, now + offset);
         crackBp.frequency.exponentialRampToValueAtTime(
-          420,
-          now + offset + 0.09
+          340,
+          now + offset + 0.11
         );
-        crackBp.Q.value = 2.6;
+        crackBp.Q.value = 2.4;
         const cGain = ctx.createGain();
-        cGain.gain.setValueAtTime(0.68 / (idx + 1), now + offset);
-        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+        cGain.gain.setValueAtTime(0.72 * Math.pow(0.82, idx), now + offset);
+        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
         crackSrc.connect(crackBp);
         crackBp.connect(cGain);
-        cGain.connect(thunderBus);
+        cGain.connect(dispAp1);
         crackSrc.start(now + offset);
-        crackSrc.stop(now + offset + 0.16);
+        crackSrc.stop(now + offset + 0.18);
       });
 
+      // 2. Mid-Frequency Acoustic Shockwave Tear (35ms..650ms + Secondary Sky Reflection at 220ms)
+      const tearSrc = ctx.createBufferSource();
+      tearSrc.buffer = whiteBuf;
+      const tearLp = ctx.createBiquadFilter();
+      tearLp.type = "lowpass";
+      tearLp.frequency.setValueAtTime(1950, now + 0.03);
+      tearLp.frequency.exponentialRampToValueAtTime(150, now + 0.65);
+      tearLp.Q.value = 2.2;
+      const tearGain = ctx.createGain();
+      tearGain.gain.setValueAtTime(0.001, now);
+      tearGain.gain.linearRampToValueAtTime(0.58, now + 0.035);
+      tearGain.gain.setValueAtTime(0.32, now + 0.16);
+      tearGain.gain.linearRampToValueAtTime(0.48, now + 0.22);
+      tearGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      tearSrc.connect(tearLp);
+      tearLp.connect(tearGain);
+      tearGain.connect(dispAp1);
+      tearSrc.start(now);
+      tearSrc.stop(now + 0.76);
+
+      // 3. 3.4-Second Rolling Deep Seismic Brown-Noise & Sub-Harmonic Thunder Peal
       const rumbleSrc = ctx.createBufferSource();
       rumbleSrc.buffer = brownBuf;
       const rumbleLp = ctx.createBiquadFilter();
       rumbleLp.type = "lowpass";
-      rumbleLp.frequency.setValueAtTime(340, now);
-      rumbleLp.frequency.exponentialRampToValueAtTime(68, now + 1.1);
-      rumbleLp.Q.value = 1.8;
+      rumbleLp.frequency.setValueAtTime(380, now);
+      rumbleLp.frequency.exponentialRampToValueAtTime(125, now + 0.85);
+      rumbleLp.frequency.exponentialRampToValueAtTime(48, now + 3.2);
+      rumbleLp.Q.value = 1.9;
       const rGain = ctx.createGain();
-      rGain.gain.setValueAtTime(0.75, now);
-      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+      rGain.gain.setValueAtTime(0.01, now);
+      rGain.gain.linearRampToValueAtTime(0.82, now + 0.09);
+      rGain.gain.setValueAtTime(0.46, now + 0.38);
+      rGain.gain.linearRampToValueAtTime(0.68, now + 0.55);
+      rGain.gain.setValueAtTime(0.34, now + 0.92);
+      rGain.gain.linearRampToValueAtTime(0.48, now + 1.18);
+      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.35);
       rumbleSrc.connect(rumbleLp);
       rumbleLp.connect(rGain);
       rGain.connect(thunderBus);
       rumbleSrc.start(now);
-      rumbleSrc.stop(now + 1.3);
+      rumbleSrc.stop(now + 3.4);
+
+      const boltSub = ctx.createOscillator();
+      boltSub.type = "triangle";
+      boltSub.frequency.setValueAtTime(135, now);
+      boltSub.frequency.exponentialRampToValueAtTime(44, now + 0.45);
+      boltSub.frequency.exponentialRampToValueAtTime(33, now + 1.4);
+      const subLp = ctx.createBiquadFilter();
+      subLp.type = "lowpass";
+      subLp.frequency.value = 130;
+      const bSubGain = ctx.createGain();
+      bSubGain.gain.setValueAtTime(0.52, now);
+      bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      boltSub.connect(subLp);
+      subLp.connect(bSubGain);
+      bSubGain.connect(thunderBus);
+      boltSub.start(now);
+      boltSub.stop(now + 1.5);
     } else if (mode === 1) {
       const reedFilter = ctx.createBiquadFilter();
       reedFilter.type = "bandpass";
@@ -716,37 +796,64 @@ export function useStandaloneHiltonDubEngine({
       reedFilter.Q.value = 1.4;
       reedFilter.connect(thunderBus);
 
+      const vib = ctx.createOscillator();
+      vib.type = "sine";
+      vib.frequency.value = 5.4;
+      const vibDepth = ctx.createGain();
+      vibDepth.gain.value = 9;
+      vib.connect(vibDepth);
+      vib.start(now);
+      vib.stop(now + 0.65);
+
       [587.33, 698.46, 880.0].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         osc.type = idx === 1 ? "square" : "sawtooth";
         osc.frequency.setValueAtTime(freq, now);
         osc.detune.value = (idx - 1) * 5;
+        vibDepth.connect(osc.detune);
         const mGain = ctx.createGain();
         mGain.gain.setValueAtTime(0.0001, now);
-        mGain.gain.linearRampToValueAtTime(0.22, now + 0.022);
-        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        mGain.gain.linearRampToValueAtTime(0.24, now + 0.025);
+        mGain.gain.setValueAtTime(0.21, now + 0.18);
+        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
         osc.connect(mGain);
         mGain.connect(reedFilter);
         osc.start(now);
-        osc.stop(now + 0.52);
+        osc.stop(now + 0.62);
       });
     } else {
-      [820, 1680].forEach((freq, idx) => {
+      [780, 1620, 2480].forEach((freq, idx) => {
         const rimOsc = ctx.createOscillator();
         rimOsc.type = "triangle";
         rimOsc.frequency.setValueAtTime(freq, now);
         rimOsc.frequency.exponentialRampToValueAtTime(
-          freq * 0.62,
-          now + 0.045
+          freq * 0.58,
+          now + 0.048
         );
         const rGain = ctx.createGain();
-        rGain.gain.setValueAtTime(0.48 / (idx + 1), now);
-        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        rGain.gain.setValueAtTime(0.5 / (idx + 1), now);
+        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
         rimOsc.connect(rGain);
         rGain.connect(thunderBus);
         rimOsc.start(now);
-        rimOsc.stop(now + 0.075);
+        rimOsc.stop(now + 0.08);
       });
+
+      const snapSrc = ctx.createBufferSource();
+      snapSrc.buffer = whiteBuf;
+      const snapBp = ctx.createBiquadFilter();
+      snapBp.type = "bandpass";
+      snapBp.frequency.setValueAtTime(2400, now);
+      snapBp.frequency.exponentialRampToValueAtTime(680, now + 0.22);
+      snapBp.Q.value = 3.6;
+      const sGain = ctx.createGain();
+      sGain.gain.setValueAtTime(0.62, now);
+      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      snapSrc.connect(snapBp);
+      snapBp.connect(sGain);
+      sGain.connect(thunderBus);
+      snapSrc.start(now);
+      snapSrc.stop(now + 0.35);
     }
   }, [dubThunderStep, ensureDubGraph, triggerScopePulse]);
 
@@ -1166,10 +1273,6 @@ export function HiltonDubChamberRack({
               isPlaying={isPlaying}
               isWidescreen
             />
-            <div className="hdc_scope_footer_hint">
-              <span>PRESETS: PREDATOR • CENTURIONS • PHARAOH</span>
-              <span>CLICK SCOPE TO FIRE</span>
-            </div>
           </div>
         )}
 

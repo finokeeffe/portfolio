@@ -5,6 +5,7 @@ import astralThumbnailImg from "./assets/images/Astral_Anomalies_Thumnail.png";
 import retroPlatformerThumbImg from "./assets/images/Retro_Platformer_Thumbnail.png";
 import astralGameplayVideo from "./assets/videos/Astral_Anomalies_Gameplay.mp4";
 import retroPlatformerVideo from "./assets/videos/Retro_Platformer_Gameplay.mp4";
+import astralAnomaliesSoundscape from "./assets/sounds/astral annomolies.wav";
 
 const logotext = "Fin O'Keeffe";
 const meta = {
@@ -117,6 +118,9 @@ const dataportfolio = [
         status: "Gameplay Capture • GitHub",
         video: astralGameplayVideo,
         poster: astralThumbnailImg,
+        soundscapeAudio: astralAnomaliesSoundscape,
+        videoVolume: 0.22,
+        soundscapeVolume: 1.15,
         img: null,
         placeholderType: "astral",
         codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
