@@ -4,7 +4,6 @@ import "./style.css";
 import {
   DubPadVectorIcon,
   HiltonDubScopeCanvas,
-  PredatorFrontSilhouetteCrestSvg,
 } from "../astralVortex";
 import egyptBrkWav from "../../assets/sounds/egypt-172.wav";
 import photekBrkWav from "../../assets/sounds/photek break.wav";
@@ -2598,16 +2597,13 @@ export function PredatorDubStandaloneConsole({ initialStemId = null }) {
 
       {/* Standalone Hardware Header Bar + Built-in Dub Source Feeder & 16-Bit .WAV Recorder */}
       <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div className="d-flex align-items-center gap-3">
-          <PredatorFrontSilhouetteCrestSvg size={44} />
-          <div>
-            <h3 className="soundlab_title jx_model_title mb-0">
-              <PredatorDubBrandTitle />
-            </h3>
-            <span className="flux_sub_title">
-              Hilton Sound Dub Effects Chamber, OP-1 Vector Scope &amp; Mini Tape Looper
-            </span>
-          </div>
+        <div>
+          <h3 className="soundlab_title jx_model_title mb-0">
+            <PredatorDubBrandTitle />
+          </h3>
+          <span className="flux_sub_title">
+            Hilton Sound Dub Effects Chamber, OP-1 Vector Scope &amp; Mini Tape Looper
+          </span>
         </div>
 
         {/* Built-in Test Stem Feeder + Play/Stop + .WAV Bounce */}
