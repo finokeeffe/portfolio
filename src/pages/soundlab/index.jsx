@@ -21,6 +21,12 @@ import {
   AstralVortexBrandTitle,
   VORTEX_PRESETS,
 } from "../../components/astralVortex";
+import {
+  PredatorDubStandaloneConsole,
+  PredatorDubEmblem,
+  PredatorDubBrandTitle,
+  PREDATOR_DUB_STEMS,
+} from "../../components/hiltonDubChamber";
 import { PedalboardSignalFlow } from "../../components/soundlab";
 import { ToolkitMatrix } from "../../components/toolkit";
 import pedalboardImg from "../../assets/images/pedalboard.jpg";
@@ -50,13 +56,18 @@ const SOUNDLAB_TABS = [
     label: "ASTRAL VORTEX FO-3",
   },
   {
-    path: "/sound-lab/signal-flow",
+    path: "/sound-lab/predator-dub",
     code: "04",
+    label: "PREDATOR DUB FO-4",
+  },
+  {
+    path: "/sound-lab/signal-flow",
+    code: "05",
     label: "Pedalboard Signal Flow",
   },
   {
     path: "/sound-lab/toolkit",
-    code: "05",
+    code: "06",
     label: "Studio Rack & Toolkit",
   },
 ];
@@ -386,6 +397,90 @@ export const SoundLabPage = () => {
             </div>
           </Col>
 
+          {/* MODULE 04: PREDATOR DUB FO-4 (Full-Width Hero Product Card) */}
+          <Col lg="12">
+            <div className="soundlab_hub_card hub_card_flux">
+              <Row className="align-items-center g-4">
+                <Col lg="8">
+                  <span className="hub_module_code d-block mb-2">
+                    04 // HILTON SOUND DUB EFFECTS CHAMBER &amp; MINI TAPE LOOPER
+                  </span>
+                  <div className="d-flex align-items-center gap-3 mb-2">
+                    <PredatorDubEmblem size={58} />
+                    <div>
+                      <h2 className="soundlab_title jx_model_title mb-0">
+                        <PredatorDubBrandTitle />
+                      </h2>
+                      <span className="flux_sub_title">
+                        Hilton Sound Dub Effects Chamber &amp; Mini Tape Looper •
+                        Built by Fin O&apos;Keeffe
+                      </span>
+                    </div>
+                  </div>
+                  <p className="hub_card_desc mt-3 mb-3">
+                    An independent dub sound-system processor and modular FX
+                    insert unit (patchable into <strong>FO-1</strong>,{" "}
+                    <strong>FO-2</strong>, and <strong>FO-3</strong> or played
+                    standalone) featuring an{" "}
+                    <strong>OP-1 Predator Vector OLED Scope</strong> with an{" "}
+                    <em>Apocalypse Now</em> Huey helicopter startup sequence,{" "}
+                    <strong>10 backlit dub FX triggers</strong> (RE-201 Space
+                    Echo Throw, King Tubby Altec HP, Bi-Phase, Tape Flange, Ring
+                    Mod, Spring Tank Crash, NJD Siren, Syndrum Zap, Dub Horn &amp;
+                    3.4s Lightning Thunder), and an expandable{" "}
+                    <strong>Mini Tape Loop &amp; 1-Shot Deck</strong> with live
+                    speed/pitch and reverse controls.
+                  </p>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <Link
+                      to="/sound-lab/predator-dub"
+                      className="hub_launch_btn btn_mint"
+                    >
+                      Launch PREDATOR DUB FO-4 →
+                    </Link>
+                    {PREDATOR_DUB_STEMS.map((stem) => (
+                      <Link
+                        key={stem.id}
+                        to={`/sound-lab/predator-dub?stem=${stem.id}`}
+                        className="hub_preset_chip"
+                      >
+                        <span className="chip_mem">{stem.code}</span>
+                        <span>{stem.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </Col>
+
+                <Col lg="4">
+                  <div className="hub_spec_box">
+                    <span className="spec_box_title">
+                      DUB CHAMBER &amp; TAPE DECK SPECS
+                    </span>
+                    <ul className="spec_list mb-0">
+                      <li>
+                        <span>LATCHING DUB FX</span>
+                        <strong>RE-201 Throw • Tubby HP • Bi-Phase</strong>
+                      </li>
+                      <li>
+                        <span>SOUND SYSTEM</span>
+                        <strong>Spring • Siren • Syndrum • Thunder</strong>
+                      </li>
+                      <li>
+                        <span>MINI TAPE DECK</span>
+                        <strong>1-Shot / ∞ Loop • Rev • Speed Capstan</strong>
+                      </li>
+                      <li>
+                        <span>SCOPE &amp; ROUTING</span>
+                        <strong>OP-1 Vector OLED + Modular Insert</strong>
+                      </li>
+                    </ul>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          </Col>
+
           {/* MODULE 04: CUSTOM PEDALBOARD SIGNAL FLOW */}
           <Col lg="6" className="d-flex">
             <div className="soundlab_hub_card hub_card_rig w-100 d-flex flex-column justify-content-between">
@@ -647,6 +742,68 @@ export const AstralVortexPage = () => {
           <AstralVortexSynth
             key={presetParam || "default"}
             initialPresetId={presetParam}
+          />
+        </div>
+      </Container>
+    </HelmetProvider>
+  );
+};
+
+/**
+ * DEDICATED PAGE 04: /sound-lab/predator-dub
+ * Standalone product page for Fin's ATLANTIS PREDATOR DUB FO-4 (Hilton Sound Dub Effects Chamber & Mini Tape Looper).
+ */
+export const PredatorDubPage = () => {
+  const [searchParams] = useSearchParams();
+  const stemParam = searchParams.get("stem");
+
+  return (
+    <HelmetProvider>
+      <Container className="About-header">
+        <Helmet>
+          <meta charSet="utf-8" />
+          <title>
+            {" "}
+            PREDATOR DUB FO-4 — Hilton Sound Dub Effects Chamber &amp; Mini Tape
+            Looper | {meta.title}{" "}
+          </title>
+          <meta name="description" content={meta.description} />
+        </Helmet>
+
+        <Row className="mb-3 mt-3 pt-md-3 align-items-end">
+          <Col lg="9">
+            <div className="d-flex align-items-center gap-3 mb-2">
+              <PredatorDubEmblem size={58} />
+              <div>
+                <h1 className="soundlab_title jx_model_title mb-0">
+                  <PredatorDubBrandTitle />
+                </h1>
+                <span className="flux_sub_title">
+                  Hilton Sound Dub Effects Chamber &amp; Mini Tape Looper • Built
+                  by Fin O&apos;Keeffe
+                </span>
+              </div>
+            </div>
+            <p className="portfolio_lead mb-0">
+              Standalone dub sound-system console and modular FX insert unit
+              combining <strong>RE-201 Space Echo throws</strong>,{" "}
+              <strong>King Tubby stepped high-pass sweeps</strong>,{" "}
+              <strong>Black Ark Bi-Phase</strong>,{" "}
+              <strong>3.4s high-voltage lightning thunder</strong>, an{" "}
+              <strong>OP-1 Predator Vector OLED Scope</strong>, and an expandable{" "}
+              <strong>Mini Tape Loop &amp; 1-Shot Deck</strong> with live
+              capstan speed, reverse, and <strong>16-bit .WAV recording</strong>.
+            </p>
+          </Col>
+        </Row>
+
+        <hr className="t_border my-3 ml-0 text-left" />
+        <SoundLabSubNav backOnly />
+
+        <div className="mb-5">
+          <PredatorDubStandaloneConsole
+            key={stemParam || "default"}
+            initialStemId={stemParam}
           />
         </div>
       </Container>

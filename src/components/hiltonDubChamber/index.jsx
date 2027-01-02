@@ -1,10 +1,124 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import "../eventHorizon/style.css";
 import "./style.css";
 import {
-  TrojanDubEmblem,
   DubPadVectorIcon,
   HiltonDubScopeCanvas,
+  PredatorFrontSilhouetteCrestSvg,
 } from "../astralVortex";
+import egyptBrkWav from "../../assets/sounds/egypt-172.wav";
+import photekBrkWav from "../../assets/sounds/photek break.wav";
+import bukem808Wav from "../../assets/sounds/LTJ_Bukem_808_Sub_Boom_C.wav";
+import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
+
+/**
+ * Custom Wireframe Predator Dub FO-4 Emblem SVG (Predator Tri-Laser Reticle + Echo Orbit & Spring Wave)
+ */
+export function PredatorDubEmblem({ size = 58 }) {
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      width={size}
+      height={size}
+      className="flux_osc_emblem pd_emblem"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="52" height="52" rx="8" className="emblem_frame" />
+      <path
+        d="M 7 8.5 H 49"
+        stroke="#00ffa3"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <ellipse
+        cx="28"
+        cy="30"
+        rx="19"
+        ry="11.5"
+        fill="none"
+        stroke="rgba(56, 189, 248, 0.55)"
+        strokeWidth="1.4"
+        strokeDasharray="4 2"
+      />
+      <polygon
+        points="28,17 17,36 39,36"
+        fill="rgba(255, 30, 66, 0.08)"
+        stroke="#ff1e42"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <circle cx="28" cy="17" r="2.3" fill="#ff1e42" />
+      <circle cx="17" cy="36" r="2.3" fill="#ff1e42" />
+      <circle cx="39" cy="36" r="2.3" fill="#ff1e42" />
+      <path
+        d="M 9 31 C 15 21, 22 41, 28 30 C 34 19, 41 39, 47 29"
+        fill="none"
+        stroke="#00ffa3"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Reusable ATLANTIS + PREDATOR DUB FO-4 Aligned Wordmark
+ * Stretches "A T L A N T I S" in glowing cyan caps flush across "PREDATOR DUB" with "FO-4" at the side.
+ */
+export function PredatorDubBrandTitle({ className = "" }) {
+  return (
+    <span
+      className={`d-inline-flex align-items-end gap-2 ${className}`.trim()}
+    >
+      <span className="jx_eh_aligned_group">
+        <span className="jx_atlantis_justified" aria-label="ATLANTIS">
+          {"ATLANTIS".split("").map((ch, idx) => (
+            <span key={idx}>{ch}</span>
+          ))}
+        </span>
+        <span className="jx_eh_wordmark">PREDATOR DUB</span>
+      </span>
+      <span className="jx_fo4_hero_badge">FO-4</span>
+    </span>
+  );
+}
+
+export const PREDATOR_DUB_STEMS = [
+  {
+    id: "roots-skank",
+    code: "D1",
+    name: "King Tubby Roots Skank",
+    type: "synth",
+  },
+  {
+    id: "egypt-172",
+    code: "D2",
+    name: "Egypt 172 Breakbeat",
+    type: "wav",
+    url: egyptBrkWav,
+  },
+  {
+    id: "photek-brk",
+    code: "D3",
+    name: "Photek Dubwise Break",
+    type: "wav",
+    url: photekBrkWav,
+  },
+  {
+    id: "bukem-sub",
+    code: "D4",
+    name: "808 Sub Pressure",
+    type: "wav",
+    url: bukem808Wav,
+  },
+  {
+    id: "jv1080-pad",
+    code: "D5",
+    name: "JV-1080 Dub Pad",
+    type: "wav",
+    url: jv1080Wav,
+  },
+];
 
 /**
  * Create a 2.1s Dual-Spring Reverb Impulse Buffer for Standalone Dub Chamber instances
@@ -72,10 +186,148 @@ export const AVAILABLE_FX_UNITS = [
   },
   {
     id: "hilton-dub",
-    label: "HILTON SOUND — DUB CHAMBER",
-    shortLabel: "HILTON DUB CHAMBER",
+    label: "ATLANTIS — PREDATOR DUB FO-4",
+    shortLabel: "PREDATOR DUB FO-4",
   },
 ];
+
+// WeakMap cache of decoded { forward, reversed } AudioBuffers keyed by raw ArrayBuffer
+const DECODED_TAPE_BUFFER_CACHE = new WeakMap();
+
+function getOrDecodeTapeBuffers(ctx, rawArrayBuffer) {
+  const cached = DECODED_TAPE_BUFFER_CACHE.get(rawArrayBuffer);
+  if (cached) return Promise.resolve(cached);
+  const bufferCopy = rawArrayBuffer.slice(0);
+  return ctx.decodeAudioData(bufferCopy).then((forward) => {
+    const reversed = ctx.createBuffer(
+      forward.numberOfChannels,
+      forward.length,
+      forward.sampleRate
+    );
+    for (let ch = 0; ch < forward.numberOfChannels; ch++) {
+      const srcData = forward.getChannelData(ch);
+      const dstData = reversed.getChannelData(ch);
+      const len = srcData.length;
+      for (let i = 0; i < len; i++) {
+        dstData[i] = srcData[len - 1 - i];
+      }
+    }
+    const pair = { forward, reversed };
+    DECODED_TAPE_BUFFER_CACHE.set(rawArrayBuffer, pair);
+    return pair;
+  });
+}
+
+/**
+ * Shared Web Audio Mini Tape Loop / 1-Shot Voice Spawner
+ * Supports live varispeed (`setPitchSemitones`), live `LOOP / 1-SHOT` toggling (`setLoop`),
+ * live `FWD / REV` buffer swapping (`setReverse`), and click-free `stop()`.
+ */
+export async function startCustomTapeVoice({
+  ctx,
+  connectDestination,
+  rawArrayBuffer,
+  pitchSemitones = 0,
+  loop = false,
+  reverse = false,
+  onEnded,
+}) {
+  if (!ctx || !rawArrayBuffer) return null;
+  try {
+    const pair = await getOrDecodeTapeBuffers(ctx, rawArrayBuffer);
+    let stopped = false;
+    let currentLoop = Boolean(loop);
+    let currentRev = Boolean(reverse);
+    let currentPitchSt = Number(pitchSemitones) || 0;
+    let currentSrc = null;
+
+    const padGain = ctx.createGain();
+    padGain.gain.setValueAtTime(0.82, ctx.currentTime);
+    connectDestination(padGain);
+
+    const calcRate = (st) =>
+      Math.max(0.25, Math.min(4.0, Math.pow(2, (Number(st) || 0) / 12)));
+
+    const spawnSource = () => {
+      if (stopped) return;
+      const src = ctx.createBufferSource();
+      src.buffer = currentRev ? pair.reversed : pair.forward;
+      src.loop = currentLoop;
+      src.playbackRate.setValueAtTime(
+        calcRate(currentPitchSt),
+        ctx.currentTime
+      );
+      src.connect(padGain);
+      currentSrc = src;
+      src.onended = () => {
+        if (!stopped && currentSrc === src) {
+          stopped = true;
+          onEnded?.();
+        }
+      };
+      src.start(ctx.currentTime);
+    };
+
+    spawnSource();
+
+    return {
+      stop: () => {
+        if (stopped) return;
+        stopped = true;
+        const now = ctx.currentTime;
+        try {
+          padGain.gain.cancelScheduledValues(now);
+          padGain.gain.setValueAtTime(padGain.gain.value, now);
+          padGain.gain.linearRampToValueAtTime(0.0001, now + 0.025);
+          const s = currentSrc;
+          setTimeout(() => {
+            try {
+              s?.stop();
+              padGain.disconnect();
+            } catch {
+              // ignore
+            }
+          }, 32);
+        } catch {
+          // ignore
+        }
+        onEnded?.();
+      },
+      setPitchSemitones: (nextSt) => {
+        currentPitchSt = Number(nextSt) || 0;
+        if (currentSrc && !stopped) {
+          currentSrc.playbackRate.setTargetAtTime(
+            calcRate(currentPitchSt),
+            ctx.currentTime,
+            0.018
+          );
+        }
+      },
+      setLoop: (nextLoop) => {
+        currentLoop = Boolean(nextLoop);
+        if (currentSrc && !stopped) {
+          currentSrc.loop = currentLoop;
+        }
+      },
+      setReverse: (nextRev) => {
+        const boolRev = Boolean(nextRev);
+        if (boolRev === currentRev || stopped) return;
+        currentRev = boolRev;
+        const oldSrc = currentSrc;
+        currentSrc = null;
+        try {
+          oldSrc?.stop();
+        } catch {
+          // ignore
+        }
+        spawnSource();
+      },
+    };
+  } catch {
+    onEnded?.();
+    return null;
+  }
+}
 
 /**
  * Reusable Standalone Web Audio DSP Hook for the Hilton Sound Dub Chamber
@@ -686,8 +938,7 @@ export function useStandaloneHiltonDubEngine({
     setIsChamberEnabled(true);
     const { ctx, dubFxBus, whiteBuf, brownBuf } = g;
     const now = ctx.currentTime;
-    const mode = dubThunderStep % 3;
-    setDubThunderStep((s) => (s + 1) % 3);
+    setDubThunderStep((s) => s + 1);
     triggerScopePulse("thunder", 1350);
 
     const thunderBus = ctx.createGain();
@@ -695,167 +946,122 @@ export function useStandaloneHiltonDubEngine({
     thunderBus.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
     thunderBus.connect(dubFxBus);
 
-    if (mode === 0) {
-      // 1. 2-Stage Metallic Spring-Dispersion Allpass Network for High-Voltage Whip-Crack
-      const dispAp1 = ctx.createBiquadFilter();
-      dispAp1.type = "allpass";
-      dispAp1.frequency.value = 580;
-      dispAp1.Q.value = 6.4;
-      const dispAp2 = ctx.createBiquadFilter();
-      dispAp2.type = "allpass";
-      dispAp2.frequency.value = 1520;
-      dispAp2.Q.value = 6.8;
-      dispAp1.connect(dispAp2);
-      dispAp2.connect(thunderBus);
+    // 1. 2-Stage Metallic Spring-Dispersion Allpass Network for High-Voltage Whip-Crack
+    const dispAp1 = ctx.createBiquadFilter();
+    dispAp1.type = "allpass";
+    dispAp1.frequency.value = 580;
+    dispAp1.Q.value = 6.4;
+    const dispAp2 = ctx.createBiquadFilter();
+    dispAp2.type = "allpass";
+    dispAp2.frequency.value = 1520;
+    dispAp2.Q.value = 6.8;
+    dispAp1.connect(dispAp2);
+    dispAp2.connect(thunderBus);
 
-      // 5 Staggered Electrostatic Leader Snaps (0ms, 19ms, 46ms, 82ms, 128ms)
-      [0, 0.019, 0.046, 0.082, 0.128].forEach((offset, idx) => {
-        const crackSrc = ctx.createBufferSource();
-        crackSrc.buffer = whiteBuf;
-        const crackBp = ctx.createBiquadFilter();
-        crackBp.type = "bandpass";
-        crackBp.frequency.setValueAtTime(3200 - idx * 440, now + offset);
-        crackBp.frequency.exponentialRampToValueAtTime(
-          340,
-          now + offset + 0.11
-        );
-        crackBp.Q.value = 2.4;
-        const cGain = ctx.createGain();
-        cGain.gain.setValueAtTime(0.72 * Math.pow(0.82, idx), now + offset);
-        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
-        crackSrc.connect(crackBp);
-        crackBp.connect(cGain);
-        cGain.connect(dispAp1);
-        crackSrc.start(now + offset);
-        crackSrc.stop(now + offset + 0.18);
+    // 5 Staggered Electrostatic Leader Snaps (0ms, 19ms, 46ms, 82ms, 128ms)
+    [0, 0.019, 0.046, 0.082, 0.128].forEach((offset, idx) => {
+      const crackSrc = ctx.createBufferSource();
+      crackSrc.buffer = whiteBuf;
+      const crackBp = ctx.createBiquadFilter();
+      crackBp.type = "bandpass";
+      crackBp.frequency.setValueAtTime(3200 - idx * 440, now + offset);
+      crackBp.frequency.exponentialRampToValueAtTime(
+        340,
+        now + offset + 0.11
+      );
+      crackBp.Q.value = 2.4;
+      const cGain = ctx.createGain();
+      cGain.gain.setValueAtTime(0.72 * Math.pow(0.82, idx), now + offset);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+      crackSrc.connect(crackBp);
+      crackBp.connect(cGain);
+      cGain.connect(dispAp1);
+      crackSrc.start(now + offset);
+      crackSrc.stop(now + offset + 0.18);
+    });
+
+    // 2. Mid-Frequency Acoustic Shockwave Tear (35ms..650ms + Secondary Sky Reflection at 220ms)
+    const tearSrc = ctx.createBufferSource();
+    tearSrc.buffer = whiteBuf;
+    const tearLp = ctx.createBiquadFilter();
+    tearLp.type = "lowpass";
+    tearLp.frequency.setValueAtTime(1950, now + 0.03);
+    tearLp.frequency.exponentialRampToValueAtTime(150, now + 0.65);
+    tearLp.Q.value = 2.2;
+    const tearGain = ctx.createGain();
+    tearGain.gain.setValueAtTime(0.001, now);
+    tearGain.gain.linearRampToValueAtTime(0.58, now + 0.035);
+    tearGain.gain.setValueAtTime(0.32, now + 0.16);
+    tearGain.gain.linearRampToValueAtTime(0.48, now + 0.22);
+    tearGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+    tearSrc.connect(tearLp);
+    tearLp.connect(tearGain);
+    tearGain.connect(dispAp1);
+    tearSrc.start(now);
+    tearSrc.stop(now + 0.76);
+
+    // 3. 3.4-Second Rolling Deep Seismic Brown-Noise & Sub-Harmonic Thunder Peal
+    const rumbleSrc = ctx.createBufferSource();
+    rumbleSrc.buffer = brownBuf;
+    const rumbleLp = ctx.createBiquadFilter();
+    rumbleLp.type = "lowpass";
+    rumbleLp.frequency.setValueAtTime(380, now);
+    rumbleLp.frequency.exponentialRampToValueAtTime(125, now + 0.85);
+    rumbleLp.frequency.exponentialRampToValueAtTime(48, now + 3.2);
+    rumbleLp.Q.value = 1.9;
+    const rGain = ctx.createGain();
+    rGain.gain.setValueAtTime(0.01, now);
+    rGain.gain.linearRampToValueAtTime(0.82, now + 0.09);
+    rGain.gain.setValueAtTime(0.46, now + 0.38);
+    rGain.gain.linearRampToValueAtTime(0.68, now + 0.55);
+    rGain.gain.setValueAtTime(0.34, now + 0.92);
+    rGain.gain.linearRampToValueAtTime(0.48, now + 1.18);
+    rGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.35);
+    rumbleSrc.connect(rumbleLp);
+    rumbleLp.connect(rGain);
+    rGain.connect(thunderBus);
+    rumbleSrc.start(now);
+    rumbleSrc.stop(now + 3.4);
+
+    const boltSub = ctx.createOscillator();
+    boltSub.type = "triangle";
+    boltSub.frequency.setValueAtTime(135, now);
+    boltSub.frequency.exponentialRampToValueAtTime(44, now + 0.45);
+    boltSub.frequency.exponentialRampToValueAtTime(33, now + 1.4);
+    const subLp = ctx.createBiquadFilter();
+    subLp.type = "lowpass";
+    subLp.frequency.value = 130;
+    const bSubGain = ctx.createGain();
+    bSubGain.gain.setValueAtTime(0.52, now);
+    bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+    boltSub.connect(subLp);
+    subLp.connect(bSubGain);
+    bSubGain.connect(thunderBus);
+    boltSub.start(now);
+    boltSub.stop(now + 1.5);
+  }, [ensureDubGraph, triggerScopePulse]);
+
+  const triggerCustomDubSample = useCallback(
+    async (rawArrayBuffer, pitchSemitones = 0, options = {}) => {
+      if (!rawArrayBuffer) return null;
+      const g = ensureDubGraph();
+      if (!g) return null;
+      setIsChamberEnabled(true);
+      const { ctx, dubFxBus } = g;
+      triggerScopePulse("horn", 850);
+
+      return startCustomTapeVoice({
+        ctx,
+        connectDestination: (padGain) => padGain.connect(dubFxBus),
+        rawArrayBuffer,
+        pitchSemitones,
+        loop: options.loop,
+        reverse: options.reverse,
+        onEnded: options.onEnded,
       });
-
-      // 2. Mid-Frequency Acoustic Shockwave Tear (35ms..650ms + Secondary Sky Reflection at 220ms)
-      const tearSrc = ctx.createBufferSource();
-      tearSrc.buffer = whiteBuf;
-      const tearLp = ctx.createBiquadFilter();
-      tearLp.type = "lowpass";
-      tearLp.frequency.setValueAtTime(1950, now + 0.03);
-      tearLp.frequency.exponentialRampToValueAtTime(150, now + 0.65);
-      tearLp.Q.value = 2.2;
-      const tearGain = ctx.createGain();
-      tearGain.gain.setValueAtTime(0.001, now);
-      tearGain.gain.linearRampToValueAtTime(0.58, now + 0.035);
-      tearGain.gain.setValueAtTime(0.32, now + 0.16);
-      tearGain.gain.linearRampToValueAtTime(0.48, now + 0.22);
-      tearGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-      tearSrc.connect(tearLp);
-      tearLp.connect(tearGain);
-      tearGain.connect(dispAp1);
-      tearSrc.start(now);
-      tearSrc.stop(now + 0.76);
-
-      // 3. 3.4-Second Rolling Deep Seismic Brown-Noise & Sub-Harmonic Thunder Peal
-      const rumbleSrc = ctx.createBufferSource();
-      rumbleSrc.buffer = brownBuf;
-      const rumbleLp = ctx.createBiquadFilter();
-      rumbleLp.type = "lowpass";
-      rumbleLp.frequency.setValueAtTime(380, now);
-      rumbleLp.frequency.exponentialRampToValueAtTime(125, now + 0.85);
-      rumbleLp.frequency.exponentialRampToValueAtTime(48, now + 3.2);
-      rumbleLp.Q.value = 1.9;
-      const rGain = ctx.createGain();
-      rGain.gain.setValueAtTime(0.01, now);
-      rGain.gain.linearRampToValueAtTime(0.82, now + 0.09);
-      rGain.gain.setValueAtTime(0.46, now + 0.38);
-      rGain.gain.linearRampToValueAtTime(0.68, now + 0.55);
-      rGain.gain.setValueAtTime(0.34, now + 0.92);
-      rGain.gain.linearRampToValueAtTime(0.48, now + 1.18);
-      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.35);
-      rumbleSrc.connect(rumbleLp);
-      rumbleLp.connect(rGain);
-      rGain.connect(thunderBus);
-      rumbleSrc.start(now);
-      rumbleSrc.stop(now + 3.4);
-
-      const boltSub = ctx.createOscillator();
-      boltSub.type = "triangle";
-      boltSub.frequency.setValueAtTime(135, now);
-      boltSub.frequency.exponentialRampToValueAtTime(44, now + 0.45);
-      boltSub.frequency.exponentialRampToValueAtTime(33, now + 1.4);
-      const subLp = ctx.createBiquadFilter();
-      subLp.type = "lowpass";
-      subLp.frequency.value = 130;
-      const bSubGain = ctx.createGain();
-      bSubGain.gain.setValueAtTime(0.52, now);
-      bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-      boltSub.connect(subLp);
-      subLp.connect(bSubGain);
-      bSubGain.connect(thunderBus);
-      boltSub.start(now);
-      boltSub.stop(now + 1.5);
-    } else if (mode === 1) {
-      const reedFilter = ctx.createBiquadFilter();
-      reedFilter.type = "bandpass";
-      reedFilter.frequency.setValueAtTime(1350, now);
-      reedFilter.Q.value = 1.4;
-      reedFilter.connect(thunderBus);
-
-      const vib = ctx.createOscillator();
-      vib.type = "sine";
-      vib.frequency.value = 5.4;
-      const vibDepth = ctx.createGain();
-      vibDepth.gain.value = 9;
-      vib.connect(vibDepth);
-      vib.start(now);
-      vib.stop(now + 0.65);
-
-      [587.33, 698.46, 880.0].forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        osc.type = idx === 1 ? "square" : "sawtooth";
-        osc.frequency.setValueAtTime(freq, now);
-        osc.detune.value = (idx - 1) * 5;
-        vibDepth.connect(osc.detune);
-        const mGain = ctx.createGain();
-        mGain.gain.setValueAtTime(0.0001, now);
-        mGain.gain.linearRampToValueAtTime(0.24, now + 0.025);
-        mGain.gain.setValueAtTime(0.21, now + 0.18);
-        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
-        osc.connect(mGain);
-        mGain.connect(reedFilter);
-        osc.start(now);
-        osc.stop(now + 0.62);
-      });
-    } else {
-      [780, 1620, 2480].forEach((freq, idx) => {
-        const rimOsc = ctx.createOscillator();
-        rimOsc.type = "triangle";
-        rimOsc.frequency.setValueAtTime(freq, now);
-        rimOsc.frequency.exponentialRampToValueAtTime(
-          freq * 0.58,
-          now + 0.048
-        );
-        const rGain = ctx.createGain();
-        rGain.gain.setValueAtTime(0.5 / (idx + 1), now);
-        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
-        rimOsc.connect(rGain);
-        rGain.connect(thunderBus);
-        rimOsc.start(now);
-        rimOsc.stop(now + 0.08);
-      });
-
-      const snapSrc = ctx.createBufferSource();
-      snapSrc.buffer = whiteBuf;
-      const snapBp = ctx.createBiquadFilter();
-      snapBp.type = "bandpass";
-      snapBp.frequency.setValueAtTime(2400, now);
-      snapBp.frequency.exponentialRampToValueAtTime(680, now + 0.22);
-      snapBp.Q.value = 3.6;
-      const sGain = ctx.createGain();
-      sGain.gain.setValueAtTime(0.62, now);
-      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-      snapSrc.connect(snapBp);
-      snapBp.connect(sGain);
-      sGain.connect(thunderBus);
-      snapSrc.start(now);
-      snapSrc.stop(now + 0.35);
-    }
-  }, [dubThunderStep, ensureDubGraph, triggerScopePulse]);
+    },
+    [ensureDubGraph, triggerScopePulse]
+  );
 
   const patchSignalChain = useCallback(() => {
     const g = ensureDubGraph();
@@ -924,6 +1130,7 @@ export function useStandaloneHiltonDubEngine({
     triggerDubHorn,
     dubThunderStep,
     triggerDubThunder,
+    triggerCustomDubSample,
     triggerDubSpringSplash,
     triggerDubSyndrum,
     activePulseFx,
@@ -1029,17 +1236,17 @@ export function HiltonDubChamberLauncher({
       aria-label="Hilton Sound Dub Chamber Patched in Signal Chain"
     >
       <div className="hdc_launcher_left">
-        <TrojanDubEmblem size={20} />
-        <div className="av_hilton_text_stack">
-          <span className="av_hilton_justified" aria-label="HILTON SOUND">
-            {"HILTON SOUND".split("").map((ch, idx) => (
-              <span key={idx}>{ch === " " ? "\u00A0" : ch}</span>
-            ))}
+        <span className="hdc_brand_title_group">
+          <span className="av_hilton_text_stack">
+            <span className="av_hilton_justified" aria-label="ATLANTIS">
+              {"ATLANTIS".split("").map((ch, idx) => (
+                <span key={idx}>{ch === " " ? "\u00A0" : ch}</span>
+              ))}
+            </span>
+            <span className="av_dub_matrix_wordmark">PREDATOR DUB</span>
           </span>
-          <div className="av_dub_matrix_title_row">
-            <span className="av_dub_matrix_wordmark">DUB CHAMBER</span>
-          </div>
-        </div>
+          <span className="jx_fo4_badge">FO-4</span>
+        </span>
         <span
           className={`hdc_chain_status_pill ${
             activeCount > 0 ? "has_active_fx" : ""
@@ -1115,6 +1322,7 @@ export function HiltonDubChamberRack({
   onTriggerHorn,
   dubThunderStep = 0,
   onTriggerThunder,
+  onTriggerCustomSample,
   // Optional Dedicated Dub Knobs (connected to host Delay/Reverb/EQ or standalone engine)
   echoTimeLabel = "ECHO MIX / FEED",
   echoValDisplay = "38%",
@@ -1147,6 +1355,230 @@ export function HiltonDubChamberRack({
 }) {
   // Layout modes: "split" (Scope Left + Controls Right) | "compact" (Sleek All-Buttons Deck) | "theater" (Large Scope Top + 10-Col Controls Bottom)
   const [viewMode, setViewMode] = useState("split");
+  const [isSamplerDeckOpen, setIsSamplerDeckOpen] = useState(true);
+
+  // Expandable Drag-and-Drop Mini Tape Loop Sound Modules (with 1-SHOT/LOOP, FWD/REV, & Varispeed/Pitch)
+  const [customPads, setCustomPads] = useState([
+    {
+      id: "custom-1",
+      title: "TAPE 1",
+      fileName: "",
+      rawBuffer: null,
+      pitchSt: 0,
+      loopEnabled: false,
+      reverseEnabled: false,
+      isPlaying: false,
+    },
+  ]);
+  const [dragOverPadId, setDragOverPadId] = useState(null);
+  const fileInputRef = useRef(null);
+  const pendingPadIdRef = useRef(null);
+  const nextPadSeqRef = useRef(2);
+  const activeVoicesRef = useRef({});
+
+  useEffect(() => {
+    const voicesMap = activeVoicesRef.current;
+    return () => {
+      Object.values(voicesMap).forEach((v) => v?.stop?.());
+    };
+  }, []);
+
+  const formatSampleLabel = (name) => {
+    const base = String(name || "")
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[_-]+/g, " ")
+      .trim()
+      .toUpperCase();
+    return base.length > 13 ? `${base.slice(0, 12)}…` : base || "SAMPLE";
+  };
+
+  const stopPadVoice = useCallback((padId) => {
+    const existing = activeVoicesRef.current[padId];
+    if (existing) {
+      delete activeVoicesRef.current[padId];
+      existing.stop?.();
+    }
+    setCustomPads((prev) =>
+      prev.map((p) => (p.id === padId ? { ...p, isPlaying: false } : p))
+    );
+  }, []);
+
+  const startPadVoice = useCallback(
+    async (padId, rawBuffer, pitchSt, loopEnabled, reverseEnabled) => {
+      if (!rawBuffer || !onTriggerCustomSample) return;
+      const existing = activeVoicesRef.current[padId];
+      if (existing) {
+        delete activeVoicesRef.current[padId];
+        existing.stop?.();
+      }
+      setCustomPads((prev) =>
+        prev.map((p) => (p.id === padId ? { ...p, isPlaying: true } : p))
+      );
+
+      let voiceHandle = null;
+      voiceHandle = await onTriggerCustomSample(rawBuffer, pitchSt, {
+        loop: loopEnabled,
+        reverse: reverseEnabled,
+        onEnded: () => {
+          if (
+            !voiceHandle ||
+            activeVoicesRef.current[padId] === voiceHandle
+          ) {
+            delete activeVoicesRef.current[padId];
+            setCustomPads((prev) =>
+              prev.map((p) =>
+                p.id === padId ? { ...p, isPlaying: false } : p
+              )
+            );
+          }
+        },
+      });
+
+      if (voiceHandle) {
+        activeVoicesRef.current[padId] = voiceHandle;
+      } else {
+        // Fallback if host returned undefined (1-shot fire-and-forget)
+        setTimeout(() => {
+          setCustomPads((prev) =>
+            prev.map((p) => (p.id === padId ? { ...p, isPlaying: false } : p))
+          );
+        }, 650);
+      }
+    },
+    [onTriggerCustomSample]
+  );
+
+  const loadAudioFileOntoPad = async (file, targetPadId) => {
+    if (!file) return;
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const shortName = formatSampleLabel(file.name);
+      let padPitch = 0;
+      let padLoop = false;
+      let padRev = false;
+      setCustomPads((prev) =>
+        prev.map((p) => {
+          if (p.id === targetPadId) {
+            padPitch = p.pitchSt || 0;
+            padLoop = Boolean(p.loopEnabled);
+            padRev = Boolean(p.reverseEnabled);
+            return { ...p, fileName: shortName, rawBuffer: arrayBuf };
+          }
+          return p;
+        })
+      );
+      startPadVoice(targetPadId, arrayBuf, padPitch, padLoop, padRev);
+    } catch {
+      // Ignore file read errors
+    }
+  };
+
+  const handleAddCustomPad = () => {
+    setIsSamplerDeckOpen(true);
+    const seq = nextPadSeqRef.current++;
+    setCustomPads((prev) => [
+      ...prev,
+      {
+        id: `custom-${seq}`,
+        title: `TAPE ${seq}`,
+        fileName: "",
+        rawBuffer: null,
+        pitchSt: 0,
+        loopEnabled: false,
+        reverseEnabled: false,
+        isPlaying: false,
+      },
+    ]);
+  };
+
+  const handleDropOnAddBtn = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverPadId(null);
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const seq = nextPadSeqRef.current++;
+      const newId = `custom-${seq}`;
+      const shortName = formatSampleLabel(file.name);
+      setCustomPads((prev) => [
+        ...prev,
+        {
+          id: newId,
+          title: `TAPE ${seq}`,
+          fileName: shortName,
+          rawBuffer: arrayBuf,
+          pitchSt: 0,
+          loopEnabled: false,
+          reverseEnabled: false,
+          isPlaying: true,
+        },
+      ]);
+      startPadVoice(newId, arrayBuf, 0, false, false);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handlePadPitchChange = (padId, nextSt) => {
+    setCustomPads((prev) =>
+      prev.map((p) => (p.id === padId ? { ...p, pitchSt: nextSt } : p))
+    );
+    activeVoicesRef.current[padId]?.setPitchSemitones?.(nextSt);
+  };
+
+  const handleTogglePadLoop = (pad) => {
+    const nextLoop = !pad.loopEnabled;
+    setCustomPads((prev) =>
+      prev.map((p) =>
+        p.id === pad.id ? { ...p, loopEnabled: nextLoop } : p
+      )
+    );
+    const activeVoice = activeVoicesRef.current[pad.id];
+    if (activeVoice) {
+      if (!nextLoop) {
+        // Switching from LOOP back to 1-SHOT while looping stops the latched loop cleanly
+        stopPadVoice(pad.id);
+      } else {
+        activeVoice.setLoop?.(true);
+      }
+    }
+  };
+
+  const handleTogglePadReverse = (pad) => {
+    const nextRev = !pad.reverseEnabled;
+    setCustomPads((prev) =>
+      prev.map((p) =>
+        p.id === pad.id ? { ...p, reverseEnabled: nextRev } : p
+      )
+    );
+    activeVoicesRef.current[pad.id]?.setReverse?.(nextRev);
+  };
+
+  const handleClearOrRemovePad = (e, pad) => {
+    e.stopPropagation();
+    stopPadVoice(pad.id);
+    if (pad.rawBuffer) {
+      setCustomPads((prev) =>
+        prev.map((p) =>
+          p.id === pad.id
+            ? {
+                ...p,
+                fileName: "",
+                rawBuffer: null,
+                pitchSt: 0,
+                loopEnabled: false,
+                reverseEnabled: false,
+                isPlaying: false,
+              }
+            : p
+        )
+      );
+    } else if (customPads.length > 1) {
+      setCustomPads((prev) => prev.filter((p) => p.id !== pad.id));
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -1154,32 +1586,32 @@ export function HiltonDubChamberRack({
     <div
       className={`hdc_rack_drawer layout_${viewMode}`}
       role="region"
-      aria-label="Hilton Sound Dub Chamber"
+      aria-label="Atlantis Predator Dub FO-4"
     >
       <div className="hdc_rack_header">
         <div className="hdc_rack_brand">
-          <TrojanDubEmblem size={26} />
-          <div className="av_hilton_text_stack">
-            <span className="av_hilton_justified" aria-label="HILTON SOUND">
-              {"HILTON SOUND".split("").map((ch, idx) => (
-                <span key={idx}>{ch === " " ? "\u00A0" : ch}</span>
-              ))}
+          <span className="hdc_brand_title_group">
+            <span className="av_hilton_text_stack">
+              <span className="av_hilton_justified" aria-label="ATLANTIS">
+                {"ATLANTIS".split("").map((ch, idx) => (
+                  <span key={idx}>{ch === " " ? "\u00A0" : ch}</span>
+                ))}
+              </span>
+              <span className="av_dub_matrix_wordmark">PREDATOR DUB</span>
             </span>
-            <div className="av_dub_matrix_title_row">
-              <span className="av_dub_matrix_wordmark">DUB CHAMBER</span>
-            </div>
-          </div>
+            <span className="jx_fo4_badge">FO-4</span>
+          </span>
 
           {/* Signal Chain Routing Confirmation Badge */}
           <div
             className="hdc_signal_chain_badge"
-            title={`Active Signal Chain: ${hostName} routed through Hilton Sound Dub Chamber to Master Output`}
+            title={`Active Signal Chain: ${hostName} routed through Atlantis Predator Dub FO-4 to Master Output`}
           >
             <span className="hdc_chain_led" />
             <span className="hdc_chain_lbl">SIGNAL CHAIN:</span>
             <span className="hdc_chain_host">{hostName}</span>
             <span className="hdc_chain_arrow">➔</span>
-            <span className="hdc_chain_unit">DUB CHAMBER</span>
+            <span className="hdc_chain_unit">PREDATOR DUB FO-4</span>
             <span className="hdc_chain_arrow">➔</span>
             <span className="hdc_chain_out">OUT</span>
           </div>
@@ -1222,6 +1654,17 @@ export function HiltonDubChamberRack({
               THEATER
             </button>
           </div>
+
+          <button
+            type="button"
+            className={`hdc_sampler_toggle_btn ${
+              isSamplerDeckOpen ? "is_active" : ""
+            }`}
+            onClick={() => setIsSamplerDeckOpen((v) => !v)}
+            title="Toggle User Dub Sampler Deck (Drag & drop custom sounds with per-pad Pitch / Varispeed control)"
+          >
+            <span>SAMPLER ({customPads.length})</span>
+          </button>
 
           {onClose && (
             <button
@@ -1520,24 +1963,791 @@ export function HiltonDubChamberRack({
                 activePulseFx === "thunder" ? "is_active" : ""
               }`}
               onClick={onTriggerThunder}
-              title="⚡ THUNDER / MELODICA / RIMSHOT (Click) — Cycles King Tubby Lightning Crack, Augustus Pablo Melodica Skank & Channel One Spring Rimshot."
+              title="⚡ THUNDER (Click) — Authentic 3.4s King Tubby High-Voltage Lightning Crack & Rolling Seismic Thunder Peal."
             >
               <span className="av_dub_pad_led" />
               <div className="av_dub_pad_top">
                 <DubPadVectorIcon type="thunder" />
                 <span className="av_dub_pad_title">THUNDER</span>
               </div>
-              <span className="av_dub_pad_sub">
-                {dubThunderStep % 3 === 0
-                  ? "BOLT CLAP"
-                  : dubThunderStep % 3 === 1
-                  ? "MELODICA"
-                  : "RIM SKANK"}
-              </span>
+              <span className="av_dub_pad_sub">BOLT CLAP</span>
             </button>
           </div>
         </div>
       </div>
+
+      {/* FULL-WIDTH USER DUB SAMPLER DECK (OUTSIDE .hdc_rack_body SO PREDATOR SCOPE IS NEVER SQUISHED!) */}
+      {isSamplerDeckOpen && (
+        <div className="hdc_sampler_deck">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file && pendingPadIdRef.current) {
+                loadAudioFileOntoPad(file, pendingPadIdRef.current);
+              }
+              e.target.value = "";
+            }}
+          />
+
+          <div className="hdc_sampler_deck_hdr">
+            <div className="hdc_sampler_deck_title_wrap">
+              <span className="hdc_sampler_deck_dot" />
+              <span className="hdc_sampler_deck_title">
+                MINI DUB TAPE LOOP &amp; 1-SHOT DECK
+              </span>
+              <span className="hdc_sampler_deck_hint">
+                DRAG &amp; DROP .WAV / .MP3 • TOGGLE 1-SHOT OR ∞ LOOP • FWD / REV • LIVE SPEED CAPSTAN
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className={`hdc_add_custom_pad_btn ${
+                dragOverPadId === "add-btn" ? "is_drag_over" : ""
+              }`}
+              onClick={handleAddCustomPad}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (dragOverPadId !== "add-btn") setDragOverPadId("add-btn");
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (dragOverPadId === "add-btn") setDragOverPadId(null);
+              }}
+              onDrop={handleDropOnAddBtn}
+              title="Click to add another Mini Tape Loop Module — or drag & drop an audio file directly here to create & load a new tape module!"
+            >
+              <span className="hdc_add_pad_plus">+</span>
+              <span>ADD TAPE MODULE</span>
+            </button>
+          </div>
+
+          <div className="hdc_sampler_cards_grid">
+            {customPads.map((pad) => {
+              const isLoaded = Boolean(pad.rawBuffer);
+              const isDragging = dragOverPadId === pad.id;
+              const isPadPlaying = Boolean(pad.isPlaying);
+              const isLoop = Boolean(pad.loopEnabled);
+              const isRev = Boolean(pad.reverseEnabled);
+              const pitchSt = pad.pitchSt || 0;
+              const speedRatio = Math.pow(2, pitchSt / 12);
+              const spinDurationSec = Math.max(
+                0.65,
+                Math.min(4.8, 2.2 / speedRatio)
+              ).toFixed(2);
+              const pitchLabel =
+                pitchSt === 0
+                  ? "1.00× (0st)"
+                  : `${speedRatio.toFixed(2)}× (${
+                      pitchSt > 0 ? "+" : ""
+                    }${pitchSt}st)`;
+
+              return (
+                <div
+                  key={pad.id}
+                  className={`hdc_sampler_card hdc_tape_module_card ${
+                    isLoaded ? "is_loaded" : "is_empty"
+                  } ${isDragging ? "is_drag_over" : ""} ${
+                    isPadPlaying ? "is_active" : ""
+                  } ${isLoop ? "is_loop_mode" : "is_oneshot_mode"} ${
+                    isRev ? "is_reverse_mode" : ""
+                  }`}
+                  style={{ "--reel-spin-dur": `${spinDurationSec}s` }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dragOverPadId !== pad.id) setDragOverPadId(pad.id);
+                  }}
+                  onDragLeave={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dragOverPadId === pad.id) setDragOverPadId(null);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDragOverPadId(null);
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) {
+                      loadAudioFileOntoPad(file, pad.id);
+                    }
+                  }}
+                >
+                  {/* TOP ROW: MINI REEL-TO-REEL TAPE WINDOW + PLAY/STOP TRANSPORT + CLEAR */}
+                  <div className="hdc_sampler_card_top">
+                    <button
+                      type="button"
+                      className="hdc_sampler_trigger_btn hdc_mini_tape_window"
+                      onClick={() => {
+                        if (isLoaded) {
+                          if (isPadPlaying && isLoop) {
+                            stopPadVoice(pad.id);
+                          } else {
+                            startPadVoice(
+                              pad.id,
+                              pad.rawBuffer,
+                              pitchSt,
+                              isLoop,
+                              isRev
+                            );
+                          }
+                        } else {
+                          pendingPadIdRef.current = pad.id;
+                          fileInputRef.current?.click();
+                        }
+                      }}
+                      title={
+                        isLoaded
+                          ? isPadPlaying && isLoop
+                            ? `■ Stop "${pad.fileName}" Tape Loop`
+                            : `▶ ${
+                                isLoop ? "Start Continuous Tape Loop" : "Fire 1-Shot"
+                              }: "${pad.fileName}" (${pitchLabel}, ${
+                                isRev ? "REVERSE" : "FORWARD"
+                              }) • Drag & drop a new audio file to replace`
+                          : `📼 ${pad.title} — Drag & drop any .WAV / .MP3 / .OGG file onto this Mini Tape Loop, or click to browse from disk`
+                      }
+                    >
+                      {/* Miniature Dual-Spool Magnetic Tape Cassette / Reel SVG */}
+                      <svg
+                        viewBox="0 0 68 30"
+                        className="hdc_mini_reels_svg"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="1"
+                          y="1"
+                          width="66"
+                          height="28"
+                          rx="4"
+                          className="hdc_cassette_housing"
+                        />
+                        {/* Oxide Magnetic Tape Path Across Lower Capstan */}
+                        <path
+                          d="M 19 8.5 H 49 M 12 22.5 L 22 25.5 H 46 L 56 22.5"
+                          className="hdc_tape_ribbon"
+                        />
+                        {/* Capstan Playhead Guide */}
+                        <rect
+                          x="31.5"
+                          y="22.5"
+                          width="5"
+                          height="4"
+                          rx="1"
+                          className="hdc_tape_head_block"
+                        />
+                        {/* Left Supply Spool */}
+                        <g className="hdc_reel_spool spool_left">
+                          <circle
+                            cx="19"
+                            cy="15"
+                            r="9.2"
+                            className="hdc_reel_flange"
+                          />
+                          <circle
+                            cx="19"
+                            cy="15"
+                            r="6.2"
+                            className="hdc_reel_oxide"
+                          />
+                          <circle
+                            cx="19"
+                            cy="15"
+                            r="2.4"
+                            className="hdc_reel_hub"
+                          />
+                          <path
+                            d="M 19 6.2 V 11.8 M 11.4 19.4 L 16.2 16.6 M 26.6 19.4 L 21.8 16.6"
+                            className="hdc_reel_spokes"
+                          />
+                        </g>
+                        {/* Right Take-Up Spool */}
+                        <g className="hdc_reel_spool spool_right">
+                          <circle
+                            cx="49"
+                            cy="15"
+                            r="9.2"
+                            className="hdc_reel_flange"
+                          />
+                          <circle
+                            cx="49"
+                            cy="15"
+                            r="6.2"
+                            className="hdc_reel_oxide"
+                          />
+                          <circle
+                            cx="49"
+                            cy="15"
+                            r="2.4"
+                            className="hdc_reel_hub"
+                          />
+                          <path
+                            d="M 49 6.2 V 11.8 M 41.4 19.4 L 46.2 16.6 M 56.6 19.4 L 51.8 16.6"
+                            className="hdc_reel_spokes"
+                          />
+                        </g>
+                      </svg>
+
+                      <div className="hdc_sampler_btn_text">
+                        <div className="hdc_tape_title_line">
+                          <span className="hdc_sampler_led" />
+                          <span className="hdc_sampler_main_lbl">
+                            {isDragging
+                              ? "DROP AUDIO"
+                              : isLoaded
+                              ? pad.fileName
+                              : pad.title}
+                          </span>
+                        </div>
+                        <span className="hdc_sampler_sub_lbl">
+                          {!isLoaded
+                            ? "⤓ DROP OR LOAD .WAV"
+                            : isPadPlaying && isLoop
+                            ? `■ STOP LOOP (${isRev ? "◀ REV" : "▶ FWD"})`
+                            : isPadPlaying
+                            ? `● PLAYING 1-SHOT (${isRev ? "◀" : "▶"})`
+                            : isLoop
+                            ? `▶ START LOOP (${isRev ? "◀ REV" : "▶ FWD"})`
+                            : `▶ FIRE 1-SHOT (${isRev ? "◀ REV" : "▶ FWD"})`}
+                        </span>
+                      </div>
+                    </button>
+
+                    {(isLoaded || customPads.length > 1) && (
+                      <button
+                        type="button"
+                        className="hdc_sampler_clear_btn"
+                        onClick={(e) => handleClearOrRemovePad(e, pad)}
+                        title={
+                          isLoaded
+                            ? "Stop & eject loaded sound from this Mini Tape Module"
+                            : "Remove this Mini Tape Module"
+                        }
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+
+                  {/* MIDDLE ROW: PERMANENT ■ STOP + 1-SHOT / ∞ LOOP TOGGLE + ▶ FWD / ◀ REV DIRECTION TOGGLE */}
+                  <div className="hdc_tape_mode_bar">
+                    <button
+                      type="button"
+                      className={`hdc_tape_mode_btn mode_stop ${
+                        isPadPlaying ? "is_active" : ""
+                      }`}
+                      onClick={() => stopPadVoice(pad.id)}
+                      title="■ STOP — Immediately stops active tape loop or one-shot playback on this module"
+                    >
+                      <span>■ STOP</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`hdc_tape_mode_btn mode_loop ${
+                        isLoop ? "is_active" : ""
+                      }`}
+                      onClick={() => handleTogglePadLoop(pad)}
+                      title={
+                        isLoop
+                          ? "∞ LOOP ON — Sample loops continuously like a magnetic tape loop until stopped (Click to switch to 1-SHOT mode)"
+                          : "1-SHOT MODE — Sample plays once per trigger (Click to switch to continuous ∞ LOOP mode)"
+                      }
+                    >
+                      <span>{isLoop ? "∞ LOOP ON" : "1-SHOT"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`hdc_tape_mode_btn mode_rev ${
+                        isRev ? "is_active" : ""
+                      }`}
+                      onClick={() => handleTogglePadReverse(pad)}
+                      title={
+                        isRev
+                          ? "◀ REVERSE ON — Plays the sample backwards & spins tape reels in reverse (Click for Forward)"
+                          : "▶ FORWARD — Standard forward tape playback (Click to reverse sample)"
+                      }
+                    >
+                      <span>{isRev ? "◀ REV ON" : "▶ FWD"}</span>
+                    </button>
+                  </div>
+
+                  {/* BOTTOM ROW: LIVE TAPE CAPSTAN SPEED / PITCH SLIDER (-12st / 0.50× .. +12st / 2.00×) */}
+                  <div
+                    className="hdc_sampler_pitch_row"
+                    title="Tape Capstan Speed & Pitch (-12st / 0.50× to +12st / 2.00× • Bends live during loop playback • Double-click to reset to 1.00×)"
+                  >
+                    <div className="hdc_sampler_pitch_hdr">
+                      <span className="hdc_sampler_pitch_lbl">TAPE SPEED</span>
+                      <span className="hdc_sampler_pitch_val">{pitchLabel}</span>
+                    </div>
+                    <input
+                      type="range"
+                      className="hdc_sampler_pitch_slider"
+                      min={-12}
+                      max={12}
+                      step={1}
+                      value={pitchSt}
+                      onDoubleClick={() => handlePadPitchChange(pad.id, 0)}
+                      onChange={(e) =>
+                        handlePadPitchChange(
+                          pad.id,
+                          parseInt(e.target.value, 10)
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
+/**
+ * Encode stereo Float32 PCM buffers into a downloadable 16-bit .WAV Blob
+ */
+function encodeStandaloneWavBlob(leftChunks, rightChunks, sampleRate) {
+  const totalSamples = leftChunks.reduce((acc, c) => acc + c.length, 0);
+  const buffer = new ArrayBuffer(44 + totalSamples * 4);
+  const view = new DataView(buffer);
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(off + i, str.charCodeAt(i));
+    }
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + totalSamples * 4, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 2, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 4, true);
+  view.setUint16(32, 4, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, totalSamples * 4, true);
+
+  let offset = 44;
+  for (let b = 0; b < leftChunks.length; b++) {
+    const l = leftChunks[b];
+    const r = rightChunks[b];
+    for (let i = 0; i < l.length; i++) {
+      const sl = Math.max(-1, Math.min(1, l[i]));
+      const sr = Math.max(-1, Math.min(1, r[i]));
+      view.setInt16(offset, sl < 0 ? sl * 0x8000 : sl * 0x7fff, true);
+      view.setInt16(offset + 2, sr < 0 ? sr * 0x8000 : sr * 0x7fff, true);
+      offset += 4;
+    }
+  }
+  return new Blob([buffer], { type: "audio/wav" });
+}
+
+/**
+ * Standalone Full-Chassis Console for ATLANTIS PREDATOR DUB FO-4 (/sound-lab/predator-dub)
+ * Includes a built-in Dub Skank / Breakbeat / Sub-Bass Test Feeder, 16-Bit .WAV Master Recorder,
+ * Widescreen Predator Vector Scope, 4 Dub Pots, 10 Dub FX Pads, and the Mini Tape Loop Deck.
+ */
+export function PredatorDubStandaloneConsole({ initialStemId = null }) {
+  const audioCtxRef = useRef(null);
+  const masterBusRef = useRef(null);
+  const stemFeedTapRef = useRef(null);
+  const stemSourceRef = useRef(null);
+  const skankTimerRef = useRef(null);
+  const wavCacheRef = useRef({});
+  const recProcessorRef = useRef(null);
+  const recLeftRef = useRef([]);
+  const recRightRef = useRef([]);
+  const recTimerRef = useRef(null);
+
+  const [activeStemId, setActiveStemId] = useState(
+    () =>
+      PREDATOR_DUB_STEMS.find((s) => s.id === initialStemId)?.id ||
+      "roots-skank"
+  );
+  const [isPlayingStem, setIsPlayingStem] = useState(false);
+  const [isRecordingWav, setIsRecordingWav] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [lastExportUrl, setLastExportUrl] = useState(null);
+  const [lastExportName, setLastExportName] = useState("");
+
+  const ensureStandaloneAudio = useCallback(() => {
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      if (audioCtxRef.current.state === "suspended") {
+        audioCtxRef.current.resume();
+      }
+      return audioCtxRef.current;
+    }
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+    audioCtxRef.current = ctx;
+
+    const masterBus = ctx.createGain();
+    masterBus.gain.value = 0.88;
+    masterBus.connect(ctx.destination);
+    masterBusRef.current = masterBus;
+
+    const stemFeedTap = ctx.createGain();
+    stemFeedTap.gain.value = 0.78;
+    // Also route dry stem at a balanced level into masterBus so dry + wet blend naturally
+    const dryStemGain = ctx.createGain();
+    dryStemGain.gain.value = 0.62;
+    stemFeedTap.connect(dryStemGain);
+    dryStemGain.connect(masterBus);
+    stemFeedTapRef.current = stemFeedTap;
+
+    return ctx;
+  }, []);
+
+  const dubEngine = useStandaloneHiltonDubEngine({
+    getAudioContext: ensureStandaloneAudio,
+    getDestinationNode: () => masterBusRef.current,
+    getInputTapNode: () => stemFeedTapRef.current,
+  });
+
+  // Automatically patch the standalone console on mount so it's ready to play immediately
+  const { patchSignalChain } = dubEngine;
+  useEffect(() => {
+    patchSignalChain();
+  }, [patchSignalChain]);
+
+  const stopStemPlayback = useCallback(() => {
+    if (skankTimerRef.current) {
+      clearInterval(skankTimerRef.current);
+      skankTimerRef.current = null;
+    }
+    if (stemSourceRef.current) {
+      try {
+        stemSourceRef.current.stop();
+      } catch {
+        // ignore
+      }
+      stemSourceRef.current = null;
+    }
+    setIsPlayingStem(false);
+  }, []);
+
+  const startStemPlayback = useCallback(
+    async (stemId = activeStemId) => {
+      stopStemPlayback();
+      const ctx = ensureStandaloneAudio();
+      patchSignalChain();
+      const stem =
+        PREDATOR_DUB_STEMS.find((s) => s.id === stemId) ||
+        PREDATOR_DUB_STEMS[0];
+      setActiveStemId(stem.id);
+      setIsPlayingStem(true);
+
+      if (stem.type === "synth") {
+        // Authentic King Tubby Minor Dub Organ Skank + Sub-Bass Riddim Loop
+        let step = 0;
+        const playSkankStep = () => {
+          if (!audioCtxRef.current || !stemFeedTapRef.current) return;
+          const now = ctx.currentTime;
+          // Sub bass pulse on steps 0, 3, 4, 6
+          const subNotes = [55, 0, 0, 55, 65.41, 0, 49, 0];
+          const subHz = subNotes[step % 8];
+          if (subHz > 0) {
+            const subOsc = ctx.createOscillator();
+            subOsc.type = "triangle";
+            subOsc.frequency.setValueAtTime(subHz, now);
+            const subLp = ctx.createBiquadFilter();
+            subLp.type = "lowpass";
+            subLp.frequency.value = 140;
+            const subGain = ctx.createGain();
+            subGain.gain.setValueAtTime(0.42, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            subOsc.connect(subLp);
+            subLp.connect(subGain);
+            subGain.connect(stemFeedTapRef.current);
+            subOsc.start(now);
+            subOsc.stop(now + 0.4);
+          }
+          // Offbeat Dub Organ Skank Chord on odd steps (1, 3, 5, 7)
+          if (step % 2 === 1) {
+            const chordHz =
+              step % 4 === 1 ? [220, 261.63, 329.63, 392] : [196, 246.94, 293.66, 392];
+            const skankBp = ctx.createBiquadFilter();
+            skankBp.type = "bandpass";
+            skankBp.frequency.value = 1150;
+            skankBp.Q.value = 2.2;
+            const skankGain = ctx.createGain();
+            skankGain.gain.setValueAtTime(0.24, now);
+            skankGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+            skankBp.connect(skankGain);
+            skankGain.connect(stemFeedTapRef.current);
+            chordHz.forEach((hz) => {
+              const o = ctx.createOscillator();
+              o.type = "sawtooth";
+              o.frequency.setValueAtTime(hz, now);
+              o.connect(skankBp);
+              o.start(now);
+              o.stop(now + 0.15);
+            });
+          }
+          step++;
+        };
+        playSkankStep();
+        skankTimerRef.current = setInterval(playSkankStep, 410);
+      } else if (stem.url) {
+        try {
+          let audioBuf = wavCacheRef.current[stem.url];
+          if (!audioBuf) {
+            const resp = await fetch(stem.url);
+            const arr = await resp.arrayBuffer();
+            audioBuf = await ctx.decodeAudioData(arr);
+            wavCacheRef.current[stem.url] = audioBuf;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = audioBuf;
+          src.loop = true;
+          src.connect(stemFeedTapRef.current);
+          stemSourceRef.current = src;
+          src.start(ctx.currentTime);
+        } catch {
+          setIsPlayingStem(false);
+        }
+      }
+    },
+    [activeStemId, ensureStandaloneAudio, patchSignalChain, stopStemPlayback]
+  );
+
+  const startWavRecord = () => {
+    const ctx = ensureStandaloneAudio();
+    patchSignalChain();
+    recLeftRef.current = [];
+    recRightRef.current = [];
+    const proc = ctx.createScriptProcessor(4096, 2, 2);
+    proc.onaudioprocess = (e) => {
+      recLeftRef.current.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      recRightRef.current.push(
+        new Float32Array(
+          e.inputBuffer.numberOfChannels > 1
+            ? e.inputBuffer.getChannelData(1)
+            : e.inputBuffer.getChannelData(0)
+        )
+      );
+    };
+    masterBusRef.current.connect(proc);
+    proc.connect(ctx.destination);
+    recProcessorRef.current = proc;
+    setRecordSeconds(0);
+    setIsRecordingWav(true);
+    recTimerRef.current = setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+  };
+
+  const stopWavRecord = () => {
+    if (recTimerRef.current) {
+      clearInterval(recTimerRef.current);
+      recTimerRef.current = null;
+    }
+    if (recProcessorRef.current) {
+      try {
+        recProcessorRef.current.disconnect();
+      } catch {
+        // ignore
+      }
+      recProcessorRef.current = null;
+    }
+    setIsRecordingWav(false);
+    if (recLeftRef.current.length > 0 && audioCtxRef.current) {
+      const blob = encodeStandaloneWavBlob(
+        recLeftRef.current,
+        recRightRef.current,
+        audioCtxRef.current.sampleRate
+      );
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, "");
+      setLastExportName(`Predator_Dub_FO4_${stamp}.wav`);
+      setLastExportUrl(url);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      stopStemPlayback();
+      if (recTimerRef.current) clearInterval(recTimerRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close();
+      }
+    };
+  }, [stopStemPlayback]);
+
+  return (
+    <div className="soundlab_panel pd_standalone_chassis mb-4" id="predator-dub-fo4">
+      {/* Top Recessed Hardware Ventilation Grille */}
+      <div className="jx_vent_grille" aria-hidden="true">
+        {Array.from({ length: 38 }).map((_, i) => (
+          <span key={i} className="jx_vent_slot" />
+        ))}
+      </div>
+
+      {/* Standalone Hardware Header Bar + Built-in Dub Source Feeder & 16-Bit .WAV Recorder */}
+      <div className="soundlab_header jx_header_bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div className="d-flex align-items-center gap-3">
+          <PredatorFrontSilhouetteCrestSvg size={44} />
+          <div>
+            <h3 className="soundlab_title jx_model_title mb-0">
+              <PredatorDubBrandTitle />
+            </h3>
+            <span className="flux_sub_title">
+              Hilton Sound Dub Effects Chamber, OP-1 Vector Scope &amp; Mini Tape Looper
+            </span>
+          </div>
+        </div>
+
+        {/* Built-in Test Stem Feeder + Play/Stop + .WAV Bounce */}
+        <div className="pd_standalone_transport_bar">
+          <span className="pd_feeder_lbl">DUB INPUT FEEDER:</span>
+          <div className="pd_stem_chips_row" role="group" aria-label="Dub Test Stems">
+            {PREDATOR_DUB_STEMS.map((stem) => (
+              <button
+                key={stem.id}
+                type="button"
+                className={`pd_stem_chip ${
+                  activeStemId === stem.id ? "is_active" : ""
+                } ${isPlayingStem && activeStemId === stem.id ? "is_playing" : ""}`}
+                onClick={() => startStemPlayback(stem.id)}
+                title={`Feed "${stem.name}" through Predator Dub FO-4`}
+              >
+                <span className="pd_stem_code">{stem.code}</span>
+                <span>{stem.name}</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className={`pd_transport_btn ${isPlayingStem ? "is_playing" : ""}`}
+            onClick={() =>
+              isPlayingStem ? stopStemPlayback() : startStemPlayback(activeStemId)
+            }
+            title={
+              isPlayingStem
+                ? "Stop Dub Input Feeder Loop"
+                : "Start Dub Input Feeder Loop through Predator Dub FO-4"
+            }
+          >
+            <span>{isPlayingStem ? "■ STOP FEED" : "▶ PLAY FEED"}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`pd_transport_btn mode_rec ${
+              isRecordingWav ? "is_recording" : ""
+            }`}
+            onClick={() => (isRecordingWav ? stopWavRecord() : startWavRecord())}
+            title="Record live Predator Dub FO-4 output to a 16-bit PCM .WAV file"
+          >
+            <span>
+              {isRecordingWav
+                ? `● FINISH .WAV (${recordSeconds}s)`
+                : "● REC .WAV"}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {lastExportUrl && !isRecordingWav && (
+        <div className="soundlab_export_banner mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>
+            ✓ Bounced Predator Dub FO-4 Master Session:{" "}
+            <strong>{lastExportName}</strong>
+          </span>
+          <a
+            href={lastExportUrl}
+            download={lastExportName}
+            className="export_dl_link"
+          >
+            Download {lastExportName} ↓
+          </a>
+        </div>
+      )}
+
+      <HiltonDubChamberRack
+        isOpen
+        hostName="STANDALONE DUB FEEDER"
+        isPlaying={isPlayingStem}
+        isDubThrowing={dubEngine.isDubThrowing}
+        onToggleThrow={dubEngine.toggleDubThrow}
+        isTubbyFilterActive={dubEngine.isTubbyFilterActive}
+        onToggleTubby={dubEngine.toggleTubbyFilter}
+        tubbyStepFreq={dubEngine.tubbyStepFreq}
+        biPhaseOn={dubEngine.biPhaseOn}
+        onToggleBiPhase={dubEngine.toggleBiPhase}
+        flangeOn={dubEngine.flangeOn}
+        onToggleFlange={dubEngine.toggleDubFlange}
+        ringModOn={dubEngine.ringModOn}
+        onToggleRingMod={dubEngine.toggleRingMod}
+        isDubSirenActive={dubEngine.isDubSirenActive}
+        onStartSiren={dubEngine.startDubSiren}
+        onStopSiren={dubEngine.stopDubSiren}
+        activePulseFx={dubEngine.activePulseFx}
+        onTriggerSpring={dubEngine.triggerDubSpringSplash}
+        onTriggerSyndrum={dubEngine.triggerDubSyndrum}
+        dubHornStep={dubEngine.dubHornStep}
+        onTriggerHorn={dubEngine.triggerDubHorn}
+        dubThunderStep={dubEngine.dubThunderStep}
+        onTriggerThunder={dubEngine.triggerDubThunder}
+        onTriggerCustomSample={dubEngine.triggerCustomDubSample}
+        echoTimeLabel="RE-201 ECHO TIME"
+        echoValDisplay={`${Math.round(dubEngine.echoTimeMs)}ms`}
+        echoVal={dubEngine.echoTimeMs}
+        echoMin={90}
+        echoMax={750}
+        echoStep={10}
+        onChangeEcho={dubEngine.setEchoTimeMs}
+        springLabel="DUB FEEDBACK"
+        springValDisplay={`${Math.round(dubEngine.echoFeedback * 100)}%`}
+        springVal={dubEngine.echoFeedback}
+        springMin={0}
+        springMax={0.92}
+        springStep={0.01}
+        onChangeSpring={dubEngine.setEchoFeedback}
+        ageLabel="SPRING TANK MIX"
+        ageValDisplay={`${Math.round(dubEngine.springMix * 100)}%`}
+        ageVal={dubEngine.springMix}
+        ageMin={0}
+        ageMax={1}
+        ageStep={0.01}
+        onChangeAge={dubEngine.setSpringMix}
+        subLabel="SUB WEIGHT (65Hz)"
+        subValDisplay={`${
+          dubEngine.subWeightDb >= 0 ? "+" : ""
+        }${dubEngine.subWeightDb.toFixed(1)}dB`}
+        subVal={dubEngine.subWeightDb}
+        subMin={-6}
+        subMax={9}
+        subStep={0.5}
+        onChangeSub={dubEngine.setSubWeightDb}
+      />
+
+      {/* Hardware Silkscreen Signature Bar */}
+      <div className="chassis_signature_bar mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>
+          PREDATOR DUB FO-4 — HILTON SOUND DUB EFFECTS CHAMBER &amp; MINI TAPE
+          LOOPER • BUILT BY FIN O&apos;KEEFFE
+        </span>
+        <span>
+          RE-201 SPACE ECHO • ALTEC HP • BI-PHASE • KING TUBBY THUNDER • MINI
+          TAPE LOOPS • 16-BIT .WAV EXPORT
+        </span>
+      </div>
+    </div>
+  );
+}
+

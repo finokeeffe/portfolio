@@ -9,6 +9,7 @@ import "./style.css";
 import {
   HiltonDubChamberLauncher,
   HiltonDubChamberRack,
+  startCustomTapeVoice,
 } from "../hiltonDubChamber";
 import jv1080Wav from "../../assets/sounds/JV1080 Marrie Anne Wox D Minor.wav";
 import spaceShipWav from "../../assets/sounds/Space Ship.wav";
@@ -61,71 +62,588 @@ export function AstralVortexEmblem({ size = 58 }) {
 }
 
 /**
- * Precision Wireframe Atlantis-Cyan Trojan Dub Emblem SVG (Corinthian Helmet + Multi-Rib Plume + Sonic Ring)
+ * High-Detail 3/4 Front-Facing Unmasked Roaring Predator (Yautja) Portrait SVG
+ * Inspired directly by the classic unmasked Predator portrait:
+ * - High swept-back mottled cranial dome with spotted ridge stippling & sharp temple quills
+ * - Dual-sided cascading braided dreadlocks with metallic rings
+ * - Deeply furrowed scowling V-brow ridge & sunken eye sockets
+ * - Iconic 4-tusk roaring mandibles (flared upper cheek tusks + upward-jutting lower jaw tusks)
+ *   framing the inner serrated upper/lower teeth arch & armored shoulder gorget.
  */
-export function TrojanDubEmblem({ size = 24 }) {
+export function PredatorUnmaskedCrestSvg({ size = 34 }) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 64 68"
       width={size}
-      height={size}
-      className="flux_osc_emblem av_trojan_dub_emblem"
+      height={Math.round(size * 1.06)}
+      className="av_predator_unmasked_svg"
       aria-hidden="true"
     >
-      {/* Hardware Bezel Frame & Top Accent Bar (Matches AstralVortexEmblem) */}
-      <rect
-        x="1.5"
-        y="1.5"
-        width="37"
-        height="37"
-        rx="6"
-        fill="rgba(7, 12, 20, 0.9)"
-        stroke="rgba(56, 189, 248, 0.55)"
-        strokeWidth="1.4"
-      />
+      <defs>
+        <linearGradient id="predSkullGrad" x1="0.8" y1="0.05" x2="0.15" y2="0.9">
+          <stop offset="0%" stopColor="#64748b" />
+          <stop offset="38%" stopColor="#334155" />
+          <stop offset="75%" stopColor="#0f172a" />
+          <stop offset="100%" stopColor="#040811" />
+        </linearGradient>
+        <linearGradient id="predTuskGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f8fafc" />
+          <stop offset="60%" stopColor="#cbd5e1" />
+          <stop offset="100%" stopColor="#475569" />
+        </linearGradient>
+      </defs>
+
+      {/* 1. Left & Right Cascading Dreadlock Bundles Framing the Head */}
+      <g fill="none" strokeLinecap="round">
+        {/* Left Dreadlock Cascade */}
+        <path
+          d="M 18 10 C 8 15, 4 30, 3 56 M 16 15 C 8 22, 6 36, 5 60 M 16 21 C 10 28, 9 42, 8 63 M 18 27 C 13 35, 12 46, 12 64"
+          stroke="#040810"
+          strokeWidth="4.4"
+        />
+        <path
+          d="M 18 10 C 8 15, 4 30, 3 56 M 16 15 C 8 22, 6 36, 5 60 M 16 21 C 10 28, 9 42, 8 63"
+          stroke="rgba(56, 189, 248, 0.35)"
+          strokeWidth="0.9"
+        />
+        {/* Right Dreadlock Cascade */}
+        <path
+          d="M 48 12 C 56 19, 59 34, 61 58 M 49 18 C 55 26, 57 40, 58 62 M 48 25 C 52 34, 54 46, 55 64"
+          stroke="#040810"
+          strokeWidth="4.0"
+        />
+        <path
+          d="M 48 12 C 56 19, 59 34, 61 58 M 49 18 C 55 26, 57 40, 58 62"
+          stroke="rgba(56, 189, 248, 0.38)"
+          strokeWidth="0.85"
+        />
+      </g>
+
+      {/* Metallic Dreadlock Rings */}
+      <g fill="#475569" stroke="#38bdf8" strokeWidth="0.5">
+        <rect x="4.2" y="29" width="3.6" height="2.2" rx="0.5" transform="rotate(-12 6 30)" />
+        <rect x="7.5" y="37" width="3.4" height="2.0" rx="0.5" transform="rotate(-8 9 38)" />
+        <rect x="54.2" y="32" width="3.4" height="2.0" rx="0.5" transform="rotate(12 56 33)" />
+        <rect x="52.0" y="42" width="3.2" height="2.0" rx="0.5" transform="rotate(10 53 43)" />
+      </g>
+
+      {/* 2. Armored Shoulder Pauldrons & Curved Collar Gorget */}
       <path
-        d="M 6 5.5 H 34"
-        stroke="#38bdf8"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-      {/* Outer Dashed Sonic Radar Ring */}
-      <circle
-        cx="20"
-        cy="22"
-        r="13.2"
-        fill="rgba(56, 189, 248, 0.05)"
+        d="M 8 66 L 12 54 L 24 51 L 44 52 L 54 56 L 57 66 Z"
+        fill="#060c17"
         stroke="rgba(56, 189, 248, 0.42)"
-        strokeWidth="1"
-        strokeDasharray="3 2"
-      />
-      {/* Geometric Multi-Ribbed Trojan Plume Crest (Neon Mint + Cyan Wireframe) */}
-      <path
-        d="M 9.2 17.5 C 10.2 8.2, 20.8 6.4, 30.8 11.8 C 27.6 12.8, 25.2 14.3, 23.6 16.4 C 18.8 13.5, 13.2 14.2, 9.2 17.5 Z"
-        fill="rgba(0, 255, 163, 0.14)"
-        stroke="#00ffa3"
-        strokeWidth="1.35"
+        strokeWidth="1.0"
         strokeLinejoin="round"
       />
+      {/* Curved Neck Cable / Collar Ring */}
       <path
-        d="M 13.5 14.2 L 15.2 9.8 M 18.2 13.6 L 20.8 9.2 M 22.4 14.6 L 26.2 10.6"
-        stroke="#38bdf8"
-        strokeWidth="1"
+        d="M 24 56 Q 34 61 43 52"
+        fill="none"
+        stroke="#64748b"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
-      {/* Angular Corinthian Helmet Dome, T-Visor & Cheek Guards (Atlantis Cyan) */}
+
+      {/* 3. High Swept-Back Mottled Cranial Dome & Forehead Ridge */}
       <path
-        d="M 11.8 18.2 C 11.8 13.4, 25.4 13.4, 26.6 19.2 L 27.4 28.4 L 22.2 32.2 L 19.8 25.8 L 24.2 23.4 L 16.8 22.5 L 15.2 31.2 L 11.4 27.8 Z"
-        fill="rgba(56, 189, 248, 0.16)"
-        stroke="#38bdf8"
-        strokeWidth="1.4"
+        d="M 16 28 C 14 12, 23 3.5, 36 3.5 C 48 3.5, 52 12, 49 26 L 46 31 L 35 33 L 21 31 Z"
+        fill="url(#predSkullGrad)"
+        stroke="rgba(148, 163, 184, 0.55)"
+        strokeWidth="0.9"
         strokeLinejoin="round"
       />
-      {/* Glowing Visor Slit Core */}
-      <circle cx="21.2" cy="21.4" r="1.4" fill="#00ffa3" />
+
+      {/* Sharp Brow & Temple Quills Along Left & Right Cranial Ridges */}
+      <path
+        d="M 16 16 L 12 13 M 15 20 L 10.5 18 M 15.5 24 L 11 22.5 M 17 27.5 L 12.5 26.5 M 49 16 L 53 14 M 49.5 20 L 53.5 18.5 M 48.5 24 L 52.5 23"
+        stroke="#cbd5e1"
+        strokeWidth="0.85"
+        strokeLinecap="round"
+      />
+
+      {/* Spotted Cranial Scale Stippling Along Upper Crown */}
+      <g fill="#040811" opacity="0.82">
+        <circle cx="34" cy="7.5" r="1.0" />
+        <circle cx="37" cy="8.2" r="1.1" />
+        <circle cx="31" cy="9.2" r="0.9" />
+        <circle cx="35" cy="10.5" r="1.2" />
+        <circle cx="38.5" cy="11.2" r="1.0" />
+        <circle cx="32.5" cy="12.4" r="1.1" />
+        <circle cx="36" cy="13.6" r="1.2" />
+        <circle cx="39.5" cy="14.5" r="0.95" />
+        <circle cx="29" cy="14.0" r="1.0" />
+        <circle cx="33.5" cy="15.8" r="1.1" />
+        <circle cx="37.2" cy="16.8" r="1.0" />
+        <circle cx="26" cy="17.2" r="1.1" />
+        <circle cx="42" cy="17.5" r="0.95" />
+      </g>
+
+      {/* 4. Deeply Furrowed V-Shaped Scowling Brow & Sunken Eye Sockets */}
+      <path
+        d="M 19 25 Q 28 31.5 35.5 31.5 Q 43 31 48 24.5"
+        fill="none"
+        stroke="#04070e"
+        strokeWidth="2.0"
+        strokeLinecap="round"
+      />
+      {/* Sunken Shadowed Eye Sockets + Fierce Predator Eye Glints */}
+      <ellipse cx="26.5" cy="28.8" rx="4.2" ry="2.2" fill="#03050a" />
+      <ellipse cx="42.2" cy="28.2" rx="3.6" ry="2.0" fill="#03050a" />
+      <circle cx="27.2" cy="28.8" r="0.95" fill="#fbbf24" opacity="0.85" />
+      <circle cx="41.8" cy="28.2" r="0.9" fill="#fbbf24" opacity="0.85" />
+
+      {/* 5. Open Roaring Inner Maw & Serrated Fangs */}
+      <path
+        d="M 23 35 Q 35 32 45 34.5 L 43.5 49 Q 34.5 53.5 24.5 48.5 Z"
+        fill="#05070d"
+        stroke="#1e293b"
+        strokeWidth="0.7"
+      />
+      {/* Inner Upper & Lower Serrated Tooth Arch */}
+      <path
+        d="M 28 35.5 L 29.5 39.2 L 31.2 35.5 L 32.8 39.5 L 34.5 35.5 L 36.2 39.5 L 37.8 35.5 L 39.5 39.2 L 41 35.5"
+        fill="#e2e8f0"
+        stroke="#0f172a"
+        strokeWidth="0.45"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 28.5 47.5 L 30.2 44.5 L 32.0 47.5 L 34.0 44.2 L 36.0 47.5 L 38.0 44.5 L 39.8 47.5"
+        fill="#cbd5e1"
+        stroke="#0f172a"
+        strokeWidth="0.45"
+        strokeLinejoin="round"
+      />
+
+      {/* 6. Four Flared Outer Mandibles & Sharp Ivory/Cyan Tusks */}
+      {/* Upper Left & Right Cheek Mandible Folds */}
+      <path
+        d="M 18 31 Q 22 30 27 34.5 L 24 39 Q 18 36 18 31 Z"
+        fill="#1e293b"
+        stroke="#475569"
+        strokeWidth="0.7"
+      />
+      <path
+        d="M 48 30.5 Q 45 30 41.5 34 L 45 38.5 Q 50 36 48 30.5 Z"
+        fill="#334155"
+        stroke="#64748b"
+        strokeWidth="0.7"
+      />
+
+      {/* Upper Left & Right Inward/Outward Mandible Tusks */}
+      <path
+        d="M 25.5 34.2 L 31.2 39.8 L 27.2 38.4 Z"
+        fill="url(#predTuskGrad)"
+      />
+      <path
+        d="M 44.5 34.5 L 52.8 36.2 L 46.2 38.6 Z"
+        fill="url(#predTuskGrad)"
+      />
+
+      {/* Lower Left & Right Massive Jaw Mandible Branches */}
+      <path
+        d="M 17.5 39.5 Q 20 49 26.5 54 L 30.5 52 L 28.5 43.5 Z"
+        fill="#1e293b"
+        stroke="#475569"
+        strokeWidth="0.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 46.5 40.5 Q 46 49 41.5 54 L 38.2 52 L 39.8 43.5 Z"
+        fill="#334155"
+        stroke="#64748b"
+        strokeWidth="0.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Lower Left & Right Long Upward-Curving Mandible Tusks */}
+      <path
+        d="M 26.2 45.5 Q 25.5 39.5 24.2 35.8 L 28.8 44.2 Z"
+        fill="url(#predTuskGrad)"
+      />
+      <path
+        d="M 40.2 45.5 Q 40.8 39.5 41.2 36.0 L 38.2 44.5 Z"
+        fill="url(#predTuskGrad)"
+      />
     </svg>
   );
 }
+
+/**
+ * Wide-Splayed X-Mandible Roaring Predator (Yautja) Portrait SVG
+ * Inspired by the wide-open roaring jungle Predator reference:
+ * - Four mandibles flared wide open into an X-shape with taut concave cheek webbing
+ * - Four hooked bone-ivory outer tusks + long upper/lower inner canine fangs & roaring tongue
+ * - Glistening vertical saliva strands across the pitch-black open maw
+ * - Deeply corrugated V-brow knots, fierce glowing eyes, mottled cranial crown,
+ *   heavy curved shoulder pauldron, and thick sweeping dreadlock curtain.
+ * (Preserves `PredatorUnmaskedCrestSvg` above so both icons are kept.)
+ */
+export function PredatorWideRoarCrestSvg({ size = 40 }) {
+  return (
+    <svg
+      viewBox="0 0 64 68"
+      width={size}
+      height={Math.round(size * 1.06)}
+      className="av_predator_unmasked_svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="roarCrownGrad" x1="0.65" y1="0.0" x2="0.2" y2="0.95">
+          <stop offset="0%" stopColor="#d97706" />
+          <stop offset="32%" stopColor="#78350f" />
+          <stop offset="70%" stopColor="#292524" />
+          <stop offset="100%" stopColor="#090a0f" />
+        </linearGradient>
+        <linearGradient id="roarWebGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#b45309" />
+          <stop offset="55%" stopColor="#7c2d12" />
+          <stop offset="100%" stopColor="#1c1917" />
+        </linearGradient>
+        <linearGradient id="roarFangGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fef3c7" />
+          <stop offset="55%" stopColor="#e2e8f0" />
+          <stop offset="100%" stopColor="#64748b" />
+        </linearGradient>
+      </defs>
+
+      {/* 1. Thick Sweeping Dreadlock Curtain (Left & Right Cascades) */}
+      <g fill="none" strokeLinecap="round">
+        {/* Left Heavy Dreadlock Bundle */}
+        <path
+          d="M 19 7 C 9 12, 4 25, 3 44 M 17 11 C 9 18, 6 31, 6 52 M 17 16 C 11 24, 9 37, 10 58 M 19 21 C 14 30, 13 43, 14 63"
+          stroke="#05070c"
+          strokeWidth="4.6"
+        />
+        <path
+          d="M 19 7 C 9 12, 4 25, 3 44 M 17 11 C 9 18, 6 31, 6 52 M 17 16 C 11 24, 9 37, 10 58"
+          stroke="rgba(217, 119, 6, 0.38)"
+          strokeWidth="0.85"
+        />
+        {/* Right Dreadlock Cascade */}
+        <path
+          d="M 48 13 C 54 24, 57 42, 58 65 M 46 20 C 51 32, 53 48, 54 66"
+          stroke="#05070c"
+          strokeWidth="4.2"
+        />
+        <path
+          d="M 48 13 C 54 24, 57 42, 58 65"
+          stroke="rgba(56, 189, 248, 0.32)"
+          strokeWidth="0.8"
+        />
+      </g>
+
+      {/* Metallic Bronze Dreadlock Bands */}
+      <g fill="#78350f" stroke="#fbbf24" strokeWidth="0.45">
+        <rect x="5.2" y="23" width="3.6" height="2.0" rx="0.4" transform="rotate(-14 7 24)" />
+        <rect x="7.8" y="31" width="3.5" height="2.0" rx="0.4" transform="rotate(-10 9 32)" />
+        <rect x="11.2" y="42" width="3.2" height="1.8" rx="0.4" transform="rotate(-5 12 43)" />
+      </g>
+
+      {/* 2. Heavy Curved Left Shoulder Pauldron & Textured Chest */}
+      <path
+        d="M 2 67 L 2 45 C 3 36, 13 35, 19 42 L 22 54 L 54 56 L 58 67 Z"
+        fill="#080c14"
+        stroke="rgba(148, 163, 184, 0.38)"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      {/* Shoulder Pauldron Rim Highlight */}
+      <path
+        d="M 3 44 C 5 37, 13 36.5, 18 42.5 L 15 52 C 9 53, 4 50, 3 44 Z"
+        fill="#1e293b"
+        stroke="rgba(56, 189, 248, 0.45)"
+        strokeWidth="0.75"
+      />
+
+      {/* 3. High Mottled Cranial Dome & Corrugated V-Brow Ridge */}
+      <path
+        d="M 18 24 C 16 9, 26 2.5, 37.5 3 C 48.5 3.5, 52 11.5, 49.5 24 L 46 28.5 L 22 28.5 Z"
+        fill="url(#roarCrownGrad)"
+        stroke="rgba(251, 191, 36, 0.45)"
+        strokeWidth="0.8"
+        strokeLinejoin="round"
+      />
+      {/* Cranial Scale Stippling & Temple Quills */}
+      <path
+        d="M 18 11 L 14 9 M 17 15 L 13 13.5 M 17.5 19 L 13.5 18"
+        stroke="#d97706"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+      <g fill="#090a0f" opacity="0.78">
+        <circle cx="33" cy="6.8" r="1.0" />
+        <circle cx="36.5" cy="7.2" r="1.1" />
+        <circle cx="39.8" cy="8.2" r="0.95" />
+        <circle cx="31" cy="9.5" r="1.1" />
+        <circle cx="35" cy="10.2" r="1.2" />
+        <circle cx="38.5" cy="11.0" r="1.0" />
+        <circle cx="42" cy="12.2" r="1.0" />
+        <circle cx="28.5" cy="12.8" r="1.0" />
+        <circle cx="33.5" cy="13.5" r="1.1" />
+        <circle cx="37.5" cy="14.2" r="1.1" />
+      </g>
+
+      {/* Deeply Knotted Corrugated V-Brow & Fierce Glowing Eyes */}
+      <path
+        d="M 23 17.5 Q 31 22.5 36.5 22.5 Q 42 22.5 47 18 M 20.5 21.5 Q 29.5 27.5 36.5 27.5 Q 43.5 27.5 49 21.5"
+        fill="none"
+        stroke="#090a0f"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+      />
+      <ellipse cx="29.0" cy="24.5" rx="3.4" ry="1.8" fill="#030407" />
+      <ellipse cx="43.2" cy="24.2" rx="3.0" ry="1.7" fill="#030407" />
+      <circle cx="29.6" cy="24.5" r="0.95" fill="#f59e0b" />
+      <circle cx="42.8" cy="24.2" r="0.9" fill="#f59e0b" />
+
+      {/* 4. Wide-Open Pitch-Black Roaring Maw Cavity */}
+      <path
+        d="M 23 27.5 L 51 26.8 Q 46.5 38.5 51.5 50.5 L 36.8 54.5 L 22.5 50.2 Q 26.5 38.5 23 27.5 Z"
+        fill="#020306"
+      />
+
+      {/* Roaring Inner Tongue */}
+      <path
+        d="M 33.2 35.5 Q 37 33.5 39.8 36.5 L 38.8 45.2 Q 36 47.5 33.5 44.2 Z"
+        fill="#7c2d12"
+        stroke="#431407"
+        strokeWidth="0.6"
+      />
+
+      {/* 5. Wide-Splayed X-Shaped Mandible Arms & Taut Concave Cheek Webbing */}
+      {/* Left Splayed Mandible Webbing Arm (Upper-Left Socket -> Concave Arch -> Lower-Left Jaw) */}
+      <path
+        d="M 20.5 26.5 Q 24.5 25.5 27.5 28.2 L 26.8 48.5 L 22.2 51.8 Q 19.5 49.5 20.5 46.2 Q 24.2 38.2 20.5 26.5 Z"
+        fill="url(#roarWebGrad)"
+        stroke="#d97706"
+        strokeWidth="0.7"
+        strokeLinejoin="round"
+      />
+      {/* Right Wide-Splayed Mandible Webbing Arm (Flared Far Right in 3/4 Perspective!) */}
+      <path
+        d="M 45.5 27.5 Q 51.5 24.5 55.8 26.5 Q 50.2 38.5 53.5 48.5 Q 52.5 52.5 49.2 52.2 L 44.8 44.5 L 45.5 27.5 Z"
+        fill="url(#roarWebGrad)"
+        stroke="#f59e0b"
+        strokeWidth="0.75"
+        strokeLinejoin="round"
+      />
+
+      {/* Upper & Lower Central Gum Ridges */}
+      <path
+        d="M 28.5 28.0 Q 36.5 25.8 44.5 28.0 L 43.2 30.8 Q 36.5 29.2 29.8 30.8 Z"
+        fill="#9a3412"
+        stroke="#431407"
+        strokeWidth="0.5"
+      />
+      <path
+        d="M 30.2 47.8 Q 36.5 50.2 42.8 47.8 L 41.8 53.5 Q 36.5 55.2 31.2 53.5 Z"
+        fill="#78350f"
+        stroke="#292524"
+        strokeWidth="0.6"
+      />
+
+      {/* 6. Long Dagger-Like Inner Canine Fangs & Teeth + 4 Hooked Outer Mandible Tusks */}
+      {/* Upper Inner Long Canine Fangs + 4 Central Incisors */}
+      <polygon points="31.0,29.8 32.2,36.8 33.4,30.0" fill="url(#roarFangGrad)" />
+      <polygon points="40.2,30.0 41.4,36.8 42.6,29.8" fill="url(#roarFangGrad)" />
+      <path
+        d="M 33.8 30.2 L 34.6 33.2 L 35.5 30.2 L 36.5 33.4 L 37.5 30.2 L 38.5 33.2 L 39.6 30.2"
+        fill="#fef3c7"
+      />
+
+      {/* Lower Inner Upward Canine Fangs + Lower Teeth */}
+      <polygon points="31.2,48.5 32.2,43.2 33.4,48.5" fill="url(#roarFangGrad)" />
+      <polygon points="40.0,48.5 41.2,43.2 42.2,48.5" fill="url(#roarFangGrad)" />
+      <path
+        d="M 33.8 48.5 L 34.8 45.8 L 35.8 48.5 L 36.8 45.6 L 37.8 48.5 L 38.8 45.8 L 39.6 48.5"
+        fill="#e2e8f0"
+      />
+
+      {/* FOUR HOOKED OUTER MANDIBLE TUSKS (\ / Top and / \ Bottom) */}
+      {/* Upper-Left Inward-Hooked Tusk */}
+      <path
+        d="M 24.2 26.8 Q 28.8 29.5 31.4 33.8 L 26.2 30.8 Z"
+        fill="url(#roarFangGrad)"
+      />
+      {/* Upper-Right Inward-Hooked Tusk */}
+      <path
+        d="M 54.8 26.5 Q 52.8 30.8 50.2 34.2 L 51.8 28.8 Z"
+        fill="url(#roarFangGrad)"
+      />
+      {/* Lower-Left Upward-Hooked Tusk */}
+      <path
+        d="M 23.8 50.2 Q 28.2 46.8 31.2 41.8 L 27.2 49.5 Z"
+        fill="url(#roarFangGrad)"
+      />
+      {/* Lower-Right Upward-Hooked Tusk */}
+      <path
+        d="M 51.2 51.2 Q 53.8 46.8 52.8 41.5 L 49.2 48.8 Z"
+        fill="url(#roarFangGrad)"
+      />
+
+      {/* 7. Glistening Vertical Saliva Strands & Droplets Across the Roaring Maw */}
+      <g stroke="rgba(226, 232, 240, 0.62)" strokeWidth="0.48" strokeLinecap="round">
+        <line x1="32.2" y1="36.8" x2="32.2" y2="43.2" />
+        <line x1="41.4" y1="36.8" x2="41.2" y2="57.5" />
+        <line x1="38.2" y1="48.5" x2="38.2" y2="62.0" />
+        <line x1="25.2" y1="51.2" x2="25.2" y2="57.0" />
+        <line x1="50.5" y1="52.0" x2="50.5" y2="58.5" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * High-Contrast Front-Facing Symmetrical Predator Silhouette / Stencil Crest SVG
+ * Inspired by the straight-on symmetrical Predator bust reference:
+ * - Deep obsidian-black symmetrical dreadlock curtain framing a high-contrast bone/ice-slate stencil
+ * - Domed cranium with central suture line, furrowed V-brow creases & 4 upward-flaring temple quills per side
+ * - Scowling black eye sockets with piercing pinpoint white eyes
+ * - Downward-hanging 4-pronged mandible & fang silhouette (2 long outer downward tusk hooks +
+ *   2 inner split-chin prongs with deep U-shaped negative-space arches + long upper canine fangs)
+ * - 5 radiating bone/claw trophy necklace teeth & central spine pendant below the chin.
+ * (Preserves both `PredatorUnmaskedCrestSvg` and `PredatorWideRoarCrestSvg` above.)
+ */
+export function PredatorFrontSilhouetteCrestSvg({ size = 40 }) {
+  return (
+    <svg
+      viewBox="0 0 64 68"
+      width={size}
+      height={Math.round(size * 1.06)}
+      className="av_predator_unmasked_svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="predStencilBone" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stopColor="#f1f5f9" />
+          <stop offset="48%" stopColor="#cbd5e1" />
+          <stop offset="85%" stopColor="#94a3b8" />
+          <stop offset="100%" stopColor="#475569" />
+        </linearGradient>
+      </defs>
+
+      {/* 1. Deep Obsidian-Black Symmetrical Dreadlock Curtain Silhouette */}
+      <path
+        d="M 20 8 C 10 13, 3 28, 1 56 L 14 62 L 18 42 Z M 44 8 C 54 13, 61 28, 63 56 L 50 62 L 46 42 Z"
+        fill="#03050a"
+      />
+      <g fill="none" stroke="#050811" strokeWidth="3.6" strokeLinecap="round">
+        {/* Left Dreadlock Strands */}
+        <path d="M 18 10 C 9 18, 4 34, 2 58" />
+        <path d="M 17 15 C 10 24, 6 40, 5 62" />
+        <path d="M 17 20 C 12 30, 10 45, 9 65" />
+        <path d="M 18 26 C 15 36, 14 50, 14 66" />
+        {/* Right Dreadlock Strands */}
+        <path d="M 46 10 C 55 18, 60 34, 62 58" />
+        <path d="M 47 15 C 54 24, 58 40, 59 62" />
+        <path d="M 47 20 C 52 30, 54 45, 55 65" />
+        <path d="M 46 26 C 49 36, 50 50, 50 66" />
+      </g>
+      {/* Subtle Silhouette Separation Rim on Dreadlock Strands */}
+      <g
+        fill="none"
+        stroke="rgba(148, 163, 184, 0.28)"
+        strokeWidth="0.65"
+        strokeLinecap="round"
+      >
+        <path d="M 18 10 C 9 18, 4 34, 2 58 M 17 15 C 10 24, 6 40, 5 62 M 17 20 C 12 30, 10 45, 9 65" />
+        <path d="M 46 10 C 55 18, 60 34, 62 58 M 47 15 C 54 24, 58 40, 59 62 M 47 20 C 52 30, 54 45, 55 65" />
+      </g>
+
+      {/* 2. High Domed Cranium Silhouette with Upward-Flaring Temple Quills */}
+      <path
+        d="M 17 21 C 16 8, 23 2.5, 32 2.5 C 41 2.5, 48 8, 47 21 L 44 25 L 32 27.5 L 20 25 Z"
+        fill="url(#predStencilBone)"
+        stroke="#03050a"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      {/* Symmetrical Upward-Flaring Temple Spines / Quills (Left & Right Brow Horns) */}
+      <path
+        d="M 18 12 L 13.5 8.5 M 17.2 15 L 12.2 12.0 M 17.2 18 L 12.5 15.5 M 18.2 20.8 L 14.0 19.0 M 46 12 L 50.5 8.5 M 46.8 15 L 51.8 12.0 M 46.8 18 L 51.5 15.5 M 45.8 20.8 L 50.0 19.0"
+        stroke="#f1f5f9"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      {/* Central Cranial Suture & V-Brow Furrow Lines (Negative-Space Stencil Cuts) */}
+      <path
+        d="M 32 3.5 L 32 24.5 M 24 14 Q 28 19 32 21 Q 36 19 40 14 M 21 18.5 Q 27 23.5 32 25 Q 37 23.5 43 18.5"
+        fill="none"
+        stroke="#03050a"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+
+      {/* 3. Scowling Black Eye Sockets & Piercing Pinpoint White Eyes */}
+      <path
+        d="M 19.5 22.5 L 29.5 25.5 L 27.5 28.5 L 20.0 26.2 Z M 44.5 22.5 L 34.5 25.5 L 36.5 28.5 L 44.0 26.2 Z"
+        fill="#020307"
+      />
+      <circle cx="25.2" cy="25.8" r="1.1" fill="#ffffff" />
+      <circle cx="38.8" cy="25.8" r="1.1" fill="#ffffff" />
+
+      {/* 4. Deep Black Inner Maw Cavity */}
+      <path
+        d="M 19 28 L 45 28 L 46 47 L 32 51 L 18 47 Z"
+        fill="#020307"
+      />
+
+      {/* 5. Symmetrical Downward-Hanging 4-Pronged Mandible & Fang Stencil Silhouette */}
+      {/* Upper Cheekbone & Nose Bridge Arch */}
+      <path
+        d="M 17.5 25.5 Q 23 24.5 28 27.2 Q 32 24.5 36 27.2 Q 41 24.5 46.5 25.5 L 45.8 31.2 L 42.2 29.5 L 32 28.8 L 21.8 29.5 L 18.2 31.2 Z"
+        fill="url(#predStencilBone)"
+        stroke="#03050a"
+        strokeWidth="0.75"
+        strokeLinejoin="round"
+      />
+
+      {/* Outer Upper Left & Right Downward Mandible Fangs */}
+      <polygon points="18.2,30.2 20.5,36.8 22.2,30.8" fill="#f8fafc" />
+      <polygon points="45.8,30.2 43.5,36.8 41.8,30.8" fill="#f8fafc" />
+
+      {/* Central Upper Tooth Row: Two Long Canine Fangs + 6 Sharp Vertical Incisors */}
+      <polygon points="26.0,28.8 27.2,37.2 28.5,29.0" fill="#ffffff" />
+      <polygon points="35.5,29.0 36.8,37.2 38.0,28.8" fill="#ffffff" />
+      <path
+        d="M 28.6 29.0 L 29.2 33.4 L 29.9 29.0 L 30.6 33.6 L 31.3 29.0 L 32.0 33.8 L 32.7 29.0 L 33.4 33.6 L 34.1 29.0 L 34.8 33.4 L 35.4 29.0"
+        fill="#f1f5f9"
+      />
+
+      {/* Lower 4-Pronged Mandible Jaw Silhouette (2 Long Outer Tusk Hooks + 2 Inner Split-Chin Prongs) */}
+      <path
+        d="M 19.5 34.5 L 22.8 41.5 Q 25.5 43.5 27.2 42.0 L 36.8 42.0 Q 38.5 43.5 41.2 41.5 L 44.5 34.5 L 46.8 42.8 L 45.2 55.8 L 42.2 46.5 Q 39.2 44.5 37.5 47.5 L 36.2 53.5 L 33.8 48.2 Q 32.0 47.2 30.2 48.2 L 27.8 53.5 L 26.5 47.5 Q 24.8 44.5 21.8 46.5 L 18.8 55.8 L 17.2 42.8 Z"
+        fill="url(#predStencilBone)"
+        stroke="#03050a"
+        strokeWidth="0.75"
+        strokeLinejoin="round"
+      />
+
+      {/* Lower Inner Upward Teeth */}
+      <path
+        d="M 27.5 42.5 L 28.4 38.2 L 29.4 42.5 L 30.4 38.8 L 31.4 42.5 L 32.5 38.8 L 33.5 42.5 L 34.5 38.8 L 35.6 42.5 L 36.5 38.2"
+        fill="#e2e8f0"
+      />
+
+      {/* 6. Radiating Bone/Claw Trophy Necklace & Central Spine Pendant Below Chin */}
+      <g fill="#cbd5e1" stroke="#03050a" strokeWidth="0.45">
+        {/* Left & Right Radiating Claw Teeth */}
+        <polygon points="22.5,52.5 19.2,59.5 24.2,54.2" />
+        <polygon points="25.8,54.2 23.5,62.2 27.8,55.5" />
+        <polygon points="35.2,54.8 37.5,62.2 33.4,55.8" />
+        <polygon points="38.5,53.2 41.8,59.2 36.8,54.5" />
+        {/* Central Vertical Vertebrae / Spine Trophy Pendant */}
+        <polygon points="30.8,53.5 33.2,53.5 32.0,66.2" />
+        <ellipse cx="32.0" cy="56.5" rx="2.2" ry="1.1" />
+        <ellipse cx="32.0" cy="59.8" rx="1.9" ry="1.0" />
+        <ellipse cx="32.0" cy="62.8" rx="1.5" ry="0.8" />
+      </g>
+    </svg>
+  );
+}
+
+export const TrojanDubEmblem = PredatorFrontSilhouetteCrestSvg;
 
 /**
  * Compact "Astral Vortex × Predator (Yautja)" Cyber-Sigil Vector Icons (8.5px razor-fine geometry)
@@ -346,6 +864,9 @@ export function HiltonDubScopeCanvas({
 }) {
   const hiDpiScale = isWidescreen ? 3 : 2;
   const canvasRef = useRef(null);
+  const creditOverlayRef = useRef(null);
+  const creditIconWrapRef = useRef(null);
+  const creditTextRef = useRef(null);
   const fireShotRef = useRef(null);
   const stateRef = useRef({
     isDubThrowing,
@@ -433,8 +954,164 @@ export function HiltonDubScopeCanvas({
 
     let rafId = null;
     let phase = 0;
-    let introProg = 0.0; // 0.0 -> 1.0: "Apocalypse Now" 3D Perspective Helicopter Squadron Startup Sequence
+    let introProg = 0.0; // 0.0 -> 1.0 over 8.8 real wall-clock seconds
+    let introStartTime = performance.now();
+    const INTRO_DURATION_MS = 8800;
     let fractalTime = 0;
+    let hueySoundCleanup = null;
+
+    // Subtle, Atmospheric 8.8-Second Vietnam Bell UH-1 "Huey" Rotor Chop & Distant Turbine Hum
+    // Fades in softly (0.0s -> 1.5s), pans across the stereo field, and fades out in sync with the 8.8s transition!
+    const playHueyTransitionSound = () => {
+      if (hueySoundCleanup) {
+        hueySoundCleanup();
+        hueySoundCleanup = null;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const hCtx = new AudioCtx();
+        if (hCtx.state === "suspended") {
+          hCtx.resume().catch(() => {});
+        }
+        const now = hCtx.currentTime;
+        const durSec = INTRO_DURATION_MS / 1000;
+
+        // 1. 3-Second Looping Brown/Pink Air-Displacement Noise Buffer
+        const bufLen = Math.floor(hCtx.sampleRate * 3);
+        const airBuf = hCtx.createBuffer(1, bufLen, hCtx.sampleRate);
+        const chData = airBuf.getChannelData(0);
+        let lastVal = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const w = Math.random() * 2 - 1;
+          lastVal = (lastVal + 0.035 * w) / 1.035;
+          chData[i] = lastVal * 1.4;
+        }
+        const airSrc = hCtx.createBufferSource();
+        airSrc.buffer = airBuf;
+        airSrc.loop = true;
+
+        // 2. Low-Frequency Two-Blade Rotor Compression Pulse (54 Hz -> 50 Hz Doppler)
+        const subRotor = hCtx.createOscillator();
+        subRotor.type = "triangle";
+        subRotor.frequency.setValueAtTime(55, now);
+        subRotor.frequency.linearRampToValueAtTime(49, now + durSec);
+        const subRotorGain = hCtx.createGain();
+        subRotorGain.gain.value = 0.22;
+        subRotor.connect(subRotorGain);
+
+        // 3. Resonant Rotor Blade-Pass Lowpass Filter & Chopper VCA
+        const rotorFilter = hCtx.createBiquadFilter();
+        rotorFilter.type = "lowpass";
+        rotorFilter.frequency.setValueAtTime(215, now);
+        rotorFilter.Q.value = 2.8;
+
+        const chopVca = hCtx.createGain();
+        chopVca.gain.setValueAtTime(0.42, now);
+
+        // Lead Huey Two-Blade Rotor LFO (10.6 Hz = ~318 RPM 2-blade "wop-wop")
+        const lfoLead = hCtx.createOscillator();
+        lfoLead.type = "sawtooth";
+        lfoLead.frequency.setValueAtTime(10.6, now);
+        lfoLead.frequency.linearRampToValueAtTime(9.8, now + durSec);
+        const lfoFilterDepth = hCtx.createGain();
+        lfoFilterDepth.gain.value = 145;
+        const lfoAmpDepth = hCtx.createGain();
+        lfoAmpDepth.gain.value = 0.32;
+        lfoLead.connect(lfoFilterDepth);
+        lfoFilterDepth.connect(rotorFilter.frequency);
+        lfoLead.connect(lfoAmpDepth);
+        lfoAmpDepth.connect(chopVca.gain);
+
+        // Trailing Squadron Phasing LFO (9.9 Hz)
+        const lfoTrail = hCtx.createOscillator();
+        lfoTrail.type = "sine";
+        lfoTrail.frequency.setValueAtTime(9.9, now);
+        const trailAmpDepth = hCtx.createGain();
+        trailAmpDepth.gain.value = 0.14;
+        lfoTrail.connect(trailAmpDepth);
+        trailAmpDepth.connect(chopVca.gain);
+
+        // 4. Subtle Distant Lycoming T53 Turbine Harmonic Whine
+        const turbineOsc = hCtx.createOscillator();
+        turbineOsc.type = "sawtooth";
+        turbineOsc.frequency.setValueAtTime(395, now);
+        turbineOsc.frequency.linearRampToValueAtTime(358, now + durSec);
+        const turbineBp = hCtx.createBiquadFilter();
+        turbineBp.type = "bandpass";
+        turbineBp.frequency.value = 380;
+        turbineBp.Q.value = 5.5;
+        const turbineGain = hCtx.createGain();
+        turbineGain.gain.value = 0.016;
+        turbineOsc.connect(turbineBp);
+        turbineBp.connect(turbineGain);
+
+        // 5. Stereo Panner (Cruising Left-to-Right) & Master 8.8s Synchronized Envelope
+        const masterEnv = hCtx.createGain();
+        // Gentle, non-overpowering level (peak 0.11):
+        // Fade in (0.0s -> 1.5s), hold (1.5s -> 6.1s), fade out in sync with visual dissolve (6.1s -> 8.75s)
+        masterEnv.gain.setValueAtTime(0.0001, now);
+        masterEnv.gain.linearRampToValueAtTime(0.11, now + 1.5);
+        masterEnv.gain.setValueAtTime(0.105, now + 6.1);
+        masterEnv.gain.exponentialRampToValueAtTime(0.0001, now + durSec - 0.05);
+
+        airSrc.connect(rotorFilter);
+        subRotorGain.connect(rotorFilter);
+        rotorFilter.connect(chopVca);
+        chopVca.connect(masterEnv);
+        turbineGain.connect(masterEnv);
+
+        if (typeof hCtx.createStereoPanner === "function") {
+          const panner = hCtx.createStereoPanner();
+          panner.pan.setValueAtTime(-0.38, now);
+          panner.pan.linearRampToValueAtTime(0.42, now + durSec);
+          masterEnv.connect(panner);
+          panner.connect(hCtx.destination);
+        } else {
+          masterEnv.connect(hCtx.destination);
+        }
+
+        airSrc.start(now);
+        subRotor.start(now);
+        lfoLead.start(now);
+        lfoTrail.start(now);
+        turbineOsc.start(now);
+
+        airSrc.stop(now + durSec);
+        subRotor.stop(now + durSec);
+        lfoLead.stop(now + durSec);
+        lfoTrail.stop(now + durSec);
+        turbineOsc.stop(now + durSec);
+
+        let closed = false;
+        const closeTimer = window.setTimeout(() => {
+          if (!closed) {
+            closed = true;
+            hCtx.close().catch(() => {});
+          }
+        }, INTRO_DURATION_MS + 250);
+
+        hueySoundCleanup = () => {
+          window.clearTimeout(closeTimer);
+          if (!closed) {
+            closed = true;
+            try {
+              masterEnv.gain.cancelScheduledValues(hCtx.currentTime);
+              masterEnv.gain.setTargetAtTime(0.0001, hCtx.currentTime, 0.06);
+            } catch {
+              // ignore
+            }
+            window.setTimeout(() => {
+              hCtx.close().catch(() => {});
+            }, 180);
+          }
+        };
+      } catch {
+        // Ignore if browser blocks AudioContext
+      }
+    };
+
+    playHueyTransitionSound();
     let colorCyclePhase = 0;
     let juliaMixSmooth = 0;
     let foldMixSmooth = 0;
@@ -2286,8 +2963,53 @@ export function HiltonDubScopeCanvas({
       // Calm, weighted OP-1 motion cadence: near-still when idle (0.0032), responsive when FX are active (0.015)
       const speed = anyFx ? 0.015 : st.isPlaying ? 0.0055 : 0.0032;
       phase = (phase + speed) % (Math.PI * 200);
-      if (introProg < 1.0) {
-        introProg = Math.min(1.0, introProg + 0.00265);
+
+      // Unified 8.8-Second Wall-Clock Timeline (60Hz / 120Hz ProMotion invariant)
+      const elapsedMs = performance.now() - introStartTime;
+      introProg = Math.min(1.0, Math.max(0.0, elapsedMs / INTRO_DURATION_MS));
+
+      // Synchronize Two-Stage Film-Credit Titles:
+      // Stage 1 ("HILTON SOUND", text only): 0.04..0.14 fade-in, 0.14..0.30 hold, 0.30..0.39 fade-out
+      // Stage 2 ("PREDATOR DUB" + Predator Icon): 0.42..0.52 fade-in, 0.52..0.66 hold, 0.66..0.75 fade-out (before background dissolve at 0.78)
+      if (creditOverlayRef.current) {
+        let creditAlpha = 0.0;
+        const isStageTwo = introProg >= 0.405;
+        const nextTitle = isStageTwo ? "PREDATOR DUB" : "HILTON SOUND";
+        if (
+          creditTextRef.current &&
+          creditTextRef.current.textContent !== nextTitle
+        ) {
+          creditTextRef.current.textContent = nextTitle;
+        }
+        const nextIconDisplay = isStageTwo ? "inline-flex" : "none";
+        if (
+          creditIconWrapRef.current &&
+          creditIconWrapRef.current.style.display !== nextIconDisplay
+        ) {
+          creditIconWrapRef.current.style.display = nextIconDisplay;
+        }
+        if (introProg > 0.04 && introProg < 0.39) {
+          if (introProg < 0.14) {
+            const tIn = (introProg - 0.04) / 0.1;
+            creditAlpha = Math.sin(tIn * Math.PI * 0.5);
+          } else if (introProg <= 0.3) {
+            creditAlpha = 1.0;
+          } else {
+            const tOut = (0.39 - introProg) / 0.09;
+            creditAlpha = Math.sin(Math.max(0, tOut) * Math.PI * 0.5);
+          }
+        } else if (introProg > 0.42 && introProg < 0.75) {
+          if (introProg < 0.52) {
+            const tIn = (introProg - 0.42) / 0.1;
+            creditAlpha = Math.sin(tIn * Math.PI * 0.5);
+          } else if (introProg <= 0.66) {
+            creditAlpha = 1.0;
+          } else {
+            const tOut = (0.75 - introProg) / 0.09;
+            creditAlpha = Math.sin(Math.max(0, tOut) * Math.PI * 0.5);
+          }
+        }
+        creditOverlayRef.current.style.opacity = creditAlpha.toFixed(3);
       }
 
       const W = 316;
@@ -2314,9 +3036,9 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // Smooth 6-second Sundown Dissolve from "Apocalypse Now Redux" Helicopter Line (0.0 -> 1.0) into Tactical Valley Scope (0.76 -> 1.0)
+      // Smooth Sundown Dissolve (0.78 -> 1.00 / 6.9s -> 8.8s) AFTER the Film-Credit Title has already faded out at 0.69 (6.1s)
       const valleyAlpha =
-        introProg < 0.76 ? 0.0 : Math.min(1.0, (introProg - 0.76) / 0.24);
+        introProg < 0.78 ? 0.0 : Math.min(1.0, (introProg - 0.78) / 0.22);
 
       if (valleyAlpha > 0.01) {
         ctx.save();
@@ -2328,9 +3050,9 @@ export function HiltonDubScopeCanvas({
 
       if (introProg < 0.995) {
         const introAlpha =
-          introProg < 0.76
+          introProg < 0.78
             ? 1.0
-            : Math.max(0.0, 1.0 - (introProg - 0.76) / 0.24);
+            : Math.max(0.0, 1.0 - (introProg - 0.78) / 0.22);
         if (introAlpha > 0.01) {
           drawApocalypseStartupIntro(W, H, introProg, introAlpha);
         }
@@ -2493,9 +3215,9 @@ export function HiltonDubScopeCanvas({
         }
       }
 
-      // 4. Predator 3-Dot Triangular Laser Reticle (∴) & Optical Stealth De-Cloak (introProg: 0.76 -> 1.0)
+      // 4. Predator 3-Dot Triangular Laser Reticle (∴) & Optical Stealth De-Cloak (introProg: 0.78 -> 1.0)
       const predatorAlpha =
-        introProg < 0.76 ? 0.0 : Math.min(1.0, (introProg - 0.76) / 0.24);
+        introProg < 0.78 ? 0.0 : Math.min(1.0, (introProg - 0.78) / 0.22);
 
       const scanX = anyFx
         ? activeTarget.x
@@ -2582,18 +3304,14 @@ export function HiltonDubScopeCanvas({
         ctx.restore();
       }
 
-      // Minimalist OP-1 Status LED Dot in Upper Right Corner of Scope
-      ctx.fillStyle = anyFx ? "#ff1e42" : "#00ffa3";
-      ctx.beginPath();
-      ctx.arc(W - 8, 8, 2.0, 0, Math.PI * 2);
-      ctx.fill();
-
       rafId = requestAnimationFrame(renderFrame);
     };
 
     fireShotRef.current = (replayIntro = false) => {
       if (replayIntro) {
+        introStartTime = performance.now();
         introProg = 0.0;
+        playHueyTransitionSound();
       } else {
         spawnRedLaserShot(1.35);
       }
@@ -2603,8 +3321,33 @@ export function HiltonDubScopeCanvas({
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       if (resizeObserver) resizeObserver.disconnect();
+      if (hueySoundCleanup) hueySoundCleanup();
     };
   }, []);
+
+  const filmCreditOverlay = (
+    <div
+      ref={creditOverlayRef}
+      className={`av_scope_film_credit_overlay ${
+        isWidescreen ? "is_widescreen" : "is_compact"
+      }`}
+      aria-hidden="true"
+    >
+      <div className="av_scope_credit_text_stack">
+        <div className="av_scope_credit_title_row">
+          <span ref={creditTextRef} className="av_scope_credit_hilton">
+            HILTON SOUND
+          </span>
+        </div>
+      </div>
+      <span
+        ref={creditIconWrapRef}
+        style={{ display: "none", alignItems: "center" }}
+      >
+        <PredatorFrontSilhouetteCrestSvg size={isWidescreen ? 24 : 16} />
+      </span>
+    </div>
+  );
 
   if (isWidescreen) {
     return (
@@ -2620,6 +3363,7 @@ export function HiltonDubScopeCanvas({
           height={82 * hiDpiScale}
           className="hdc_widescreen_canvas"
         />
+        {filmCreditOverlay}
       </div>
     );
   }
@@ -2638,6 +3382,7 @@ export function HiltonDubScopeCanvas({
           height={82 * hiDpiScale}
           className="av_hilton_scope_canvas"
         />
+        {filmCreditOverlay}
       </div>
     </div>
   );
@@ -12087,12 +12832,11 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
     }
   }, [delayMix, dubHornStep, ensureAudioEngine, reverbMix, triggerScopePulse]);
 
-  // ⚡ THUNDER: 3-Mode Studio Dub Trigger (0: 3.4s Multi-Stage King Tubby Lightning & Rolling Thunder Clap | 1: Augustus Pablo Dub Melodica Skank | 2: Channel One Spring Rimshot)
+  // ⚡ THUNDER: Authentic 3.4s Multi-Stage King Tubby Lightning Crack & Rolling Seismic Thunder Peal
   const triggerDubThunder = useCallback(() => {
     const ctx = ensureAudioEngine();
     const now = ctx.currentTime;
-    const mode = dubThunderStep % 3;
-    setDubThunderStep((s) => (s + 1) % 3);
+    setDubThunderStep((s) => s + 1);
     triggerScopePulse("thunder", 1350);
 
     if (delayWetRef.current && delayMix < 0.36) {
@@ -12117,180 +12861,136 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         thunderBus.connect(masterBusTargetRef.current);
     }
 
-    if (mode === 0) {
-      // Mode 0: Authentic 3.4s King Tubby / Scientist Spring-Tank Lightning Crack + Rolling Seismic Thunder Peal
-      // 1. 2-Stage Metallic Spring-Dispersion Allpass Network for the High-Voltage Whip-Crack
-      const dispAp1 = ctx.createBiquadFilter();
-      dispAp1.type = "allpass";
-      dispAp1.frequency.value = 580;
-      dispAp1.Q.value = 6.4;
-      const dispAp2 = ctx.createBiquadFilter();
-      dispAp2.type = "allpass";
-      dispAp2.frequency.value = 1520;
-      dispAp2.Q.value = 6.8;
-      dispAp1.connect(dispAp2);
-      dispAp2.connect(thunderBus);
+    // 1. 2-Stage Metallic Spring-Dispersion Allpass Network for the High-Voltage Whip-Crack
+    const dispAp1 = ctx.createBiquadFilter();
+    dispAp1.type = "allpass";
+    dispAp1.frequency.value = 580;
+    dispAp1.Q.value = 6.4;
+    const dispAp2 = ctx.createBiquadFilter();
+    dispAp2.type = "allpass";
+    dispAp2.frequency.value = 1520;
+    dispAp2.Q.value = 6.8;
+    dispAp1.connect(dispAp2);
+    dispAp2.connect(thunderBus);
 
-      // 5 Staggered Electrostatic Leader Snaps (0ms, 19ms, 46ms, 82ms, 128ms)
-      [0, 0.019, 0.046, 0.082, 0.128].forEach((offset, idx) => {
-        const crackSrc = ctx.createBufferSource();
-        crackSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
-        const crackBp = ctx.createBiquadFilter();
-        crackBp.type = "bandpass";
-        crackBp.frequency.setValueAtTime(3200 - idx * 440, now + offset);
-        crackBp.frequency.exponentialRampToValueAtTime(
-          340,
-          now + offset + 0.11
-        );
-        crackBp.Q.value = 2.4;
-        const cGain = ctx.createGain();
-        cGain.gain.setValueAtTime(0.72 * Math.pow(0.82, idx), now + offset);
-        cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
-        crackSrc.connect(crackBp);
-        crackBp.connect(cGain);
-        cGain.connect(dispAp1);
-        crackSrc.start(now + offset);
-        crackSrc.stop(now + offset + 0.18);
-      });
+    // 5 Staggered Electrostatic Leader Snaps (0ms, 19ms, 46ms, 82ms, 128ms)
+    [0, 0.019, 0.046, 0.082, 0.128].forEach((offset, idx) => {
+      const crackSrc = ctx.createBufferSource();
+      crackSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
+      const crackBp = ctx.createBiquadFilter();
+      crackBp.type = "bandpass";
+      crackBp.frequency.setValueAtTime(3200 - idx * 440, now + offset);
+      crackBp.frequency.exponentialRampToValueAtTime(
+        340,
+        now + offset + 0.11
+      );
+      crackBp.Q.value = 2.4;
+      const cGain = ctx.createGain();
+      cGain.gain.setValueAtTime(0.72 * Math.pow(0.82, idx), now + offset);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+      crackSrc.connect(crackBp);
+      crackBp.connect(cGain);
+      cGain.connect(dispAp1);
+      crackSrc.start(now + offset);
+      crackSrc.stop(now + offset + 0.18);
+    });
 
-      // 2. Mid-Frequency Acoustic Shockwave Tear (35ms..580ms + Secondary Sky Reflection at 220ms)
-      const tearSrc = ctx.createBufferSource();
-      tearSrc.buffer = noiseBufferRef.current || whiteBufferRef.current;
-      const tearLp = ctx.createBiquadFilter();
-      tearLp.type = "lowpass";
-      tearLp.frequency.setValueAtTime(1950, now + 0.03);
-      tearLp.frequency.exponentialRampToValueAtTime(150, now + 0.65);
-      tearLp.Q.value = 2.2;
-      const tearGain = ctx.createGain();
-      tearGain.gain.setValueAtTime(0.001, now);
-      tearGain.gain.linearRampToValueAtTime(0.58, now + 0.035);
-      tearGain.gain.setValueAtTime(0.32, now + 0.16);
-      tearGain.gain.linearRampToValueAtTime(0.48, now + 0.22);
-      tearGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-      tearSrc.connect(tearLp);
-      tearLp.connect(tearGain);
-      tearGain.connect(dispAp1);
-      tearSrc.start(now);
-      tearSrc.stop(now + 0.76);
+    // 2. Mid-Frequency Acoustic Shockwave Tear (35ms..580ms + Secondary Sky Reflection at 220ms)
+    const tearSrc = ctx.createBufferSource();
+    tearSrc.buffer = noiseBufferRef.current || whiteBufferRef.current;
+    const tearLp = ctx.createBiquadFilter();
+    tearLp.type = "lowpass";
+    tearLp.frequency.setValueAtTime(1950, now + 0.03);
+    tearLp.frequency.exponentialRampToValueAtTime(150, now + 0.65);
+    tearLp.Q.value = 2.2;
+    const tearGain = ctx.createGain();
+    tearGain.gain.setValueAtTime(0.001, now);
+    tearGain.gain.linearRampToValueAtTime(0.58, now + 0.035);
+    tearGain.gain.setValueAtTime(0.32, now + 0.16);
+    tearGain.gain.linearRampToValueAtTime(0.48, now + 0.22);
+    tearGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+    tearSrc.connect(tearLp);
+    tearLp.connect(tearGain);
+    tearGain.connect(dispAp1);
+    tearSrc.start(now);
+    tearSrc.stop(now + 0.76);
 
-      // 3. 3.4-Second Rolling Deep Seismic Brown-Noise & Sub-Harmonic Thunder Peal
-      const rumbleSrc = ctx.createBufferSource();
-      rumbleSrc.buffer = brownBufferRef.current || noiseBufferRef.current;
-      const rumbleLp = ctx.createBiquadFilter();
-      rumbleLp.type = "lowpass";
-      rumbleLp.frequency.setValueAtTime(380, now);
-      rumbleLp.frequency.exponentialRampToValueAtTime(125, now + 0.85);
-      rumbleLp.frequency.exponentialRampToValueAtTime(48, now + 3.2);
-      rumbleLp.Q.value = 1.9;
-      const rGain = ctx.createGain();
-      rGain.gain.setValueAtTime(0.01, now);
-      rGain.gain.linearRampToValueAtTime(0.82, now + 0.09);
-      // Dual rolling acoustic sky-reflection swells at 0.55s and 1.18s
-      rGain.gain.setValueAtTime(0.46, now + 0.38);
-      rGain.gain.linearRampToValueAtTime(0.68, now + 0.55);
-      rGain.gain.setValueAtTime(0.34, now + 0.92);
-      rGain.gain.linearRampToValueAtTime(0.48, now + 1.18);
-      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.35);
-      rumbleSrc.connect(rumbleLp);
-      rumbleLp.connect(rGain);
-      rGain.connect(thunderBus);
-      rumbleSrc.start(now);
-      rumbleSrc.stop(now + 3.4);
+    // 3. 3.4-Second Rolling Deep Seismic Brown-Noise & Sub-Harmonic Thunder Peal
+    const rumbleSrc = ctx.createBufferSource();
+    rumbleSrc.buffer = brownBufferRef.current || noiseBufferRef.current;
+    const rumbleLp = ctx.createBiquadFilter();
+    rumbleLp.type = "lowpass";
+    rumbleLp.frequency.setValueAtTime(380, now);
+    rumbleLp.frequency.exponentialRampToValueAtTime(125, now + 0.85);
+    rumbleLp.frequency.exponentialRampToValueAtTime(48, now + 3.2);
+    rumbleLp.Q.value = 1.9;
+    const rGain = ctx.createGain();
+    rGain.gain.setValueAtTime(0.01, now);
+    rGain.gain.linearRampToValueAtTime(0.82, now + 0.09);
+    // Dual rolling acoustic sky-reflection swells at 0.55s and 1.18s
+    rGain.gain.setValueAtTime(0.46, now + 0.38);
+    rGain.gain.linearRampToValueAtTime(0.68, now + 0.55);
+    rGain.gain.setValueAtTime(0.34, now + 0.92);
+    rGain.gain.linearRampToValueAtTime(0.48, now + 1.18);
+    rGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.35);
+    rumbleSrc.connect(rumbleLp);
+    rumbleLp.connect(rGain);
+    rGain.connect(thunderBus);
+    rumbleSrc.start(now);
+    rumbleSrc.stop(now + 3.4);
 
-      // Seismic Sub-Bass Shockwave (135Hz -> 34Hz over 1.45s)
-      const boltSub = ctx.createOscillator();
-      boltSub.type = "triangle";
-      boltSub.frequency.setValueAtTime(135, now);
-      boltSub.frequency.exponentialRampToValueAtTime(44, now + 0.45);
-      boltSub.frequency.exponentialRampToValueAtTime(33, now + 1.4);
-      const subLp = ctx.createBiquadFilter();
-      subLp.type = "lowpass";
-      subLp.frequency.value = 130;
-      const bSubGain = ctx.createGain();
-      bSubGain.gain.setValueAtTime(0.52, now);
-      bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-      boltSub.connect(subLp);
-      subLp.connect(bSubGain);
-      bSubGain.connect(thunderBus);
-      boltSub.start(now);
-      boltSub.stop(now + 1.5);
-    } else if (mode === 1) {
-      // Mode 1: Augustus Pablo "East of the River Nile / Java" Dub Melodica Minor Skank (D5 - F5 - A5 breathy reed chord)
-      const reedFilter = ctx.createBiquadFilter();
-      reedFilter.type = "bandpass";
-      reedFilter.frequency.setValueAtTime(1350, now);
-      reedFilter.Q.value = 1.4;
-      reedFilter.connect(thunderBus);
-
-      const vib = ctx.createOscillator();
-      vib.type = "sine";
-      vib.frequency.value = 5.4;
-      const vibDepth = ctx.createGain();
-      vibDepth.gain.value = 9;
-      vib.connect(vibDepth);
-      vib.start(now);
-      vib.stop(now + 0.65);
-
-      [587.33, 698.46, 880.0].forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        osc.type = idx === 1 ? "square" : "sawtooth";
-        osc.frequency.setValueAtTime(freq, now);
-        osc.detune.value = (idx - 1) * 5;
-        vibDepth.connect(osc.detune);
-
-        const mGain = ctx.createGain();
-        mGain.gain.setValueAtTime(0.0001, now);
-        mGain.gain.linearRampToValueAtTime(0.24, now + 0.025);
-        mGain.gain.setValueAtTime(0.21, now + 0.18);
-        mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
-
-        osc.connect(mGain);
-        mGain.connect(reedFilter);
-        osc.start(now);
-        osc.stop(now + 0.62);
-      });
-    } else {
-      // Mode 2: King Tubby / Channel One Spring-Tank Cross-Stick Rimshot Skank
-      [780, 1620, 2480].forEach((freq, idx) => {
-        const rimOsc = ctx.createOscillator();
-        rimOsc.type = "triangle";
-        rimOsc.frequency.setValueAtTime(freq, now);
-        rimOsc.frequency.exponentialRampToValueAtTime(
-          freq * 0.58,
-          now + 0.048
-        );
-        const rGain = ctx.createGain();
-        rGain.gain.setValueAtTime(0.5 / (idx + 1), now);
-        rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
-        rimOsc.connect(rGain);
-        rGain.connect(thunderBus);
-        rimOsc.start(now);
-        rimOsc.stop(now + 0.08);
-      });
-
-      const snapSrc = ctx.createBufferSource();
-      snapSrc.buffer = whiteBufferRef.current || noiseBufferRef.current;
-      const snapBp = ctx.createBiquadFilter();
-      snapBp.type = "bandpass";
-      snapBp.frequency.setValueAtTime(2400, now);
-      snapBp.frequency.exponentialRampToValueAtTime(680, now + 0.22);
-      snapBp.Q.value = 3.6;
-      const sGain = ctx.createGain();
-      sGain.gain.setValueAtTime(0.62, now);
-      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-      snapSrc.connect(snapBp);
-      snapBp.connect(sGain);
-      sGain.connect(thunderBus);
-      snapSrc.start(now);
-      snapSrc.stop(now + 0.35);
-    }
+    // Seismic Sub-Bass Shockwave (135Hz -> 34Hz over 1.45s)
+    const boltSub = ctx.createOscillator();
+    boltSub.type = "triangle";
+    boltSub.frequency.setValueAtTime(135, now);
+    boltSub.frequency.exponentialRampToValueAtTime(44, now + 0.45);
+    boltSub.frequency.exponentialRampToValueAtTime(33, now + 1.4);
+    const subLp = ctx.createBiquadFilter();
+    subLp.type = "lowpass";
+    subLp.frequency.value = 130;
+    const bSubGain = ctx.createGain();
+    bSubGain.gain.setValueAtTime(0.52, now);
+    bSubGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+    boltSub.connect(subLp);
+    subLp.connect(bSubGain);
+    bSubGain.connect(thunderBus);
+    boltSub.start(now);
+    boltSub.stop(now + 1.5);
   }, [
     delayMix,
-    dubThunderStep,
     ensureAudioEngine,
     reverbMix,
     triggerScopePulse,
   ]);
+
+  // 🎛️ CUSTOM DUB TAPE LOOP / 1-SHOT MODULE TRIGGER: Decodes & routes user-dropped audio files (with Loop, Reverse & Varispeed) through the active Dub FX Bus
+  const triggerCustomDubSample = useCallback(
+    async (rawArrayBuffer, pitchSemitones = 0, options = {}) => {
+      if (!rawArrayBuffer) return null;
+      const ctx = ensureAudioEngine();
+      triggerScopePulse("horn", 850);
+
+      return startCustomTapeVoice({
+        ctx,
+        connectDestination: (padGain) => {
+          if (dubFxBusRef.current) {
+            padGain.connect(dubFxBusRef.current);
+          } else {
+            if (delayNode1Ref.current) padGain.connect(delayNode1Ref.current);
+            if (convolverRef.current) padGain.connect(convolverRef.current);
+            if (masterBusTargetRef.current)
+              padGain.connect(masterBusTargetRef.current);
+          }
+        },
+        rawArrayBuffer,
+        pitchSemitones,
+        loop: options.loop,
+        reverse: options.reverse,
+        onEnded: options.onEnded,
+      });
+    },
+    [ensureAudioEngine, triggerScopePulse]
+  );
 
   // Load Preset (INIT resets all Master, FX, Cosmic & Track controls to 100% Neutral / OFF; musical presets V1–V7 engage their signature space)
   const handleSelectPreset = useCallback(
@@ -16871,6 +17571,7 @@ export const AstralVortexSynth = ({ initialPresetId }) => {
         onTriggerHorn={triggerDubHorn}
         dubThunderStep={dubThunderStep}
         onTriggerThunder={triggerDubThunder}
+        onTriggerCustomSample={triggerCustomDubSample}
         echoTimeLabel="EL CAP DELAY MIX"
         echoValDisplay={
           delayMix < 0.01 ? "OFF" : `${Math.round(delayMix * 100)}%`

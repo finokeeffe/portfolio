@@ -119,8 +119,8 @@ const dataportfolio = [
         video: astralGameplayVideo,
         poster: astralThumbnailImg,
         soundscapeAudio: astralAnomaliesSoundscape,
-        videoVolume: 0.22,
-        soundscapeVolume: 1.15,
+        videoVolume: 0.0762,
+        soundscapeVolume: 0.24,
         img: null,
         placeholderType: "astral",
         codeLabel: "PROJECT // 01 — SCI-FI & COSMIC",
@@ -258,6 +258,27 @@ const dataportfolio = [
             "VCA Swells & Harmonics",
             "WAV/Mic Sampler & USB MIDI",
             "16-Bit PCM WAV Bounce",
+        ],
+    },
+    {
+        title: "PREDATOR DUB FO-4 — Dub Effects Chamber & Mini Tape Looper",
+        category: "Sound Design & Web Audio Product",
+        status: "Hilton Sound Dub Chamber, Vector Scope & Mini Tape Deck",
+        img: null,
+        placeholderType: "predatordub",
+        codeLabel: "PRODUCT // PREDATOR DUB FO-4 — HILTON SOUND DUB CHAMBER",
+        placeholderSub:
+            "10 Dub FX Triggers • OP-1 Predator Vector Scope • Mini Tape Loop & 1-Shot Deck • .WAV Recorder",
+        internalLink: "/sound-lab/predator-dub",
+        internalLabel: "Launch PREDATOR DUB FO-4 →",
+        description:
+            "Standalone Hilton Sound dub effects chamber and modular signal-chain FX unit (patchable into FO-1, FO-2, and FO-3) featuring RE-201 Space Echo throws, King Tubby stepped high-pass sweeps, Black Ark Bi-Phase, 3.4s lightning thunder, an OP-1 Predator Vector OLED Scope, and a drag-and-drop Mini Tape Loop & 1-Shot Deck with live varispeed and reverse controls.",
+        tags: [
+            "RE-201 Space Echo & Spring Tank",
+            "King Tubby HP & Bi-Phase",
+            "OP-1 Predator Vector Scope",
+            "Mini Tape Loop & 1-Shot Deck",
+            "Modular FX Insert & .WAV Export",
         ],
     },
     {

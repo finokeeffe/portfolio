@@ -715,3 +715,645 @@
     background: #fde047;
     box-shadow: 0 0 6px #fde047;
 }
+
+/* ==========================================================================
+   FULL-WIDTH USER DUB SAMPLER DECK (WITH PER-MODULE PITCH / VARISPEED)
+   Positioned below .hdc_rack_body so the Predator Scope is never squished!
+   ========================================================================== */
+.hdc_sampler_toggle_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(8, 22, 36, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 4px;
+    padding: 3.5px 8px;
+    color: #bae6fd;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.41rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.hdc_sampler_toggle_btn:hover,
+.hdc_sampler_toggle_btn.is_active {
+    background: linear-gradient(180deg, rgba(6, 78, 59, 0.65) 0%, rgba(4, 47, 46, 0.88) 100%);
+    border-color: #00ffa3;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.28);
+}
+
+.hdc_sampler_deck {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(5, 10, 18, 0.92) 0%, rgba(3, 7, 13, 0.96) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: inset 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.hdc_sampler_deck_hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hdc_sampler_deck_title_wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.hdc_sampler_deck_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00ffa3;
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.hdc_sampler_deck_title {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.45rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    text-transform: uppercase;
+}
+
+.hdc_sampler_deck_hint {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.39rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgba(148, 163, 184, 0.72);
+}
+
+.hdc_sampler_cards_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+    width: 100%;
+}
+
+.hdc_sampler_card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #0d1624 0%, #070c15 100%);
+    border: 1px dashed rgba(56, 189, 248, 0.36);
+    transition: all 0.14s ease;
+}
+
+.hdc_sampler_card.is_loaded {
+    border-style: solid;
+    border-color: rgba(0, 255, 163, 0.48);
+    background: linear-gradient(180deg, #0b1e26 0%, #061017 100%);
+}
+
+.hdc_sampler_card.is_drag_over {
+    border-style: solid;
+    border-color: #38bdf8;
+    background: linear-gradient(180deg, #102a3f 0%, #081826 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.38);
+}
+
+.hdc_sampler_card.is_active {
+    border-style: solid;
+    border-color: #00ffa3;
+    box-shadow: 0 0 14px rgba(0, 255, 163, 0.45);
+}
+
+.hdc_sampler_card_top {
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+}
+
+.hdc_sampler_trigger_btn {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: rgba(4, 9, 17, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #e2e8f0;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+    transition: all 0.12s ease;
+}
+
+.hdc_sampler_trigger_btn:hover {
+    border-color: #38bdf8;
+    background: rgba(14, 116, 144, 0.24);
+    color: #ffffff;
+}
+
+.hdc_sampler_card.is_loaded .hdc_sampler_trigger_btn {
+    border-color: rgba(0, 255, 163, 0.42);
+}
+
+.hdc_sampler_card.is_active .hdc_sampler_trigger_btn {
+    background: linear-gradient(180deg, #0b4635 0%, #05221a 100%);
+    border-color: #00ffa3;
+}
+
+.hdc_sampler_led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.38);
+    flex-shrink: 0;
+}
+
+.hdc_sampler_card.is_loaded .hdc_sampler_led {
+    background: #00ffa3;
+    box-shadow: 0 0 6px #00ffa3;
+}
+
+.hdc_sampler_btn_text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    min-width: 0;
+}
+
+.hdc_sampler_main_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.46rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hdc_sampler_sub_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.36rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #38bdf8;
+    white-space: nowrap;
+}
+
+.hdc_sampler_card.is_loaded .hdc_sampler_sub_lbl {
+    color: #00ffa3;
+}
+
+.hdc_sampler_clear_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #94a3b8;
+    font-size: 0.65rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    flex-shrink: 0;
+}
+
+.hdc_sampler_clear_btn:hover {
+    background: rgba(255, 30, 66, 0.18);
+    border-color: #ff1e42;
+    color: #ff1e42;
+}
+
+.hdc_sampler_pitch_row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    background: rgba(3, 7, 14, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.hdc_sampler_pitch_hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.37rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.hdc_sampler_pitch_lbl {
+    color: rgba(148, 163, 184, 0.85);
+}
+
+.hdc_sampler_pitch_val {
+    color: #38bdf8;
+}
+
+.hdc_sampler_pitch_slider {
+    width: 100%;
+    height: 4px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+
+.hdc_add_custom_pad_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(8, 22, 36, 0.85);
+    border: 1px dashed rgba(56, 189, 248, 0.48);
+    color: #38bdf8;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.41rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.hdc_add_custom_pad_btn:hover,
+.hdc_add_custom_pad_btn.is_drag_over {
+    background: rgba(14, 116, 144, 0.28);
+    border-style: solid;
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.25);
+}
+
+.hdc_add_pad_plus {
+    font-size: 0.62rem;
+    line-height: 1;
+    font-weight: 900;
+}
+
+/* ==========================================================================
+   ATLANTIS / PREDATOR DUB + SIDE FO-4 BADGE & MINI TAPE LOOP MODULE
+   ========================================================================== */
+
+.hdc_brand_title_group {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.jx_fo4_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    font-size: 0.56rem;
+    color: #00ffa3;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(0, 255, 163, 0.55);
+    white-space: nowrap;
+}
+
+.hdc_launcher_bar .jx_fo4_badge {
+    font-size: 0.5rem;
+}
+
+.hdc_mini_tape_window {
+    padding: 4px 7px;
+    gap: 8px;
+}
+
+.hdc_mini_reels_svg {
+    width: 58px;
+    height: 26px;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.hdc_cassette_housing {
+    fill: #02050b;
+    stroke: rgba(56, 189, 248, 0.32);
+    stroke-width: 1;
+}
+
+.hdc_sampler_card.is_loaded .hdc_cassette_housing {
+    stroke: rgba(0, 255, 163, 0.46);
+}
+
+.hdc_sampler_card.is_active .hdc_cassette_housing {
+    stroke: #00ffa3;
+}
+
+.hdc_tape_ribbon {
+    fill: none;
+    stroke: rgba(245, 158, 11, 0.55);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hdc_sampler_card.is_active .hdc_tape_ribbon {
+    stroke: #fbbf24;
+}
+
+.hdc_tape_head_block {
+    fill: #38bdf8;
+    opacity: 0.72;
+}
+
+.hdc_sampler_card.is_active .hdc_tape_head_block {
+    fill: #00ffa3;
+    opacity: 1;
+}
+
+.hdc_reel_flange {
+    fill: #08111e;
+    stroke: rgba(148, 163, 184, 0.55);
+    stroke-width: 1;
+}
+
+.hdc_sampler_card.is_loaded .hdc_reel_flange {
+    stroke: #38bdf8;
+}
+
+.hdc_sampler_card.is_active .hdc_reel_flange {
+    stroke: #00ffa3;
+}
+
+.hdc_reel_oxide {
+    fill: rgba(120, 53, 15, 0.55);
+    stroke: rgba(217, 119, 6, 0.45);
+    stroke-width: 0.75;
+}
+
+.hdc_reel_hub {
+    fill: #e2e8f0;
+}
+
+.hdc_reel_spokes {
+    fill: none;
+    stroke: #94a3b8;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+}
+
+.hdc_sampler_card.is_loaded .hdc_reel_spokes {
+    stroke: #e0f2fe;
+}
+
+.hdc_reel_spool.spool_left {
+    transform-origin: 19px 15px;
+}
+
+.hdc_reel_spool.spool_right {
+    transform-origin: 49px 15px;
+}
+
+@keyframes hdcReelSpinFwd {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes hdcReelSpinRev {
+    from {
+        transform: rotate(360deg);
+    }
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+.hdc_sampler_card.is_active .hdc_reel_spool {
+    animation: hdcReelSpinFwd var(--reel-spin-dur, 2.2s) linear infinite;
+}
+
+.hdc_sampler_card.is_active.is_reverse_mode .hdc_reel_spool {
+    animation: hdcReelSpinRev var(--reel-spin-dur, 2.2s) linear infinite;
+}
+
+.hdc_tape_title_line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.hdc_tape_mode_bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hdc_tape_mode_btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 5px;
+    border-radius: 3.5px;
+    background: rgba(6, 12, 22, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #94a3b8;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.37rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+}
+
+.hdc_tape_mode_btn:hover {
+    border-color: #38bdf8;
+    color: #e2e8f0;
+}
+
+.hdc_tape_mode_btn.mode_loop.is_active {
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.65) 0%, rgba(4, 47, 46, 0.85) 100%);
+    border-color: #00ffa3;
+    color: #00ffa3;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.25);
+}
+
+.hdc_tape_mode_btn.mode_rev.is_active {
+    background: linear-gradient(180deg, rgba(146, 64, 14, 0.65) 0%, rgba(69, 26, 3, 0.85) 100%);
+    border-color: #fbbf24;
+    color: #fde047;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.25);
+}
+
+.hdc_tape_mode_btn.mode_stop {
+    flex: 0 0 auto;
+    padding: 3px 6px;
+    background: rgba(15, 23, 42, 0.82);
+    border-color: rgba(255, 30, 66, 0.35);
+    color: rgba(252, 165, 165, 0.78);
+}
+
+.hdc_tape_mode_btn.mode_stop.is_active {
+    background: rgba(185, 28, 28, 0.58);
+    border-color: #ff1e42;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 30, 66, 0.35);
+}
+
+.hdc_tape_mode_btn.mode_stop:hover {
+    background: rgba(220, 38, 38, 0.58);
+    border-color: #ff1e42;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   STANDALONE PREDATOR DUB FO-4 CHASSIS & DUB INPUT FEEDER BAR
+   ========================================================================== */
+
+.jx_fo4_hero_badge {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    font-size: 0.85em;
+    color: #00ffa3;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(0, 255, 163, 0.55);
+}
+
+.pd_standalone_chassis {
+    background: linear-gradient(180deg, #121722 0%, #090d14 100%);
+    border-top: 3px solid #00ffa3;
+    border-left: 10px solid #b5bac2;
+    border-right: 10px solid #b5bac2;
+    box-shadow:
+        inset 2px 0 0 rgba(255, 255, 255, 0.35),
+        inset -2px 0 0 rgba(255, 255, 255, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.68);
+    padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.pd_standalone_chassis .hdc_rack_drawer {
+    margin-top: 0;
+}
+
+.pd_standalone_transport_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: #060a11;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 6px;
+    padding: 5px 8px;
+}
+
+.pd_feeder_lbl {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    white-space: nowrap;
+}
+
+.pd_stem_chips_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.pd_stem_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3.5px 7px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.43rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.pd_stem_chip:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.pd_stem_chip.is_active {
+    border-color: #38bdf8;
+    background: rgba(14, 116, 144, 0.28);
+    color: #f8fafc;
+}
+
+.pd_stem_chip.is_playing {
+    border-color: #00ffa3;
+    background: rgba(6, 95, 70, 0.42);
+    color: #00ffa3;
+    box-shadow: 0 0 8px rgba(0, 255, 163, 0.25);
+}
+
+.pd_stem_code {
+    color: #38bdf8;
+    font-weight: 900;
+}
+
+.pd_transport_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.65) 0%, rgba(4, 47, 46, 0.85) 100%);
+    border: 1px solid #00ffa3;
+    color: #00ffa3;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.44rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.pd_transport_btn:hover,
+.pd_transport_btn.is_playing {
+    background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.35);
+}
+
+.pd_transport_btn.mode_rec {
+    background: rgba(127, 29, 29, 0.48);
+    border-color: #ff1e42;
+    color: #fca5a5;
+}
+
+.pd_transport_btn.mode_rec:hover,
+.pd_transport_btn.mode_rec.is_recording {
+    background: rgba(220, 38, 38, 0.72);
+    border-color: #ff1e42;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 30, 66, 0.45);
+}

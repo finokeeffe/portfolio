@@ -3963,7 +3963,7 @@
     white-space: nowrap;
 }
 
-/* OP-1 "CWO"-Inspired Functional Vector OLED Display (Trojan + Predator Side-by-Side) */
+/* OP-1 "CWO"-Inspired Functional Vector OLED Display */
 .av_hilton_scope_wrap {
     flex: 1 1 auto;
     display: flex;
@@ -3974,6 +3974,7 @@
 }
 
 .av_hilton_scope_screen {
+    position: relative;
     flex: 1 1 auto;
     max-width: 184px;
     min-width: 132px;
@@ -3989,6 +3990,106 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+}
+
+/* 8.8-Second Native Sub-Pixel Atlantis Film-Credit Overlay + Predator Silhouette Crest */
+.av_scope_film_credit_overlay {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.av_scope_film_credit_overlay.is_compact {
+    top: 4px;
+    left: 6px;
+    gap: 5px;
+    padding: 0;
+}
+
+.av_predator_unmasked_svg {
+    flex-shrink: 0;
+    filter:
+        drop-shadow(0 1px 4px rgba(0, 0, 0, 0.95))
+        drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+}
+
+.av_scope_credit_text_stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.av_scope_credit_atlantis {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.46rem;
+    font-weight: 800;
+    color: #38bdf8;
+    text-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.98),
+        0 0 8px rgba(56, 189, 248, 0.85),
+        0 0 16px rgba(56, 189, 248, 0.4);
+    padding-bottom: 2px;
+    margin-bottom: 2.5px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.72);
+    line-height: 1;
+}
+
+.av_scope_film_credit_overlay.is_compact .av_scope_credit_atlantis {
+    font-size: 0.34rem;
+    padding-bottom: 1px;
+    margin-bottom: 1.5px;
+}
+
+.av_scope_credit_title_row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.av_scope_film_credit_overlay.is_compact .av_scope_credit_title_row {
+    font-size: 0.52rem;
+    letter-spacing: 0.09em;
+    gap: 3px;
+}
+
+.av_scope_credit_hilton {
+    color: #f8fafc;
+    text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.98),
+        0 0 10px rgba(56, 189, 248, 0.55),
+        0 0 18px rgba(56, 189, 248, 0.28);
+}
+
+.av_scope_credit_dot {
+    color: #38bdf8;
+    text-shadow: 0 0 6px #38bdf8;
+}
+
+.av_scope_credit_dub {
+    color: #bae6fd;
+    text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.98),
+        0 0 8px rgba(56, 189, 248, 0.5);
 }
 
 .av_hilton_scope_screen:hover {

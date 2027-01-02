@@ -4666,6 +4666,7 @@ export const EventHorizonSynth = ({ initialPresetId }) => {
               onTriggerHorn={dubEngine.triggerDubHorn}
               dubThunderStep={dubEngine.dubThunderStep}
               onTriggerThunder={dubEngine.triggerDubThunder}
+              onTriggerCustomSample={dubEngine.triggerCustomDubSample}
               echoTimeLabel="RE-201 ECHO TIME"
               echoValDisplay={`${Math.round(dubEngine.echoTimeMs)}ms`}
               echoVal={dubEngine.echoTimeMs}

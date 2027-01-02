@@ -16,6 +16,10 @@ import {
   AstralVortexEmblem,
   AstralVortexBrandTitle,
 } from "../../components/astralVortex";
+import {
+  PredatorDubEmblem,
+  PredatorDubBrandTitle,
+} from "../../components/hiltonDubChamber";
 
 const CATEGORIES = [
   { id: "all", label: "All Work" },
@@ -36,18 +40,24 @@ function matchesCategory(item, filterId) {
 export const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [activeVideoItem, setActiveVideoItem] = useState(null);
-  const [gameAudioVol, setGameAudioVol] = useState(0.22);
-  const [soundscapeMixVol, setSoundscapeMixVol] = useState(1.15);
+  const [masterMixVol, setMasterMixVol] = useState(1.0);
   const videoModalRef = useRef(null);
   const soundscapeAudioRef = useRef(null);
   const soundscapeCtxRef = useRef(null);
   const soundscapeGainRef = useRef(null);
 
-  // Logarithmic low-volume taper when mixing with an ambient soundscape so
-  // loud game SFX sit gently in the background (-38 dB at default 22%).
-  const toActualVideoVolume = (sliderVal, hasSoundscape) => {
-    if (!hasSoundscape) return Math.max(0, Math.min(1, sliderVal));
-    return Math.max(0, Math.min(1, Math.pow(sliderVal, 2.2) * 0.35));
+  // Computes the locked-ratio linear gains from the single Master Volume slider (0.0 .. 1.0):
+  // - Game video volume scales to 0.0762 at 100% (matching the 50% Game Vol sweet spot)
+  // - Astral Soundscape scales to 0.24 at 100% (matching the 24% Soundscape sweet spot)
+  const computeLockedGains = (masterVal, item) => {
+    const m = Math.max(0, Math.min(1, Number(masterVal) || 0));
+    const hasSc = Boolean(item?.soundscapeAudio);
+    const baseVid = item?.videoVolume ?? (hasSc ? 0.0762 : 0.85);
+    const baseSc = item?.soundscapeVolume ?? 0.24;
+    return {
+      videoGain: Math.max(0, Math.min(1, m * baseVid)),
+      soundscapeGain: Math.max(0, m * baseSc),
+    };
   };
 
   useEffect(() => {
@@ -63,37 +73,36 @@ export const Portfolio = () => {
 
     if (!activeVideoItem) return undefined;
 
-    const hasSc = Boolean(activeVideoItem.soundscapeAudio);
-    const targetGameSlider = activeVideoItem.videoVolume ?? (hasSc ? 0.22 : 0.85);
-    setGameAudioVol(targetGameSlider);
+    setMasterMixVol(1.0);
+    const { videoGain, soundscapeGain } = computeLockedGains(
+      1.0,
+      activeVideoItem
+    );
     if (videoModalRef.current) {
-      videoModalRef.current.volume = toActualVideoVolume(targetGameSlider, hasSc);
+      videoModalRef.current.volume = videoGain;
     }
 
     if (activeVideoItem.soundscapeAudio) {
-      const initialScVol = activeVideoItem.soundscapeVolume ?? 1.15;
-      setSoundscapeMixVol(initialScVol);
       const scAudio = new Audio(activeVideoItem.soundscapeAudio);
       scAudio.loop = true;
       scAudio.volume = 1.0;
 
-      // Route through Web Audio API GainNode so the soundscape can be amplified up to 200% (2.0x)
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
           const ctx = new AudioCtx();
           const src = ctx.createMediaElementSource(scAudio);
           const gainNode = ctx.createGain();
-          gainNode.gain.value = initialScVol;
+          gainNode.gain.value = soundscapeGain;
           src.connect(gainNode);
           gainNode.connect(ctx.destination);
           soundscapeCtxRef.current = ctx;
           soundscapeGainRef.current = gainNode;
         } else {
-          scAudio.volume = Math.min(1, initialScVol);
+          scAudio.volume = Math.min(1, soundscapeGain);
         }
       } catch {
-        scAudio.volume = Math.min(1, initialScVol);
+        scAudio.volume = Math.min(1, soundscapeGain);
       }
 
       soundscapeAudioRef.current = scAudio;
@@ -113,25 +122,23 @@ export const Portfolio = () => {
     };
   }, [activeVideoItem]);
 
-  const handleGameAudioVolChange = (e) => {
-    const nextVol = parseFloat(e.target.value);
-    setGameAudioVol(nextVol);
+  const handleMasterVolChange = (e) => {
+    const nextMaster = parseFloat(e.target.value);
+    setMasterMixVol(nextMaster);
+    const { videoGain, soundscapeGain } = computeLockedGains(
+      nextMaster,
+      activeVideoItem
+    );
     if (videoModalRef.current) {
-      const hasSc = Boolean(activeVideoItem?.soundscapeAudio);
-      videoModalRef.current.volume = toActualVideoVolume(nextVol, hasSc);
-      if (nextVol > 0 && videoModalRef.current.muted) {
+      videoModalRef.current.volume = videoGain;
+      if (nextMaster > 0 && videoModalRef.current.muted) {
         videoModalRef.current.muted = false;
       }
     }
-  };
-
-  const handleSoundscapeVolChange = (e) => {
-    const nextVol = parseFloat(e.target.value);
-    setSoundscapeMixVol(nextVol);
     if (soundscapeGainRef.current) {
-      soundscapeGainRef.current.gain.value = nextVol;
+      soundscapeGainRef.current.gain.value = soundscapeGain;
     } else if (soundscapeAudioRef.current) {
-      soundscapeAudioRef.current.volume = Math.min(1, nextVol);
+      soundscapeAudioRef.current.volume = Math.min(1, soundscapeGain);
     }
   };
 
@@ -255,6 +262,11 @@ export const Portfolio = () => {
                             <AstralVortexEmblem size={58} />
                           </div>
                         )}
+                        {item.placeholderType === "predatordub" && (
+                          <div className="d-flex justify-content-center mb-2">
+                            <PredatorDubEmblem size={58} />
+                          </div>
+                        )}
                         <span className="placeholder_code">
                           {item.codeLabel || "GAME & 3D LAB"}
                         </span>
@@ -263,6 +275,8 @@ export const Portfolio = () => {
                             <EventHorizonBrandTitle />
                           ) : item.placeholderType === "astralvortex" ? (
                             <AstralVortexBrandTitle />
+                          ) : item.placeholderType === "predatordub" ? (
+                            <PredatorDubBrandTitle />
                           ) : item.placeholderType === "fluxosc" ? (
                             <FluxOscBrandTitle />
                           ) : (
@@ -289,6 +303,8 @@ export const Portfolio = () => {
                         <EventHorizonBrandTitle />
                       ) : item.placeholderType === "astralvortex" ? (
                         <AstralVortexBrandTitle />
+                      ) : item.placeholderType === "predatordub" ? (
+                        <PredatorDubBrandTitle />
                       ) : item.placeholderType === "fluxosc" ? (
                         <FluxOscBrandTitle />
                       ) : (
@@ -393,51 +409,26 @@ export const Portfolio = () => {
                   <label
                     className="d-flex align-items-center gap-2 mb-0"
                     style={{
-                      fontSize: "0.7rem",
+                      fontSize: "0.72rem",
                       letterSpacing: "0.08em",
-                      color: "#94a3b8",
+                      color: "#38bdf8",
                       textTransform: "uppercase",
                     }}
-                    title="Gameplay video native SFX & audio level"
+                    title="Master Volume (locks Gameplay SFX & Astral Soundscape in calibrated balance)"
                   >
                     <span>
-                      Game Vol ({Math.round(gameAudioVol * 100)}%)
+                      Volume ({Math.round(masterMixVol * 100)}%)
                     </span>
                     <input
                       type="range"
                       min="0"
                       max="1"
                       step="0.01"
-                      value={gameAudioVol}
-                      onChange={handleGameAudioVolChange}
-                      style={{ width: "74px", accentColor: "#00ffa3" }}
+                      value={masterMixVol}
+                      onChange={handleMasterVolChange}
+                      style={{ width: "86px", accentColor: "#38bdf8" }}
                     />
                   </label>
-                  {activeVideoItem.soundscapeAudio && (
-                    <label
-                      className="d-flex align-items-center gap-2 mb-0"
-                      style={{
-                        fontSize: "0.7rem",
-                        letterSpacing: "0.08em",
-                        color: "#38bdf8",
-                        textTransform: "uppercase",
-                      }}
-                      title="Ambient soundscape audio level"
-                    >
-                      <span>
-                        Soundscape ({Math.round(soundscapeMixVol * 100)}%)
-                      </span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="2"
-                        step="0.02"
-                        value={soundscapeMixVol}
-                        onChange={handleSoundscapeVolChange}
-                        style={{ width: "74px", accentColor: "#38bdf8" }}
-                      />
-                    </label>
-                  )}
                   <button
                     type="button"
                     className="portfolio_video_modal_close"
@@ -458,10 +449,11 @@ export const Portfolio = () => {
                 loop
                 playsInline
                 onLoadedMetadata={(e) => {
-                  const hasSc = Boolean(activeVideoItem.soundscapeAudio);
-                  const initSlider = activeVideoItem.videoVolume ?? (hasSc ? 0.22 : 0.85);
-                  e.currentTarget.volume = toActualVideoVolume(initSlider, hasSc);
-                  setGameAudioVol(initSlider);
+                  const { videoGain } = computeLockedGains(
+                    masterMixVol,
+                    activeVideoItem
+                  );
+                  e.currentTarget.volume = videoGain;
                 }}
                 onPlay={() => {
                   if (soundscapeCtxRef.current?.state === "suspended") {

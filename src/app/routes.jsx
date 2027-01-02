@@ -7,6 +7,7 @@ import {
   FluxOscPage,
   EventHorizonPage,
   AstralVortexPage,
+  PredatorDubPage,
   SignalFlowPage,
   SoundToolkitPage,
 } from "../pages/soundlab";
@@ -34,6 +35,9 @@ function RouteView({ pathname }) {
       <Route path="/sound-lab/astral-vortex" element={<AstralVortexPage />} />
       <Route path="/sound-lab/atral-vortex" element={<AstralVortexPage />} />
       <Route path="/sound-lab/fo-3" element={<AstralVortexPage />} />
+      <Route path="/sound-lab/predator-dub" element={<PredatorDubPage />} />
+      <Route path="/sound-lab/dub-chamber" element={<PredatorDubPage />} />
+      <Route path="/sound-lab/fo-4" element={<PredatorDubPage />} />
       <Route path="/sound-lab/signal-flow" element={<SignalFlowPage />} />
       <Route path="/sound-lab/pedalboard" element={<SignalFlowPage />} />
       <Route path="/sound-lab/toolkit" element={<SoundToolkitPage />} />
